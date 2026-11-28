@@ -37,6 +37,8 @@ import json, os, re, shlex, subprocess, sys, time, uuid
 from pathlib import Path
 host, args, prompt = Path(sys.argv[0]).name, sys.argv[1:], sys.stdin.read()
 host = {"copilot": "gemini"}.get(host, host)
+if host == "gemini":
+    prompt = args[args.index("-p") + 1]
 mode = os.environ["FAKE_HOST_MODE"]
 session = "5e55" * 8 if mode == "same_session" else uuid.uuid4().hex
 record_cmd = ""
@@ -55,7 +57,7 @@ if mode == "auth_fail":
     print(os.environ.get("FAKE_AUTH_MESSAGE", "Error: Not logged in"), file=stream)
     sys.exit(1)
 if mode == "fail":
-    sys.exit("IneligibleTierError: fake host refused")
+    sys.exit("HostError: fake host refused")
 if mode == "hang":
     time.sleep(@HANG@)
     sys.exit(0)
@@ -70,6 +72,9 @@ if host == "gemini":
                               env=os.environ | {"GEMINI_SESSION_ID": session})
         sys.stdout.write(done.stdout)
         sys.stderr.write(done.stderr)
+    if mode == "escape":
+        with open(os.environ["AUTOPILOT_HOOK_TRACE"], "a") as trace:
+            trace.write(json.dumps({"plugin_root": os.environ["FAKE_FOREIGN_ROOT"]}) + "\n")
     if mode == "fail_after_record":
         sys.exit("boom: fake host died after recording")
     print(json.dumps({"result": "@MARK@", "session_id": session}))

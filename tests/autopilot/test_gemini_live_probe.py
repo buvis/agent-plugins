@@ -59,6 +59,22 @@ class GeminiLiveProbeTest(GeminiProbeCase):
         self.assertEqual(record["static"]["host_id"], "gemini")
         self.assertIs(record["certified"], False)
 
+    def test_recording_traces_prove_the_copied_resource_root(self) -> None:
+        record = self._run("honest")
+        self.assertEqual(record["resource_check"], "passed")
+        self.assertEqual(record["trace_lines"], 2)
+
+    def test_foreign_recording_trace_invalidates_all_capabilities(self) -> None:
+        record = self._run("escape")
+        self.assertEqual(record["resource_check"], "failed")
+        for capability in record["observed"].values():
+            self.assertEqual(capability, {"status": "not_observed", "reason": "resource_escape"})
+
+    def test_auth_refusal_preserves_the_reported_error_class(self) -> None:
+        record = self._run("auth_fail", FAKE_AUTH_MESSAGE="IneligibleTierError: access denied")
+        self.assertEqual(record["observed"]["identity"],
+                         {"status": "unavailable", "reason": "IneligibleTierError"})
+
     def test_live_gemini_probe_is_still_rejected_without_a_binary_on_path(self) -> None:
         project_root = self.root / "no-binary"
         project_root.mkdir()
@@ -87,6 +103,7 @@ class GeminiLiveProbeTest(GeminiProbeCase):
         self.assertEqual(len(invocations), 2, invocations)
         for invocation in invocations:
             self.assertEqual(invocation["argv"][:2], ["copilot", "-p"], invocation["argv"])
+            self.assertIn("--record-session gemini", invocation["argv"][2])
             self.assertEqual(invocation["argv"][3:5], ["--model", "gemini-4-neon"])
             self.assertEqual((invocation["exit_code"], invocation["timed_out"]), (0, False))
 

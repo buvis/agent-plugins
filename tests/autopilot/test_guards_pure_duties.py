@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -240,8 +241,22 @@ class DocumentLocationTest(_DutyTestCase):
             {"document_path": f"/elsewhere/{STORE}/prds/wip/00014-x.md", "project_root": "/repo"}
         )
 
+    def test_absolute_lifecycle_paths_use_the_actual_repository_boundary(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory) / "repo"
+            (repo / ".git").mkdir(parents=True)
+            sub = repo / "src"
+            sub.mkdir()
+            for cwd in (repo, sub):
+                self.assertAllowed({"document_path": str(repo.parent / "done/notes.md"),
+                                    "project_root": str(cwd)})
+                self.assertAllowed({"document_path": str(repo.parent / STORE / "prds/misplaced.md"),
+                                    "project_root": str(cwd)})
+                self.assertDenied({"document_path": str(repo / "done/notes.md"),
+                                   "project_root": str(cwd)})
+
     def test_an_equivalent_project_root_subdirectory_still_denies(self) -> None:
-        for project_root in ("/r", "/r/sub"):
+        for project_root in ("/r", "/r/."):
             with self.subTest(project_root=project_root):
                 self.assertDenied({"document_path": "/r/backlog/x.md", "project_root": project_root})
 
@@ -646,10 +661,10 @@ class IsGitPushWrapperFormTest(unittest.TestCase):
 class NormalizeRelTest(unittest.TestCase):
     CASES = (
         (("a/..", "rel"), "a/.."),
-        (("/x/docs/a.md", "rel"), "x/docs/a.md"),
-        (("/wip/x.md", "rel"), "wip/x.md"),
+        (("/x/docs/a.md", "rel"), "/x/docs/a.md"),
+        (("/wip/x.md", "rel"), "/wip/x.md"),
         (("/r/backlog/x.md", "/r"), "backlog/x.md"),
-        (("/r/backlog/x.md", "/r/sub"), "backlog/x.md"),
+        (("/r/backlog/x.md", "/r/sub"), "/r/backlog/x.md"),
         (("/r//backlog/x.md", "/r"), "backlog/x.md"),
         (("a/b", "."), "a/b"),
         ((".", "."), ""),

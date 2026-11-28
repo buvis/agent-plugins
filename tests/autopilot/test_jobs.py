@@ -96,10 +96,18 @@ class BuildJobRequestValidationTest(fakes.ProjectCase):
                     self.refuse_build(**{field: value})
             for value in ("claude-reviewer", "opus2", "xanthropic", "gemini-lens", "fable-review"):
                 with self.subTest(field=field, near_miss=value):
-                    self.assertEqual(getattr(fakes.build(self.root, **{field: value}), field), value)
+                    if field == "role_id" and "-" in value:
+                        self.refuse_build(role_id=value)
+                    else:
+                        self.assertEqual(getattr(fakes.build(self.root, **{field: value}), field), value)
         self.assertEqual(fakes.build(self.root, job_id="acme").job_id, "acme")
         with mock.patch.dict(hosts.PROVIDER_HOSTS, {"acme": "claude"}):
             self.refuse_build(job_id="acme")
+
+    def test_role_id_rejects_delimited_provider_tokens(self) -> None:
+        for role in ("claude-reviewer", "review_openai", "lane.Opus"):
+            with self.subTest(role=role):
+                self.refuse_build(role_id=role)
 
     def test_accepts_every_registered_host_tier_and_effort(self) -> None:
         for field, values in (("host_id", tuple(hosts.ADAPTERS)), ("tier", jobs.TIERS),

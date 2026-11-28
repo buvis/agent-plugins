@@ -12,17 +12,12 @@ from test_interception import (
     _decision,
     _deny,
     _fresh,
-    claude_adapter,
-    codex_adapter,
 )
 
 
 class RenderHookReplyTest(unittest.TestCase):
     def test_pre_tool_deny_joins_every_reason(self) -> None:
-        # Claude's shapes are identical to codex's (see
-        # CodexRenderHookReplyContractTest.test_pre_tool_deny_joins_every_reason):
-        # a multi-reason deny must name every reason, not just the first.
-        for host_id, module in (("claude", claude_adapter),):
+        for host_id, module in INTERCEPTING:
             for first, second in (("r-alpha", "r-beta"), ("r-beta", "r-alpha")):
                 with self.subTest(host=host_id, first=first):
                     outcomes = [_allow(GuardDuty.DOCUMENT_LOCATION), _deny(GuardDuty.DOCUMENT_LOCATION, first),
@@ -47,10 +42,7 @@ class RenderHookReplyTest(unittest.TestCase):
                     self.assertIn(output.get("permissionDecision"), ("allow", None))
 
     def test_post_tool_refusal_blocks_with_a_reason(self) -> None:
-        # Claude's shapes are identical to codex's (see
-        # CodexRenderHookReplyContractTest.test_post_tool_refused_blocks_with_a_reason):
-        # a refusal blocks, it does not merely report a systemMessage.
-        for host_id, module in (("claude", claude_adapter),):
+        for host_id, module in INTERCEPTING:
             for reason in ("store-a broken", "store-b broken"):
                 with self.subTest(host=host_id, reason=reason):
                     denied = _decision(host_id, "PostToolUse", [_deny(GuardDuty.STATE_INTEGRITY, reason)])
@@ -110,90 +102,40 @@ class RenderHookReplyTest(unittest.TestCase):
             self.assertNotIn("additionalContext", reply.stdout)
 
     def test_stop_refused_with_stop_active_still_surfaces_a_system_message(self) -> None:
-        # Claude's shapes are identical to codex's (see
-        # CodexRenderHookReplyContractTest.test_stop_refused_with_stop_active_still_surfaces_a_system_message).
-        for reason in (_fresh("review missing"), _fresh("lane live")):
-            with self.subTest(reason=reason):
-                denied = _decision("claude", "Stop", [_deny(GuardDuty.LIVE_JOB, reason)])
-                reply = claude_adapter.render_hook_reply("Stop", denied, stop_active=True)
-                self.assertEqual(reply.exit_code, 0)
-                body = _body(reply)
-                self.assertIn("systemMessage", body)
-                self.assertIn(reason, body["systemMessage"])
-                self.assertNotEqual(body.get("decision"), "block")
+        for host_id, module in INTERCEPTING:
+            for reason in (_fresh("review missing"), _fresh("lane live")):
+                with self.subTest(host=host_id, reason=reason):
+                    denied = _decision(host_id, "Stop", [_deny(GuardDuty.LIVE_JOB, reason)])
+                    reply = module.render_hook_reply("Stop", denied, stop_active=True)
+                    self.assertEqual(reply.exit_code, 0)
+                    body = _body(reply)
+                    self.assertIn("systemMessage", body)
+                    self.assertIn(reason, body["systemMessage"])
+                    if host_id == "codex":
+                        self.assertTrue(body["systemMessage"].startswith("autopilot: "))
+                    self.assertNotEqual(body.get("decision"), "block")
 
     def test_session_start_refusal_surfaces_a_system_message(self) -> None:
-        # Claude's shapes are identical to codex's (see
-        # CodexRenderHookReplyContractTest.test_session_start_refused_surfaces_a_system_message).
-        for reason in (_fresh("no card"), _fresh("card stale")):
-            with self.subTest(reason=reason):
-                denied = _decision("claude", "SessionStart", [_deny(GuardDuty.CONTEXT_REINJECTION, reason)])
-                reply = claude_adapter.render_hook_reply("SessionStart", denied, stop_active=False)
-                self.assertEqual(reply.exit_code, 0)
-                body = _body(reply)
-                self.assertIn("systemMessage", body)
-                self.assertIn(reason, body["systemMessage"])
-                self.assertNotIn("additionalContext", body.get("hookSpecificOutput", {}))
-
-
-class CodexRenderHookReplyContractTest(unittest.TestCase):
-    """codex.py:147's reply shapes diverge from claude's: PostToolUse refusal
-    blocks, Stop/SessionStart refusal always surfaces a systemMessage, and a
-    PreToolUse deny names every reason, not just the first."""
-
-    def test_pre_tool_deny_joins_every_reason(self) -> None:
-        for first, second in (("r-alpha", "r-beta"), ("r-beta", "r-alpha")):
-            with self.subTest(first=first):
-                outcomes = [_allow(GuardDuty.DOCUMENT_LOCATION), _deny(GuardDuty.DOCUMENT_LOCATION, first),
-                            _deny(GuardDuty.CUSTODY_PUSH, second)]
-                reply = codex_adapter.render_hook_reply(
-                    "PreToolUse", _decision("codex", "PreToolUse", outcomes), stop_active=False
-                )
-                self.assertEqual(reply.exit_code, 0)
-                self.assertEqual(_body(reply), {"hookSpecificOutput": {
-                    "hookEventName": "PreToolUse", "permissionDecision": "deny",
-                    "permissionDecisionReason": f"{first}; {second}"}})
+        for host_id, module in INTERCEPTING:
+            for reason in (_fresh("no card"), _fresh("card stale")):
+                with self.subTest(host=host_id, reason=reason):
+                    denied = _decision(host_id, "SessionStart", [_deny(GuardDuty.CONTEXT_REINJECTION, reason)])
+                    reply = module.render_hook_reply("SessionStart", denied, stop_active=False)
+                    self.assertEqual(reply.exit_code, 0)
+                    body = _body(reply)
+                    self.assertIn("systemMessage", body)
+                    self.assertIn(reason, body["systemMessage"])
+                    self.assertNotIn("additionalContext", body.get("hookSpecificOutput", {}))
 
     def test_pre_tool_deny_with_a_single_reason_does_not_add_a_separator(self) -> None:
-        outcomes = [_allow(GuardDuty.DOCUMENT_LOCATION), _deny(GuardDuty.DOCUMENT_LOCATION, "r-solo")]
-        reply = codex_adapter.render_hook_reply(
-            "PreToolUse", _decision("codex", "PreToolUse", outcomes), stop_active=False
-        )
-        self.assertEqual(
-            _body(reply)["hookSpecificOutput"]["permissionDecisionReason"], "r-solo"
-        )
-
-    def test_post_tool_refused_blocks_with_a_reason(self) -> None:
-        for reason in ("store-a broken", "store-b broken"):
-            with self.subTest(reason=reason):
-                denied = _decision("codex", "PostToolUse", [_deny(GuardDuty.STATE_INTEGRITY, reason)])
-                reply = codex_adapter.render_hook_reply("PostToolUse", denied, stop_active=False)
-                self.assertEqual(reply.exit_code, 0)
-                self.assertEqual(_body(reply), {"decision": "block", "reason": reason})
-        allowed = _decision("codex", "PostToolUse", [_allow(GuardDuty.STATE_INTEGRITY)])
-        reply = codex_adapter.render_hook_reply("PostToolUse", allowed, stop_active=False)
-        self.assertEqual(reply.exit_code, 0)
-        self.assertNotEqual(_body(reply).get("decision"), "block")
-
-    def test_stop_refused_with_stop_active_still_surfaces_a_system_message(self) -> None:
-        reason = _fresh("review missing")
-        denied = _decision("codex", "Stop", [_deny(GuardDuty.LIVE_JOB, reason)])
-        reply = codex_adapter.render_hook_reply("Stop", denied, stop_active=True)
-        self.assertEqual(reply.exit_code, 0)
-        self.assertNotEqual(reply.stdout.strip(), "")
-        body = _body(reply)
-        self.assertIn("systemMessage", body)
-        self.assertIn(reason, body["systemMessage"])
-        self.assertTrue(body["systemMessage"].startswith("autopilot: "))
-
-    def test_session_start_refused_surfaces_a_system_message(self) -> None:
-        reason = _fresh("no card")
-        denied = _decision("codex", "SessionStart", [_deny(GuardDuty.CONTEXT_REINJECTION, reason)])
-        reply = codex_adapter.render_hook_reply("SessionStart", denied, stop_active=False)
-        self.assertEqual(reply.exit_code, 0)
-        body = _body(reply)
-        self.assertIn("systemMessage", body)
-        self.assertIn(reason, body["systemMessage"])
+        for host_id, module in INTERCEPTING:
+            outcomes = [_allow(GuardDuty.DOCUMENT_LOCATION), _deny(GuardDuty.DOCUMENT_LOCATION, "r-solo")]
+            reply = module.render_hook_reply(
+                "PreToolUse", _decision(host_id, "PreToolUse", outcomes), stop_active=False
+            )
+            self.assertEqual(
+                _body(reply)["hookSpecificOutput"]["permissionDecisionReason"], "r-solo"
+            )
 
 
 if __name__ == "__main__":

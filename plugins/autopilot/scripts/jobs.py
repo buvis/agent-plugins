@@ -108,7 +108,9 @@ def _check_identity(field: str, value: object) -> None:
         size = 0
     if not 1 <= size <= 256:
         raise _invalid(f"{field} must hold 1 to 256 UTF-8 bytes")
-    if value in {*hosts.PROVIDER_HOSTS, *hosts.ADAPTERS, *TIERS}:
+    reserved = {*hosts.PROVIDER_HOSTS, *hosts.ADAPTERS, *TIERS}
+    tokens = re.split(r"[^a-z0-9]+", value.casefold()) if field == "role_id" else [value]
+    if reserved.intersection(tokens):
         raise _invalid(f"{field} {value!r} is a provider, host or tier name")
 
 

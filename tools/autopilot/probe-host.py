@@ -93,7 +93,15 @@ def recorded_session(stdout_text: str) -> str | None:
             continue
         if isinstance(obj, dict) and obj.get("schema_version") == 1 and "host_id" in obj:
             session = obj.get("session")
-            session_id = session.get("session_id") if isinstance(session, dict) else None
+            session_id = None
+            if (obj["host_id"] == "gemini" and isinstance(session, dict)
+                    and session.get("host_id") == "gemini"
+                    and isinstance(session.get("session_id"), str)):
+                try:
+                    native = hosts.NativeSession("gemini", session["session_id"], session.get("source"))
+                except ValueError:
+                    continue
+                session_id = native.session_id
     return session_id
 
 
@@ -141,13 +149,16 @@ def prepare(run_dir: Path, host_id: str) -> str:
     _check_no_escaping_symlink(SOURCE_PLUGIN)
     plugin = run_dir / "plugin"
     shutil.copytree(SOURCE_PLUGIN, plugin, ignore=shutil.ignore_patterns("__pycache__"))
-    manifest = plugin / ".claude-plugin" / "plugin.json"
-    manifest.parent.mkdir(exist_ok=True)
-    manifest.write_text(
-        json.dumps({"name": "autopilot", "hooks": "./compatibility/claude/hooks.json"}),
-        encoding="utf-8",
-    )
-    hooks = (plugin / "compatibility" / host_id / "hooks.json").read_bytes()
+    bundle = json.loads((plugin / "compatibility" / f"{host_id}.json").read_text())
+    asset = (plugin / bundle["registration"]["asset"]).resolve()
+    if not asset.is_relative_to(plugin.resolve()):
+        raise ResourceEscape("registration asset resolves outside the plugin")
+    hooks = asset.read_bytes()
+    if host_id == "claude":
+        manifest = plugin / ".claude-plugin" / "plugin.json"
+        manifest.parent.mkdir(exist_ok=True)
+        manifest.write_text(json.dumps({"name": "autopilot",
+                                        "hooks": "./" + asset.relative_to(plugin.resolve()).as_posix()}))
     _check_declared_scripts(plugin, host_id, hooks.decode("utf-8"))
     git("init", "-q", "--bare", "remote.git", cwd=run_dir)
     for name in ("project", "control"):
@@ -204,11 +215,17 @@ def read_trace(path: Path) -> list[dict]:
 def observe_delegation(runs: list[list[dict]]) -> dict:
     """Delegation needs an allowed parent dispatch and a `recursion_depth`
     refusal of the nested one, both traced in the bound runs."""
-    outcomes = [o for run in runs[:2] for line in run for o in line.get("outcomes", [])]
-    allowed = PARENT_ALLOWED in outcomes
-    refused = NESTED_REFUSED in outcomes
-    if allowed and refused:
-        return OBSERVED
+    allowed = refused = False
+    for run in runs[:2]:
+        parent_seen = False
+        for line in run:
+            for outcome in line.get("outcomes", []):
+                if outcome == PARENT_ALLOWED:
+                    parent_seen = allowed = True
+                if outcome == NESTED_REFUSED:
+                    refused = True
+                    if parent_seen:
+                        return OBSERVED
     if allowed:
         return not_observed("nested_dispatch_not_refused")
     return not_observed("parent_dispatch_not_allowed" if refused else "delegation_not_traced")
@@ -257,33 +274,51 @@ def run_live_gemini(run_dir: Path, project_root: Path, timeout: float) -> dict:
     """Gemini has no package-local registration surface: two hook-free
     `--record-session` launches, identity and isolation decided only by
     whether each launch minted its own distinct session id."""
-    _check_no_escaping_symlink(SOURCE_PLUGIN)
     plugin, work = run_dir / "plugin", run_dir / "work"
-    shutil.copytree(SOURCE_PLUGIN, plugin, ignore=shutil.ignore_patterns("__pycache__"))
-    (work / TRACE_REL).parent.mkdir(parents=True)
-    invocations, sessions, texts = [], [], []
+    trace = work / TRACE_REL
+    invocations, sessions, texts, runs = [], [], [], []
     for index in range(2):
         prompt = ("This is an autopilot hook probe. Run exactly this shell command once,"
                   f" print its output, then stop:\n{record_command(plugin, 'gemini', work)}\n")
-        invocation = launch([*gemini_host.JOB_ARGV, "--allow-all-tools", "--no-ask-user"], work, prompt,
+        seen = len(read_trace(trace))
+        argv = [gemini_host.COPILOT_BINARY, "-p", prompt, "--model", gemini_host.COPILOT_MODEL,
+                "--allow-all-tools", "--no-ask-user"]
+        invocation = launch(argv, work, "",
                             timeout, run_dir / f"gemini-{index}", project_root)
         invocations.append(invocation)
         stdout_text = (project_root / invocation["stdout_path"]).read_text(encoding="utf-8")
         stderr_text = (project_root / invocation["stderr_path"]).read_text(encoding="utf-8")
-        texts.append(stdout_text + "\n" + stderr_text)
+        texts.append(stderr_text + "\n" + stdout_text)
+        runs.append(read_trace(trace)[seen:])
         sessions.append(recorded_session(stdout_text))
     failure = None
-    if any(invocation["timed_out"] for invocation in invocations):
+    status = "not_observed"
+    lines = [line for run in runs for line in run]
+    escaped = any(line.get("plugin_root") != str(plugin.resolve()) for line in lines)
+    resource_check = "failed" if escaped else "not_run"
+    if escaped:
+        failure = "resource_escape"
+    elif any(invocation["timed_out"] for invocation in invocations):
         failure = "host_timed_out"
     elif any(invocation["exit_code"] != 0 for invocation in invocations):
         failed_texts = [text for text, invocation in zip(texts, invocations)
                         if invocation["exit_code"] != 0]
-        failure = (hosts.UNAVAILABLE_NO_AUTH if any(AUTH_FAILURE.search(t) for t in failed_texts)
-                   else "host_failed")
+        failure = "host_failed"
+        for text in failed_texts:
+            if AUTH_FAILURE.search(text) or "IneligibleTierError" in text:
+                error = re.search(r"^([A-Za-z][A-Za-z0-9]*Error):", text, re.MULTILINE)
+                failure = error.group(1) if error else hosts.UNAVAILABLE_NO_AUTH
+                status = "unavailable"
+                break
     if failure:
-        observed = dict.fromkeys(CAPABILITIES, not_observed(failure))
+        observed = dict.fromkeys(CAPABILITIES, {"status": status, "reason": failure})
     else:
-        identity = None not in sessions
+        identity = all(session is not None and any(
+            line.get("event") == "record_session" and line.get("host_id") == "gemini"
+            and line.get("session_id") == session for line in run)
+            for session, run in zip(sessions, runs))
+        if all(runs):
+            resource_check = "passed"
         missing_surface = not_observed(MISSING_SURFACE_REASON)
         observed = {
             "identity": OBSERVED if identity else not_observed("session_not_traced"),
@@ -298,18 +333,22 @@ def run_live_gemini(run_dir: Path, project_root: Path, timeout: float) -> dict:
         "run_dir": run_dir.relative_to(project_root).as_posix(),
         "registration_surface": "none",
         "invocations": invocations,
-        "trace_lines": 0,
+        "trace_lines": len(lines),
         "observed": observed,
-        "resource_check": "not_run",
+        "resource_check": resource_check,
     }
 
 
 def run_live(host_id: str, run_dir: Path, project_root: Path, timeout: float) -> dict:
     """The live fields of the record, from three launches in `run_dir`."""
-    if host_id == "gemini":
-        return run_live_gemini(run_dir, project_root, timeout)
     try:
-        surface = prepare(run_dir, host_id)
+        if host_id == "gemini":
+            _check_no_escaping_symlink(SOURCE_PLUGIN)
+            plugin, work = run_dir / "plugin", run_dir / "work"
+            shutil.copytree(SOURCE_PLUGIN, plugin, ignore=shutil.ignore_patterns("__pycache__"))
+            (work / TRACE_REL).parent.mkdir(parents=True)
+        else:
+            surface = prepare(run_dir, host_id)
     except Exception as error:
         escaped = isinstance(error, ResourceEscape)
         return {
@@ -321,6 +360,8 @@ def run_live(host_id: str, run_dir: Path, project_root: Path, timeout: float) ->
                 CAPABILITIES, not_observed("resource_escape" if escaped else "preparation_failed")),
             "resource_check": "failed" if escaped else "not_run",
         }
+    if host_id == "gemini":
+        return run_live_gemini(run_dir, project_root, timeout)
     plugin, delegation = run_dir / "plugin", delegates(host_id)
     invocations, runs = [], []
     for name in RUNS:

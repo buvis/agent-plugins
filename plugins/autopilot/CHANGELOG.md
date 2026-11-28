@@ -4,7 +4,7 @@
 
 ### Changed
 
-- **autopilot**: The Gemini host adapter and `use-gemini` skill now run Gemini models through the Copilot CLI (`copilot --model gemini-4-neon`) because the native Gemini CLI is discontinued. Host id `gemini` is unchanged.
+- **autopilot**: The Gemini host adapter now runs Gemini models through the Copilot CLI (`copilot --model gemini-4-neon`) because the native Gemini CLI is discontinued. Host id `gemini` is unchanged.
 
 ### Added
 
@@ -17,7 +17,7 @@
 - **autopilot**: Add the committed controller contract bundle `contracts/controller-v1.json`, its deterministic exporter with `--check` (which refuses symlinked or oversized inputs and a symlinked bundle path), and the README pin of its SHA-256 and installed controller argv.
 - **autopilot**: Add explicit AP00018 successor delivery receipts to the helper map generator. A successor supersedes the exact AP00013 receipts without rewriting them and certifies only the README, CHANGELOG and controller assets it lists, bound to its package revision and the current file bytes, and registers a listed controller asset that has no map row yet. A successor file that is not a valid JSON object, including `null`, is refused. No host execution or certification is claimed.
 - **autopilot**: Document the controller's Python 3.12 floor, commands, implemented operations, private store, receipt capacity, the manual sealed-workflow exit, and bounded-orphan recovery. No host execution or certification is claimed.
-- **autopilot**: Add static host adapters for Claude, Codex and Gemini with a declared-capability contract and generated compatibility bundles. A declared capability is one the adapter implements, so the contract and the bundles are identical on every machine; auth presence appears only in per-run probe evidence, never in a committed artifact. Claude declares identity, delegation, isolation and interception; Codex declares isolation only; Gemini declares none, because neither host implements native session identity or in-session delegation yet. Capability status is a static observation (binary on PATH plus auth presence), never a live invocation. No host execution or certification is claimed.
+- **autopilot**: Add static host adapters for Claude, Codex and Gemini with a declared-capability contract and generated compatibility bundles. A declared capability is one the adapter implements, so the contract and the bundles are identical on every machine; auth presence appears only in per-run probe evidence, never in a committed artifact. Claude declares identity, delegation, isolation and interception; Codex declares identity, isolation and interception. Gemini declares identity and isolation. Capability status is a static observation (binary on PATH plus auth presence), never a live invocation. No host execution or certification is claimed.
 - Add stdlib-only, read-only dirty-tree checks and verify log-sink refusal with a descriptor-pinned sink opener, keeping the pinned semantics.
 - Add the advisory local AP00012 review evidence checker that validates policy invariants, closed wire shapes, and every semantic defect against an independent expected context, without certifying host execution.
 - Add stdlib-only session helpers that read consolidated review findings, strip finding-line leads, and group findings into rework tasks with the pinned semantics.
@@ -46,6 +46,8 @@
 - **autopilot**: relax the published controller schema so `owner.recover` accepts a non-empty `reconciled_job_ids` array, which the runtime already refused as rejected evidence rather than as an invalid request. `contracts/controller/workflow-v1.json` drops `maxItems: 0` from `recover_payload.reconciled_job_ids`, the `recover-nonempty-jobs` fixture now expects a valid request, and `contracts/controller-v1.json` carries the regenerated schema and fixture digests, so a pinned bundle must be re-pinned.
 
 ### Fixed
+
+- **autopilot**: Recognize wrapped and redirected Git pushes in the custody guard. Doctor reports missing capabilities when probe evidence is malformed.
 
 - **autopilot**: `--verify` works on a project root tracked by a bare repository with a separate work tree (`~/.claude` under `~/.buvis`). Pass `--git-dir` and `--work-tree` together; untracked files in that work tree no longer refuse the record as `dirty-tree`, and edits to tracked files still do. Before, every such run failed with `unsafe-artifact-path`, or with `dirty-tree` when the git context came from the environment.
 - **autopilot**: scope controller jobs to one PRD and harden saga admission. A PRD's jobs are cleared when it is stalled, parked, completed or replaced, so the next PRD plans its own jobs. A derived job no longer depends on a completed task that has no job row; an aborted dependency still blocks planning. A stall, park, defer or completion refuses with `revision_conflict` when another commit lands between admission and staging. A stall, park or defer that crashed before its ledger append resumes on retry of the same request instead of conflicting.

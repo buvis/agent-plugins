@@ -131,6 +131,25 @@ class ProbeHostPreparationTest(unittest.TestCase):
                 self.assert_failed_before_launch(
                     self._live(host_id, run_dir), "preparation_failed", "not_run")
 
+    def test_bundle_declared_asset_must_exist(self) -> None:
+        source = self._source("bundle")
+        bundle = source / "compatibility/claude.json"
+        bundle.write_text(bundle.read_text().replace("claude/hooks.json", "other.json"))
+        self.assert_failed_before_launch(self._live("claude", self.root / "run"),
+                                         "preparation_failed", "not_run")
+
+    def test_gemini_preparation_failure_is_recorded(self) -> None:
+        self.module.SOURCE_PLUGIN = self.root / "absent"
+        self.assert_failed_before_launch(self._live("gemini", self.root / "run"),
+                                         "preparation_failed", "not_run")
+
+    def test_delegation_requires_parent_then_refusal_in_one_run(self) -> None:
+        parent = {"outcomes": [PARENT_ALLOWED]}
+        nested = {"outcomes": [NESTED_REFUSED]}
+        for runs in ([[parent], [nested]], [[nested, parent], []]):
+            with self.subTest(runs=runs):
+                self.assertEqual(self.module.observe_delegation(runs)["status"], "not_observed")
+
     def test_a_missing_registration_asset_fails_preparation_and_launches_nothing(self) -> None:
         source = self._source("missing-asset")
         (source / "compatibility" / "claude" / "hooks.json").unlink()

@@ -152,6 +152,8 @@ def _evaluate_duty_call(
     and refuses outright when bound but seamless."""
     duty = call.duty
     context = dict(call.context)
+    if bound and duty == GuardDuty.DOCUMENT_LOCATION:
+        context["project_root"] = project_root
     controller_keyed = duty in _STATEFUL_DUTIES or duty in _FACTS_SCHEMA
 
     if controller_keyed:
@@ -185,6 +187,8 @@ def evaluate_hook(
     adapter = hosts.adapter(host_id)
     duty_calls = adapter.translate_hook(event, payload)
     session = hosts.current_session(host_id, env)
+    if session is None and "session_id" in payload:
+        session = adapter.session_from_hook_input(payload)
     cwd_value = payload.get("cwd")
     cwd = Path(cwd_value) if isinstance(cwd_value, str) else Path(".")
     binding = find_binding(cwd)

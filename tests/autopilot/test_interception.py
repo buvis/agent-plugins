@@ -311,6 +311,14 @@ class EvaluateHookBoundTest(unittest.TestCase):
         # path falls outside the whole-path check and would be allowed.
         self.assertFalse(decision.outcomes[0].allowed)
 
+    def test_hook_session_is_available_without_environment_identity(self) -> None:
+        for host in ("claude", "codex"):
+            decision = interception.evaluate_hook(host, "SessionStart",
+                {"cwd": str(self.root), "session_id": "native-hook"}, env={}, seam=None)
+            self.assertIsNotNone(decision.session)
+            self.assertEqual((decision.session.source, decision.session.session_id),
+                             ("hook_input", "native-hook"))
+
     def test_env_argument_not_os_environ_resolves_session_identity(self) -> None:
         received: list = []
         host_fakes.install_adapter(

@@ -383,6 +383,10 @@ error exits with `2`.
 there: the stateful duties need the controller's state, and the CLI has no
 controller to reach it through.
 
+The Gemini host runs through `copilot --model gemini-4-neon`. Its contract
+declares identity and isolation. Live probes check whether the host supplies
+a native session ID on each launch.
+
 Some duties are unavailable on each client. Codex's `delegation` and
 `post_handoff` are not applicable. Gemini has every duty blocked
 (`no_package_local_registration_surface`). Every stateful duty refuses in a

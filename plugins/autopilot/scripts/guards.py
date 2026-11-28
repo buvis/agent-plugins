@@ -13,7 +13,7 @@ import shlex
 from dataclasses import dataclass
 from enum import StrEnum
 import posixpath
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 import jobs
 from jobs import ControllerSeam
@@ -153,23 +153,24 @@ def _guard_review_completeness(context: dict, seam: ControllerSeam) -> GuardOutc
     return _relay(GuardDuty.REVIEW_COMPLETENESS, context, seam)
 
 
-def _normalize_rel(path: str, project_root: str | None) -> str:
-    """`path` relative to `project_root`, walking up to an ancestor of
-    `project_root` when it is not an exact prefix (e.g. a sub-cwd), and
-    normalizing away a double slash; an unrelated absolute path still loses
-    its leading slash so the whole-path store scan still runs on it."""
+def _normalize_rel(path: str, project_root: str | None) -> str | None:
+    """Return a local path, or None for an absolute path outside a known repository."""
     if not isinstance(project_root, str) or not project_root:
         return path
     norm = posixpath.normpath(path)
-    root = posixpath.normpath(project_root)
-    parents = [str(parent) for parent in PurePosixPath(root).parents]
-    candidates = [root, *(p for p in parents if p != "."), ""]
-    for candidate in candidates:
-        if norm == candidate:
-            return ""
-        prefix = candidate.rstrip("/") + "/"
-        if norm.startswith(prefix):
-            return norm[len(prefix):]
+    root = Path(posixpath.normpath(project_root))
+    if root.is_absolute() and posixpath.isabs(norm) and not Path(norm).is_relative_to(root):
+        for candidate in (root, *root.parents):
+            if (candidate / ".git").exists():
+                if not Path(norm).is_relative_to(candidate):
+                    return None
+                root = candidate
+                break
+    if norm == str(root):
+        return ""
+    prefix = str(root).rstrip("/") + "/"
+    if norm.startswith(prefix):
+        return norm[len(prefix):]
     return path
 
 
@@ -222,6 +223,8 @@ def _guard_document_location(context: dict) -> GuardOutcome:
 
     if has_path:
         path = _normalize_rel(context["document_path"], project_root)
+        if path is None:
+            return _allow(duty)
         allowed, reason = _store_path_verdict(path)
         if allowed:
             return _allow(duty)
@@ -233,6 +236,8 @@ def _guard_document_location(context: dict) -> GuardOutcome:
         if "/" not in cleaned:
             continue
         normalized = _normalize_rel(cleaned, project_root)
+        if normalized is None:
+            continue
         parts = PurePosixPath(posixpath.normpath(normalized)).parts
         if parts and parts[0] in _LIFECYCLE_DIRS and _store_rel(parts) is None:
             return _deny(duty, f"lifecycle directory outside the store: {normalized}")

@@ -213,3 +213,12 @@ Neither fix relabeled a required behavior as certification-only or weakened
 an assertion; both are additive (new resource-edge rows, new capability IDs
 appended to existing expected-value lists). The full gate is confirmed green
 after both commits (re-run below).
+
+## Cycle 3 recovery decisions
+
+| Finding | Decision | Evidence and owner |
+|---|---|---|
+| R2 | Rejected | v1c1-R19 and v1c2-R4 assign activation to publication and installation. Both generated registrations declare `activated: false`. |
+| R3 | Rejected | v1c2-R10 and design §10 separate implemented adapter capabilities from observed capabilities. Doctor reads live probe evidence before reporting observations. |
+| R5 | Rejected | Design §8 requires unbound hooks to skip controller-keyed duties and bound hooks to refuse without a seam. AP 00016 owns the controller connection. |
+| R15 | Rejected | Design §12 assigns final-byte checks to the AP 00014 successor receipt. The scoped historical check preserves the AP 00013 and AP 00018 receipts. |

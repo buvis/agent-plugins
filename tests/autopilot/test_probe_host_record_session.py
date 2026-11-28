@@ -40,7 +40,7 @@ def _load_probe_host():
 def _record_object(host_id: str, session_id: str | None, **overrides: object) -> str:
     session = (
         None if session_id is None
-        else {"host_id": host_id, "session_id": session_id, "source": "env"}
+        else {"host_id": host_id, "session_id": session_id, "source": "environment"}
     )
     return json.dumps(
         {"schema_version": 1, "host_id": host_id, "session": session,
@@ -126,6 +126,12 @@ class RecordedSessionTest(unittest.TestCase):
                 text = _record_object("gemini", session_id) + "\n"
                 self.assertEqual(self.module.recorded_session(text), session_id)
 
+    def test_recorded_session_rejects_wrong_host_and_invalid_native_ids(self) -> None:
+        for host, value in (("codex", "real"), ("gemini", ""), ("gemini", 7),
+                            ("gemini", "a" * 257)):
+            with self.subTest(host=host, value=value):
+                self.assertIsNone(self.module.recorded_session(_record_object(host, value)))
+
     def test_recorded_session_takes_the_last_record_object_in_the_text(self) -> None:
         text = "\n".join(
             [_record_object("gemini", "first"), "noise line", _record_object("gemini", "second")]
@@ -208,11 +214,11 @@ class GeminiVerdictLadderTest(GeminiProbeCase):
         for capability in CAPABILITIES:
             self.assertEqual(
                 record["observed"][capability],
-                {"status": "not_observed", "reason": reason}, capability,
+                {"status": "unavailable" if reason == "no_auth" else "not_observed", "reason": reason}, capability,
             )
         self.assertTrue(record["invocations"])
         self.assertEqual(record["registration_surface"], "none")
-        self.assertEqual((record["trace_lines"], record["resource_check"]), (0, "not_run"))
+        self.assertEqual(record["resource_check"], "not_run")
 
     def test_gemini_probe_reports_no_auth_for_a_non_zero_exit_with_an_auth_message(self) -> None:
         messages = (
