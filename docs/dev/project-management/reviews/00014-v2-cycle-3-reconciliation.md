@@ -146,3 +146,10 @@ ran. The strict expected failure belongs to AP 00020 review acceptance.
 The repository validator's own suite passed 59 tests. The pre-seal
 development run (while the probe and its fake were being repaired) had
 9 failures, 2196 passes, 1 skip and 1 expected failure.
+
+### Operator-run host probes, 2026-11-28 UTC
+
+- `docs/dev/tmp/autopilot/probes/claude-20261128T231928Z.json` (SHA-256 `ca0091d1f3ccbe32c672d111a2de10fa0e28946c1f9da9f3ff3f8a471fb734b5`). The static check found no authentication. All three calls exited 1.
+- `docs/dev/tmp/autopilot/probes/codex-20261128T232428Z.json` (SHA-256 `cbdb561d67105271595d52d2fdd60aaa6043739e4f5d08ba72fda682f555ceed`). The static check found authentication. All three calls exited 0. The control did not execute the requested operation.
+
+Both runs recorded zero trace lines and certified no capabilities. All 12 stdout and stderr hashes matched their records. These runs supplement the earlier sandbox setup failures.

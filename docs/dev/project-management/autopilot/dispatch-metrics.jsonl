@@ -1643,3 +1643,13 @@
 {"id":"1a3c4efe","kind":"deslop","task":"3","queued_at":1795905081,"prompt_bytes":8488}
 {"id":"1a3c4efe","ended_at":1795905098,"elapsed_s":17,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1795905737,"phase":"review","prd":"00014-autopilot-host-execution-v2.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1795905785,"phase":"review","prd":"00014-autopilot-host-execution-v2.md"}
+{"id":"ea011907","kind":"bob","task":"review-v2c1-330b17e","queued_at":1795907028,"prompt_bytes":31036}
+{"id":"7a95fdc1","kind":"carl","task":"review-v2c1-330b17e","queued_at":1795907028,"prompt_bytes":24456}
+{"id":"6c2991f1","kind":"bob","task":"review-v2c1-330b17e","queued_at":1795907225,"detail":"retry of ea011907"}
+{"id":"ea011907","ended_at":1795908244,"elapsed_s":1216,"outcome":"error","detail":"exit 1"}
+{"id":"6c2991f1","ended_at":1795908248,"elapsed_s":1023,"outcome":"ok","detail":"retry"}
+{"id":"7a95fdc1","ended_at":1795908251,"elapsed_s":1223,"outcome":"ok","detail":null}
+{"id":"6c2991f1","ended_at":1795908491,"elapsed_s":1266,"outcome":"ok","detail":null}
+{"id":"7a95fdc1","ended_at":1795908491,"elapsed_s":1463,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1795908563,"phase":"review","prd":"00014-autopilot-host-execution-v2.md"}
