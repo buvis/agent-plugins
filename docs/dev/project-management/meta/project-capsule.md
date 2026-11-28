@@ -1,6 +1,26 @@
 # Project Capsule: buvis agent-plugins
 
-Generated: 2026-11-05
+Generated: 2026-11-28
+
+## 2026-11-28 AP00014 v2 readmission catchup (read this first; older entries are history)
+
+Commit `c930af6` admitted only AP 00014 v2 to the full lane on master. It stalled 2026-11-15 at `cap_regression` after cycle 3 (`reviews/00014-autopilot-host-execution-v2-review-3.md`, 11 HIGH rows). Recovery ran attended on `bugfix/ap00014-v2-recovery` and landed on master as `ac421b8` (R10 push grammar, R13 wrappers, R17 doctor shape) and `aa7814e` (R1/R11 prep evidence, R6 Copilot prompt, R7-R9 Gemini trace checks, R12, R14/R19, R18, R20, dismissed items). `f578bbd` sealed the host delivery receipt and source map; `a9ac129`/`d69c92d` recorded verification and returned the PRD to backlog. Read `reviews/00014-v2-cycle-3-reconciliation.md` (per-finding status) and `reviews/00014-v2-finding-dispositions.md` (cycle 3 table: R2, R3, R5, R15 rejected with owners) before any review.
+
+Measured at `f578bbd`: exact Python 3.12 PRD suite **2207 passed, 1 xfailed, 0 skipped** (479.62 s); the strict xfail belongs to AP00020 review acceptance, not this PRD. `scripts/validate.py` 4 packages/16 skills; validator suite 59 tests. Focused gate at `aa7814e`: 213 passed. The catchup-probe skip list is empty.
+
+Invariants for this readmission:
+- **No host is certified.** Claude and Codex stopped in preparation (Git cannot create `.git/hooks` in the temp project under Seatbelt; zero invocations; host-side probe requests `f3731818...`, `41a450db...`). Copilot-routed Gemini exited 0 twice but reported shell execution denied in headless mode and wrote no recording trace. The completion roster assesses the unavailable results for R4/R16; the receipt keeps hashes and counts, raw streams sit in ignored run dirs and vanish at worktree cleanup.
+- Gemini host now routes through the Copilot CLI (`gemini-4-neon`, `dd2794a`); the reconciliation's older "gemini-3.8-flash" note describes a superseded diff.
+- Rejected, not open: R2 (`activated: false` until a publication PRD), R3 (static capability constants are hints, probe is authority), R5 (unbound hooks skip controller duties; AP00016 owns the seam), R15 (scoped `AP00014_TARGETS` skip; AP00013/AP00018 receipts keep original bytes). Do not let reviewers re-open them without new evidence; Blake raised R2 every cycle.
+- R22-R34 were never re-run (mechanical "passes against pre-change code" rows; Alice counted eight as subTest noise). The fresh completion roster owns their replay.
+- PRD forbids a new automatic version and a higher cap: bounded recovery, `rework_cap: 3`. Exhaustion parks with evidence.
+- Seal order: any later byte change to `guards.py`, `doctor.py`, `probe-host.py`, README or CHANGELOG stales the receipt and source map; re-seal last.
+- After acceptance, the operator has authorized closure of each repaired or dispositioned triage stub in 00068-00084. No custody marker is armed (`git config autopilot.*` empty).
+- Keep v1 and prior v2 review history away from Blake's blind lens.
+
+GitHub (2026-11-28): issue #18 (autopilot skill text names rule files moved into AGENTS.md; out of scope here); open PRs #17 (setup-python 7.1/python 3.15), #16 (shared renovate preset), #15 (pytest v9), all routine; no releases. Master `Validate` is green on the latest five runs (2026-11-28). The 2026-11-24 red (AP00019 `schema.py` digest drift) is resolved: AP00019 is in `done/`. Backlog now: 00015, 00016, 00017, 00020, 00021, 00085, 00094.
+
+Related context (topic `Autopilot host execution and enforcement`, repo and portfolio returned identical hits): `reviews/00014-autopilot-host-execution-v1-review-1.md:149` 0.0299 (Blake v1, history: keep from blind lens); `prds/wip/00014-autopilot-host-execution-v2.md:9` 0.0298 (the PRD); `reviews/00014-...-v1-review-1.md:18` 0.0164; `reviews/00014-...-v2-review-1.md:18` 0.0161; `discovery/00011-autopilot-agent-plugins-port.md:42` 0.0159 (recommended ownership). Nothing new. Portfolio `engram status` (exit 1, expected): memory stale=8/dead=0, transcripts stale=7/dead=13324, prd stale=2/dead=126, code stale=12/dead=166, findings and decision fresh. Harvest: `00014-...-v2-review-3.md` fails (`frontmatter must contain reviewers`), so cycle-3 findings are not in engram; reconciliation and dispositions files lack frontmatter too. Task restore not run (nothing to restore for a caller-driven catchup).
 
 ## 2026-11-24T23:0xZ AP00019 build catchup (read this first; older entries are history)
 
@@ -65,8 +85,11 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 
 ## Active Work
 
+### AP00014 v2 readmission (2026-11-28)
+- [ ] 00014-autopilot-host-execution-v2.md (wip, full lane; recovery repairs on master, fresh completion review pending)
+
 ### Batch 202611242306
-- [ ] 00019-autopilot-controller-lifecycle-v1.md (full lane, design: reuse)
+- [x] 00019-autopilot-controller-lifecycle-v1.md (done)
 
 ### Batch 202611160843 (closed drained)
 - [x] 00067-engram-plugin-v1.md (2 cycles; 5/5 tasks)
@@ -145,12 +168,13 @@ Related context: repo index refreshed clean; repo query on topic `autopilot sess
 
 ## GitHub State
 
-- Refreshed 2026-11-05 (unchanged since 2026-11-03; local master 141 commits ahead of origin, nothing pushed). 1 open issue (#12 Renovate dashboard). 3 open Renovate PRs: #13 setup-python v7.1.0, #14 python 3.15, #15 pytest v9. No releases. Remote branches: master, three renovate branches, `docs/ap00015-verification-counts`, `docs/codex-force-copilot-backend`.
-- `Validate` is red on master (runs 41516085734, 41511458941): 20 failures - 19 `tests/autopilot/test_controller_*` (AP00018 kernel, known/expected) plus `test_helper_provenance_real.py` README pin, which was already fixed locally after that run.
+- Refreshed 2026-11-28. 1 open issue (#18, skill text names moved rule files). Open PRs: #15 pytest v9, #16 shared renovate preset, #17 setup-python 7.1/python 3.15. No releases. Remote branches: master, `renovate/all-non-major-dependencies`, `feature/specflow-00009`, `bugfix/autopilot-cli-on-path`.
+- `Validate` is green on master (latest five runs, 2026-11-28).
 
 ## Project Health
 
-- CI red on master as of 2026-11-24 (runs 45496289021/45492492932/45482992462): 3 failures, all `plugins/autopilot/controller/autopilot_state/schema.py` provenance/receipt digest drift (current bytes vs. the pinned successor map) — this is squarely AP00019 Phase 2 task 2's job to fix (regenerate `contracts/controller-v1.json`, README digest, successor receipt, source map). No push until these and required checks pass. The older AP00018 controller-suite red is resolved (not currently failing). Renovate PRs are stacked and also red on the same failures. Review files predating 00002 have no frontmatter, so engram cannot harvest them.
+- CI green on master as of 2026-11-28 (latest five `Validate` runs succeeded). The 2026-11-24 `schema.py` digest-drift red was fixed by AP00019's close-out. Local suite at `f578bbd`: 2207 passed, 1 strict xfail (AP00020). Review files predating 00002 and several recent ones lack frontmatter, so engram cannot harvest them.
+- AP00014 v2 risk: no live host evidence exists (Seatbelt blocks `.git/hooks` creation for Claude/Codex probes; Copilot-Gemini denies shell in headless mode). Live certification is AP00017's work.
 
 ## Project Memories
 
