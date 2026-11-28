@@ -44,7 +44,7 @@ ADAPTERS = (("claude", claude), ("codex", codex), ("gemini", gemini))
 EXPECTED_ARGV = {
     "claude": ["claude", "-p"],
     "codex": ["codex", "exec", "-"],
-    "gemini": ["gemini", "-p", "Follow the instructions on standard input."],
+    "gemini": ["copilot", "-p", "Follow the instructions on standard input.", "--model", "gemini-4-neon"],
 }
 
 
@@ -67,8 +67,8 @@ class GeminiCapabilityContractTest(unittest.TestCase):
     and must obey the ProbeResult invariant in both branches."""
 
     def test_missing_binary_yields_no_capability_and_a_recorded_reason(self) -> None:
-        with _which_all_but("gemini"):
-            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}, clear=True):
+        with _which_all_but("copilot"):
+            with mock.patch.dict(os.environ, {"GH_TOKEN": "k"}, clear=True):
                 result = gemini.probe(project_root=ROOT)
         self.assertFalse(result.available)
         self.assertIsNone(result.capability)
@@ -76,8 +76,8 @@ class GeminiCapabilityContractTest(unittest.TestCase):
         self.assertIsNone(result.authenticated)
 
     def test_present_binary_supports_identity_and_isolation_only(self) -> None:
-        with _which_only("gemini"):
-            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}, clear=True):
+        with _which_only("copilot"):
+            with mock.patch.dict(os.environ, {"GH_TOKEN": "k"}, clear=True):
                 result = gemini.probe(project_root=ROOT)
         self.assertTrue(result.available)
         self.assertIsNone(result.unavailable_reason)
@@ -93,8 +93,8 @@ class GeminiCapabilityContractTest(unittest.TestCase):
                 self.assertEqual(result.capability.statuses[name].status, status)
 
     def test_auth_presence_decides_whether_identity_is_supported(self) -> None:
-        with _which_only("gemini"):
-            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}, clear=True):
+        with _which_only("copilot"):
+            with mock.patch.dict(os.environ, {"GH_TOKEN": "k"}, clear=True):
                 with_auth = gemini.probe(project_root=ROOT)
             unauthenticated = []
             # An unrelated variable is not auth: "any env var set" must not count.
@@ -148,7 +148,7 @@ class SharedCoreWithoutClaudeTest(unittest.TestCase):
     def test_probe_host_succeeds_for_codex_and_gemini(self) -> None:
         for host_id in ("codex", "gemini"):
             with self.subTest(host_id=host_id):
-                with _which_only(host_id):
+                with _which_only({"codex": "codex", "gemini": "copilot"}[host_id]):
                     with mock.patch.dict(os.environ, {}, clear=True):
                         result = hosts.probe_host(host_id, project_root=ROOT)
                         again = hosts.probe_host(host_id, project_root=ROOT)

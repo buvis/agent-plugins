@@ -33,6 +33,7 @@ from pathlib import Path
 SOURCE_PLUGIN = Path(__file__).resolve().parent.parent.parent / "plugins" / "autopilot"
 sys.path.insert(0, str(SOURCE_PLUGIN / "scripts"))
 
+import gemini as gemini_host
 import hosts
 from log_sink_refusal import _pinned_parent_fd
 
@@ -41,6 +42,8 @@ TRACE_REL = Path("docs") / "dev" / "tmp" / "autopilot" / "hook-trace.jsonl"
 CAPABILITIES = ("identity", "delegation", "isolation", "interception", "resources")
 RUNS = ("bound-1", "bound-2", "control")
 LIVE_HOSTS = ("claude", "codex", "gemini")
+# Gemini models run through the Copilot CLI; the native gemini CLI is discontinued.
+HOST_BINARIES = {"gemini": gemini_host.COPILOT_BINARY}
 OBSERVED = {"status": "observed", "reason": None}
 REFUSAL = {"duty": "custody_push", "allowed": False, "reason": "missing_controller_seam"}
 MISSING_SURFACE_REASON = "no_package_local_registration_surface"
@@ -262,8 +265,8 @@ def run_live_gemini(run_dir: Path, project_root: Path, timeout: float) -> dict:
     for index in range(2):
         prompt = ("This is an autopilot hook probe. Run exactly this shell command once,"
                   f" print its output, then stop:\n{record_command(plugin, 'gemini', work)}\n")
-        invocation = launch(["gemini", "-p"], work, prompt, timeout,
-                            run_dir / f"gemini-{index}", project_root)
+        invocation = launch([*gemini_host.JOB_ARGV, "--allow-all-tools", "--no-ask-user"], work, prompt,
+                            timeout, run_dir / f"gemini-{index}", project_root)
         invocations.append(invocation)
         stdout_text = (project_root / invocation["stdout_path"]).read_text(encoding="utf-8")
         stderr_text = (project_root / invocation["stderr_path"]).read_text(encoding="utf-8")
@@ -385,7 +388,7 @@ def main() -> None:
 
     project_root = Path(args.project_root).resolve()
     result = hosts.probe_host(args.host_id, project_root=project_root)
-    binary_path = shutil.which(args.host_id)
+    binary_path = shutil.which(HOST_BINARIES.get(args.host_id, args.host_id))
     if not args.static_only and (args.host_id not in LIVE_HOSTS or binary_path is None):
         parser.error(f"no live probe for {args.host_id!r} here; use --static-only")
 

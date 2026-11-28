@@ -1,6 +1,6 @@
 ---
 name: use-gemini
-description: Use when running Google Gemini via the native Gemini CLI for code analysis, refactoring, or editing. Triggers on "run gemini", "gemini analyze", "ask gemini".
+description: Use when running Google Gemini models via the Copilot CLI for code analysis, refactoring, or editing. Triggers on "run gemini", "gemini analyze", "ask gemini".
 compatibility: "Host-independent dispatch recipe requiring the named external model CLI and the bundled helper scripts."
 ---
 
@@ -14,39 +14,25 @@ compatibility: "Host-independent dispatch recipe requiring the named external mo
 Gemini runs through the helper script `scripts/gemini-run.sh`, which maps a
 stable flag interface onto two backends and resolves the mise-managed binary.
 
-> **Backend:** The helper prefers the GitHub Copilot CLI and falls back to the
-> native `gemini` CLI when copilot is absent, or when its default prompt run
-> reports a permanently unavailable model. Force a backend with
-> `GEMINI_BACKEND=copilot` or `GEMINI_BACKEND=gemini`. Both CLIs are
-> mise-managed and may not be on PATH; the helper resolves them via `mise which`.
+> **Backend:** The native Gemini CLI is discontinued. Gemini models run only
+> through the GitHub Copilot CLI (`copilot --model <gemini model>`). The CLI is
+> mise-managed and may not be on PATH; the helper resolves it via `mise which`.
 
 ## Dependencies
 
 - Files read from other skill dirs:
   `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/references/dispatch-contract.md` - mandatory,
   applies verbatim (see below)
-- CLIs: `copilot` (preferred) or the native `gemini` CLI; `mise which` for
-  resolution of either
+- CLI: `copilot`; `mise which` for resolution
 
 ## Dispatch Contract (shared)
 
 Background dispatch and waiting (TaskOutput-only waiting), following up, error handling, and the always-use-`-f` prompt rule are defined once in `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/references/dispatch-contract.md`. Read it before dispatching; it applies verbatim to this skill.
 
-Gemini-specific delta: if the helper reports no backend CLI found, or the Copilot monthly quota is exhausted, report that and stop - do not silently fall back to another tool. For a quota error you may offer `GEMINI_BACKEND=gemini` (native CLI) as an alternative.
+Gemini-specific delta: if the helper reports no `copilot` CLI found, or the Copilot monthly quota is exhausted, report that and stop - do not fall back to another tool.
 
-Permanent rejection is different: the helper tries native Gemini once for an
-unforced prompt run with no `-m`. Explicit backends, model overrides, interactive
-and resumed sessions never switch CLIs after rejection. Exit 4 means permanently
-unavailable after any eligible fallback; report the stderr reason without
-retrying the same configuration. If fallback fails transiently, its runtime
-exit code is returned instead; stderr retains both backend reasons.
-
-An authentication failure (exit 4, reason "authentication failed") is
-permanent too, but unlike a model/tier rejection it never triggers the native
-fallback - another backend cannot cure an auth problem. The native fallback
-itself, once started, is bounded: `GEMINI_FALLBACK_TIMEOUT` (seconds, default
-900) caps its total wall-clock time, not just output-free time, and a
-fallback still running at the deadline is killed and reported as exit 4.
+Exit 4 means the model is permanently unavailable (including authentication
+failure); report the stderr reason without retrying the same configuration.
 
 ## Model Selection
 
@@ -58,9 +44,6 @@ fallback still running at the deadline is killed and reported as exit 4.
   Carl stays on Gemini using the newest offered Flash model. Per policy,
   Gemini-via-Copilot is allowed because Claude does not
   provide Gemini.
-- **Native gemini backend** (`GEMINI_BACKEND=gemini`): bills your Google/Gemini
-  API account, no Copilot multiplier.
-  With no `-m`, the CLI picks its own default.
 
 Pass `-m MODEL` only when the user asks for a specific model.
 
@@ -73,7 +56,7 @@ Use this probe to check the runner's actual pin without duplicating it:
 ```bash
 prompt_file=$(mktemp)
 printf '%s\n' 'Reply with exactly GEMINI_PIN_OK. Do not use tools.' > "$prompt_file"
-GEMINI_BACKEND=copilot bash ${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh -s -f "$prompt_file"
+bash ${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh -s -f "$prompt_file"
 probe_status=$?
 rm -f "$prompt_file"
 printf 'Gemini pin probe exit: %s\n' "$probe_status"
@@ -81,8 +64,7 @@ printf 'Gemini pin probe exit: %s\n' "$probe_status"
 
 Exit 0 plus `GEMINI_PIN_OK` confirms that the pinned model served the probe;
 exit 4 reports permanent rejection. Other failures leave availability
-unverified. Forcing copilot prevents a native fallback from hiding a stale pin.
-This command uses the network, existing login, and Copilot credits. Never add
+unverified. This command uses the network, existing login, and Copilot credits. Never add
 it to `dev/bin/release-checks`; that suite remains hermetic with stub binaries.
 
 ### Exit codes and output
@@ -92,7 +74,7 @@ it to `dev/bin/release-checks`; that suite remains hermetic with stub binaries.
 | 0 | Backend succeeded (or `--help` printed); verify review output is non-empty. |
 | 1 | Usage, setup, temporary/output file error, or ordinary backend failure with code 1, 3, or 4. |
 | 3 | Nested dispatch refused; no backend ran. |
-| 4 | Model unavailable or client tier ineligible after any eligible fallback; also an authentication failure (no fallback is attempted) and a native fallback killed at `GEMINI_FALLBACK_TIMEOUT`. |
+| 4 | Model unavailable, client tier ineligible, or authentication failed. |
 | Other non-zero | Backend/tool status propagated, including signal exits such as 130 or 143; a runtime failure, not classified permanent rejection. |
 
 Child codes 3 and 4 without a recognized stderr rejection map to 1 to keep the

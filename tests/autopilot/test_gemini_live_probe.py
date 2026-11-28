@@ -22,7 +22,7 @@ OBSERVED = {"status": "observed", "reason": None}
 
 
 class GeminiProbeCase(unittest.TestCase):
-    """Real probe runs against the fake `gemini`. Holds no tests of its own."""
+    """Real probe runs against the fake `copilot`. Holds no tests of its own."""
 
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory()
@@ -86,7 +86,8 @@ class GeminiLiveProbeTest(GeminiProbeCase):
         invocations = record["invocations"]
         self.assertEqual(len(invocations), 2, invocations)
         for invocation in invocations:
-            self.assertEqual(invocation["argv"][:2], ["gemini", "-p"], invocation["argv"])
+            self.assertEqual(invocation["argv"][:2], ["copilot", "-p"], invocation["argv"])
+            self.assertEqual(invocation["argv"][3:5], ["--model", "gemini-4-neon"])
             self.assertEqual((invocation["exit_code"], invocation["timed_out"]), (0, False))
 
 

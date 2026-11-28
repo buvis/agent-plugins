@@ -36,6 +36,7 @@ FAKE_HOST = r"""#!@PYTHON@
 import json, os, re, shlex, subprocess, sys, time, uuid
 from pathlib import Path
 host, args, prompt = Path(sys.argv[0]).name, sys.argv[1:], sys.stdin.read()
+host = {"copilot": "gemini"}.get(host, host)
 mode = os.environ["FAKE_HOST_MODE"]
 session = "5e55" * 8 if mode == "same_session" else uuid.uuid4().hex
 record_cmd = ""
@@ -137,13 +138,13 @@ print(json.dumps({"result": "@MARK@", "session_id": session}))
 
 
 def install_fake_hosts(bin_dir: Path) -> None:
-    """Write executable fake `claude`, `codex` and `gemini` into `bin_dir`."""
+    """Write executable fake `claude`, `codex` and `copilot` (Gemini host) into `bin_dir`."""
     script = (
         FAKE_HOST.replace("@PYTHON@", sys.executable)
         .replace("@MARK@", FAKE_STDOUT_MARK)
         .replace("@HANG@", str(FAKE_HANG_SECONDS))
     )
-    for name in ("claude", "codex", "gemini"):
+    for name in ("claude", "codex", "copilot"):
         fake = bin_dir / name
         fake.write_text(script, encoding="utf-8")
         fake.chmod(0o755)
