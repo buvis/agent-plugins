@@ -298,6 +298,26 @@ class DocumentLocationTest(_DutyTestCase):
             {"command": f"echo text >/repo/{STORE}/prds/wip/x.md", "project_root": "/repo"}
         )
 
+    def test_command_mode_denies_the_same_path_the_edit_path_mode_denies(self) -> None:
+        """D2: a direct shell write to a PRD-tree path that is fully inside
+        docs/dev/project-management but outside a lifecycle directory (e.g.
+        prds/<file>.md with no backlog/wip/hold/done stage) is denied by the
+        document_path check. The identical path given to the Bash command
+        check (command mode) must be denied too, not merely waved through
+        because it never starts with a bare lifecycle directory name."""
+        for path in (
+            f"{STORE}/prds/00014-x.md",
+            f"{STORE}/prds/draft/00014-x.md",
+            f"{STORE}/scratch/x.md",
+            f"{STORE}/notes.md",
+        ):
+            with self.subTest(path=path):
+                self.assertDenied({"document_path": path})  # control: the edit path already denies this
+                self.assertDenied({"command": f"echo x > {path}"})
+
+    def test_command_mode_denies_an_out_of_place_prd_write_example_from_the_finding(self) -> None:
+        self.assertDenied({"command": "echo x > docs/dev/project-management/prds/bogus.md"})
+
 
 class DelegationTest(_DutyTestCase):
     duty = GuardDuty.DELEGATION

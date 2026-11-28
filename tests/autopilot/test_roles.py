@@ -362,3 +362,104 @@ def test_blocked_profile_is_not_certifiable_even_when_fully_observed():
     assert profile.status == "blocked"
     assert profile.certifiable is False
     assert profile.certified is False
+
+
+# --- hosts.json as the single source of truth for role requirements (D1) ---
+
+
+def test_required_capabilities_is_literally_derived_from_hosts_json_role_requirements():
+    """roles.REQUIRED_CAPABILITIES must not be a hardcoded dict parallel to
+    hosts.json's `role_requirements`: it must equal what the loader computes
+    straight from the packaged contract, so the JSON stays authoritative."""
+    contract = roles.load_hosts_contract()
+    assert contract["role_requirements"] == {
+        "implementor": ["identity", "interception", "isolation"],
+        "reviewer-cross-session": ["identity", "isolation"],
+        "reviewer-in-session": ["delegation", "identity", "isolation"],
+    }
+    assert roles.REQUIRED_CAPABILITIES == roles.required_capabilities_from_contract(contract)
+    assert roles.REQUIRED_CAPABILITIES == {
+        "cross-session": frozenset(CROSS_SESSION),
+        "in-session": frozenset(IN_SESSION),
+        "implementor": frozenset(IMPLEMENTOR),
+    }
+
+
+def test_mutating_the_json_role_requirements_changes_what_roles_py_enforces():
+    """Mutate the role_requirements a role resolves against (exactly what
+    required_capabilities_from_contract reads from hosts.json) and show a
+    role that used to resolve is now blocked for the new requirement,
+    proving the enforcement really is data-driven, not duplicated in code."""
+    mutated_contract = copy.deepcopy(roles.load_hosts_contract())
+    mutated_contract["role_requirements"]["reviewer-cross-session"] = [
+        "identity", "isolation", "delegation",
+    ]
+    mutated = roles.required_capabilities_from_contract(mutated_contract)
+    assert mutated["cross-session"] == frozenset({"identity", "isolation", "delegation"})
+    saved = roles.REQUIRED_CAPABILITIES
+    try:
+        roles.REQUIRED_CAPABILITIES = mutated
+        rows = by_role(resolve(implemented=IMPLEMENTED))
+        # codex/gemini never implement "delegation" (contracts/hosts.json),
+        # so every cross-session reviewer role is now blocked on it.
+        for job in ("alice", "blake", "bob", "carl", "eve"):
+            assert any(cap.endswith(":delegation") for cap in rows[job].missing)
+            assert rows[job].status == "blocked"
+    finally:
+        roles.REQUIRED_CAPABILITIES = saved
+
+
+def test_required_capabilities_from_contract_rejects_an_unknown_requirement_key():
+    """The loader reads exactly the three keys hosts.json documents; a
+    contract missing one must not silently resolve to an empty requirement."""
+    broken = copy.deepcopy(roles.load_hosts_contract())
+    del broken["role_requirements"]["implementor"]
+    with pytest.raises(KeyError):
+        roles.required_capabilities_from_contract(broken)
+
+
+# --- implementor_duties, not just the generic "interception" capability (D1) ---
+
+
+def test_implementor_duties_is_derived_from_hosts_json_not_hardcoded():
+    contract = roles.load_hosts_contract()
+    assert contract["implementor_duties"] == ["custody_push", "document_location", "state_integrity"]
+    assert roles.IMPLEMENTOR_DUTIES == tuple(contract["implementor_duties"])
+    assert roles.IMPLEMENTOR_DUTIES == roles.implementor_duties_from_contract(contract)
+
+
+def test_implementor_role_rows_carry_the_contract_duties_not_just_interception():
+    """An implementor row's duty enforcement must be visibly the
+    implementor_duties list, not merely a side effect of the generic
+    "interception" capability check that make_row already performs."""
+    profile = resolve()
+    implementor = by_role(profile)["implementor:openai"]
+    assert implementor.duties == roles.IMPLEMENTOR_DUTIES
+    assert "interception" in implementor.required_capabilities  # the capability check still holds
+    assert implementor.duties != ()
+    for job in ("alice", "blake", "bob", "carl", "eve"):
+        # non-implementor roles carry no implementor duties
+        assert by_role(profile)[job].duties == ()
+
+
+def test_implementor_duties_from_contract_rejects_an_unknown_duty_name():
+    """Every name in implementor_duties must be a real GuardDuty; a typo or a
+    renamed duty must fail loudly instead of being enforced as a no-op."""
+    broken = copy.deepcopy(roles.load_hosts_contract())
+    broken["implementor_duties"] = ["custody_push", "not_a_real_duty"]
+    with pytest.raises(ValueError):
+        roles.implementor_duties_from_contract(broken)
+
+
+def test_mutating_implementor_duties_changes_the_resolved_rows():
+    mutated_contract = copy.deepcopy(roles.load_hosts_contract())
+    mutated_contract["implementor_duties"] = ["custody_push"]
+    mutated_duties = roles.implementor_duties_from_contract(mutated_contract)
+    assert mutated_duties == ("custody_push",)
+    saved = roles.IMPLEMENTOR_DUTIES
+    try:
+        roles.IMPLEMENTOR_DUTIES = mutated_duties
+        implementor = by_role(resolve())["implementor:openai"]
+        assert implementor.duties == ("custody_push",)
+    finally:
+        roles.IMPLEMENTOR_DUTIES = saved

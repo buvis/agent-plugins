@@ -276,5 +276,45 @@ class RealAdapterEvaluateHookTest(unittest.TestCase):
                     self.assertEqual(seam.fact_reads[-1][2], str(root))
 
 
+class IsGitPushMissedFormsTest(unittest.TestCase):
+    """D3: is_git_push must recognize a push wrapped in a login/interactive
+    shell invocation (`bash -lc "..."`), a backslash-newline-continued
+    command, and a quoted-argument form, none of which the grammar matched
+    before — so custody_push was never consulted for them."""
+
+    def test_bash_dash_lc_wrapped_push_is_recognized(self) -> None:
+        for command in (
+            'bash -lc "git push"',
+            "bash -lc 'git push origin main'",
+            'sh -lc "git push"',
+            'zsh -lc "git push"',
+        ):
+            with self.subTest(command=command):
+                self.assertTrue(guards.is_git_push(command), command)
+
+    def test_backslash_newline_split_push_is_recognized(self) -> None:
+        for command in (
+            "git \\\npush",
+            "git \\\n  push origin main",
+            "git push \\\n  origin main",
+        ):
+            with self.subTest(command=command):
+                self.assertTrue(guards.is_git_push(command), command)
+
+    def test_quoted_argument_push_is_recognized(self) -> None:
+        for command in (
+            'git "push"',
+            "git 'push' origin main",
+            'bash -lc "git \'push\'"',
+        ):
+            with self.subTest(command=command):
+                self.assertTrue(guards.is_git_push(command), command)
+
+    def test_a_non_push_command_through_the_same_wrappers_is_still_not_a_push(self) -> None:
+        for command in ('bash -lc "git status"', "git \\\n  status", 'git "status"'):
+            with self.subTest(command=command):
+                self.assertFalse(guards.is_git_push(command), command)
+
+
 if __name__ == "__main__":
     unittest.main()
