@@ -569,6 +569,12 @@ class IsGitPushTest(unittest.TestCase):
         '"git" push',
         # Tolerated false positive (§7): git option spellings are not parsed.
         "git log --grep push",
+        # Redirection attached to the subcommand (cycle-3 R10).
+        "git push>push.log",
+        "git push 2>&1",
+        "git push origin HEAD:refs/heads/x>out.log",
+        # A `#` inside a word is not a shell comment.
+        "env A=b#c git push",
     )
 
     ALLOW_CASES = (
@@ -617,6 +623,15 @@ class IsGitPushWrapperFormTest(unittest.TestCase):
         "exec -a x git push",
         "/usr/bin/env git push",
         'FOO="a b" git push',
+        # Wrappers no list names (cycle-3 R13): the set is open-ended.
+        "doas git push",
+        "setsid git push",
+        "flock /tmp/l git push",
+        "watch -n1 git push",
+        "chrt 1 git push",
+        "caffeinate git push",
+        "unbuffer git push",
+        "strace git push",
     )
 
     def test_denies_every_unfamiliar_wrapper_form(self) -> None:

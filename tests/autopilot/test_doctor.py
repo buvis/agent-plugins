@@ -72,6 +72,35 @@ class DiagnoseEvidenceSchemaTest(unittest.TestCase):
         self.assertIsInstance(report, dict)
         self.assertIn("profiles", report)
 
+    def test_evidence_with_a_missing_or_misshapen_field_reports_no_capability(self) -> None:
+        """Cycle-3 R17: a schema_version 2 record is still untrusted input."""
+        mutations = {
+            "observed missing": lambda r: r.pop("observed"),
+            "observed not an object": lambda r: r.update(observed=[]),
+            "verdict not an object": lambda r: r["observed"].update(interception="observed"),
+        }
+        for label, mutate in mutations.items():
+            for host_id in ("codex", "gemini"):
+                with self.subTest(label=label, host_id=host_id):
+                    record = probe_evidence(CAPS)
+                    mutate(record)
+                    self.write(f"{host_id}-20261101T080000Z.json", record)
+                    report = doctor.diagnose(project_root=self.root)
+                    self.assertNotIn("interception", report["observed"][host_id]["capabilities"])
+
+    def test_gemini_evidence_without_a_usable_invocation_list_does_not_crash_diagnosis(self) -> None:
+        """Cycle-3 R17: the Gemini run check reads `invocations` defensively."""
+        for label, invocations in (("missing", None), ("not a list", {}), ("bad entry", [0])):
+            with self.subTest(label=label):
+                record = probe_evidence(CAPS)
+                if invocations is None:
+                    del record["invocations"]
+                else:
+                    record["invocations"] = invocations
+                self.write("gemini-20261101T080000Z.json", record)
+                report = doctor.diagnose(project_root=self.root)
+                self.assertEqual(report["observed"]["gemini"]["status"], "probed")
+
     def test_wrong_schema_version_does_not_clear_the_hosts_capability_gap(self) -> None:
         self.write("codex-20261101T080000Z.json", probe_evidence(CAPS, schema_version=99))
         report = doctor.diagnose(project_root=self.root)

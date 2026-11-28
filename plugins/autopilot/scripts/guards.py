@@ -315,9 +315,8 @@ _PURE = {
 
 
 _SEGMENT_SPLIT = re.compile(r"\n|&&|\|\||[;|&]")
-_PREFIX_CMDS = frozenset(
-    {"command", "exec", "env", "sudo", "nice", "time", "nohup", "timeout", "ionice", "stdbuf"}
-)
+# Leading commands that print their arguments instead of running them.
+_NON_WRAPPERS = frozenset({"echo", "printf"})
 _SKIP_KEYWORDS = frozenset({"if", "then", "else", "elif", "fi", "do", "done", "while", "until"})
 _BRACKET_CHARS = re.compile(r"[(){}!]")
 _ASSIGNMENT_WORD = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
@@ -331,36 +330,31 @@ def is_git_push(command: str) -> bool:
     only costs a seam consultation, so ambiguous forms fail closed to True.
     Grouping/negation punctuation is stripped before tokenizing (`shlex`
     handles quoting, including a quoted value split across what `.split()`
-    would see as two words). A recognized wrapper command's own flags and
-    their values are skipped wholesale - not flag-by-flag, since an unlisted
-    option (`sudo --user x`, `exec -a x`) must not be mistaken for the
-    wrapped command - by scanning past every token up to the next literal
-    `git`. An unrecognized leading command (`echo git push`) is never
-    treated as a wrapper: it is itself checked against `git`, so its own
-    arguments mentioning `git`/`push` are not wrongly attributed to it."""
+    would see as two words), and redirection operators become their own
+    tokens, so `git push>log` still names `push`. The set of wrapper
+    commands is open-ended (`sudo`, `doas`, `flock`, ...), so no list of them
+    is kept: any segment holding a `git` token with a later `push` token is
+    a push, unless its leading command only prints its arguments
+    (`echo git push`)."""
     for segment in _SEGMENT_SPLIT.split(command):
         cleaned = _BRACKET_CHARS.sub(" ", segment)
+        lexer = shlex.shlex(cleaned, posix=True, punctuation_chars=True)
+        lexer.whitespace_split = True
+        lexer.commenters = ""  # a `#` inside a word is not a comment
         try:
-            tokens = shlex.split(cleaned)
+            tokens = list(lexer)
         except ValueError:
             tokens = cleaned.split()
         i = 0
-        while i < len(tokens):
-            token = tokens[i]
-            if _ASSIGNMENT_WORD.match(token):
-                i += 1
-                continue
-            if token in _SKIP_KEYWORDS:
-                i += 1
-                continue
-            if PurePosixPath(token).name in _PREFIX_CMDS:
-                i += 1
-                while i < len(tokens) and PurePosixPath(tokens[i]).name != "git":
-                    i += 1
-                continue
-            break
-        if i < len(tokens) and PurePosixPath(tokens[i]).name == "git" and "push" in tokens[i + 1 :]:
-            return True
+        while i < len(tokens) and (
+            _ASSIGNMENT_WORD.match(tokens[i]) or tokens[i] in _SKIP_KEYWORDS
+        ):
+            i += 1
+        if i < len(tokens) and PurePosixPath(tokens[i]).name in _NON_WRAPPERS:
+            continue
+        for j in range(i, len(tokens)):
+            if PurePosixPath(tokens[j]).name == "git" and "push" in tokens[j + 1 :]:
+                return True
     if (
         any(marker in command for marker in _INDIRECT_MARKERS)
         and _WORD_GIT.search(command)

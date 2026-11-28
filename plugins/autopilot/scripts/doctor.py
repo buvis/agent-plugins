@@ -79,8 +79,18 @@ def _newest_evidence(project_root: Path, host_id: str) -> tuple[str, dict] | Non
 def _observed_capabilities(record: dict) -> frozenset[str]:
     if record.get("resource_check") != "passed":
         return frozenset()
-    return frozenset(cap for cap, verdict in record["observed"].items()
-                     if verdict["status"] == "observed")
+    observed = record.get("observed")
+    if not isinstance(observed, dict):
+        return frozenset()
+    return frozenset(cap for cap, verdict in observed.items()
+                     if isinstance(verdict, dict) and verdict.get("status") == "observed")
+
+
+def _any_invocation_succeeded(record: dict) -> bool:
+    invocations = record.get("invocations")
+    return isinstance(invocations, list) and any(
+        isinstance(invocation, dict) and invocation.get("exit_code") == 0
+        for invocation in invocations)
 
 
 def diagnose(*, project_root: Path) -> dict:
@@ -91,8 +101,7 @@ def diagnose(*, project_root: Path) -> dict:
     implemented = {host_id: hosts.adapter(host_id).IMPLEMENTED_CAPABILITIES
                    for host_id in hosts.ADAPTERS}
     gemini = evidence.get("gemini")
-    gemini_ran = gemini is not None and any(
-        invocation["exit_code"] == 0 for invocation in gemini[1]["invocations"])
+    gemini_ran = gemini is not None and _any_invocation_succeeded(gemini[1])
     profiles = []
     for profile_id, profile in policy["execution_profiles"].items():
         facts = ProfileFacts(
