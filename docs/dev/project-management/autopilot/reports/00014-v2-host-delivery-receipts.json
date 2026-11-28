@@ -5,7 +5,7 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
     "artifact_sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61"
   },
-  "package_revision": "d06c7b5373f79b6b18c34af73ee21b30a69a185c",
+  "package_revision": "aa7814ee7987509487bdf8ada085273f2d122fa2",
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",
@@ -28,18 +28,123 @@
   ],
   "tasks": [
     {
-      "task": "12",
-      "tests": "tests/autopilot",
-      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot -q --tb=line -p no:cacheprovider",
-      "passed": 2198,
+      "task": "cycle-3 recovery",
+      "tests": "tests/autopilot/test_gemini_live_probe.py tests/autopilot/test_probe_host_record_session.py tests/autopilot/test_probe_host_delegation.py tests/autopilot/test_interception.py tests/autopilot/test_interception_render_reply.py tests/autopilot/test_jobs.py tests/autopilot/test_guards_pure_duties.py tests/autopilot/test_doctor.py",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest --rootdir=\"$PWD\" \"$PWD\"/tests/autopilot/test_gemini_live_probe.py \"$PWD\"/tests/autopilot/test_probe_host_record_session.py \"$PWD\"/tests/autopilot/test_probe_host_delegation.py \"$PWD\"/tests/autopilot/test_interception.py \"$PWD\"/tests/autopilot/test_interception_render_reply.py \"$PWD\"/tests/autopilot/test_jobs.py \"$PWD\"/tests/autopilot/test_guards_pure_duties.py \"$PWD\"/tests/autopilot/test_doctor.py -q",
+      "passed": 213,
       "failed": 0,
-      "skipped": 1,
+      "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 466.82
+      "duration_seconds": 18.42
     }
   ],
   "real_host": {
     "status": "unavailable",
-    "reason": "Only static host probes exist in this package: each adapter observes a binary on PATH plus auth presence, and never invokes the host. On 2026-11-15 the probes reported claude available without auth, codex available with auth, and gemini available without auth; every probe was static and certified is False. No live host invocation ran, so no host is certified; live certification is AP 00017's work."
+    "reason": "Claude and Codex could not prepare their disposable Git repositories under Seatbelt. Gemini via Copilot denied the recording command in both headless launches. No certified host execution.",
+    "probes": {
+      "claude": {
+        "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261128T220429Z.json",
+        "evidence_sha256": "7ba57be862c2562e5be0c4240103cb473c8316546ce450e1798ad0890b410e59",
+        "invocations": [],
+        "trace_lines": 0,
+        "resource_check": "not_run",
+        "observed": {
+          "identity": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "delegation": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "isolation": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "interception": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "resources": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          }
+        },
+        "certified": false
+      },
+      "codex": {
+        "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261128T220412Z.json",
+        "evidence_sha256": "4d86dc4470dd785305b1fd0c5195da2624e58a5442b1d2aac92ee984d51d5d24",
+        "invocations": [],
+        "trace_lines": 0,
+        "resource_check": "not_run",
+        "observed": {
+          "identity": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "delegation": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "isolation": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "interception": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "resources": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          }
+        },
+        "certified": false
+      },
+      "gemini": {
+        "evidence_path": "docs/dev/tmp/autopilot/probes/gemini-20261128T220542Z.json",
+        "evidence_sha256": "a507b7699ebdc77106cfe1467ad554965dfbd559670bc83a127785ee980c385c",
+        "invocations": [
+          {
+            "exit_code": 0,
+            "timed_out": false,
+            "stdout_sha256": "9b8bb8f23aaa211e0d0d9ea73797ffbcb10e24ced396662c857446b9a8e962c0",
+            "stderr_sha256": "1d121ddea2f5a219bf36d847ccfccd8e9a97302310555612254a4efc704a42f0"
+          },
+          {
+            "exit_code": 0,
+            "timed_out": false,
+            "stdout_sha256": "90c42ff76f6e8d7452d93c3be88a55ef7a5cb4d0601abe96b873552b6c8c1fe7",
+            "stderr_sha256": "527d543aa2bfceda99c0156475b08795aecd209fec02e35b321d5d109e164b83"
+          }
+        ],
+        "trace_lines": 0,
+        "resource_check": "not_run",
+        "observed": {
+          "identity": {
+            "status": "not_observed",
+            "reason": "session_not_traced"
+          },
+          "delegation": {
+            "status": "not_observed",
+            "reason": "capability_not_implemented"
+          },
+          "isolation": {
+            "status": "not_observed",
+            "reason": "identity_not_observed"
+          },
+          "interception": {
+            "status": "not_observed",
+            "reason": "no_package_local_registration_surface"
+          },
+          "resources": {
+            "status": "not_observed",
+            "reason": "no_package_local_registration_surface"
+          }
+        },
+        "certified": false
+      }
+    }
   }
 }
