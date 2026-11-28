@@ -1,7 +1,7 @@
 ---
 default_model: opus
 model_tier_rationale: Concurrent Git publication and recovery require controlled interleavings.
-eligibility: test -f docs/dev/project-management/prds/done/00020-autopilot-controller-review-v1.md && test -f docs/dev/project-management/prds/done/00016-autopilot-controller-integration-v1.md
+eligibility: test -f docs/dev/project-management/prds/done/00020-autopilot-controller-review-v1.md && test -f docs/dev/project-management/prds/done/00016-autopilot-controller-integration-v1.md && command -v "${OVCAQ_TRIAGE_EXECUTABLE:-ovcaq}" >/dev/null
 ---
 # Verify default-branch publication of triage stubs
 
@@ -10,7 +10,7 @@ Source: [Discovery 00094](../../intake/processed/00094-triage-stub-numbers-on-de
 ## Overview
 
 ### Problem Statement
-A stale worktree can reuse an intake or PRD number. A hold stub committed only on the work branch stays invisible to other writers. PRD 00020 owns publication and PRD 00016 owns the post-loop handoff. This PRD tests their combined contract through the shipped interfaces.
+A stale worktree can reuse an intake or PRD number. A hold stub committed only on the work branch stays invisible to other writers. PRD 00020 owns publication and PRD 00016 owns the post-loop handoff. OVCAQ 00060 owns its managed consumer. This PRD tests their combined contract through the shipped interfaces.
 
 ### Target Users
 Autopilot operators running batches in linked Git worktrees.
@@ -32,7 +32,7 @@ Each eligible unowned group gets one published hold stub. The work branch import
 - **Description**: Publish each hold stub on the default branch with a normal fast-forward push.
 - **Inputs**: Selected group, default branch, checkout state and Git outcome.
 - **Outputs**: Published commit and pending synchronization, or visible deferral with the ledger retained.
-- **Behavior**: Resolve origin/HEAD and fetch before allocation. Use a safe default checkout with clean management paths, otherwise a detached worktree from the fetched default tip. Preserve unrelated index and worktree changes. Retry only a non-fast-forward rejection, at most three times after the first attempt. Fetch and recheck numbers and owners each time. Hook rejection, branch protection or an unreachable remote defers publication immediately. Without a remote prefer local master, then main. Use a safe default checkout or detached commit followed by a safe fast-forward of the local default ref. Defer if that advance fails.
+- **Behavior**: Resolve origin/HEAD and fetch before allocation. Use a safe default checkout with clean management paths, otherwise a detached worktree from the fetched default tip. Preserve unrelated index and worktree changes. Retry only a non-fast-forward rejection, at most three times after the first attempt. Fetch and recheck numbers and owners each time. Hook rejection, branch protection or an unreachable remote defers publication immediately. Without a remote prefer local master, then main. Use a safe default checkout or detached commit followed by a safe fast-forward of the local default ref. Defer if that advance fails. Require one candidate commit directly on the fetched default tip, adding just the stub. Keep unpublished candidates outside live owner scans. Use detached publication for an ahead or divergent default. A refused push leaves both checkouts free of provisional owners. Without a remote, a loop on the default branch defers before writing and retries after exit.
 
 ### Capability: Synchronize the completed batch
 
@@ -40,7 +40,7 @@ Each eligible unowned group gets one published hold stub. The work branch import
 - **Description**: Exercise the post-loop handoff owned by 00016 at the boundary documented in phase-done.md.
 - **Inputs**: Pending publication, current default tip, loop exit and caller branch.
 - **Outputs**: Original publication commit reachable from the caller or a reported blocked merge.
-- **Behavior**: Minting leaves the running work branch tip unchanged. After exit the caller merges the current default tip. A blocked merge preserves the published stub and local work.
+- **Behavior**: Minting leaves the running work branch tip unchanged. After exit the installed OVCAQ run supervisor (OV 00060) consumes the durable AP 00016 handoff and merges the current default tip. A blocked merge preserves the published stub and local work.
 
 ## Structural Decomposition
 
@@ -65,7 +65,7 @@ New symbols: `tests/autopilot/test_triage_registry.py`
 - Publication scenarios depend on Phase 0 fixtures.
 
 ### Integration Layer (Phase 2)
-- Post-loop scenarios depend on Phase 1 publication and its commit identity.
+- Post-loop scenarios depend on Phase 1 publication and its commit identity. Use the installed ovcaq executable on PATH, or the path in OVCAQ_TRIAGE_EXECUTABLE when supplied. Invoke the same executable at selection and managed acceptance using an argument array for the run. A missing executable keeps the PRD in backlog. An installed executable that cannot perform the handoff fails the managed test. Standalone plugin verification remains independent.
 
 ## Implementation Phases
 
@@ -82,9 +82,9 @@ New symbols: `tests/autopilot/test_triage_registry.py`
 **Goal**: Verify what lands under contention and after failure.
 
 **Tasks**:
-- [ ] Publish with clean, dirty and absent default checkouts in remote and local-only repositories. (depends on: Phase 0) Acceptance: registry_publish checks changed paths in each commit, staged and unstaged bytes, default selection and deferral when a local fast-forward is unsafe.
+- [ ] Publish with clean, dirty and absent default checkouts in remote and local-only repositories. (depends on: Phase 0) Acceptance: registry_publish checks changed paths in each commit, staged and unstaged bytes, default selection and deferral when a local fast-forward is unsafe. Include ahead and divergent local default tips. Inspect the entire old-to-new remote range for exactly one commit parented by the fetched tip, containing only the stub. Assert local-only minting on the active default defers without changing its tip and succeeds after loop exit.
 - [ ] Advance the remote between allocation and push. Claim the candidate number, then separately claim the same key. Sustain contention until retries run out. (depends on: Phase 0) Acceptance: registry_race checks renumbering, a single canonical owner, and four total attempts on sustained contention.
-- [ ] Reject a push through a hook or remote policy and separately make the remote unreachable. Restore access and retry. Interrupt bookkeeping after successful publication and rerun from a stale checkout. (depends on: Phase 0) Acceptance: registry_recovery checks immediate deferral with a reason, an intact ledger and one published stub after recovery.
+- [ ] Reject a push through a hook or remote policy and separately make the remote unreachable. Restore access and retry. Interrupt bookkeeping after successful publication and rerun from a stale checkout. (depends on: Phase 0) Acceptance: registry_recovery checks immediate deferral with a reason, an intact ledger and one published stub after recovery. After a rejected push, verify neither checkout contains a provisional owner and both tips are unchanged. Lift the rejection and retry from the same checkout with the original ledger. Inspect the remote for exactly one published owner.
 
 **Exit Criteria**: Run `python3 -m pytest tests/autopilot/test_triage_registry.py -k 'registry_publish or registry_race or registry_recovery'`.
 
@@ -92,9 +92,9 @@ New symbols: `tests/autopilot/test_triage_registry.py`
 **Goal**: Verify post-loop synchronization.
 
 **Tasks**:
-- [ ] Run minting and the public handoff in a linked checkout. Advance the default tip after publication. Exercise both a clean merge and a conflict. (depends on: Phase 1) Acceptance: registry_handoff checks the unchanged caller tip before exit, ancestry of the current default and publication commits after exit, and preservation of local work and the published stub on a reported conflict.
+- [ ] Launch the installed OVCAQ run command with temporary linked repositories and controlled phase processes. Publish, advance the default tip, then keep the last phase alive after drain. Release it and inspect the target branch. Repeat with a merge conflict and unrelated staged and unstaged changes. (depends on: Phase 1 and OV 00060) Acceptance: registry_handoff observes the original caller tip while the phase is alive, then both the published commit and later default tip in its ancestry. On conflict it checks the reported pending result, original caller tip, index entries and working bytes. The fixture may arrange Git history and inspect outcomes. Only the production supervisor may initiate the import.
 
-**Exit Criteria**: Run `python3 -m pytest tests/autopilot/test_triage_registry.py` and `python3 scripts/validate.py`.
+**Exit Criteria**: Run `python3 -m pytest tests/autopilot/test_triage_registry.py` and `python3 scripts/validate.py`. Require registry_handoff to execute with the supplied installed supervisor and pass both outcomes. A skipped or unavailable managed case leaves this PRD open.
 
 ## Test Strategy
 

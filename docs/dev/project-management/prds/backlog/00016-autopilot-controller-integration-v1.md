@@ -28,7 +28,7 @@ standalone_complete_without_ovcaq → complete durable workflow without OVCAQ/To
 - **Description**: Wire skills/helpers/hooks to one authority.
 - **Inputs**: Installed controller argv, packaged schemas and explicit session identity.
 - **Outputs**: Typed controller requests and structured handoff instructions.
-- **Behavior**: Use argv arrays and package-relative resolution. All persistent operations call the controller; helpers only prepare inputs. Same requests work in manual or managed mode with different scoped actors. Preserve replay IDs and authoritative errors. Bind AP 00012 reviewer-result references and PRD/code/input digests to current controller jobs; evidence cannot select its own expected context or roster. No OVCAQ discovery/import, mode-specific backend or direct state edits.
+- **Behavior**: Use argv arrays and package-relative resolution. All persistent operations call the controller; helpers only prepare inputs. Same requests work in manual or managed mode with different scoped actors. Preserve replay IDs and authoritative errors. Bind AP 00012 reviewer-result references and PRD/code/input digests to current controller jobs; evidence cannot select its own expected context or roster. No OVCAQ discovery/import, mode-specific backend or direct state edits. On drain, expose pending triage publication identities, the default ref and target work branch through the public handoff. Retain the handoff across loop exit. Managed synchronization belongs to the OVCAQ post-drain supervisor (OV 00060). Standalone mode reports the pending handoff to its caller.
 
 ### Capability: Standalone
 
@@ -110,7 +110,7 @@ AP 00015, 00020 and 00021 completed. No OVCAQ artifact/probe prerequisite. This 
 
 **Tasks**:
 - [ ] Run installed standalone lifecycle/rework/complete scenarios with upper layers absent. (depends on: Phase 1) — Acceptance: standalone_complete_without_ovcaq and transfer_after_jobs_exit use temporary projects and distinct fake native sessions; label this protocol evidence only. AP 00017 owns separate real Claude-free completion certification.
-- [ ] Expose compatibility diagnostics for controller and host capabilities. (depends on: Phase 2 task 1) — Acceptance: missing_guard_refused and missing_scheduler_only_blocks_automation show accurate operation-specific readiness. For intake 00094, hand the default tip to the caller for a merge after loop exit. Test that synchronization imports the original published commit and that a blocked merge preserves local work and reports the conflict. Use local Git repositories and keep orchestration outside the plugin.
+- [ ] Expose compatibility diagnostics for controller and host capabilities. (depends on: Phase 2 task 1) — Acceptance: missing_guard_refused and missing_scheduler_only_blocks_automation show accurate operation-specific readiness. For intake 00094, exercise the installed client and read the handoff after the last phase exits. Assert publication IDs, default ref, target branch and unchanged target tip. OV 00060 owns execution through the installed supervisor. AP 00094 checks that managed path against real Git repositories.
 
 **Exit Criteria**: Named integration scenarios, `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot -q` and `python3 scripts/validate.py` pass.
 

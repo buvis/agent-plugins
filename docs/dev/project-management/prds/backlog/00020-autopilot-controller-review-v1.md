@@ -36,6 +36,8 @@ full_roster → every required lens has fresh accepted evidence. Named edge/erro
 - **Inputs**: Deferred ledger, worktree, default tip and number reservations.
 - **Outputs**: Published hold stub and commit identity, or a retryable deferral.
 - **Behavior**: Port CLI-121 through CLI-125 with the registry, ownership, retry and publication rules in [intake 00094](../../intake/processed/00094-triage-stub-numbers-on-default-branch/discovery.md). Allow at most three retries after the initial non-fast-forward rejection. Preserve the ledger on deferral. Expose the committed default tip for synchronization after the loop exits.
+- For a remote registry, build each publication as one commit whose sole parent is the fetched default tip and whose diff adds only that hold stub. Keep the candidate outside the caller's ownership scan and checkout until the remote accepts it. A failed attempt must leave no provisional owner on the caller or default checkout. A clean local default ahead of, or divergent from, the fetched tip requires detached publication. Preserve local commits, refs, index and working files on refusal.
+- Without a remote, defer before writing when the running loop occupies the default branch. Report the reason and retain the ledger. The same ledger can be retried after loop exit. For other local-only checkouts, advance the default only when its expected tip and checkout can be updated safely.
 
 ### Capability: Evidence
 
@@ -119,7 +121,7 @@ AP 00019 completed; AP 00012 fixtures are sufficient, so implementation does not
 - [ ] Implement lane selection/escalation and atomic review/rework/custody validation. (depends on: Phase 0) — Acceptance: full_roster, fast_track_complete_roster, solo_requires_review, clean_review_results, solo_escalates, cap_two and no_review_bypass exercise every public transition path.
 - [ ] Implement verification and semantic wave guards without process/worktree actions. (depends on: Phase 1 task 1) — Acceptance: stale_code_rejected, stale_prd_same_policy_rejected, evidence_cannot_choose_context, blind_input_rejected and wave_land_requires_accepted_review reject incomplete evidence.
 
-- [ ] Implement the registry under Review using intake 00094 Must have and Constraints. (depends on: Phase 1 task 1) — Acceptance: exercise all intake acceptance cases for minting with temporary local repositories, including competing advances, stale ownership, historical reservations, folded keys, unreachable and absent remotes, and preservation of the running work branch and index. AP 00016 owns the post-loop handoff.
+- [ ] Implement the registry under Review using intake 00094 Must have and Constraints. (depends on: Phase 1 task 1) — Acceptance: exercise all intake acceptance cases for minting with temporary local repositories, including competing advances, stale ownership, historical reservations, folded keys, unreachable and absent remotes, and preservation of the running work branch and index. AP 00016 owns the post-loop handoff. Test an ahead and a divergent default with unrelated commits. Verify the complete old-to-new remote range contains only the candidate stub commit with the expected parent. Reject a push once, confirm no provisional owner remains, remove the rejection and retry from the same checkout and ledger. Check one remote stub. Exercise local-only default-branch deferral and successful retry after exit.
 
 **Exit Criteria**: Named task scenarios pass. Recheck observed-state premises; preserve already-satisfied behavior, skip and report conflicting edits.
 
