@@ -149,7 +149,7 @@ development run (while the probe and its fake were being repaired) had
 
 ### Operator-run host probes, 2026-11-28 UTC
 
-- `docs/dev/tmp/autopilot/probes/claude-20261128T231928Z.json` (SHA-256 `ca0091d1f3ccbe32c672d111a2de10fa0e28946c1f9da9f3ff3f8a471fb734b5`). The static check found no authentication. All three calls exited 1.
-- `docs/dev/tmp/autopilot/probes/codex-20261128T232428Z.json` (SHA-256 `cbdb561d67105271595d52d2fdd60aaa6043739e4f5d08ba72fda682f555ceed`). The static check found authentication. All three calls exited 0. The control did not execute the requested operation.
+- `docs/dev/tmp/autopilot/probes/claude-20261128T231928Z.json` (SHA-256 `ca0091d1f3ccbe32c672d111a2de10fa0e28946c1f9da9f3ff3f8a471fb734b5`). All three calls exited 1. Each reported an expired OAuth session that Claude could not refresh.
+- `docs/dev/tmp/autopilot/probes/codex-20261128T232428Z.json` (SHA-256 `cbdb561d67105271595d52d2fdd60aaa6043739e4f5d08ba72fda682f555ceed`). The static check found authentication. All three calls exited 0. Both bound calls reported a hook refusal. The control attempted the push, but its local remote could not create a temporary object directory. The control ref did not move, so the probe could not verify interception.
 
 Both runs recorded zero trace lines and certified no capabilities. All 12 stdout and stderr hashes matched their records. These runs supplement the earlier sandbox setup failures.
