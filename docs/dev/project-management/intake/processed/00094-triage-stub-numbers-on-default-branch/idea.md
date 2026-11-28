@@ -1,6 +1,6 @@
 # Idea: triage hold stubs must take their number from the default branch
 
-Status: new. Recorded 2026-11-26 by an agent working on the gems Engram port.
+Status: processed, specced as PRD 00094. Recorded 2026-11-26 by an agent working on the gems Engram port.
 
 Developer's words, 2026-11-26:
 

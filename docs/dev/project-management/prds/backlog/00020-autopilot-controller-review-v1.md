@@ -35,7 +35,7 @@ full_roster → every required lens has fresh accepted evidence. Named edge/erro
 - **Description**: Publish each unowned severe finding once under a unique number.
 - **Inputs**: Deferred ledger, worktree, default tip and number reservations.
 - **Outputs**: Published hold stub and commit identity, or a retryable deferral.
-- **Behavior**: Port CLI-121 through CLI-125 with the registry, ownership, retry and publication rules in [intake 00094](../../intake/new/00094-triage-stub-numbers-on-default-branch/discovery.md). Preserve the ledger on deferral. Expose the committed default tip for synchronization after the loop exits.
+- **Behavior**: Port CLI-121 through CLI-125 with the registry, ownership, retry and publication rules in [intake 00094](../../intake/processed/00094-triage-stub-numbers-on-default-branch/discovery.md). Allow at most three retries after the initial non-fast-forward rejection. Preserve the ledger on deferral. Expose the committed default tip for synchronization after the loop exits.
 
 ### Capability: Evidence
 
