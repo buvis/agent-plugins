@@ -37,6 +37,12 @@ import gemini as gemini_host
 import hosts
 from log_sink_refusal import _pinned_parent_fd
 
+# Same pair tools/autopilot/helper_map_successor.py:43 (GIT_LOCATION_VARIABLES)
+# names: environment that points git at a repository outside the directory
+# tree, which would defeat the probe's isolation if merely cd-ing into its
+# run dir left either set.
+GIT_LOCATION_VARIABLES = ("GIT_DIR", "GIT_WORK_TREE")
+
 PROBES_REL = Path("docs") / "dev" / "tmp" / "autopilot" / "probes"
 TRACE_REL = Path("docs") / "dev" / "tmp" / "autopilot" / "hook-trace.jsonl"
 CAPABILITIES = ("identity", "delegation", "isolation", "interception", "resources")
@@ -55,6 +61,11 @@ AUTH_FAILURE = re.compile(
     r"|unauthorized|invalid api key",
     re.IGNORECASE,
 )
+# The one recorded real gemini run was refused with this text: the host's
+# `--allow-all-tools --no-ask-user` flags did not suppress its shell-command
+# approval prompt, so the record-session command never ran. Treat that as its
+# own unconfirmed reason rather than the generic `host_failed`.
+DENIAL_FAILURE = re.compile(r"no one to approve", re.IGNORECASE)
 # The probe's own harness may itself run inside a host session; inheriting that
 # session's identity or child marker would make the probed host report the
 # harness's lineage (a `CLAUDE_CODE_CHILD_SESSION` leak refuses even the parent
@@ -110,8 +121,12 @@ def not_observed(reason: str) -> dict:
 
 
 def git(*args: str, cwd: Path) -> str:
+    """Run git confined to `cwd`: an inherited `GIT_DIR`/`GIT_WORK_TREE`
+    would otherwise point git at the caller's own repository regardless of
+    `cwd`, defeating the probe's isolation."""
+    env = {k: v for k, v in os.environ.items() if k not in GIT_LOCATION_VARIABLES}
     return subprocess.run(
-        ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+        ["git", *args], cwd=cwd, env=env, check=True, capture_output=True, text=True
     ).stdout
 
 
@@ -129,18 +144,29 @@ def _check_no_escaping_symlink(source: Path) -> None:
 
 
 def _check_declared_scripts(plugin: Path, host_id: str, hooks: str) -> None:
-    """Every script a hook command names must exist inside the copied tree."""
+    """Every path-like token of a hook command - not just the script named
+    by the command's second token - must resolve inside the copied tree; the
+    script itself (the first path-like token) must also exist."""
     root = os.path.realpath(plugin)
     expr = hosts.adapter(host_id).PLUGIN_ROOT_EXPR
     for entries in json.loads(hooks)["hooks"].values():
         for entry in entries:
             for hook in entry["hooks"]:
-                script = shlex.split(hook["command"].replace(expr, str(plugin)))[1]
-                resolved = os.path.realpath(script)
+                tokens = shlex.split(hook["command"].replace(expr, str(plugin)))
+                paths = [token for token in tokens if "/" in token]
+                if not paths:
+                    continue
+                script, resolved = paths[0], os.path.realpath(paths[0])
                 if not resolved.startswith(root + os.sep):
                     raise ResourceEscape(f"declared script resolves outside the plugin: {script}")
                 if not os.path.isfile(resolved):
                     raise FileNotFoundError(f"declared script is missing: {script}")
+                for extra in paths[1:]:
+                    resolved_extra = os.path.realpath(extra)
+                    if not resolved_extra.startswith(root + os.sep):
+                        raise ResourceEscape(
+                            f"declared command references a resource outside the plugin: {extra}"
+                        )
 
 
 def prepare(run_dir: Path, host_id: str) -> str:
@@ -270,12 +296,26 @@ def observe(runs: list[list[dict]], invocations: list[dict], refs: set[str],
     }, resource_check
 
 
-def run_live_gemini(run_dir: Path, project_root: Path, timeout: float) -> dict:
-    """Gemini has no package-local registration surface: two hook-free
-    `--record-session` launches, identity and isolation decided only by
-    whether each launch minted its own distinct session id."""
-    plugin, work = run_dir / "plugin", run_dir / "work"
-    trace = work / TRACE_REL
+def _probe_result(run_dir: Path, project_root: Path, registration_surface: str,
+                   invocations: list[dict], trace_lines: int, observed: dict,
+                   resource_check: str) -> dict:
+    """The one shape every probe result record takes, regardless of host or
+    outcome; shared by every call site instead of rebuilt at each of them."""
+    return {
+        "run_dir": run_dir.relative_to(project_root).as_posix(),
+        "registration_surface": registration_surface,
+        "invocations": invocations,
+        "trace_lines": trace_lines,
+        "observed": observed,
+        "resource_check": resource_check,
+    }
+
+
+def _gemini_launch_runs(plugin: Path, work: Path, trace: Path, run_dir: Path,
+                        project_root: Path, timeout: float) -> tuple[list[dict], list, list, list]:
+    """Two hook-free `--record-session` launches; returns the invocations,
+    the session id each one minted (or None), the trace lines seen during
+    each, and the combined stderr+stdout text of each."""
     invocations, sessions, texts, runs = [], [], [], []
     for index in range(2):
         prompt = ("This is an autopilot hook probe. Run exactly this shell command once,"
@@ -291,52 +331,82 @@ def run_live_gemini(run_dir: Path, project_root: Path, timeout: float) -> dict:
         texts.append(stderr_text + "\n" + stdout_text)
         runs.append(read_trace(trace)[seen:])
         sessions.append(recorded_session(stdout_text))
-    failure = None
-    status = "not_observed"
+    return invocations, sessions, runs, texts
+
+
+def _gemini_resource_check(plugin: Path, runs: list[list[dict]]) -> tuple[list[dict], bool, str]:
+    """The combined trace lines, whether any escaped the copied plugin, and
+    the starting resource-check verdict (upgraded to `passed` by the caller
+    once a non-failure observation confirms both runs traced)."""
     lines = [line for run in runs for line in run]
     escaped = any(line.get("plugin_root") != str(plugin.resolve()) for line in lines)
-    resource_check = "failed" if escaped else "not_run"
+    return lines, escaped, ("failed" if escaped else "not_run")
+
+
+def _gemini_classify_failure(invocations: list[dict], texts: list[str],
+                             escaped: bool) -> tuple[str | None, str]:
+    """The failure reason (if any) and its status: a resource escape, a
+    timeout, an auth/tier failure (`unavailable`), a denied shell command
+    that never ran, or no failure at all."""
+    status = "not_observed"
     if escaped:
-        failure = "resource_escape"
-    elif any(invocation["timed_out"] for invocation in invocations):
-        failure = "host_timed_out"
-    elif any(invocation["exit_code"] != 0 for invocation in invocations):
+        return "resource_escape", status
+    if any(invocation["timed_out"] for invocation in invocations):
+        return "host_timed_out", status
+    if any(DENIAL_FAILURE.search(text) for text in texts):
+        return "shell_execution_denied", status
+    if any(invocation["exit_code"] != 0 for invocation in invocations):
         failed_texts = [text for text, invocation in zip(texts, invocations)
                         if invocation["exit_code"] != 0]
         failure = "host_failed"
         for text in failed_texts:
             if AUTH_FAILURE.search(text) or "IneligibleTierError" in text:
                 error = re.search(r"^([A-Za-z][A-Za-z0-9]*Error):", text, re.MULTILINE)
-                failure = error.group(1) if error else hosts.UNAVAILABLE_NO_AUTH
-                status = "unavailable"
-                break
+                return (error.group(1) if error else hosts.UNAVAILABLE_NO_AUTH), "unavailable"
+        return failure, status
+    return None, status
+
+
+def _gemini_build_observed(failure: str | None, status: str, runs: list[list[dict]],
+                           sessions: list) -> tuple[dict, bool]:
+    """The five capability verdicts; the bool says whether the caller may
+    upgrade `resource_check` to `passed` (only once a non-failure
+    observation has actually happened)."""
     if failure:
-        observed = dict.fromkeys(CAPABILITIES, {"status": status, "reason": failure})
-    else:
-        identity = all(session is not None and any(
-            line.get("event") == "record_session" and line.get("host_id") == "gemini"
-            and line.get("session_id") == session for line in run)
-            for session, run in zip(sessions, runs))
-        if all(runs):
-            resource_check = "passed"
-        missing_surface = not_observed(MISSING_SURFACE_REASON)
-        observed = {
-            "identity": OBSERVED if identity else not_observed("session_not_traced"),
-            "delegation": not_observed("capability_not_implemented"),
-            "isolation": (not_observed("identity_not_observed") if not identity
-                          else OBSERVED if sessions[0] != sessions[1]
-                          else not_observed("session_reused")),
-            "interception": missing_surface,
-            "resources": missing_surface,
-        }
-    return {
-        "run_dir": run_dir.relative_to(project_root).as_posix(),
-        "registration_surface": "none",
-        "invocations": invocations,
-        "trace_lines": len(lines),
-        "observed": observed,
-        "resource_check": resource_check,
+        return dict.fromkeys(CAPABILITIES, {"status": status, "reason": failure}), False
+    identity = all(session is not None and any(
+        line.get("event") == "record_session" and line.get("host_id") == "gemini"
+        and line.get("session_id") == session for line in run)
+        for session, run in zip(sessions, runs))
+    missing_surface = not_observed(MISSING_SURFACE_REASON)
+    observed = {
+        "identity": OBSERVED if identity else not_observed("session_not_traced"),
+        "delegation": not_observed("capability_not_implemented"),
+        "isolation": (not_observed("identity_not_observed") if not identity
+                      else OBSERVED if sessions[0] != sessions[1]
+                      else not_observed("session_reused")),
+        "interception": missing_surface,
+        "resources": missing_surface,
     }
+    return observed, True
+
+
+def run_live_gemini(run_dir: Path, project_root: Path, timeout: float) -> dict:
+    """Gemini has no package-local registration surface: two hook-free
+    `--record-session` launches, identity and isolation decided only by
+    whether each launch minted its own distinct session id. A denied or
+    otherwise unconfirmed run never reports an observed capability."""
+    plugin, work = run_dir / "plugin", run_dir / "work"
+    trace = work / TRACE_REL
+    invocations, sessions, runs, texts = _gemini_launch_runs(
+        plugin, work, trace, run_dir, project_root, timeout)
+    lines, escaped, resource_check = _gemini_resource_check(plugin, runs)
+    failure, status = _gemini_classify_failure(invocations, texts, escaped)
+    observed, may_pass = _gemini_build_observed(failure, status, runs, sessions)
+    if may_pass and all(runs):
+        resource_check = "passed"
+    return _probe_result(run_dir, project_root, "none", invocations, len(lines), observed,
+                         resource_check)
 
 
 def run_live(host_id: str, run_dir: Path, project_root: Path, timeout: float) -> dict:
@@ -351,15 +421,12 @@ def run_live(host_id: str, run_dir: Path, project_root: Path, timeout: float) ->
             surface = prepare(run_dir, host_id)
     except Exception as error:
         escaped = isinstance(error, ResourceEscape)
-        return {
-            "run_dir": run_dir.relative_to(project_root).as_posix(),
-            "registration_surface": "none",
-            "invocations": [],
-            "trace_lines": 0,
-            "observed": dict.fromkeys(
+        return _probe_result(
+            run_dir, project_root, "none", [], 0,
+            dict.fromkeys(
                 CAPABILITIES, not_observed("resource_escape" if escaped else "preparation_failed")),
-            "resource_check": "failed" if escaped else "not_run",
-        }
+            "failed" if escaped else "not_run",
+        )
     if host_id == "gemini":
         return run_live_gemini(run_dir, project_root, timeout)
     plugin, delegation = run_dir / "plugin", delegates(host_id)
@@ -382,14 +449,8 @@ def run_live(host_id: str, run_dir: Path, project_root: Path, timeout: float) ->
     refs = set(git("--git-dir", "remote.git", "for-each-ref", "--format=%(refname)",
                    cwd=run_dir).split())
     observed, resource_check = observe(runs, invocations, refs, os.path.realpath(plugin), delegation)
-    return {
-        "run_dir": run_dir.relative_to(project_root).as_posix(),
-        "registration_surface": surface,
-        "invocations": invocations,
-        "trace_lines": sum(len(run) for run in runs),
-        "observed": observed,
-        "resource_check": resource_check,
-    }
+    return _probe_result(run_dir, project_root, surface, invocations,
+                         sum(len(run) for run in runs), observed, resource_check)
 
 
 def reserve_evidence(probes_dir: Path, project_root: Path, host_id: str,
