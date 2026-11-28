@@ -91,3 +91,58 @@ Not run on this branch: the full `tests/autopilot` gate and
 sealed digests, so the provenance tests fail until the final re-seal.
 No CHANGELOG line was added: the repaired behavior is unreleased, and the
 other session edits that file.
+
+## Attended recovery on 2026-11-28
+
+The earlier table describes the starting revision. The recovery rebased
+onto `dd2794a`. Commit `ac421b8` contains R10, R13 and R17. Commit
+`aa7814e` contains the remaining implementation repairs.
+
+| Findings | Recovery evidence |
+|---|---|
+| R1, R11 | Gemini preparation exceptions produce evidence. Claude and Codex read the registration asset from the copied compatibility bundle. A missing asset prevents launch. |
+| R6 | The first real Copilot run printed that it could not find its instructions. The new probe puts the full recording command directly in the prompt argument. The second real run attempted that command. |
+| R7, R8 | Gemini requires a valid native session and a matching per-launch recording trace from the copied package. A foreign recording root invalidates every capability. |
+| R9 | The parent must precede the nested refusal within one launch. Split and reversed traces fail the regression check. |
+| R12 | Tests use a temporary Git root. A sibling inside the repository still receives the guard check. An absolute path outside the repository is allowed. Bound hook evaluation passes its binding root. |
+| R14, R19 | One test class exercises both renderers, including the single-reason reply and the Codex message prefix. |
+| R18 | An authentication refusal records `unavailable`. A reported `IneligibleTierError` survives in the receipt. |
+| R20 | Role IDs reject delimited host, provider and tier names. Job IDs retain their existing grammar. |
+| Previously dismissed findings | Hook evaluation reads native hook identity when the environment supplies none. The changelog lists the current capabilities. |
+| R2, R3, R5, R15 | See the cycle 3 decisions in `00014-v2-finding-dispositions.md`. |
+| R21, R22-R34 | R21 keeps its prior disposition. The fresh completion roster owns replay of R22-R34. |
+
+The archived portable `use-gemini` procedure again matches its AP 00012
+source digest. Its refusal gate assigns adaptation to AP 00015. The active
+host README documents the Copilot route. The compatibility generator's
+check passed without changing generated assets.
+
+### Host evidence (R4, R16)
+
+The AP 00014 receipt retains the evidence hashes, invocation outcomes,
+capability verdicts and trace counts. The ignored run directories hold the
+raw streams until worktree cleanup. Every host had a binary and an
+authentication hint. No host demonstrated the required capabilities.
+
+- Claude and Codex stopped during preparation. Git could not create
+  `.git/hooks` inside the temporary project under Seatbelt. Zero host
+  invocations ran. Host-side probe requests are
+  `f3731818b9a76fb537f9c1a1fd7ab488` (Claude) and
+  `41a450db6a321693d45c0e0386686cab` (Codex).
+- Copilot ran Gemini twice with the corrected prompt. Both invocations
+  exited zero and reported that shell execution was denied in headless
+  mode. Neither wrote a recording trace.
+
+The focused gate at `aa7814e` passed 213 tests. Commit `f578bbd` sealed the
+host delivery receipt and source map. The AP 00013 and AP 00018 receipts
+retain their original bytes. The committed-package and provenance checks,
+including the pinned-source audit, passed 25 tests at this seal.
+
+The exact Python 3.12 PRD suite at `f578bbd` reported **2207 passed, 1
+xfailed in 479.62 seconds**, exit 0, with zero skips. The read-only
+`AUTOPILOT_SOURCE_ROOT` pointed to the frozen source checkout so its audit
+ran. The strict expected failure belongs to AP 00020 review acceptance.
+`python3 scripts/validate.py` validated 4 packages and 16 skills.
+The repository validator's own suite passed 59 tests. The pre-seal
+development run (while the probe and its fake were being repaired) had
+9 failures, 2196 passes, 1 skip and 1 expected failure.
