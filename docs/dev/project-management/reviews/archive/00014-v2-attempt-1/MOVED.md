@@ -35,3 +35,11 @@ Implementation-aware reviewers may read this directory. It is prior review histo
 ## Verification
 
 The build session records verification of the final HEAD after this move, in a later section of this file.
+
+Measured 2026-11-28 by the readmission build session at `76bd9bf` (task 3 commit `545ed0c` plus the assumptions ledger):
+
+- `git diff --exit-code f578bbd HEAD -- plugins tools tests scripts` exited 0. The code bytes equal the seal.
+- Exact PRD suite, `AUTOPILOT_SOURCE_ROOT` read-only at the frozen source checkout: `2207 passed, 1 xfailed in 570.77s`, exit 0, no skips. The strict xfail belongs to AP 00020. Raw log: `docs/dev/tmp/gate-76bd9bf.log` (ignored scratch).
+- `autopilot verify` (0.10.0) exited 3 on that run: the gate exited 0, but the verb parsed no summary line, so it wrote no `last-verification.json` record. The review session runs the suite itself.
+- `python3 scripts/validate.py`: 4 plugin packages and 16 skills. `python3 -m unittest discover -s scripts`: 59 tests OK.
+- Host probes were not re-run. Their unavailable results stand (`reviews/00014-v2-cycle-3-reconciliation.md`, Host evidence).
