@@ -3,7 +3,8 @@ and a guard simulation into one schema_version 2 report.
 
 `observed` comes only from the newest `<host_id>-<ts>.json` evidence under
 docs/dev/tmp/autopilot/probes/ (written by tools/autopilot/probe-host.py); a
-record whose resource check did not pass observes nothing. The guard
+record whose resource check did not pass, or whose invocations all failed,
+observes nothing. The guard
 `simulation` runs every duty against valid contexts and a seam that always
 allows, so it proves only that each library call succeeds end to end, never
 that a real controller is reachable (AP 00016 ships the real seam). The
@@ -76,21 +77,24 @@ def _newest_evidence(project_root: Path, host_id: str) -> tuple[str, dict] | Non
     return (_PROBES / path.name).as_posix(), record
 
 
+def _any_invocation_succeeded(record: dict) -> bool:
+    invocations = record.get("invocations")
+    return isinstance(invocations, list) and any(
+        isinstance(invocation, dict) and invocation.get("exit_code") == 0
+        for invocation in invocations)
+
+
 def _observed_capabilities(record: dict) -> frozenset[str]:
-    if record.get("resource_check") != "passed":
+    """A record whose invocations all failed evidences nothing: Phase 2
+    requires at least one successful invocation before a capability can be
+    credited, regardless of what the record's own `observed` block claims."""
+    if record.get("resource_check") != "passed" or not _any_invocation_succeeded(record):
         return frozenset()
     observed = record.get("observed")
     if not isinstance(observed, dict):
         return frozenset()
     return frozenset(cap for cap, verdict in observed.items()
                      if isinstance(verdict, dict) and verdict.get("status") == "observed")
-
-
-def _any_invocation_succeeded(record: dict) -> bool:
-    invocations = record.get("invocations")
-    return isinstance(invocations, list) and any(
-        isinstance(invocation, dict) and invocation.get("exit_code") == 0
-        for invocation in invocations)
 
 
 def diagnose(*, project_root: Path) -> dict:
