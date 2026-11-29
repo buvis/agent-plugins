@@ -55,7 +55,22 @@ Output was returned by tool session 90759, not redirected to a log file.
 Failures: package roster, README adaptation digest, resource closure.
 The package test archives HEAD, so it cannot see the uncommitted map refresh.
 Current-byte closure check identified exactly the three README edges above.
-Final exact gate waits for coordinator commit, then must run again unfiltered.
+Coordinator committed metadata at `6f485260917026aaa3cb3234fa0dc3fceac811e5`.
+
+Final exact command: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q --tb=line -ra`
+
+Final result: exit 1, 23 passed, 1 failed, 1 skipped, 0 xfailed, 3.58 seconds.
+Raw output: `task-5-final-pytest.log` beside this report.
+Skip reason: pinned source checkout unavailable; set AUTOPILOT_SOURCE_ROOT.
+No filter, exclusion or plugin-disabling option was used in the final gate.
+All package tests pass. The remaining provenance test freezes the complete
+resource_edges array hash at test_helper_provenance_real.py:267. Its required
+old hash excludes the three edges required by package closure for the current
+README. Removing those edges restores the package closure failure. The unchanged
+generator preserves edges and cannot resolve that conflict. No test or tooling
+change was made. Resolving this needs a separate authorized package README
+change with a new package commit/pin, or a change to the frozen test contract.
+Task 5 is blocked on that conflict and makes no passing-gate claim.
 
 ## Sizing and safeguards
 
