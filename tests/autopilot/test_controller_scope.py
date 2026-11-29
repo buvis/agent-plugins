@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -357,18 +358,27 @@ def selection_tree(root: Path) -> dict[str, bytes]:
     ("00005-own.md", "00005-own-more.md"),
     ("00009-other.md", "00001-other.md"),
 ])
+@pytest.mark.parametrize("symlinked_backlog", [False, True])
 def test_scoped_worktree_picks_only_scoped_backlog_prd(
-    linked_project: Path, allowed: str, near_miss: str,
+    linked_project: Path, allowed: str, near_miss: str, symlinked_backlog: bool,
 ) -> None:
     root = linked_project
     selection_candidates(root, wip={near_miss: None, "00002-unrelated.md": None},
-                         backlog={allowed: None, "00001-backlog.md": None})
+                         backlog={allowed: "touch symlinked-gate" if symlinked_backlog else None,
+                                  "00001-backlog.md": None})
+    if symlinked_backlog:
+        backlog = root / PRD_ROOT / "backlog"
+        target = backlog.rename(root / "external backlog")
+        backlog.symlink_to(target, target_is_directory=True)
     scope.write_scope(root, [allowed])
     before = selection_tree(root)
     assert lifecycle.select_eligible(root) == {
-        "prd": allowed, "source": "backlog", "skipped": [], "scope": [allowed],
+        "prd": None if symlinked_backlog else allowed,
+        "source": "drained" if symlinked_backlog else "backlog",
+        "skipped": [], "scope": [allowed],
     }
     assert selection_tree(root) == before
+    assert not (root / "symlinked-gate").exists()
 
 
 def test_scoped_worktree_picks_only_scoped_prd(linked_project: Path) -> None:
@@ -385,16 +395,22 @@ def test_scoped_worktree_picks_only_scoped_prd(linked_project: Path) -> None:
 
 
 @pytest.mark.parametrize("bucket", ["wip", "backlog"])
-def test_scope_with_two_prds_runs_lowest_scoped_first_within_queue(
+def test_scoped_selection_uses_lowest_sequence_then_filename_within_queue(
     linked_project: Path, bucket: str,
 ) -> None:
     selection_candidates(linked_project, **{bucket: {
-        "00009-later.md": None, "00003-first.md": None, "00001-outside.md": None,
+        "00009-later.md": None, "00003-second.md": None,
+        "00003-first.md": None, "00001-outside.md": None,
     }})
-    scope.write_scope(linked_project, ["00009-later.md", "00003-first.md"])
+    active = ["00003-first.md", "00003-second.md", "00009-later.md"]
+    scope.write_scope(linked_project, reversed(active))
     assert lifecycle.select_eligible(linked_project) == {
         "prd": "00003-first.md", "source": bucket, "skipped": [],
-        "scope": ["00003-first.md", "00009-later.md"],
+        "scope": active,
+    }
+    (linked_project / PRD_ROOT / bucket / "00003-first.md").unlink()
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00003-second.md", "source": bucket, "skipped": [], "scope": active,
     }
 
 
@@ -411,6 +427,12 @@ def test_scope_with_two_prds_runs_lowest_scoped_first(linked_project: Path) -> N
     assert selection_tree(linked_project) == before
     (linked_project / PRD_ROOT / "wip" / "00007-scoped.md").unlink()
     before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00009-later.md", "source": "backlog", "skipped": [], "scope": active,
+    }
+    assert selection_tree(linked_project) == before
+    active = ["00001-absent.md", "00002-absent.md", "00006-absent.md", "00009-later.md"]
+    scope.write_scope(linked_project, reversed(active))
     assert lifecycle.select_eligible(linked_project) == {
         "prd": "00009-later.md", "source": "backlog", "skipped": [], "scope": active,
     }
@@ -463,6 +485,7 @@ def test_main_checkout_honours_scope(project: Path, bucket: str) -> None:
 @pytest.mark.parametrize("names", [
     ["00001-first.md", "00002-second.md"],
     ["00003-third.md", "00004-fourth.md", "00005-fifth.md"],
+    ["00001-first.md", "00002-second.md", "00003-third.md", "00004-fourth.md"],
 ])
 def test_unscoped_worktree_refuses_two_wip(
     linked_project: Path, names: list[str],
@@ -489,11 +512,13 @@ def test_unscoped_worktree_single_wip_selected(linked_project: Path, name: str) 
     wip = linked_project / PRD_ROOT / "wip"
     (wip / "notes.md").write_text("# not selectable\n", encoding="utf-8")
     (wip / "00002-directory.md").mkdir()
+    (wip / "00000-linked.md").symlink_to(wip / name)
     before = selection_tree(linked_project)
     assert lifecycle.select_eligible(linked_project) == {
         "prd": name, "source": "wip", "skipped": [], "scope": None,
     }
     assert selection_tree(linked_project) == before
+    assert (wip / "00000-linked.md").is_symlink()
 
 
 @pytest.mark.parametrize("backlog", [
@@ -543,14 +568,16 @@ def test_empty_scope_file_drains(
 
 
 @pytest.mark.parametrize("linked", [False, True])
+@pytest.mark.parametrize("exit_code", [1, 2, 7, 126, 127])
 def test_scoped_selection_filters_before_eligibility_and_runs_scoped_gate_at_root(
     project: Path, linked_project: Path, tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch, linked: bool,
+    monkeypatch: pytest.MonkeyPatch, linked: bool, exit_code: int,
 ) -> None:
     root = linked_project if linked else project
+    rejected_command = f"touch rejected-gate; exit {exit_code}"
     selection_candidates(root, backlog={
         "00001-target-more.md": "touch outside-gate; exit 1",
-        "00002-rejected.md": "touch rejected-gate; exit 7",
+        "00002-rejected.md": rejected_command,
         "00005-target.md": "test -f ready && touch selected-gate",
         "00009-later.md": "touch later-gate",
     })
@@ -564,10 +591,13 @@ def test_scoped_selection_filters_before_eligibility_and_runs_scoped_gate_at_roo
     )
     assert [{key: row[key] for key in ("prd", "command", "exit_code", "note")}
             for row in result["skipped"]] == [{
-        "prd": "00002-rejected.md", "command": "touch rejected-gate; exit 7",
-        "exit_code": 7, "note": "",
+        "prd": "00002-rejected.md", "command": rejected_command,
+        "exit_code": exit_code, "note": "",
     }]
-    assert all(row["at"].endswith("Z") for row in result["skipped"])
+    for row in result["skipped"]:
+        assert row["at"].endswith("Z")
+        at = datetime.fromisoformat(row["at"][:-1] + "+00:00")
+        assert at.tzinfo is not None and at.utcoffset() == timedelta(0)
     assert (root / "rejected-gate").is_file() and (root / "selected-gate").is_file()
     assert not (root / "outside-gate").exists() and not (root / "later-gate").exists()
     assert not (tmp_path / "selected-gate").exists()
@@ -575,6 +605,27 @@ def test_scoped_selection_filters_before_eligibility_and_runs_scoped_gate_at_roo
     assert sorted(path.name for path in (root / PRD_ROOT / "backlog").iterdir()) == [
         "00001-target-more.md", "00002-rejected.md", "00005-target.md", "00009-later.md",
     ]
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_scoped_selection_preserves_eligibility_timeout_note(
+    project: Path, linked_project: Path, monkeypatch: pytest.MonkeyPatch, linked: bool,
+) -> None:
+    root = linked_project if linked else project
+    selection_candidates(root, backlog={"00002-rejected.md": "sleep 5"})
+    scope.write_scope(root, ["00002-rejected.md"])
+    monkeypatch.setattr(lifecycle, "evaluate", lambda command, root: (-1, "timeout"))
+    before = selection_tree(root)
+    result = lifecycle.select_eligible(root)
+    assert (result["prd"], result["source"], result["scope"]) == (
+        None, "drained", ["00002-rejected.md"],
+    )
+    assert [{key: row[key] for key in ("prd", "command", "exit_code", "note")}
+            for row in result["skipped"]] == [{
+        "prd": "00002-rejected.md", "command": "sleep 5",
+        "exit_code": -1, "note": "timeout",
+    }]
+    assert selection_tree(root) == before
 
 
 def test_scoped_selection_invalid_scope_fails_before_eligibility(project: Path) -> None:
