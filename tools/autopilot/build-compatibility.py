@@ -19,8 +19,8 @@ import argparse
 import importlib
 import json
 import os
+import secrets
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(
@@ -213,6 +213,60 @@ def _existing_files(compatibility_dir: Path) -> set[Path]:
     return found
 
 
+_DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+
+def _pinned_dir(plugin_root: Path, directory: Path, *, create: bool) -> int:
+    """A descriptor for `directory`, opened one component at a time from
+    `plugin_root` with O_NOFOLLOW, so a component replaced by a symlink
+    after validation raises instead of redirecting the operation."""
+    fd = os.open(plugin_root, os.O_RDONLY | os.O_DIRECTORY)
+    for part in directory.relative_to(plugin_root).parts:
+        try:
+            if create:
+                try:
+                    os.mkdir(part, 0o755, dir_fd=fd)
+                except FileExistsError:
+                    pass
+            child = os.open(part, _DIR_FLAGS, dir_fd=fd)
+        finally:
+            os.close(fd)
+        fd = child
+    return fd
+
+
+def _unlink_pinned(plugin_root: Path, path: Path) -> None:
+    fd = _pinned_dir(plugin_root, path.parent, create=False)
+    try:
+        os.unlink(path.name, dir_fd=fd)
+    finally:
+        os.close(fd)
+
+
+def _write_pinned(plugin_root: Path, path: Path, text: str) -> None:
+    """Write `text` to a fresh exclusive temp file in the pinned parent,
+    then replace `path` relative to the same descriptor; a failed write
+    removes the temp file."""
+    fd = _pinned_dir(plugin_root, path.parent, create=True)
+    tmp_name: str | None = None
+    try:
+        tmp_name = f".{path.name}.{secrets.token_hex(8)}"
+        out = os.open(tmp_name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644,
+                      dir_fd=fd)
+        os.fchmod(out, 0o644)  # independent of the caller's umask
+        with os.fdopen(out, "w", encoding="utf-8") as stream:
+            stream.write(text)
+        os.replace(tmp_name, path.name, src_dir_fd=fd, dst_dir_fd=fd)
+        tmp_name = None
+    finally:
+        if tmp_name is not None:
+            try:
+                os.unlink(tmp_name, dir_fd=fd)
+            except FileNotFoundError:
+                pass
+        os.close(fd)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--project-root", default=".")
@@ -248,18 +302,14 @@ def main() -> None:
         _check(planned, existing)
         return
 
-    for path in existing - set(planned):
-        path.unlink()
-
-    for path, obj in planned.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        # mkstemp creates a fresh file exclusively, so a planted sibling or
-        # symlink can never redirect the write.
-        fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
-        with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            stream.write(json.dumps(obj, indent=2) + "\n")
-        os.chmod(tmp_name, 0o644)
-        os.replace(tmp_name, path)
+    try:
+        for path in existing - set(planned):
+            _unlink_pinned(plugin_root, path)
+        for path, obj in planned.items():
+            _write_pinned(plugin_root, path, json.dumps(obj, indent=2) + "\n")
+    except OSError as exc:
+        print(f"refusing to write outside the validated tree: {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
