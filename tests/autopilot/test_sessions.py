@@ -173,7 +173,7 @@ class SharedCoreWithoutClaudeTest(unittest.TestCase):
             with self.subTest(host=host_id):
                 requester = adapter.session_from_environment({adapter.SESSION_ENV_VAR: "req-1"})
                 request = host_fakes.build(self.root, host_id=host_id, requester=requester)
-                argv = adapter.build_job_argv(request)
+                argv = adapter.build_job_argv(request, jobs._job_prompt(request, self.root))
                 if host_id == "gemini":
                     # Gemini's -p argument carries the request content, not a
                     # fixed sentence: assert on shape, not a frozen literal.
@@ -500,17 +500,17 @@ class IsolationAndJobArgvTest(host_fakes.ProjectCase):
             with self.subTest(host=host_id):
                 low = self._request(host_id, module, "req-1", tier="haiku", effort="low")
                 high = self._request(host_id, module, "req-1", tier="opus", effort="max", job_id="bob-review")
-                argv = module.build_job_argv(low)
+                argv = module.build_job_argv(low, jobs._job_prompt(low, self.root))
+                high_argv = module.build_job_argv(high, jobs._job_prompt(high, self.root))
                 self.assertIsInstance(argv, list)
                 if host_id == "gemini":
                     self.assertEqual(argv[0], "copilot")
                     self.assertEqual(argv[-2:], ["--model", GEMINI_MODEL])
                     self.assertIn(low.job_id, argv[argv.index("-p") + 1])
-                    high_argv = module.build_job_argv(high)
                     self.assertIn(high.job_id, high_argv[high_argv.index("-p") + 1])
                 else:
                     self.assertEqual(argv, EXPECTED_ARGV[host_id])
-                    self.assertEqual(module.build_job_argv(high), EXPECTED_ARGV[host_id])
+                    self.assertEqual(high_argv, EXPECTED_ARGV[host_id])
                 for out_of_band in ("haiku", "low", "opus", "max", "req-1"):
                     self.assertNotIn(out_of_band, argv)
                 if host_id != "gemini":

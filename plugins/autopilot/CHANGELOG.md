@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- **autopilot**: Bash guards no longer treat a commit message, search pattern or test filter that names `push` as a push, allow the extensionless meta keepers `upstream-cursor` and `ecc-cursor`, and refuse a redirect write onto a bare `prds/<stage>` path.
+- **autopilot**: Bash guards no longer treat a commit message, search pattern or test filter that names `push` as a push, allow the extensionless meta keepers `upstream-cursor` and `ecc-cursor`, and refuse a redirect write onto a bare `prds/<stage>` path. A Gemini job's `-p` prompt now carries the runnable `--bind-job` command.
 
 ### Added
 

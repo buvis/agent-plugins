@@ -79,14 +79,8 @@ def can_delegate() -> bool:
     return False
 
 
-def build_job_argv(request: JobRequest) -> list[str]:
-    """`-p` carries the actual request text (job id, role id and inputs),
-    not a fixed placeholder sentence on standard input: a real Copilot run
-    with the placeholder reported it could not find instructions."""
-    listed = "\n".join(f"- {ref.kind}: {ref.path}" for ref in request.inputs)
-    prompt = (
-        f"You are {request.role_id} for job {request.job_id}.\n"
-        f"Before anything else, bind this session to the job with --bind-job.\n"
-        f"Then read only these inputs:\n{listed}\n"
-    )
+def build_job_argv(request: JobRequest, prompt: str) -> list[str]:
+    """`-p` carries the whole standalone prompt built by jobs.py (role, job,
+    bind command and inputs): a real Copilot run that got its request only
+    on standard input reported it could not find instructions."""
     return [COPILOT_BINARY, "-p", prompt, "--model", COPILOT_MODEL]

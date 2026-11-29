@@ -10,6 +10,7 @@ repository pin.
 from __future__ import annotations
 
 import importlib
+import shlex
 import sys
 import unittest
 from pathlib import Path
@@ -57,7 +58,9 @@ class BuildJobArgvTest(fakes.ProjectCase):
         job id and role id this specific request names."""
         request = fakes.build(self.root, job_id="eve-doubt-review", role_id="doubt-reviewer",
                               host_id="gemini", requester=fakes.native_session("gemini", "gm-1"))
-        argv = gemini.build_job_argv(request)
+        result = jobs.request_job(request, seam=None, project_root=self.root,
+                                  request_file=self.root / "docs/dev/tmp" / "gemini-job.json")
+        argv = result["instruction"]["argv"]
         self.assertIn("-p", argv)
         prompt = argv[argv.index("-p") + 1]
         self.assertNotEqual(prompt, "Follow the instructions on standard input.")
@@ -66,36 +69,28 @@ class BuildJobArgvTest(fakes.ProjectCase):
 
     def test_job_uses_the_pinned_copilot_gemini_model(self) -> None:
         request = fakes.build(self.root, host_id="gemini", requester=fakes.native_session("gemini", "gm-2"))
-        argv = gemini.build_job_argv(request)
+        argv = gemini.build_job_argv(request, "prompt")
         self.assertIn("--model", argv)
         model = argv[argv.index("--model") + 1]
         self.assertEqual(model, "gemini-4-neon")
 
-    def test_prompt_includes_the_bind_job_instruction(self) -> None:
-        """A standalone (non-Claude host) job must bind its session to the
-        job request before it reads any input, and the one place that
-        assembles the full gemini prompt (the -p argument) must say so
-        directly, not only in a separate stdin instruction built elsewhere."""
-        request = fakes.build(self.root, job_id="eve-doubt-review", role_id="doubt-reviewer",
-                              host_id="gemini", requester=fakes.native_session("gemini", "gm-3"))
-        argv = gemini.build_job_argv(request)
-        prompt = argv[argv.index("-p") + 1]
-        self.assertIn("--bind-job", prompt)
-
-    def test_inputs_listing_in_the_prompt_matches_the_standalone_instruction(self) -> None:
-        """The inputs a request names must read the same in the gemini -p
-        prompt and in the separately-built standalone launch instruction: an
-        equality check, not a check of how either text is assembled."""
+    def test_p_argument_is_the_standalone_prompt_with_the_runnable_bind_command(self) -> None:
+        """Copilot ignores stdin beside -p, so the -p argument of the
+        standalone instruction must be the whole prompt, including the exact
+        --bind-job command the child runs before it reads any input."""
         request = fakes.build(self.root, host_id="gemini", requester=fakes.native_session("gemini", "gm-4"),
                               inputs=[fakes.DIFF])
-        argv = gemini.build_job_argv(request)
-        prompt = argv[argv.index("-p") + 1]
         result = jobs.request_job(request, seam=None, project_root=self.root,
                                   request_file=self.root / "docs/dev/tmp" / "gemini-job.json")
-        stdin = result["instruction"]["stdin"]
-        listing_line = f"- {fakes.DIFF['kind']}: {fakes.DIFF['path']}"
-        self.assertIn(listing_line, prompt)
-        self.assertIn(listing_line, stdin)
+        instruction = result["instruction"]
+        argv = instruction["argv"]
+        prompt = argv[argv.index("-p") + 1]
+        script = (SCRIPTS / "autopilot.py").resolve()
+        bind = (f'python3 {shlex.quote(str(script))} --bind-job "${jobs.JOB_ENV}" '
+                f"--project-root {shlex.quote(str(self.root.resolve()))}")
+        self.assertIn(f"\n{bind}\n", prompt)
+        self.assertIn(f"- {fakes.DIFF['kind']}: {fakes.DIFF['path']}", prompt)
+        self.assertEqual(prompt, instruction["stdin"])
 
 
 if __name__ == "__main__":

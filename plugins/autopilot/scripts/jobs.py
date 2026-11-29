@@ -430,11 +430,11 @@ def close_native_child(*, parent: hosts.NativeSession, child: Mapping, outcome: 
     }
 
 
-def _build_job_argv(adapter, request: JobRequest) -> list[str]:
+def _build_job_argv(adapter, request: JobRequest, prompt: str) -> list[str]:
     build = getattr(adapter, "build_job_argv", None)
     if build is None:
         raise _invalid(f"host {request.host_id!r} adapter cannot build a job argv")
-    argv = build(request)
+    argv = build(request, prompt)
     if not isinstance(argv, list):
         raise _invalid(f"host {request.host_id!r} adapter returned no job argv")
     return list(argv)
@@ -471,20 +471,24 @@ def _write_request_file(resolved_file: Path, root: Path, payload: dict) -> None:
         stream.write(data)
 
 
-def _standalone_instruction(request: JobRequest, argv: list[str], request_file: Path,
-                             root: Path) -> dict:
-    depth = str(len(request.ancestry) + 1)
+def _job_prompt(request: JobRequest, root: Path) -> str:
+    """The one standalone prompt: an adapter puts it in argv or on stdin."""
     script = Path(__file__).resolve().parent / "autopilot.py"
     bind = (f'python3 {shlex.quote(str(script))} --bind-job "${JOB_ENV}" '
             f"--project-root {shlex.quote(str(root))}")
     listed = "\n".join(f"- {ref.kind}: {ref.path}" for ref in request.inputs)
-    stdin = (f"You are {request.role_id} for job {request.job_id}.\n"
-             f"Before anything else, bind this session to the job:\n{bind}\n"
-             f"Then read only these inputs:\n{listed}\n")
+    return (f"You are {request.role_id} for job {request.job_id}.\n"
+            f"Before anything else, bind this session to the job:\n{bind}\n"
+            f"Then read only these inputs:\n{listed}\n")
+
+
+def _standalone_instruction(request: JobRequest, argv: list[str], prompt: str,
+                            request_file: Path) -> dict:
+    depth = str(len(request.ancestry) + 1)
     return {
         "host_id": request.host_id,
         "argv": argv,
-        "stdin": stdin,
+        "stdin": prompt,
         "env": {JOB_ENV: str(request_file), DEPTH_ENV: depth},
         "manual_settings": {"tier": request.tier, "effort": request.effort},
         "steps": [
@@ -512,10 +516,11 @@ def request_job(request: JobRequest, *, seam: ControllerSeam | None, project_roo
                 "reply": reply}
     if request_file is None:
         raise _invalid("standalone mode needs a request file")
-    argv = _build_job_argv(hosts.adapter(request.host_id), request)
-    payload = request.to_payload()
     root = Path(project_root).resolve()
+    prompt = _job_prompt(request, root)
+    argv = _build_job_argv(hosts.adapter(request.host_id), request, prompt)
+    payload = request.to_payload()
     resolved_file = Path(request_file).resolve()
     _write_request_file(resolved_file, root, payload)
-    instruction = _standalone_instruction(request, argv, request_file, root)
+    instruction = _standalone_instruction(request, argv, prompt, request_file)
     return {"schema_version": 1, "mode": "standalone", "request": payload, "instruction": instruction}

@@ -407,7 +407,7 @@ class StandaloneInstructionTest(fakes.ProjectCase):
     def install_argv(self, host_id: str, argv: list[str]) -> list:
         calls: list = []
 
-        def build_job_argv(request: object) -> list[str]:
+        def build_job_argv(request: object, prompt: str) -> list[str]:
             calls.append(request)
             return list(argv)
 
@@ -519,10 +519,10 @@ class StandaloneInstructionTest(fakes.ProjectCase):
     def test_an_adapter_without_build_job_argv_is_refused(self) -> None:
         request = fakes.build(self.root, host_id="gemini")
         self.assert_refused("invalid_request", jobs._build_job_argv,
-                            types.ModuleType("bare_adapter"), request)
+                            types.ModuleType("bare_adapter"), request, "prompt")
         provided = types.ModuleType("argv_adapter")
-        provided.build_job_argv = lambda req: ["fake-gemini", req.job_id]
-        self.assertEqual(jobs._build_job_argv(provided, request), ["fake-gemini", "alice-review"])
+        provided.build_job_argv = lambda req, prompt: ["fake-gemini", req.job_id]
+        self.assertEqual(jobs._build_job_argv(provided, request, "prompt"), ["fake-gemini", "alice-review"])
         fakes.install_adapter(self, "gemini")
         self.assert_refused("invalid_request", self.standalone, request)
 
@@ -637,7 +637,7 @@ class NoSpawnTest(fakes.ProjectCase):
 
     def test_request_bind_close_never_spawn(self) -> None:
         tripwires = self.arm_tripwires()
-        fakes.install_adapter(self, "codex", build_job_argv=lambda request: ["fake-codex"])
+        fakes.install_adapter(self, "codex", build_job_argv=lambda request, prompt: ["fake-codex"])
         request = fakes.build(self.root)
         jobs.request_job(request, seam=None, project_root=self.root,
                          request_file=self.root / "docs/dev/tmp/job.json")

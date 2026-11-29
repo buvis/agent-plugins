@@ -96,8 +96,8 @@ def can_delegate() -> bool:
     return True
 
 
-def build_job_argv(request: JobRequest) -> list[str]:
-    """The fixed argv; the job request travels on standard input."""
+def build_job_argv(request: JobRequest, prompt: str) -> list[str]:
+    """The fixed argv; the prompt travels on standard input."""
     return ["claude", "-p"]
 
 
