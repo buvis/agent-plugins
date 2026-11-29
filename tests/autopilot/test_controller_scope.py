@@ -32,6 +32,32 @@ def test_scope_file_absent_is_none_and_read_does_not_create_it(project: Path) ->
     assert not expected.exists()
 
 
+@pytest.mark.parametrize("target_name", ["missing scope", "another scope target"])
+def test_scope_file_dangling_symlink_raises_and_valid_symlink_reads_target(
+    project: Path, tmp_path: Path, target_name: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    target = tmp_path / target_name
+    monkeypatch.chdir(tmp_path)
+    assert scope.read_scope(project) is None
+    path.symlink_to(target)
+    with pytest.raises(scope.ScopeError) as caught:
+        scope.read_scope(project)
+    assert str(path) in str(caught.value)
+    assert path.is_symlink() and path.readlink() == target
+    assert not target.exists()
+    contents = b" 00001-allowed.md\r\n\t00002-allowed-more.md\t\n"
+    target.write_bytes(contents)
+    assert scope.read_scope(project) == frozenset({
+        "00001-allowed.md", "00002-allowed-more.md",
+    })
+    assert path.is_symlink() and target.read_bytes() == contents
+    target.write_bytes(b"")
+    assert scope.read_scope(project) == frozenset()
+    path.unlink()
+    assert scope.read_scope(project) is None
+
+
 @pytest.mark.parametrize("main_name,linked_name", [
     ("primary tree", "linked tree"), ("linked tree", "another lane"),
 ])
@@ -306,6 +332,57 @@ def test_scope_file_error_after_comment_uses_physical_line_number(
         f"autopilot scope file {path} line 3 is not a PRD file name: invalid-name"
     )
     assert path.read_text(encoding="utf-8") == text
+
+
+@pytest.mark.parametrize("allowed,commented", [
+    ("00001-allowed.md", "00001-allowed-more.md"),
+    ("00009-other.md", "00009-other-copy.md"),
+])
+def test_scope_file_lone_cr_in_comment_does_not_activate_name(
+    project: Path, allowed: str, commented: str,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    contents = (f"  # comment\r{commented}\r\n  {allowed}  \r\n"
+                "\t00003-second.md\t\n").encode("utf-8")
+    path.write_bytes(contents)
+    assert scope.read_scope(project) == frozenset({allowed, "00003-second.md"})
+    assert path.read_bytes() == contents
+
+
+@pytest.mark.parametrize("prefix,line", [
+    ("# comment\r00002-comment-only.md\n", 2),
+    ("# comment\r00008-comment-only.md\r\n\n00001-allowed.md\r\n", 4),
+])
+def test_scope_file_error_after_lone_cr_comment_uses_physical_lf_line(
+    project: Path, prefix: str, line: int,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    contents = f"{prefix}invalid-name\n".encode("utf-8")
+    path.write_bytes(contents)
+    with pytest.raises(scope.ScopeError) as caught:
+        scope.read_scope(project)
+    assert str(caught.value) == (
+        f"autopilot scope file {path} line {line} is not a PRD file name: invalid-name"
+    )
+    assert path.read_bytes() == contents
+
+
+@pytest.mark.parametrize("invalid,prefix,line", [
+    ("00003-valid.md\r00004-other.md", "# header\n", 2),
+    ("00007-va\rlid.md", "# header\r\n\n00001-allowed.md\r\n", 4),
+])
+def test_scope_file_lone_cr_inside_name_is_invalid_on_physical_lf_line(
+    project: Path, invalid: str, prefix: str, line: int,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    contents = f"{prefix}  {invalid}\t\n00009-later.md\n".encode("utf-8")
+    path.write_bytes(contents)
+    with pytest.raises(scope.ScopeError) as caught:
+        scope.read_scope(project)
+    assert str(caught.value) == (
+        f"autopilot scope file {path} line {line} is not a PRD file name: {invalid}"
+    )
+    assert path.read_bytes() == contents
 
 
 def test_scope_file_path_keeps_symlink_at_git_path(project: Path, tmp_path: Path) -> None:
