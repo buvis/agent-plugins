@@ -1,0 +1,7 @@
+...F.....s...............                                                [100%]
+=================================== FAILURES ===================================
+/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/tests/autopilot/test_helper_provenance_real.py:267: AssertionError: resource_edges
+=========================== short test summary info ============================
+SKIPPED [1] tests/autopilot/test_helper_provenance_real.py:558: pinned source checkout unavailable; set AUTOPILOT_SOURCE_ROOT
+FAILED tests/autopilot/test_helper_provenance_real.py::test_unrelated_arrays_and_original_owners_stay_byte_semantic
+1 failed, 23 passed, 1 skipped in 3.58s
