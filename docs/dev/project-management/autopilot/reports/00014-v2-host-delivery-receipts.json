@@ -5,7 +5,7 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
     "artifact_sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61"
   },
-  "package_revision": "c337902679997e7c1381ef2e48028f6cd94a3dd2",
+  "package_revision": "46d27cf4b5412671ae26e1abe52fe6b00f86ac69",
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",
