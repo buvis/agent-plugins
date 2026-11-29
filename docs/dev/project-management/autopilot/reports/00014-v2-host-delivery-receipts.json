@@ -5,7 +5,7 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
     "artifact_sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61"
   },
-  "package_revision": "aa7814ee7987509487bdf8ada085273f2d122fa2",
+  "package_revision": "efab12552b4f435cd89118fda611ac6fd89d0102",
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",
@@ -36,6 +36,16 @@
       "skipped": 0,
       "exit_code": 0,
       "duration_seconds": 18.42
+    },
+    {
+      "task": "D1-D5 rework: hosts.json role/duty enforcement, document_location bash parity, is_git_push grammar, gemini session var and job argv",
+      "tests": "tests/autopilot/test_roles.py tests/autopilot/test_guards_pure_duties.py tests/autopilot/test_interception_push_grammar.py tests/autopilot/test_gemini_adapter.py tests/autopilot/test_sessions.py tests/autopilot/test_facade_jobs.py tests/autopilot/test_facade_session_roles.py tests/autopilot/test_compatibility.py tests/autopilot/test_hosts_contract.py",
+      "command": "python3 -m pytest tests/autopilot/test_roles.py tests/autopilot/test_guards_pure_duties.py tests/autopilot/test_interception_push_grammar.py tests/autopilot/test_gemini_adapter.py tests/autopilot/test_sessions.py tests/autopilot/test_facade_jobs.py tests/autopilot/test_facade_session_roles.py tests/autopilot/test_compatibility.py tests/autopilot/test_hosts_contract.py -q",
+      "passed": 262,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 13.88
     }
   ],
   "real_host": {
