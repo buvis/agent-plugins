@@ -30,7 +30,7 @@ def _git_path(root: Path, *args: str) -> Path:
         if not value:
             raise ScopeError(f"cannot inspect autopilot scope in {root}: empty Git path")
         path = Path(value)
-        return (path if path.is_absolute() else root / path).resolve()
+        return (path if path.is_absolute() else root / path).absolute()
     except (OSError, UnicodeError, subprocess.SubprocessError) as exc:
         raise ScopeError(f"cannot inspect autopilot scope in {root}: {exc}") from exc
 
@@ -40,7 +40,13 @@ def scope_path(root: Path) -> Path:
 
 
 def is_linked_worktree(root: Path) -> bool:
-    return _git_path(root, "--git-dir") != _git_path(root, "--git-common-dir")
+    try:
+        return (
+            _git_path(root, "--git-dir").resolve()
+            != _git_path(root, "--git-common-dir").resolve()
+        )
+    except OSError as exc:
+        raise ScopeError(f"cannot inspect autopilot scope in {root}: {exc}") from exc
 
 
 def read_scope(root: Path) -> frozenset[str] | None:
@@ -53,7 +59,7 @@ def read_scope(root: Path) -> frozenset[str] | None:
     except (OSError, UnicodeError) as exc:
         raise ScopeError(f"cannot read autopilot scope file {path}: {exc}") from exc
     names = set()
-    for line_number, line in enumerate(content.splitlines(), start=1):
+    for line_number, line in enumerate(content.split("\n"), start=1):
         name = line.strip()
         if not name or name.startswith("#"):
             continue
