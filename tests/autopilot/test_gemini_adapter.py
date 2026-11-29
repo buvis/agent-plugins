@@ -46,6 +46,11 @@ class SessionFromRealHostEnvVarTest(unittest.TestCase):
         )
         self.assertEqual(session.session_id, "cp-session-primary")
 
+    def test_legacy_gemini_session_env_var_alone_is_the_fallback(self) -> None:
+        session = gemini.session_from_environment({"GEMINI_SESSION_ID": "legacy-session"})
+        self.assertIsNotNone(session)
+        self.assertEqual((session.host_id, session.session_id), ("gemini", "legacy-session"))
+
     def test_no_session_env_var_present_resolves_to_none(self) -> None:
         self.assertIsNone(gemini.session_from_environment({}))
 

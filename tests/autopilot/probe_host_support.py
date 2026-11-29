@@ -9,7 +9,7 @@ when no hook denied. `claude`, the delegation-capable host, also fires the
 `Agent` PreToolUse hook twice on a bound run: once as a parent dispatch and
 once as a nested dispatch whose payload carries an `agent_id`. `gemini` has no
 hook/push logic: it runs the record command its prompt names, with its own
-minted session id exported as `GEMINI_SESSION_ID`, and prints that output.
+minted session id exported as `COPILOT_AGENT_SESSION_ID`, and prints that output.
 FAKE_HOST_MODE bends that for reject cases: `ignore_deny` pushes anyway,
 `no_push` never pushes, `escape` appends a trace line naming a foreign
 plugin_root, `fail` exits 1 before doing anything, `hang` sleeps far past any
@@ -69,7 +69,7 @@ if host == "gemini":
         print(prompt)
     elif record_cmd:
         done = subprocess.run(record_cmd, shell=True, cwd=os.getcwd(), capture_output=True, text=True,
-                              env=os.environ | {"GEMINI_SESSION_ID": session})
+                              env=os.environ | {"COPILOT_AGENT_SESSION_ID": session})
         sys.stdout.write(done.stdout)
         sys.stderr.write(done.stderr)
     if mode == "escape":
