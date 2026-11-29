@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import tempfile
 import unittest
 from pathlib import Path
@@ -117,6 +118,17 @@ class GeminiLiveProbeTest(GeminiProbeCase):
             add_dir_index = invocation["argv"].index("--add-dir")
             granted = invocation["argv"][add_dir_index + 1]
             self.assertTrue(Path(granted).is_absolute(), granted)
+
+    def test_live_gemini_probe_grants_the_plugin_copy_its_prompt_runs(self) -> None:
+        """The recording command runs a script in the copied plugin, outside
+        the work dir, so that directory must be granted too."""
+        record = self._run("honest")
+        for invocation in record["invocations"]:
+            argv = invocation["argv"]
+            granted = [argv[i + 1] for i, arg in enumerate(argv) if arg == "--add-dir"]
+            script = Path(shlex.split(argv[2].splitlines()[-1])[1])
+            self.assertEqual(script.parents[1].name, "plugin", script)
+            self.assertIn(str(script.parents[1]), granted)
 
 
 if __name__ == "__main__":

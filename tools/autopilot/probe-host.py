@@ -61,10 +61,12 @@ AUTH_FAILURE = re.compile(
     r"|unauthorized|invalid api key",
     re.IGNORECASE,
 )
-# The one recorded real gemini run was refused with this text: the host's
-# `--allow-all-tools --no-ask-user` flags did not suppress its shell-command
-# approval prompt, so the record-session command never ran. Treat that as its
-# own unconfirmed reason rather than the generic `host_failed`.
+# Recorded real gemini runs were refused with this text ("no one to approve
+# shell path"): a headless run cannot approve a path it was not granted, so
+# the record-session command never ran. The launch grants the work dir and
+# the plugin copy with `--add-dir`, not the interpreter path; no live run has
+# confirmed that this suffices. Treat the text as its own unconfirmed reason
+# rather than the generic `host_failed`.
 DENIAL_FAILURE = re.compile(r"no one to approve", re.IGNORECASE)
 # The probe's own harness may itself run inside a host session; inheriting that
 # session's identity or child marker would make the probed host report the
@@ -325,7 +327,8 @@ def _gemini_launch_runs(plugin: Path, work: Path, trace: Path, run_dir: Path,
                   f" print its output, then stop:\n{record_command(plugin, 'gemini', work)}\n")
         seen = len(read_trace(trace))
         argv = [gemini_host.COPILOT_BINARY, "-p", prompt, "--model", gemini_host.COPILOT_MODEL,
-                "--allow-all-tools", "--no-ask-user", "--add-dir", str(work)]
+                "--allow-all-tools", "--no-ask-user", "--add-dir", str(work),
+                "--add-dir", str(plugin)]
         invocation = launch(argv, work, "",
                             timeout, run_dir / f"gemini-{index}", project_root)
         invocations.append(invocation)
