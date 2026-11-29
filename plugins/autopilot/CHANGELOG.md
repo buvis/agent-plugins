@@ -47,6 +47,7 @@
 
 ### Fixed
 
+- **autopilot**: Role resolution reads capability and duty requirements from the host contract. Doctor refuses capability evidence when every recorded invocation failed.
 - **autopilot**: Send the Gemini job request in the Copilot prompt and retain the pinned `gemini-4-neon` model.
 - **autopilot**: Recognize wrapped and redirected Git pushes in the custody guard. Doctor reports missing capabilities when probe evidence is malformed.
 
