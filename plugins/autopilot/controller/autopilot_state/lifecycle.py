@@ -22,7 +22,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import actors, files, schema
+from . import actors, files, schema, scope
 from .frontmatter import command_for, declarations, parse
 from .store import StateStore
 
@@ -256,14 +256,23 @@ def _regular_names(directory: Path) -> list[str]:
 
 def select_eligible(project_root: Path) -> dict:
     """Pick the next PRD, running backlog eligibility checks; moves and writes nothing."""
+    active_scope = scope.read_scope(project_root)
+    linked = scope.is_linked_worktree(project_root)
     buckets = project_root / files.PRD_ROOT
-    in_wip = _regular_names(buckets / "wip")
-    in_backlog = _regular_names(buckets / "backlog")
+    in_wip = selectable(_regular_names(buckets / "wip"))
+    in_backlog = selectable(_regular_names(buckets / "backlog"))
+    try:
+        in_wip, in_backlog = scope.filter_candidates(in_wip, in_backlog, active_scope, linked)
+    except scope.ScopeRefusal as error:
+        raise scope.ScopeRefusal(
+            f"worktree {project_root} has {len(in_wip)} PRDs in wip/ and no autopilot "
+            "scope; run: autopilot scope add <basename>") from error
+    selection_scope = sorted(active_scope) if active_scope is not None else None
     skipped: list[dict] = []
     while True:
         prd, source = select(in_wip, in_backlog)
         if source != "backlog":
-            return {"prd": prd, "source": source, "skipped": skipped}
+            return {"prd": prd, "source": source, "skipped": skipped, "scope": selection_scope}
         try:
             text = (buckets / "backlog" / prd).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
@@ -271,10 +280,10 @@ def select_eligible(project_root: Path) -> dict:
             text = ""
         command = command_for(text)
         if command is None:
-            return {"prd": prd, "source": source, "skipped": skipped}
+            return {"prd": prd, "source": source, "skipped": skipped, "scope": selection_scope}
         exit_code, note = evaluate(command, project_root)
         if exit_code == 0:
-            return {"prd": prd, "source": source, "skipped": skipped}
+            return {"prd": prd, "source": source, "skipped": skipped, "scope": selection_scope}
         skipped.append({"prd": prd, "command": command, "exit_code": exit_code,
                         "note": note, "at": files._utc_now()})
         in_backlog = [name for name in in_backlog if name != prd]
