@@ -78,7 +78,8 @@ ROLES_A = {
                      ("carl", "gemini", GEMINI_X), ("eve", "gemini", GEMINI_X),
                      ("implementor:openai", "codex", ["codex:interception"])],
 }
-# Run B: newest codex observed everything; newest gemini never exited 0, so no Carl.
+# Run B: newest codex observed everything; newest gemini never exited 0, so no
+# Carl and no capability credit for eve either (all its invocations failed).
 EVIDENCE_B = {
     "codex-20261101T080000Z.json": probe_evidence(("identity",)),
     "codex-20261103T080000Z.json": probe_evidence(CAPS),
@@ -92,7 +93,7 @@ ROLES_B = {
                       ("implementor:anthropic", "claude", CLAUDE_IMPL),
                       ("implementor:openai", "codex", [])],
     "codex-gemini": [("alice", "codex", []), ("blake", "codex", []), ("bob", "codex", []),
-                     ("eve", "gemini", []), ("implementor:openai", "codex", [])],
+                     ("eve", "gemini", GEMINI_X), ("implementor:openai", "codex", [])],
 }
 # Run C: newest gemini exited 0 once and passed its resource check, so Carl is back.
 GEMINI_RAN = probe_evidence(("identity", "isolation"), exit_codes=(1, 0))
@@ -441,10 +442,26 @@ class LocalFacadeTest(unittest.TestCase):
             self.assertEqual((rows["carl"]["host_id"], rows["carl"]["unobserved"]), ("gemini", []))
             self.assertIs(profile["certifiable"], False)
 
+    def test_an_all_failed_invocation_record_credits_no_capability(self) -> None:
+        """Phase 2 evidence rule: a probe record whose invocations all failed
+        must never be credited with an observed capability, even when its
+        own `observed` block claims one, and a role that depends solely on
+        that record must never be `certifiable`."""
+        report = self.diagnose("project e", {
+            "gemini-20261104T080000Z.json": probe_evidence(("identity", "isolation"),
+                                                            exit_codes=(1, 1)),
+        })
+        self.assertEqual(report["observed"]["gemini"]["capabilities"], [])
+        profile = next(p for p in report["profiles"] if p["profile_id"] == "codex-gemini")
+        rows = {row["role"]: row for row in profile["roles"]}
+        self.assertEqual(rows["eve"]["host_id"], "gemini")
+        self.assertEqual(sorted(rows["eve"]["unobserved"]), sorted(GEMINI_X))
+        self.assertIs(profile["certifiable"], False)
+
     def test_diagnose_reports_simulation_apart_from_observation(self) -> None:
         for name, evidence, roles, certifiable, on_path in (
             ("project a", EVIDENCE_A, ROLES_A, False, None),
-            ("project b", EVIDENCE_B, ROLES_B, True, None),
+            ("project b", EVIDENCE_B, ROLES_B, False, None),
             ("project c", EVIDENCE_C, ROLES_C, True, "codex"),
         ):
             with self.subTest(project=name):
