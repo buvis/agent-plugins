@@ -425,6 +425,61 @@ Run it with the installed argv and one of these commands:
 Exit code 0 means success. Exit code 1 means a structured rejection. Exit code
 2 means argument misuse. Callers must bound execution time.
 
+### Worktree scope (format v1)
+
+Each checkout can restrict PRD selection with the file returned by
+`git rev-parse --git-path autopilot-scope`, run in the project root. Relative
+paths resolve against that root. The file is `.git/autopilot-scope` in the
+main checkout and `<common-dir>/worktrees/<name>/autopilot-scope` in a linked
+worktree. It stays outside git history and is separate for each worktree.
+
+The stable v1 format is UTF-8 text with one PRD basename per line, such as
+`00005-runway-lanes-housekeeping-v1.md`. Strip surrounding whitespace and
+ignore empty lines and lines starting with `#`. Every other line must match
+`^[0-9]{5}-[A-Za-z0-9._-]+\.md$`. An invalid line rejects the whole file with
+`ScopeError`: `autopilot scope file <path> line <n> is not a PRD file name: <line>`.
+Line numbers start at 1. Git inspection, decoding and file errors also raise
+`ScopeError`; failed git inspection never permits unscoped selection.
+
+Other tools, including herdr-app Runway, may write this public format directly.
+V1 has no version marker. An incompatible successor must use a different
+git-path filename and an explicit migration that retains v1 readers.
+
+When the file exists, selection filters selectable `wip/` and `backlog/`
+names to its entries before the usual wip-first, lowest-number rule and any
+backlog eligibility command. Unmatched entries are ignored. No matching
+candidate, including an existing empty scope file, reports `drained`.
+Out-of-scope PRDs run no eligibility command and do not appear in `skipped`.
+
+Without a scope file, the main checkout keeps its usual selection behavior.
+A linked worktree selects its sole selectable WIP PRD, reports `drained` if
+WIP is empty, and never pulls backlog work. Two or more selectable WIP PRDs
+raise `ScopeRefusal` before eligibility checks, file moves or state writes:
+`worktree <root> has <n> PRDs in wip/ and no autopilot scope; run: autopilot scope add <basename>`.
+Selection results include `scope`, a sorted list of entries or `null` when
+the file is absent. An empty list means deliberate empty scope.
+
+Run these complete commands from the repository root, or replace
+`plugins/autopilot` with the installed package path. `--project-root` defaults
+to the current directory; `--json` is required:
+
+```sh
+python3 plugins/autopilot/controller/main.py --json scope show --project-root PATH
+python3 plugins/autopilot/controller/main.py --json scope add --project-root PATH 00005-runway-lanes-housekeeping-v1.md
+python3 plugins/autopilot/controller/main.py --json scope remove --project-root PATH 00005-runway-lanes-housekeeping-v1.md
+```
+
+`add` and `remove` accept one or more basenames and validate them all before
+writing. `add` creates a missing file, deduplicates entries and does not require
+the PRD to exist. `remove` keeps an empty file, creating one if absent. `show`
+never creates the file. Writes sort entries and atomically replace the file
+using a sibling temporary and `os.replace`.
+
+Each command prints one JSON line, `{"path": "<scope file path>", "scope": []}`,
+with sorted names in `scope`, or `null` for an absent file, and exits 0.
+Invalid input prints the error on stderr and exits 2. Scope commands do not
+load workflow state or initialize its private store.
+
 ### Implemented operations
 
 The controller implements 20 operations: `workflow.open`, `owner.acquire`,
