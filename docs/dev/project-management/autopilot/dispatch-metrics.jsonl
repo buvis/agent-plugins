@@ -1688,3 +1688,5 @@
 {"id":"a7b090f1","ended_at":1795948491,"elapsed_s":2296,"outcome":"ok","detail":null}
 {"id":"6ba92bef","ended_at":1795948494,"elapsed_s":2298,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1795948874,"phase":"build","prd":"00014-autopilot-host-execution-v2.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1795960445,"phase":"build","prd":"00014-autopilot-host-execution-v2.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1795960456,"phase":"build","prd":"00014-autopilot-host-execution-v2.md"}
