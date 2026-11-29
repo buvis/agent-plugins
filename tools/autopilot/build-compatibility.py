@@ -166,6 +166,22 @@ def _validate_all_contained(paths: list[Path], plugin_root: Path) -> None:
         _require_contained(path, plugin_root)
 
 
+def _check(planned: dict[Path, dict], existing: set[Path]) -> None:
+    """The `--check` branch of main(): exit 1 on the first mismatch between
+    `planned` and what is already on disk; exit 0 (return) otherwise."""
+    for path in sorted(planned):
+        expected = json.dumps(planned[path], indent=2) + "\n"
+        if not path.is_file():
+            print(f"missing: {path}", file=sys.stderr)
+            sys.exit(1)
+        if path.read_text(encoding="utf-8") != expected:
+            print(f"differs: {path}", file=sys.stderr)
+            sys.exit(1)
+    for path in sorted(existing - set(planned)):
+        print(f"extra: {path}", file=sys.stderr)
+        sys.exit(1)
+
+
 def _planned_files(contract: dict, compatibility_dir: Path) -> dict[Path, dict]:
     plugin_root = compatibility_dir.parent
     planned: dict[Path, dict] = {}
@@ -223,17 +239,7 @@ def main() -> None:
         sys.exit(1)
 
     if args.check:
-        for path in sorted(planned):
-            expected = json.dumps(planned[path], indent=2) + "\n"
-            if not path.is_file():
-                print(f"missing: {path}", file=sys.stderr)
-                sys.exit(1)
-            if path.read_text(encoding="utf-8") != expected:
-                print(f"differs: {path}", file=sys.stderr)
-                sys.exit(1)
-        for path in sorted(existing - set(planned)):
-            print(f"extra: {path}", file=sys.stderr)
-            sys.exit(1)
+        _check(planned, existing)
         return
 
     for path in existing - set(planned):
