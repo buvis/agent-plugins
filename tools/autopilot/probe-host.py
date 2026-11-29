@@ -37,11 +37,13 @@ import gemini as gemini_host
 import hosts
 from log_sink_refusal import _pinned_parent_fd
 
-# Same pair tools/autopilot/helper_map_successor.py:43 (GIT_LOCATION_VARIABLES)
-# names: environment that points git at a repository outside the directory
-# tree, which would defeat the probe's isolation if merely cd-ing into its
-# run dir left either set.
-GIT_LOCATION_VARIABLES = ("GIT_DIR", "GIT_WORK_TREE")
+
+def without_git_env(env: dict[str, str]) -> dict[str, str]:
+    """Drop every `GIT_*` variable: repository selectors (GIT_DIR,
+    GIT_INDEX_FILE, GIT_OBJECT_DIRECTORY, ...) and injected GIT_CONFIG_*
+    settings would point probe or host git at the caller's repository."""
+    return {k: v for k, v in env.items() if not k.startswith("GIT_")}
+
 
 PROBES_REL = Path("docs") / "dev" / "tmp" / "autopilot" / "probes"
 TRACE_REL = Path("docs") / "dev" / "tmp" / "autopilot" / "hook-trace.jsonl"
@@ -123,12 +125,10 @@ def not_observed(reason: str) -> dict:
 
 
 def git(*args: str, cwd: Path) -> str:
-    """Run git confined to `cwd`: an inherited `GIT_DIR`/`GIT_WORK_TREE`
-    would otherwise point git at the caller's own repository regardless of
-    `cwd`, defeating the probe's isolation."""
-    env = {k: v for k, v in os.environ.items() if k not in GIT_LOCATION_VARIABLES}
+    """Run git confined to `cwd`, with no inherited `GIT_*` variable."""
     return subprocess.run(
-        ["git", *args], cwd=cwd, env=env, check=True, capture_output=True, text=True
+        ["git", *args], cwd=cwd, env=without_git_env(dict(os.environ)), check=True,
+        capture_output=True, text=True
     ).stdout
 
 
@@ -209,8 +209,7 @@ def prepare(run_dir: Path, host_id: str) -> str:
 def launch(argv: list[str], cwd: Path, prompt: str, timeout: float, output: Path,
            project_root: Path) -> dict:
     """One host launch, cut off (with its whole process group) at `timeout`."""
-    inherited = {k: v for k, v in os.environ.items()
-                 if k not in HOST_SESSION_ENV and k not in GIT_LOCATION_VARIABLES}
+    inherited = without_git_env({k: v for k, v in os.environ.items() if k not in HOST_SESSION_ENV})
     env = inherited | {"AUTOPILOT_HOOK_TRACE": str(cwd / TRACE_REL),
                        "AUTOPILOT_PLUGIN_ROOT": str(output.parent / "plugin")}
     streams = {name: output.with_name(f"{output.name}.{name}") for name in ("stdout", "stderr")}

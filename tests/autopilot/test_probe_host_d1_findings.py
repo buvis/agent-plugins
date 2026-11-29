@@ -166,6 +166,17 @@ class GeminiDeniedRealRunTest(GeminiProbeCase):
         self.assertIs(record["certified"], False)
 
 
+# Every repository selector a caller can leak, not only GIT_DIR/GIT_WORK_TREE.
+INHERITED_GIT_ENV = {
+    "GIT_DIR": "/somewhere/else/.git", "GIT_WORK_TREE": "/somewhere/else",
+    "GIT_INDEX_FILE": "/somewhere/else/.git/index",
+    "GIT_OBJECT_DIRECTORY": "/somewhere/else/.git/objects",
+    "GIT_COMMON_DIR": "/somewhere/else/.git",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES": "/somewhere/else/.git/objects",
+    "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.hooksPath", "GIT_CONFIG_VALUE_0": "/x",
+}
+
+
 class GitEnvironmentIsolationTest(unittest.TestCase):
     """Finding 3: `git()` must strip GIT_DIR/GIT_WORK_TREE from the caller's
     environment before launching git, so cd-ing into the probe's isolated
@@ -176,15 +187,14 @@ class GitEnvironmentIsolationTest(unittest.TestCase):
 
     def test_git_strips_location_selectors_from_the_subprocess_environment(self) -> None:
         with mock.patch.dict(
-            os.environ, {"GIT_DIR": "/somewhere/else/.git", "GIT_WORK_TREE": "/somewhere/else"},
+            os.environ, INHERITED_GIT_ENV,
         ):
             with mock.patch.object(self.module.subprocess, "run") as run:
                 run.return_value = mock.Mock(stdout="ok")
                 self.module.git("status", cwd=Path("/tmp"))
                 _, kwargs = run.call_args
                 passed_env = kwargs["env"]
-                self.assertNotIn("GIT_DIR", passed_env)
-                self.assertNotIn("GIT_WORK_TREE", passed_env)
+                self.assertEqual([k for k in passed_env if k.startswith("GIT_")], [])
 
     def test_launch_also_strips_location_selectors_from_the_host_subprocess(self) -> None:
         """A host process launched by `launch()` runs git commands of its
@@ -195,8 +205,7 @@ class GitEnvironmentIsolationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             cwd = Path(td)
             with mock.patch.dict(
-                os.environ,
-                {"GIT_DIR": "/somewhere/else/.git", "GIT_WORK_TREE": "/somewhere/else"},
+                os.environ, INHERITED_GIT_ENV,
             ):
                 with mock.patch.object(self.module.subprocess, "Popen") as popen:
                     popen.return_value.communicate.return_value = None
@@ -206,8 +215,7 @@ class GitEnvironmentIsolationTest(unittest.TestCase):
                     )
                     _, kwargs = popen.call_args
                     passed_env = kwargs["env"]
-                    self.assertNotIn("GIT_DIR", passed_env)
-                    self.assertNotIn("GIT_WORK_TREE", passed_env)
+                    self.assertEqual([k for k in passed_env if k.startswith("GIT_")], [])
 
 
 class DeclaredScriptFullCommandContainmentTest(unittest.TestCase):
