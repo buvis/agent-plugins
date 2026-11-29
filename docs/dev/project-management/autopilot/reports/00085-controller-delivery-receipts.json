@@ -3,11 +3,25 @@
   "prd": "00085",
   "delivery_identity": "AP00085 worktree PRD scope branch-local controller delivery refresh",
   "package_revision": "d5177a1ede115b1204adf7f4cef50afbdf26f840",
-  "status": "retry_metadata_ready_exact_gate_pending",
-  "metadata_revision_tested": "6f485260917026aaa3cb3234fa0dc3fceac811e5",
+  "status": "passed",
+  "metadata_revision_tested": "1ef15b8e9e243199606053a7be60a53e3ada6889",
   "schema_compatibility": "Default generator links retain prd labels 00018 and 00014 to satisfy the unchanged delivery schemas. Those labels do not rename AP00085 or claim new historical test or host observations.",
   "validation_report": "docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-validation.md",
   "tasks": [
+    {
+      "task": "feedback retry exact gate after coordinator metadata commit",
+      "tests": "tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py",
+      "command": "AUTOPILOT_SOURCE_ROOT=/Users/bob/git/src/github.com/buvis/claude-autopilot uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q --tb=line -ra",
+      "metadata_revision_tested": "1ef15b8e9e243199606053a7be60a53e3ada6889",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "exit_code": 0,
+      "duration_seconds": 10.14,
+      "log": "docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-final-pytest.txt",
+      "note": "Both exact files passed without filters, exclusions, plugin disabling or test changes. The pinned source checkout was read only. Earlier tasks retain their historical failures and skips."
+    },
     {
       "task": "final exact gate after coordinator metadata commit",
       "tests": "tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py",

@@ -76,3 +76,26 @@ exact test files with Python 3.12 and no exclusions, setting the read-only
 `AUTOPILOT_SOURCE_ROOT=/Users/bob/git/src/github.com/buvis/claude-autopilot`.
 Keep all prior failures and skips as historical evidence. No exact gate,
 whole-suite run or commit was performed during this checkpoint.
+
+## Final exact gate
+
+The coordinator committed metadata at `17a765d` and retained the previous raw
+gate log at `1ef15b8`. The exact gate tested HEAD
+`1ef15b8e9e243199606053a7be60a53e3ada6889`:
+
+`AUTOPILOT_SOURCE_ROOT=/Users/bob/git/src/github.com/buvis/claude-autopilot uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q --tb=line -ra`
+
+Result: exit 0, 25 passed, 0 failed, 0 skipped, 0 xfailed, 10.14 seconds.
+Raw combined output is `task-5-retry-final-pytest.txt` beside this report.
+It was captured from tool session 86405 and saved with apply_patch.
+The first launch was blocked before execution because the shell redirect hook
+requires development artifacts to use the write/edit tool. The same command
+then ran once without redirection; no gate was retried to recover counts.
+No exclusions, filters or plugin disabling were used. The existing pinned
+source audit ran with its read-only checkout, so the earlier environmental skip
+did not recur. Earlier failed measurements and skipped results remain intact.
+
+AP00085 current status is now `passed`; its newest task records these counts
+and the tested metadata revision. No current map, package pin, successor receipt,
+historical observation or final diff changed after the gate. No full-suite run
+or commit was performed by this worker.
