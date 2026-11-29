@@ -34,7 +34,7 @@ SESSION_ENV_VAR = "COPILOT_AGENT_SESSION_ID"
 LEGACY_SESSION_ENV_VAR = "GEMINI_SESSION_ID"
 COPILOT_BINARY = "copilot"
 # Pinned Gemini model served by Copilot; never `auto`, which may pick another vendor.
-COPILOT_MODEL = "gemini-2.5-pro"
+COPILOT_MODEL = "gemini-4-neon"
 _AUTH_ENV_VARS = ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")
 INTERCEPTION_BLOCKER = "no_package_local_registration_surface"
 # Declared explicitly, the same way claude.py and codex.py declare their own
