@@ -355,5 +355,44 @@ class IsGitPushGrammarSupersetTest(unittest.TestCase):
                 self.assertTrue(guards.is_git_push(command), command)
 
 
+class SourcePushLikeParityTest(unittest.TestCase):
+    """Cycle-3 R11: every command the source `is_push_like`
+    (claude-autopilot e960ef1, hooks/guard_push_on_critical.py) reports
+    push-like must stay a push here. The source tests `push` as a substring
+    of the quote-stripped segment, drops redirections before it unwraps, and
+    splits segments outside quotes only. Plain loops, no subTest, so a
+    replay parser that misses pytest SUBFAILED lines still sees a failure."""
+
+    SOURCE_PUSH_LIKE = (
+        "bash scripts/git_push.sh",
+        "make release_push",
+        "make git_push",
+        'sh -c "./deploy_push"',
+        'make pu"sh"',
+        ">log make push",
+        "2>/dev/null make push",
+        "</dev/null bash push.sh",
+        'deploy "$(date +%s)" push',
+        "git 2>&1 push",
+    )
+    QUOTED_TEXT_ONLY = (
+        'git commit -m "fix; push guard"',
+        'git commit -m "a && git push later"',
+        "git commit -m 'run make push | tee'",
+        'rg "git push" docs',
+    )
+
+    def test_every_source_push_like_command_is_a_push(self) -> None:
+        missed = [c for c in self.SOURCE_PUSH_LIKE if not guards.is_git_push(c)]
+        self.assertEqual(missed, [])
+
+    def test_a_separator_inside_quoted_text_does_not_make_a_push(self) -> None:
+        flagged = [c for c in self.QUOTED_TEXT_ONLY if guards.is_git_push(c)]
+        self.assertEqual(flagged, [])
+
+    def test_a_real_second_command_after_a_quoted_message_is_still_a_push(self) -> None:
+        self.assertTrue(guards.is_git_push('git commit -m "fix; done" && git push'))
+
+
 if __name__ == "__main__":
     unittest.main()
