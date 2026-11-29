@@ -219,7 +219,10 @@ def test_implementor_on_gemini_is_blocked_by_interception():
     assert (alice.status, alice.missing) == ("blocked", ("claude_excluded",))
     implementor = rows["implementor:google"]
     assert implementor.host_id == "gemini"
-    assert (implementor.status, implementor.missing) == ("blocked", ("gemini:interception",))
+    assert (implementor.status, implementor.missing) == ("blocked", (
+        "gemini:custody_push", "gemini:document_location", "gemini:interception",
+        "gemini:state_integrity",
+    ))
     assert "implementor:openai" not in rows
     for job in ("blake", "bob"):
         assert (rows[job].status, rows[job].missing) == ("resolved", ())
@@ -469,6 +472,23 @@ def test_implementor_role_is_blocked_when_a_required_duty_is_unavailable_on_its_
         assert implementor.status == "blocked"
         assert implementor.missing != ()
         assert profile.status == "blocked"
+    finally:
+        roles.IMPLEMENTOR_DUTIES = saved
+
+
+def test_implementor_is_blocked_by_a_duty_its_host_bundle_marks_not_applicable():
+    """post_handoff is no capability name, so only the host bundle's
+    duty_coverage (codex: not_applicable_on_host) can block it."""
+    saved = roles.IMPLEMENTOR_DUTIES
+    try:
+        roles.IMPLEMENTOR_DUTIES = ("post_handoff",)
+        profile = resolve(implemented=IMPLEMENTED)
+        implementor = by_role(profile)["implementor:openai"]
+        assert implementor.status == "blocked"
+        assert implementor.missing == ("codex:post_handoff",)
+        assert profile.status == "blocked"
+        roles.IMPLEMENTOR_DUTIES = ("custody_push",)  # control: intercepted on codex
+        assert by_role(resolve(implemented=IMPLEMENTED))["implementor:openai"].missing == ()
     finally:
         roles.IMPLEMENTOR_DUTIES = saved
 

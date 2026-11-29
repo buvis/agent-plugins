@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from guards import GuardDuty
-from hosts import ADAPTER_KINDS, CAPABILITY_NAMES, PROVIDER_HOSTS
+from hosts import ADAPTER_KINDS, PROVIDER_HOSTS
 
 # predicate_id -> ProfileFacts field the predicate reads.
 PREDICATES: dict[str, str] = {
@@ -24,6 +24,7 @@ PREDICATES: dict[str, str] = {
 }
 
 HOSTS_CONTRACT_FILE = Path(__file__).resolve().parent.parent / "contracts" / "hosts.json"
+COMPATIBILITY_DIR = Path(__file__).resolve().parent.parent / "compatibility"
 
 # capability_kind (what make_row takes) -> the hosts.json role_requirements key.
 _ROLE_KIND_TO_CONTRACT_KEY: dict[str, str] = {
@@ -36,6 +37,12 @@ _ROLE_KIND_TO_CONTRACT_KEY: dict[str, str] = {
 def load_hosts_contract() -> dict[str, Any]:
     """Return the packaged AP00014 host contract, independent of the working directory."""
     return json.loads(HOSTS_CONTRACT_FILE.read_text(encoding="utf-8"))
+
+
+def host_duty_coverage(host_id: str) -> dict[str, str]:
+    """The packaged compatibility bundle's duty_coverage for one host."""
+    bundle = COMPATIBILITY_DIR / f"{host_id}.json"
+    return json.loads(bundle.read_text(encoding="utf-8"))["duty_coverage"]
 
 
 def required_capabilities_from_contract(contract: dict[str, Any]) -> dict[str, frozenset[str]]:
@@ -53,7 +60,7 @@ def implementor_duties_from_contract(contract: dict[str, Any]) -> tuple[str, ...
     """hosts.json's `implementor_duties`; every name must be a real GuardDuty,
     or a typo or a renamed duty would be enforced as a silent no-op."""
     duties = tuple(contract["implementor_duties"])
-    unknown = [duty for duty in duties if duty not in GuardDuty._value2member_map_]
+    unknown = [duty for duty in duties if duty not in {d.value for d in GuardDuty}]
     if unknown:
         raise ValueError(f"unknown implementor duties in hosts.json: {unknown!r}")
     return duties
@@ -149,21 +156,17 @@ def _reviewer_rows(policy: dict[str, Any], lane: str, facts: ProfileFacts,
     return rows
 
 
-def _implementor_rows(profile: dict[str, Any], implemented: Mapping[str, frozenset[str]],
-                      context: dict[str, Any]) -> list[RoleRow]:
+def _implementor_rows(profile: dict[str, Any], context: dict[str, Any]) -> list[RoleRow]:
     rows = []
     for provider in profile["implementor_providers"]:
         host_id = PROVIDER_HOSTS.get(provider)
         blockers = [] if host_id else [f"unknown_provider:{provider}"]
         duties = IMPLEMENTOR_DUTIES if host_id else ()
         if host_id:
-            # A duty name that is also a known capability name (e.g.
-            # "delegation") gates resolution the same way a required
-            # capability does: the host must actually implement it.
-            blockers += [
-                f"{host_id}:{duty}" for duty in duties
-                if duty in CAPABILITY_NAMES and duty not in implemented.get(host_id, frozenset())
-            ]
+            # Each required duty gates resolution: the host's generated
+            # bundle must mark it intercepted.
+            coverage = host_duty_coverage(host_id)
+            blockers += [f"{host_id}:{duty}" for duty in duties if coverage.get(duty) != "intercepted"]
         rows.append(make_row(f"implementor:{provider}", "implementor", host_id, None,
                              "cross-session", blockers,
                              capability_kind="implementor" if host_id else None,
@@ -190,7 +193,7 @@ def resolve_profile(policy: dict[str, Any], *, profile_id: str, lane: str, facts
     role_ids = {job["job_id"]: job["role_id"] for job in policy["reviewer_jobs"]}
 
     rows = _reviewer_rows(policy, lane, facts, bindings, role_ids, context)
-    rows += _implementor_rows(profile, implemented, context)
+    rows += _implementor_rows(profile, context)
 
     blocked = any(row.status == "blocked" for row in rows)
     return ResolvedProfile(
