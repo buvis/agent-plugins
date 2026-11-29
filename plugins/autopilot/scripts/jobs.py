@@ -485,17 +485,19 @@ def _job_prompt(request: JobRequest, root: Path) -> str:
 def _standalone_instruction(request: JobRequest, argv: list[str], prompt: str,
                             request_file: Path) -> dict:
     depth = str(len(request.ancestry) + 1)
+    in_argv = prompt in argv  # e.g. Gemini's -p: the prompt must not travel twice
     return {
         "host_id": request.host_id,
         "argv": argv,
-        "stdin": prompt,
+        "stdin": "" if in_argv else prompt,
         "env": {JOB_ENV: str(request_file), DEPTH_ENV: depth},
         "manual_settings": {"tier": request.tier, "effort": request.effort},
         "steps": [
             f"Start a fresh {request.host_id} session with {JOB_ENV}={request_file} "
             f"and {DEPTH_ENV}={depth} in its environment.",
             f"Set the model tier to {request.tier} and effort to {request.effort} by hand.",
-            "Run the argv and pass the stdin text to it.",
+            "Run the argv; it already carries the prompt." if in_argv
+            else "Run the argv and pass the stdin text to it.",
             f"The child runs --bind-job on {request_file} before it reads any input.",
         ],
     }
