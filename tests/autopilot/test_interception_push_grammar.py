@@ -399,7 +399,9 @@ class PushWordBoundaryTest(unittest.TestCase):
     per-segment `_is_push_like` check both tested `push` as a substring of
     the quote-stripped text, so a word that merely contains "push" - `pushd`,
     or `pushed` reached only through a substitution - was misclassified as a
-    push. Both checks now require `push` as a whole word."""
+    push. Only the whole-command substitution shortcut now requires `push`
+    as a whole word; the per-segment check keeps the source's substring rule
+    for parity, so a quoted substitution beside `pushd` stays a push."""
 
     NOT_PUSH = (
         "pushd $(mktemp -d)",
@@ -413,6 +415,11 @@ class PushWordBoundaryTest(unittest.TestCase):
 
     def test_a_real_push_substitution_is_still_a_push(self) -> None:
         self.assertTrue(guards.is_git_push("echo $(git push)"))
+
+    def test_a_quoted_substitution_beside_push_text_stays_a_push_for_source_parity(self) -> None:
+        """The source is_push_like reports these; a superset must too."""
+        for command in ('pushd "$(mktemp -d)"', 'rg pushed "$(git rev-parse --show-toplevel)"'):
+            self.assertTrue(guards.is_git_push(command), command)
 
 
 if __name__ == "__main__":

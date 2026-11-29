@@ -592,9 +592,8 @@ def is_git_push(command: str) -> bool:
     segments = _split_segments(command)
     if segments is None:  # malformed quoting: fall back to the plain split
         segments = _SEGMENT_SPLIT.split(command)
-    # A command substitution's own parens are split apart as segment
-    # boundaries above, so a `$(...)` or backtick substitution is caught
-    # here against the whole command instead, before the per-segment scan.
+    # `$(...)` parens are split apart as segment boundaries above, so check
+    # a substitution (`$(...)` or backticks) against the whole command here.
     if ("$(" in command or "`" in command) and _WORD_PUSH.search(command.translate(_QUOTE_CHARS)):
         return True
     for segment in segments:
