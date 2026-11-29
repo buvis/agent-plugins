@@ -162,7 +162,7 @@
         "status": "passed",
         "artifact_id": "plugins/autopilot/README.md",
         "artifact_sha256": "041c190262d349f90087ee8ee824dd2b91e16578b346eb8cf3d8e5c367fb9965",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "3d99c91e79db628efd48d6c3bd6feac4ae8c2113698e07625a1302bd50fb2c12",
+      "destination_blob_sha256": "02c6d3b0cb4a960aacbf0668b70cee04666a340c806a799a006dd0b4f4108d22",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -7252,8 +7252,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "plugins/autopilot/CHANGELOG.md",
-        "artifact_sha256": "3d99c91e79db628efd48d6c3bd6feac4ae8c2113698e07625a1302bd50fb2c12",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "02c6d3b0cb4a960aacbf0668b70cee04666a340c806a799a006dd0b4f4108d22",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -7360,8 +7360,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8008,8 +8008,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8035,8 +8035,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8062,8 +8062,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8089,8 +8089,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8116,8 +8116,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8143,15 +8143,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/scripts/doctor.py",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "17eadabbe9cd5d7cfc0b330b115d10b1630a3d93c9a3f0c8f5dc9632a2293b13",
+      "destination_blob_sha256": "db472a1487733d37aab2c74c5f8653542dfd3e1e5aeafa862b8615acf2666932",
       "adaptation_reason": "Newly authored AP00014 host-execution file; no pinned source asset or source sections. The digest records current packaged bytes.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8170,8 +8170,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8197,8 +8197,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8224,8 +8224,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8251,8 +8251,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8278,8 +8278,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8359,8 +8359,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8386,8 +8386,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8413,8 +8413,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {
@@ -8440,8 +8440,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "696fed5dc01257b6e33366e29d54e91b9d85e463358100df689116b666c689c6",
-        "tested_package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17"
+        "artifact_sha256": "14c4e8d08d0b148dc45ba9d9f7240e3a13ebbab28f4b06d7749eb7a49029152d",
+        "tested_package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334"
       }
     },
     {

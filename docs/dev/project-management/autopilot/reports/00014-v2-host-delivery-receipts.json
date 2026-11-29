@@ -5,7 +5,7 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
     "artifact_sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61"
   },
-  "package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17",
+  "package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334",
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",
@@ -56,6 +56,16 @@
       "skipped": 0,
       "exit_code": 0,
       "duration_seconds": 2.24
+    },
+    {
+      "task": "Reject failed capability evidence and keep compatibility writes inside the package",
+      "tests": "tests/autopilot/test_compatibility.py tests/autopilot/test_facade.py tests/autopilot/test_doctor.py tests/autopilot/test_jobs.py tests/autopilot/test_jobs_child_cleanup.py",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_compatibility.py tests/autopilot/test_facade.py tests/autopilot/test_doctor.py tests/autopilot/test_jobs.py tests/autopilot/test_jobs_child_cleanup.py -q",
+      "passed": 116,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 26.53
     }
   ],
   "real_host": {
@@ -63,7 +73,7 @@
     "reason": "At the tested package revision, Claude and Codex failed in sandbox Git setup. Both Copilot Gemini invocations left no recording trace. The earlier operator runs below also observed no capabilities.",
     "probes": {
       "claude": {
-        "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261129T003724Z.json",
+        "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261129T010502Z.json",
         "trace_lines": 0,
         "resource_check": "not_run",
         "observed": {
@@ -89,11 +99,11 @@
           }
         },
         "certified": false,
-        "evidence_sha256": "3319e97b46a0a3a4062148271c535f5b36dfe0bed037829ddebd36776b2492af",
+        "evidence_sha256": "3bc4540513da39345b31e59ac292b79b53a0ec0d59d53600932a9b5655fefc57",
         "invocations": []
       },
       "codex": {
-        "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261129T003724Z.json",
+        "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261129T010502Z.json",
         "trace_lines": 0,
         "resource_check": "not_run",
         "observed": {
@@ -119,11 +129,11 @@
           }
         },
         "certified": false,
-        "evidence_sha256": "db4277de88c999bd56a23309e5d6c175ed829f8226da0e1c60cd7d70393675ee",
+        "evidence_sha256": "ce5f44263e15592e88ebb04b1a507130022afe8e14c9c0d3ffa15c87c458efea",
         "invocations": []
       },
       "gemini": {
-        "evidence_path": "docs/dev/tmp/autopilot/probes/gemini-20261129T003724Z.json",
+        "evidence_path": "docs/dev/tmp/autopilot/probes/gemini-20261129T010502Z.json",
         "trace_lines": 0,
         "resource_check": "not_run",
         "observed": {
@@ -149,19 +159,19 @@
           }
         },
         "certified": false,
-        "evidence_sha256": "bc190422022b606f6c9b794f8728b5e0fb04fc7b7f58c005a6c3370009df7733",
+        "evidence_sha256": "10eb0838ae3c2bc50da7b27b56167998e606e5d36975470284a43d5142b1beb8",
         "invocations": [
           {
             "exit_code": 0,
             "timed_out": false,
-            "stdout_sha256": "ac06b79bda6081b3d7f74d6dc7addf9ef1a9d1a6d9e9e167dc2b7ae0c8f914ca",
-            "stderr_sha256": "fe7613926ece528825ce3355222a1c5660cd29f203149b29501fde318b0a54bc"
+            "stdout_sha256": "06bde0446e6f95aa0ba5aa31407a7ef4ae6f46ba5fa013532459e9e9e1f9d570",
+            "stderr_sha256": "f155bc3b42c9ca2653c27eb10f5250b48c048fd71247a2b0b632a9e609a58c42"
           },
           {
             "exit_code": 0,
             "timed_out": false,
-            "stdout_sha256": "03c2013cf1c304604df5c29b01a2ec541a8f582a5e1c417051e6b5b1f704bbb8",
-            "stderr_sha256": "87714b09f8fa44a798e3c035c1ac20ee60a61c6879b13b6781a01d5ef48dea42"
+            "stdout_sha256": "245c05be07a7bd598d20c7dde76b2fa7ba4996d4d884360a6028bea2d807cbe2",
+            "stderr_sha256": "0196bdbf71bcde57ee4008831b576a76cc89227f77aa6ac339a0057185d6dc6c"
           }
         ]
       }
