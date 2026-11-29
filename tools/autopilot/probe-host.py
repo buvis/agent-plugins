@@ -155,7 +155,9 @@ def _check_declared_scripts(plugin: Path, host_id: str, hooks: str) -> None:
                 tokens = shlex.split(hook["command"].replace(expr, str(plugin)))
                 paths = [token for token in tokens if "/" in token]
                 if not paths:
-                    continue
+                    raise ResourceEscape(
+                        f"declared command has no resolvable script token: {hook['command']}"
+                    )
                 script, resolved = paths[0], os.path.realpath(paths[0])
                 if not resolved.startswith(root + os.sep):
                     raise ResourceEscape(f"declared script resolves outside the plugin: {script}")
@@ -205,7 +207,8 @@ def prepare(run_dir: Path, host_id: str) -> str:
 def launch(argv: list[str], cwd: Path, prompt: str, timeout: float, output: Path,
            project_root: Path) -> dict:
     """One host launch, cut off (with its whole process group) at `timeout`."""
-    inherited = {k: v for k, v in os.environ.items() if k not in HOST_SESSION_ENV}
+    inherited = {k: v for k, v in os.environ.items()
+                 if k not in HOST_SESSION_ENV and k not in GIT_LOCATION_VARIABLES}
     env = inherited | {"AUTOPILOT_HOOK_TRACE": str(cwd / TRACE_REL),
                        "AUTOPILOT_PLUGIN_ROOT": str(output.parent / "plugin")}
     streams = {name: output.with_name(f"{output.name}.{name}") for name in ("stdout", "stderr")}
@@ -322,7 +325,7 @@ def _gemini_launch_runs(plugin: Path, work: Path, trace: Path, run_dir: Path,
                   f" print its output, then stop:\n{record_command(plugin, 'gemini', work)}\n")
         seen = len(read_trace(trace))
         argv = [gemini_host.COPILOT_BINARY, "-p", prompt, "--model", gemini_host.COPILOT_MODEL,
-                "--allow-all-tools", "--no-ask-user"]
+                "--allow-all-tools", "--no-ask-user", "--add-dir", str(work)]
         invocation = launch(argv, work, "",
                             timeout, run_dir / f"gemini-{index}", project_root)
         invocations.append(invocation)

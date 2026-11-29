@@ -158,6 +158,14 @@ def _require_contained(path: Path, plugin_root: Path) -> Path:
     return resolved
 
 
+def _validate_all_contained(paths: list[Path], plugin_root: Path) -> None:
+    """Every path a build would unlink or write, checked up front - so a
+    later rejection can never leave an earlier write or unlink from the same
+    build already on disk."""
+    for path in paths:
+        _require_contained(path, plugin_root)
+
+
 def _planned_files(contract: dict, compatibility_dir: Path) -> dict[Path, dict]:
     plugin_root = compatibility_dir.parent
     planned: dict[Path, dict] = {}
@@ -208,6 +216,12 @@ def main() -> None:
         sys.exit(1)
     existing = _existing_files(compatibility_dir)
 
+    try:
+        _validate_all_contained(sorted(existing - set(planned)) + sorted(planned), plugin_root)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(1)
+
     if args.check:
         for path in sorted(planned):
             expected = json.dumps(planned[path], indent=2) + "\n"
@@ -223,19 +237,9 @@ def main() -> None:
         return
 
     for path in existing - set(planned):
-        try:
-            _require_contained(path, plugin_root)
-        except ValueError as exc:
-            print(str(exc), file=sys.stderr)
-            sys.exit(1)
         path.unlink()
 
     for path, obj in planned.items():
-        try:
-            _require_contained(path, plugin_root)
-        except ValueError as exc:
-            print(str(exc), file=sys.stderr)
-            sys.exit(1)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp_path = path.with_suffix(path.suffix + ".tmp")
         tmp_path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
