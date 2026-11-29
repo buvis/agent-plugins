@@ -3,9 +3,17 @@
   "prd": "00014",
   "supersedes": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-    "artifact_sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61"
+    "artifact_sha256": "51fa9e02f44909e74c7f36870068b47c9b8957428417a624c67d06989063a6e1"
   },
-  "package_revision": "46d27cf4b5412671ae26e1abe52fe6b00f86ac69",
+  "package_revision": "e3aea5d8c4cf6866c066c530db3678296dd54861",
+  "delivery_identity": "AP00085 branch-local delivery pin reconciliation",
+  "schema_compatibility": "prd 00014 is the unchanged generator's host-asset delivery schema label. This refresh certifies no host execution.",
+  "historical_observations": {
+    "artifact_id": "docs/dev/project-management/autopilot/reports/00085-build/historical/00014-v2-host-delivery-receipts.json",
+    "artifact_sha256": "c34ba65f2d906c48a87f12b51cd25a06134c05da4dd6a217158abdab30811c1b",
+    "observed_package_revision": "46d27cf4b5412671ae26e1abe52fe6b00f86ac69",
+    "scope": "tasks and real_host below are preserved historical observations at the observed revision, not new measurements. Previous operator runs retain their own revision. Current package/provenance gates are recorded in 00085-controller-delivery-receipts.json."
+  },
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",

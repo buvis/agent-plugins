@@ -5,7 +5,15 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00013-helper-delivery-receipts.json",
     "artifact_sha256": "90aebab748d73c5a2f858ddd7b8763ffeb0ddc4a03ef302c198d1948c3099e0e"
   },
-  "package_revision": "d06c7b5373f79b6b18c34af73ee21b30a69a185c",
+  "package_revision": "e3aea5d8c4cf6866c066c530db3678296dd54861",
+  "delivery_identity": "AP00085 branch-local delivery refresh",
+  "schema_compatibility": "prd 00018 is the unchanged generator's controller delivery schema label, not the identity of this refresh.",
+  "historical_observations": {
+    "artifact_id": "docs/dev/project-management/autopilot/reports/00085-build/historical/00018-v2-controller-delivery-receipts.json",
+    "artifact_sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61",
+    "observed_package_revision": "d06c7b5373f79b6b18c34af73ee21b30a69a185c",
+    "scope": "tasks and real_host below are preserved historical observations, not new measurements. Current package/provenance gates are recorded in 00085-controller-delivery-receipts.json."
+  },
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",
@@ -24,6 +32,7 @@
     "plugins/autopilot/controller/autopilot_state/policy.py",
     "plugins/autopilot/controller/autopilot_state/protocol.py",
     "plugins/autopilot/controller/autopilot_state/schema.py",
+    "plugins/autopilot/controller/autopilot_state/scope.py",
     "plugins/autopilot/controller/autopilot_state/store.py",
     "plugins/autopilot/controller/autopilot_state/tasks.py",
     "plugins/autopilot/controller/main.py"

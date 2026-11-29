@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "prd": "00085",
+  "delivery_identity": "AP00085 worktree PRD scope branch-local controller delivery refresh",
+  "package_revision": "e3aea5d8c4cf6866c066c530db3678296dd54861",
+  "status": "awaiting_committed_map_gate",
+  "schema_compatibility": "Default generator links retain prd labels 00018 and 00014 to satisfy the unchanged delivery schemas. Those labels do not rename AP00085 or claim new historical test or host observations.",
+  "validation_report": "docs/dev/project-management/autopilot/reports/00085-build/task-5-validation.md",
+  "tasks": [
+    {
+      "task": "initial exact package and provenance gate before metadata commit",
+      "tests": "tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q --tb=line -p no:cacheprovider",
+      "passed": 21,
+      "failed": 3,
+      "skipped": 1,
+      "xfailed": 0,
+      "exit_code": 1,
+      "duration_seconds": 2.70,
+      "note": "Package test archives HEAD, which does not yet include the map refresh. Current-byte closure identified three README references; their edges were then added without changing tooling or tests. Final gate remains pending."
+    }
+  ],
+  "real_host": {
+    "status": "unavailable",
+    "reason": "No live host run was performed for AP00085. Historical host observations remain bound to their original revisions and byte-exact archived receipts. This refresh makes no new host-certification claim."
+  }
+}
