@@ -42,4 +42,6 @@ any transition. Use its state CLI to resume task 2 from the committed tests;
 preserve the aborted attempt and all evidence. Do not silently clear the pause,
 raise a cap, bypass Devon, edit the installed workflow, or start another PRD.
 
-The supervisor still owns AP00014 integration and the combined evidence refresh.
+The supervisor notified the AP00014 session that no reviewed AP00085 tip is available. AP00014 can continue independently. The agreed order still puts AP00014 first, with the combined evidence refresh after a reviewed AP00085 integration.
+
+In an attended recovery, verify that the native reviewer can use the supported file-edit tool on the controller source before dispatch. The shell hook parsed the refusal message as a repository-root path. No lifecycle folder was part of the intended edit. Keep the hook and the review requirements in force.
