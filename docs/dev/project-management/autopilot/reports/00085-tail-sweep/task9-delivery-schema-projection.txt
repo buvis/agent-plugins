@@ -1,0 +1,3 @@
+MAP_SCHEMA ['schema_version', 'source_inventory_sha256', 'source_commit', 'assets', 'behaviors', 'regression_cases', 'resource_edges', 'evidence_policy', 'owner_bindings', 'authored_file_owners', 'helper_dispositions']
+ASSET_KEYS ['source_asset_id', 'destination_path', 'source_blob_sha256', 'destination_blob_sha256', 'adaptation_reason', 'disposition', 'planned_disposition', 'section_plan', 'entry_point_gate', 'acceptance_cases', 'evidence']
+FIRST_ID None

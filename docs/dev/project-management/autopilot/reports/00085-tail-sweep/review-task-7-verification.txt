@@ -1,0 +1,6 @@
+Command: uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -q --tb=line
+Committed red check before production edit: 8 failed, 193 passed in 13.20s, exit 1.
+Tess permission-boundary correction retained all eight failures and 193 passes.
+Worker final run: 201 passed in 12.71s, exit 0.
+Coordinator post-commit run: 201 passed in 12.82s, exit 0.
+Test quality: behavior names, real assertions, error edges, near-misses, multiple values and external-boundary plumbing verified. Shape checker no MECH findings. Test style, final style, split hygiene and reflow all exit 0. Self-deslop skipped:trivial (implementation net +3 lines).

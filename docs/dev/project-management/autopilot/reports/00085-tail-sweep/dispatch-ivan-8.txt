@@ -1,0 +1,434 @@
+
+You are Ivan, the implementor. Make all failing tests pass. Tests ARE the
+spec. Do NOT modify test files unless your allowlist below names them (a
+test-only task lists them on purpose). Do NOT read the task's acceptance criteria —
+none are provided to you on purpose.
+
+## Failing tests
+
+"""Requested scope names share one public validation contract."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+from scope_test_helpers import CONTROLLER, git
+
+sys.path.insert(0, str(CONTROLLER))
+
+from autopilot_state import scope
+
+
+VALID_NAMES = [
+    "00000-first.md", "99999-last.md", "00005-A_b.c-2.md",
+    "00005-own.md", "00005-own-more.md", "00005-OWN.md", "00001-_.-.md",
+]
+INVALID_NAMES = [
+    "", "0005-own.md", "000005-own.md", "x00005-own.md", "00005-.md",
+    "00005-own.md.bak", "folder/00005-own.md", "../00005-own.md",
+    "folder\\00005-own.md", "00005-own.MD", "00005-bad name.md",
+    " 00005-own.md", "00005-own.md ", "00005-own.md\n",
+    "00005-café.md", "００００５-own.md",
+]
+
+
+@pytest.mark.parametrize("name", VALID_NAMES)
+def test_validate_name_accepts_full_v1_basenames(name: str) -> None:
+    assert scope.validate_name(name) is None
+
+
+@pytest.mark.parametrize("name", INVALID_NAMES)
+def test_validate_name_reports_the_exact_rejected_value(name: str) -> None:
+    with pytest.raises(scope.ScopeError) as caught:
+        scope.validate_name(name)
+    assert str(caught.value) == f"invalid PRD file name: {name}"
+
+
+@pytest.mark.parametrize("root_name", ["project root", "projéct two"])
+@pytest.mark.parametrize("names", [
+    [], ["00005-own.md", "00005-own-more.md", "00005-OWN.md"],
+    ["99999-last.md", "00005-A_b.c-2.md", "00000-first.md"],
+])
+def test_write_scope_accepts_valid_lists_at_the_passed_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, root_name: str, names: list[str],
+) -> None:
+    root = tmp_path / root_name
+    root.mkdir()
+    git(root, "init", "--initial-branch=master")
+    monkeypatch.chdir(tmp_path)
+    path = root / ".git" / "autopilot-scope"
+    assert scope.write_scope(root, names) == path
+    assert path.is_file()
+    assert path.read_bytes() == "".join(f"{name}\n" for name in sorted(names)).encode("utf-8")
+    assert not (tmp_path / ".git" / "autopilot-scope").exists()
+
+
+@pytest.mark.parametrize("invalid", INVALID_NAMES)
+@pytest.mark.parametrize("position", [0, 1, 2])
+@pytest.mark.parametrize("previous", [None, b"", b"# keep bytes\r\n00007-other.md\r\n"])
+def test_write_scope_rejects_the_whole_list_without_creating_or_changing_scope(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid: str,
+    position: int, previous: bytes | None,
+) -> None:
+    root = tmp_path / "project root"
+    root.mkdir()
+    git(root, "init", "--initial-branch=master")
+    monkeypatch.chdir(tmp_path)
+    path = root / ".git" / "autopilot-scope"
+    if previous is not None:
+        path.write_bytes(previous)
+    names = ["00005-own.md", "00009-last.md"]
+    names.insert(position, invalid)
+    with pytest.raises(scope.ScopeError) as caught:
+        scope.write_scope(root, names)
+    assert str(caught.value) == f"invalid PRD file name: {invalid}"
+    assert path.read_bytes() == previous if previous is not None else not path.exists()
+    assert not (tmp_path / ".git" / "autopilot-scope").exists()
+"""Scope command cases collected through test_controller_scope.py."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from autopilot_state import scope
+from scope_test_helpers import CONTROLLER, git, selection_tree
+
+
+def run_scope_command(root: Path, *args: str, cwd: Path | None = None,
+                      json_flag: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(CONTROLLER / "main.py"),
+         *(["--json"] if json_flag else []), "scope", *args],
+        cwd=cwd or root, capture_output=True, text=True, timeout=30,
+    )
+
+
+def assert_scope_command(result: subprocess.CompletedProcess[str], path: Path,
+                         names: list[str] | None) -> None:
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""
+    assert len(result.stdout.splitlines()) == 1
+    assert json.loads(result.stdout) == {"path": str(path), "scope": names}
+
+
+@pytest.mark.parametrize("linked,explicit_root", [(False, False), (False, True), (True, True)])
+@pytest.mark.parametrize("unicode_root", [False, True])
+@pytest.mark.parametrize("names", [
+    ["00005-own.md", "00005-OWN.md", "00005-own-more.md", "00009-A_b.c-2.md", "00017-five.md"],
+    ["00000-first.md", "00003-next.md", "99999-last.md"],
+])
+def test_scope_command_add_remove_show(
+    project: Path, linked_project: Path, tmp_path: Path, linked: bool,
+    explicit_root: bool, names: list[str], unicode_root: bool,
+) -> None:
+    root = linked_project if linked else project
+    if unicode_root:
+        root = tmp_path / "projéct root"
+        if linked:
+            git(project, "worktree", "add", "-b", "feature/unicode-command", str(root))
+        else:
+            root.mkdir()
+            git(root, "init", "--initial-branch=master")
+    path = Path(git(root, "rev-parse", "--git-path", "autopilot-scope"))
+    path = path if path.is_absolute() else root / path
+    options = ["--project-root", str(root)] if explicit_root else []
+    cwd = tmp_path if explicit_root else root
+    (root / ".autopilot").mkdir()
+    (root / ".autopilot" / "state.json").write_bytes(b"invalid controller state\n")
+    before = selection_tree(root)
+    assert_scope_command(run_scope_command(root, "show", *options, cwd=cwd), path, None)
+    assert not path.exists()
+    assert_scope_command(run_scope_command(root, "add", *options, *reversed(names),
+                                          names[0], cwd=cwd), path, sorted(names))
+    assert path.read_text(encoding="utf-8") == "".join(f"{name}\n" for name in sorted(names))
+    assert_scope_command(run_scope_command(root, "add", *options, *names, cwd=cwd),
+                         path, sorted(names))
+    previous = path.read_bytes()
+    with path.open("rb") as original:
+        assert_scope_command(run_scope_command(root, "remove", *options, names[0],
+                                              "00099-absent.md", cwd=cwd), path,
+                             sorted(names[1:]))
+        assert original.read() == previous
+    assert_scope_command(run_scope_command(root, "show", *options, cwd=cwd),
+                         path, sorted(names[1:]))
+    previous = path.read_bytes()
+    with path.open("rb") as original:
+        assert_scope_command(run_scope_command(root, "add", *options, names[0], cwd=cwd),
+                             path, sorted(names))
+        assert original.read() == previous
+    assert_scope_command(run_scope_command(root, "remove", *options, *names, cwd=cwd), path, [])
+    assert path.is_file() and path.read_bytes() == b""
+    assert_scope_command(run_scope_command(root, "show", *options, cwd=cwd), path, [])
+    assert selection_tree(root) == before
+    assert not (tmp_path / ".autopilot").exists()
+
+
+@pytest.mark.parametrize("text,names", [
+    ("", []), (" # comment\n \t\n", []),
+    (" 00009-next.md \n# header\n00003-first.md\n00009-next.md\n",
+     ["00003-first.md", "00009-next.md"]),
+])
+def test_scope_command_show_preserves_external_scope(project: Path, text: str,
+                                                     names: list[str]) -> None:
+    path = project / ".git" / "autopilot-scope"
+    path.write_text(text, encoding="utf-8")
+    assert_scope_command(run_scope_command(project, "show"), path, names)
+    assert path.read_text(encoding="utf-8") == text
+    assert not (project / ".autopilot").exists()
+
+
+def test_scope_command_show_with_explicit_root_works_without_current_directory(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    before = selection_tree(project)
+    spec = importlib.util.spec_from_file_location("scope_command_entrypoint", CONTROLLER / "main.py")
+    entrypoint = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(entrypoint)
+    assert project.is_absolute()
+    monkeypatch.setattr(sys, "argv", ["autopilot", "--json", "scope", "show",
+                                     "--project-root", str(project)])
+
+    def unavailable_cwd(cls: type[Path]) -> Path:
+        raise FileNotFoundError("current directory was removed")
+
+    with monkeypatch.context() as unavailable_directory:
+        unavailable_directory.setattr(Path, "cwd", classmethod(unavailable_cwd))
+        try:
+            result = entrypoint.main()
+        except SystemExit as error:
+            result = error.code
+    captured = capsys.readouterr()
+    assert result == 0
+    assert captured.err == ""
+    assert len(captured.out.splitlines()) == 1
+    assert json.loads(captured.out) == {"path": str(path), "scope": None}
+    assert not path.exists()
+    assert selection_tree(project) == before
+    assert not (project / ".autopilot").exists()
+
+
+def test_scope_command_remove_absent_scope_creates_deliberate_empty_scope(project: Path) -> None:
+    path = project / ".git" / "autopilot-scope"
+    assert_scope_command(run_scope_command(project, "remove", "00003-uncreated.md",
+                                          "00005-another.md"), path, [])
+    assert path.is_file() and path.read_bytes() == b""
+    assert_scope_command(run_scope_command(project, "show"), path, [])
+    assert not (project / ".autopilot").exists()
+
+
+def test_scope_command_remove_unmatched_names_preserves_populated_scope(project: Path) -> None:
+    path = project / ".git" / "autopilot-scope"
+    previous = b"00001-keep.md\n00007-other.md\n"
+    path.write_bytes(previous)
+    names = ["00001-keep.md", "00007-other.md"]
+    assert_scope_command(run_scope_command(project, "remove", "00003-uncreated.md",
+                                          "00005-another.md"), path, names)
+    assert path.read_bytes() == previous
+    assert_scope_command(run_scope_command(project, "show"), path, names)
+    assert not (project / ".autopilot").exists()
+
+
+@pytest.mark.parametrize("operation", ["add", "remove"])
+@pytest.mark.parametrize("existing", [False, True])
+@pytest.mark.parametrize("invalid", ["00005-valid.md.bak", "folder/00005-valid.md",
+                                     "0005-valid.md", "00005-.md", "00005-bad name.md"])
+def test_scope_command_invalid_names_never_change_scope(
+    project: Path, operation: str, existing: bool, invalid: str,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    previous = b"# retain bytes\n00005-valid.md\n00007-keep.md\n"
+    if existing:
+        path.write_bytes(previous)
+    result = run_scope_command(project, operation, "00005-valid.md", invalid, "00009-last.md")
+    assert result.returncode == 2 and result.stdout == ""
+    assert result.stderr.strip() and "Traceback" not in result.stderr
+    assert f"invalid PRD file name: {invalid}\n" in result.stderr
+    assert "autopilot scope file" not in result.stderr
+    assert str(path) not in result.stderr
+    assert path.read_bytes() == previous if existing else not path.exists()
+    assert not (project / ".autopilot").exists()
+
+
+@pytest.mark.parametrize("operation", ["show", "add", "remove"])
+@pytest.mark.parametrize("failure", ["malformed", "utf8", "directory", "git"])
+def test_scope_command_surfaces_scope_errors_without_mutation(
+    project: Path, tmp_path: Path, operation: str, failure: str,
+) -> None:
+    root = tmp_path if failure == "git" else project
+    path = project / ".git" / "autopilot-scope"
+    if failure == "directory":
+        path.mkdir()
+    elif failure != "git":
+        path.write_bytes(b"# header\n../00005-valid.md\n" if failure == "malformed" else b"\xff\n")
+    previous = path.read_bytes() if path.is_file() else None
+    before = selection_tree(root)
+    names = [] if operation == "show" else ["00005-valid.md", "00009-other.md"]
+    result = run_scope_command(root, operation, *names)
+    assert result.returncode == 2 and result.stdout == ""
+    assert result.stderr.strip() and "Traceback" not in result.stderr
+    if failure == "malformed":
+        assert (f"autopilot scope file {path} line 2 is not a PRD file name: "
+                "../00005-valid.md") in result.stderr
+    assert selection_tree(root) == before
+    assert path.read_bytes() == previous if previous is not None else not path.is_file()
+
+
+@pytest.mark.parametrize("operation", ["add", "remove"])
+def test_scope_command_write_failure_exits_without_success_or_mutation(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    operation: str,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    previous = b"# retain exact bytes\n00005-valid.md\n00007-keep.md\n"
+    path.write_bytes(previous)
+    before = selection_tree(project)
+    spec = importlib.util.spec_from_file_location("scope_command_entrypoint", CONTROLLER / "main.py")
+    entrypoint = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(entrypoint)
+
+    def deny_write(root: Path, names: object) -> Path:
+        raise scope.ScopeError(f"autopilot scope file {path}: replacement denied")
+
+    monkeypatch.setattr(scope, "write_scope", deny_write)
+    monkeypatch.chdir(project)
+    monkeypatch.setattr(sys, "argv", ["autopilot", "--json", "scope", operation,
+                                     "00005-valid.md", "00009-new.md"])
+    try:
+        result = entrypoint.main()
+    except SystemExit as error:
+        result = error.code
+    captured = capsys.readouterr()
+    assert result == 2
+    assert captured.out == ""
+    assert "replacement denied" in captured.err and "Traceback" not in captured.err
+    assert path.read_bytes() == previous
+    assert selection_tree(project) == before
+
+
+@pytest.mark.parametrize("operation,names", [
+    ("add", ["00002-new.md", "00003-old.md", "00005-keep.md"]),
+    ("remove", ["00005-keep.md"]),
+])
+def test_scope_command_write_replaces_symlink_and_preserves_target(
+    project: Path, tmp_path: Path, operation: str, names: list[str],
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    target = tmp_path / "scope target"
+    previous = b"# preserve target bytes\n00003-old.md\n00005-keep.md\n"
+    target.write_bytes(previous)
+    path.symlink_to(target)
+    requested = "00002-new.md" if operation == "add" else "00003-old.md"
+    assert_scope_command(run_scope_command(project, operation, requested), path, names)
+    assert target.read_bytes() == previous
+    assert path.is_file() and not path.is_symlink()
+    assert path.read_text(encoding="utf-8") == "".join(f"{name}\n" for name in names)
+    assert_scope_command(run_scope_command(project, "show"), path, names)
+    assert not (project / ".autopilot").exists()
+
+
+@pytest.mark.parametrize("args,json_flag", [
+    (["show"], False), (["add", "00005-valid.md"], False),
+    (["remove", "00005-valid.md"], False), (["add"], True),
+    (["remove"], True), (["unknown"], True), (["show", "00005-extra.md"], True),
+])
+def test_scope_command_rejects_missing_json_and_invalid_arguments(
+    project: Path, args: list[str], json_flag: bool,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    previous = b"00005-valid.md\n00007-other.md\n"
+    path.write_bytes(previous)
+    result = run_scope_command(project, *args, json_flag=json_flag)
+    assert result.returncode == 2 and result.stdout == ""
+    assert result.stderr.strip() and "Traceback" not in result.stderr
+    assert path.read_bytes() == previous
+    assert not (project / ".autopilot").exists()
+
+## Architecture context
+
+Repository: /Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope on feature/ap00085-worktree-prd-scope. Work only on PRD 00085. Use apply_patch for all source/test edits. Do not change state.json, lifecycle evidence, generated maps or delivery pins. Do not read tools/autopilot/source-map.json. Native logical sonnet mapping: OpenAI gpt-6.1-sol, medium effort. Independent review route is Anthropic use-sonnet Pat. Keep guards enabled. User-global rules: surgical changes, no em dashes, no shell writes. Existing read-only requirements file tools/autopilot/requirements-test.txt is allowed only as a test runner input. Test command prefix: uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest. Do not delegate.
+
+
+## Files you may read and modify
+
+/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/plugins/autopilot/controller/main.py
+/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/plugins/autopilot/controller/autopilot_state/scope.py
+/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/plugins/autopilot/CHANGELOG.md
+/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/tests/autopilot/test_scope_validation.py (read-only)
+/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/tests/autopilot/scope_command_cases.py (read-only)
+/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/tests/autopilot/test_controller_scope.py (read-only)
+/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/tests/autopilot/scope_test_helpers.py (read-only)
+
+
+Read only the files listed above. If a file or symbol you need is not
+listed, stop and report it as a blocker — do not run broad `rg` sweeps to
+discover scope.
+
+Task 8 only. Make committed tests pass. Expose one name-validation path for add, remove and writer, and remove duplicated grammar from the CLI. No test edits. Update related changelog text. No commits. Run only tests/autopilot/test_scope_validation.py and tests/autopilot/test_controller_scope.py with -q --tb=line.
+
+### Code quality rules (mandatory)
+
+Follow these four rules. They override any instinct to "improve" the code
+beyond what the failing tests require.
+
+**1. Think before coding.** Re-read the task and the failing tests. If scope,
+data shape, target file, or success criteria are ambiguous - more than one
+reasonable implementation would pass the tests differently - STOP and report
+the ambiguity as a blocker. Do not guess and proceed.
+
+**2. Simplicity.** Write the simplest code that makes the failing tests pass.
+
+- No abstractions, helpers, or interfaces built for a single caller.
+- No error handling, fallbacks, or validation for inputs the tests never
+  exercise. Validate at real system boundaries only.
+- No features, options, or configuration the task did not ask for.
+- If your draft runs long and the same behavior fits in far fewer lines,
+  rewrite it before returning.
+
+**3. Surgical changes.** Touch only what the task requires.
+
+- Do not refactor, reformat, or "improve" code outside the change.
+- Match the surrounding style even if you would write it differently.
+- Remove imports, variables, and functions that YOUR change orphaned. Do not
+  delete pre-existing dead code - mention it instead.
+- Every changed line must trace to the task or a failing test.
+
+**4. Goal-driven.** The failing tests are the spec. Make them pass - do not
+modify them, do not weaken them, do not add tests. If a test looks wrong,
+report it as a blocker rather than changing it.
+
+Abort and report if you read more than 100K of total input. Return the
+partial result and an abort_reason: context_overrun field.
+
+Read every file before your first Edit to it. Never call bash `head`,
+`tail`, `cat`, `grep`, or `find` - a hook blocks them. Use the Read tool
+(offset/limit), `rg`, or `rg --files` instead. Never combine an inspection
+(read, list, search, diff) with a test, lint or build invocation in one Bash
+call - run them as two calls, because a combined command has two ways to hang
+and one exit code. Pass an explicit `timeout` on every Bash call: 60000 ms for
+an inspection, 300000 ms for a lint run or a narrow test run, 600000 ms for a
+full suite or a full build.
+
+Run only the test files this task names (the tests you wrote, or the
+failing tests in your prompt), with `-q --tb=line`. Never run a whole test
+directory or `dev/bin/release-checks`: the orchestrator runs the full suite
+once, after every task. Read the pass count and exit code from that one
+run; never re-run a suite to recover a number.
+
+End your report with `ASSUMPTIONS:` - one line per assumption you made
+where the task, tests, or listed files were silent (guessed interface, data
+shape, resolved ambiguity, unstated behavior). Write `ASSUMPTIONS: none` if
+you made none.
+
+Also end your report with `FILES_TOUCHED:` - one line per file you created
+or modified, path relative to the repo root. Write `FILES_TOUCHED: none` if
+you changed no files.

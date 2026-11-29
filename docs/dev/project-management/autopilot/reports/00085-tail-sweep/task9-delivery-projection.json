@@ -1,0 +1,323 @@
+{
+  "measured_at": "2026-11-29T16:24:44.728573+00:00",
+  "package_revision": "8efdec4ed3009a13f2878959e1d728386e748fdb",
+  "changed_top_level_keys": [
+    "assets"
+  ],
+  "asset_count": 144,
+  "changed_asset_count": 37,
+  "asset_changes": [
+    {
+      "asset": "README.md",
+      "destination": "plugins/autopilot/README.md",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/CHANGELOG.md",
+      "changed_fields": [
+        "destination_blob_sha256",
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/autopilot.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/contracts/controller/fixtures-v1.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/contracts/controller/provenance.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/contracts/controller/workflow-v1.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/__init__.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/actors.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/paths.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/protocol.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/schema.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/store.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/main.py",
+      "changed_fields": [
+        "destination_blob_sha256",
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/hosts.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/claude.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/codex.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/gemini.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/jobs.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/guards.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/doctor.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/contracts/hosts.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/compatibility/claude.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/compatibility/gemini.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/compatibility/codex.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/contracts/controller-v1.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/owner.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/compatibility/claude/hooks.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/compatibility/codex/hooks.json",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/interception.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/scripts/roles.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/files.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/frontmatter.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/jobs.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/lifecycle.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/policy.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/tasks.py",
+      "changed_fields": [
+        "evidence"
+      ]
+    },
+    {
+      "asset": null,
+      "destination": "plugins/autopilot/controller/autopilot_state/scope.py",
+      "changed_fields": [
+        "destination_blob_sha256",
+        "evidence"
+      ]
+    }
+  ],
+  "unchanged_invariants": [
+    "all original asset identities/order",
+    "source digests",
+    "acceptance cases",
+    "all other asset fields",
+    "resource_edges",
+    "authored_file_owners",
+    "all other top-level fields"
+  ],
+  "resource_edges_count": 990,
+  "authored_file_owners_count": 70,
+  "receipt_changed_keys": {
+    "00018-v2-controller-delivery-receipts.json": [
+      "package_revision"
+    ],
+    "00014-v2-host-delivery-receipts.json": [
+      "package_revision",
+      "supersedes"
+    ],
+    "00085-controller-delivery-receipts.json": [
+      "package_revision",
+      "pending_exact_gate",
+      "status"
+    ]
+  },
+  "historical": {
+    "00018-v2-controller-delivery-receipts.json": {
+      "bytes": 5536,
+      "sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61",
+      "observed_package_revision": "d06c7b5373f79b6b18c34af73ee21b30a69a185c"
+    },
+    "00014-v2-host-delivery-receipts.json": {
+      "bytes": 12212,
+      "sha256": "c34ba65f2d906c48a87f12b51cd25a06134c05da4dd6a217158abdab30811c1b",
+      "observed_package_revision": "46d27cf4b5412671ae26e1abe52fe6b00f86ac69"
+    }
+  },
+  "ap00014_base": "e3aea5d8c4cf6866c066c530db3678296dd54861",
+  "ap00014_implementation_files_equal": 16,
+  "bundle_sha256": "48bc64f54530b1cf81b4953b93dc9487c271b5fd3167bc4595a39b7e5a22930a",
+  "readme_sha256": "49935a00e917f10ec14faccc7dac15c0224113109b29f0b7faee87efe2060528",
+  "diff": {
+    "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/source-map.diff",
+    "bytes": 22541,
+    "sha256": "fcf57bbd0cd22eed3ea98ebe44959b475d1c082499616dd6cd29344c8559c4e2"
+  },
+  "source_map": {
+    "bytes": 14168622,
+    "sha256": "bbccef018ca78e5c655ea8987c95b2e8ece784b170c26367ba5e47c1653d9487"
+  }
+}

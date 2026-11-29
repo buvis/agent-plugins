@@ -1,0 +1,11 @@
+2026-11-29T16:05:21.182143Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: [Fact-Forcing Gate]
+
+Before the first Bash command this session, present these facts:
+
+1. The current user request in one sentence
+2. What this specific command verifies or produces
+
+Present the facts, then retry the same operation.. Command: pwd; git rev-parse --show-toplevel; git branch --show-current; cat ~/.claude/AGENTS.md; cat AGENTS.md; cat /Users/bob/.claude/plugins/cache/buvis-plugins/autopilot/0.10.0/skills/run-autopilot/SKILL.md
+2026-11-29T16:26:47.661455Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/autopilot/reports/00085-tail-sweep/delivery-validation.md:
+tokens of execution/output overhead. It deliberately counts unexposed
+allowed test and README bytes. The input component is 62249 tokens, below the

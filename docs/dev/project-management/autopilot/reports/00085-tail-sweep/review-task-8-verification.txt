@@ -1,0 +1,6 @@
+Command: uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_scope_validation.py tests/autopilot/test_controller_scope.py -q --tb=line
+Worker pre-implementation: 187 failed, 187 passed in 15.71s, exit 1.
+Coordinator committed red check: 187 failed, 187 passed in 15.83s, exit 1.
+Worker final: 374 passed in 14.47s, exit 0.
+Coordinator post-commit: 374 passed in 14.45s, exit 0.
+Test shape, test style, final style, split hygiene and reflow exit 0. Manual quality review passed behavior, assertions, boundary/near-miss values, absent/empty/populated scope, whole-list atomic rejection and explicit-root plumbing. Self-deslop skipped:trivial, implementation net +5 lines.

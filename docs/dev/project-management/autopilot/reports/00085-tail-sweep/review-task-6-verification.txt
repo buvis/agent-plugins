@@ -1,0 +1,5 @@
+uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -q --tb=line
+Worker run: 193 passed in 12.92s, exit 0.
+Coordinator run: 193 passed in 12.89s, exit 0.
+Style limits: exit 0.
+Split hygiene: exit 1, UNUSED CONTROLLER in scope_test_helpers.py. Rejected as false positive: both changed test modules import and use CONTROLLER. Deleting it breaks test imports. Retain the honest failed gate stamp; no suppression or test weakening.

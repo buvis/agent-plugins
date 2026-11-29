@@ -1,0 +1,8 @@
+{
+  "nested_changed_fields_counts": {
+    ".evidence.tested_package_revision": 37,
+    ".destination_blob_sha256": 3,
+    ".evidence.artifact_sha256": 36
+  },
+  "changed_destination_digests_verified": 37
+}

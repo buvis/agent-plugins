@@ -1769,3 +1769,33 @@
 {"id":"6db6e068","kind":"bob","task":"review-ap00085-c1-20261129","queued_at":1795967406,"prompt_bytes":13708}
 {"id":"6db6e068","ended_at":1795968156,"elapsed_s":750,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1795968280,"phase":"review","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1795968373,"phase":"review","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
+{"id":"54ac62fd","kind":"ivan","task":"6","queued_at":1795968403,"prompt_bytes":5098}
+{"id":"54ac62fd","ended_at":1795968491,"elapsed_s":88,"outcome":"ok","detail":null}
+{"id":"862a539d","kind":"pat","task":"6","queued_at":1795968534,"prompt_bytes":11077}
+{"id":"862a539d","ended_at":1795968553,"elapsed_s":19,"outcome":"ok","detail":null}
+{"id":"4772bfcc","kind":"tess","task":"7","queued_at":1795968612,"prompt_bytes":36418}
+{"id":"4772bfcc","ended_at":1795968691,"elapsed_s":79,"outcome":"ok","detail":null}
+{"id":"65c6b4c9","kind":"ivan","task":"7","queued_at":1795968709,"prompt_bytes":37521}
+{"id":"65c6b4c9","ended_at":1795968758,"elapsed_s":49,"outcome":"ok","detail":"No edits: existing permission mock tied to read_text; test boundary correction required"}
+{"id":"a6337a6e","kind":"tess","task":"7","queued_at":1795968758,"prompt_bytes":4656}
+{"id":"a6337a6e","ended_at":1795968814,"elapsed_s":56,"outcome":"ok","detail":null}
+{"id":"a4ee97b1","kind":"ivan","task":"7","queued_at":1795968823,"prompt_bytes":37572}
+{"id":"a4ee97b1","ended_at":1795968881,"elapsed_s":58,"outcome":"ok","detail":null}
+{"id":"1a7d9d5e","kind":"pat","task":"7","queued_at":1795968908,"prompt_bytes":12717}
+{"id":"1a7d9d5e","ended_at":1795968959,"elapsed_s":51,"outcome":"ok","detail":null}
+{"id":"5d51ce84","kind":"tess","task":"8","queued_at":1795968984,"prompt_bytes":19957}
+{"id":"5d51ce84","ended_at":1795969090,"elapsed_s":106,"outcome":"ok","detail":null}
+{"id":"5235fda5","kind":"ivan","task":"8","queued_at":1795969116,"prompt_bytes":20717}
+{"id":"5235fda5","ended_at":1795969179,"elapsed_s":63,"outcome":"ok","detail":null}
+{"id":"df5da6f6","kind":"pat","task":"8","queued_at":1795969208,"prompt_bytes":12568}
+{"id":"df5da6f6","ended_at":1795969261,"elapsed_s":53,"outcome":"ok","detail":null}
+{"id":"df6ae0dc","kind":"ivan","task":"9","queued_at":1795969280,"prompt_bytes":5017}
+{"id":"df6ae0dc","ended_at":1795969317,"elapsed_s":37,"outcome":"ok","detail":null}
+{"id":"8e03f45d","kind":"ivan","task":"9","queued_at":1795969375,"prompt_bytes":10752}
+{"id":"8e03f45d","ended_at":1795969390,"elapsed_s":15,"outcome":"lost","detail":"Not dispatched: corrected generic architecture context that prohibited required delivery pin reconciliation"}
+{"id":"d5323140","kind":"ivan","task":"9","queued_at":1795969390,"prompt_bytes":10689}
+{"id":"d5323140","ended_at":1795969635,"elapsed_s":245,"outcome":"ok","detail":null}
+{"id":"c9957cc3","kind":"pat","task":"9","queued_at":1795969714,"prompt_bytes":37368}
+{"id":"c9957cc3","ended_at":1795969770,"elapsed_s":56,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1795970344,"phase":"done","prd":"00085-autopilot-worktree-prd-scope-v1.md"}

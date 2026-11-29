@@ -1,0 +1,738 @@
+You are writing tests for a feature. You have NOT seen any implementation and must NOT think about how to implement it.
+
+Task: Task 7: fail closed for unreadable scope files and use physical LF line boundaries
+
+
+Description:
+Only edit /Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/tests/autopilot/test_controller_scope.py. Read that test file and its imported helper /Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/tests/autopilot/scope_test_helpers.py only. Use apply_patch. A scope path that exists as a dangling symlink must raise ScopeError naming its path, never return None. Absence still returns None and valid symlinks remain supported. The UTF-8 format uses physical LF separators; a lone CR embedded in a comment does not activate a PRD; a lone CR embedded inside a name is invalid on its physical LF line. Preserve CRLF, surrounding whitespace and existing file errors. Add focused regressions for both findings without changing or weakening current tests. Do not read production source. No commits. No full suite. Test command: uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -q --tb=line.
+
+
+Acceptance Criteria:
+Regressions fail on the current reader, preserve valid scope behavior, and assert errors and physical LF line numbers against real temporary Git repositories.
+
+
+Existing test patterns (follow these conventions):
+"""Per-worktree scope files and pure candidate filtering."""
+
+from __future__ import annotations
+
+import os
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from scope_test_helpers import CONTROLLER, git, selection_tree
+
+sys.path.insert(0, str(CONTROLLER))
+
+from autopilot_state import lifecycle, scope
+
+
+@pytest.fixture
+def project(tmp_path: Path) -> Path:
+    root = tmp_path / "project root"
+    root.mkdir()
+    git(root, "init", "--initial-branch=master")
+    return root
+
+
+def test_scope_file_absent_is_none_and_read_does_not_create_it(project: Path) -> None:
+    expected = project / ".git" / "autopilot-scope"
+    assert scope.scope_path(project) == expected
+    assert scope.is_linked_worktree(project) is False
+    assert scope.read_scope(project) is None
+    assert not expected.exists()
+
+
+@pytest.mark.parametrize("main_name,linked_name", [
+    ("primary tree", "linked tree"), ("linked tree", "another lane"),
+])
+def test_scope_file_is_per_worktree(
+    project: Path, tmp_path: Path, main_name: str, linked_name: str,
+) -> None:
+    project = project.rename(tmp_path / main_name)
+    git(project, "-c", "user.name=Scope Test", "-c", "user.email=scope@example.test",
+        "commit", "--allow-empty", "-m", "test: initialize scope fixture")
+    linked = tmp_path / linked_name
+    git(project, "worktree", "add", "-b", "feature/scope-test", str(linked))
+    second_linked = tmp_path / "second linked tree"
+    git(project, "worktree", "add", "-b", "feature/second-scope-test", str(second_linked))
+    main_path = scope.scope_path(project)
+    linked_path = scope.scope_path(linked)
+    second_linked_path = scope.scope_path(second_linked)
+    assert main_path == project / ".git" / "autopilot-scope"
+    assert linked_path == Path(git(linked, "rev-parse", "--git-path", "autopilot-scope"))
+    assert linked_path.is_absolute() and linked_path != main_path
+    assert second_linked_path == Path(git(second_linked, "rev-parse", "--git-path", "autopilot-scope"))
+    assert second_linked_path.is_absolute()
+    assert len({main_path, linked_path, second_linked_path}) == 3
+    assert scope.is_linked_worktree(project) is False
+    assert scope.is_linked_worktree(linked) is True
+    assert scope.is_linked_worktree(second_linked) is True
+    assert scope.read_scope(linked) is None
+    assert scope.read_scope(second_linked) is None
+    assert scope.write_scope(project, ["00001-main.md"]) == main_path
+    assert scope.write_scope(linked, ["00002-linked.md"]) == linked_path
+    assert scope.write_scope(second_linked, ["00003-second-linked.md"]) == second_linked_path
+    assert scope.read_scope(project) == frozenset({"00001-main.md"})
+    assert scope.read_scope(linked) == frozenset({"00002-linked.md"})
+    assert scope.read_scope(second_linked) == frozenset({"00003-second-linked.md"})
+    assert scope.write_scope(second_linked, []) == second_linked_path
+    assert scope.read_scope(project) == frozenset({"00001-main.md"})
+    assert scope.read_scope(linked) == frozenset({"00002-linked.md"})
+    assert scope.read_scope(second_linked) == frozenset()
+    assert git(project, "status", "--porcelain") == ""
+    assert git(linked, "status", "--porcelain") == ""
+    assert git(second_linked, "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("", frozenset()),
+    (" \n  # comment\n\t\n", frozenset()),
+    ("  00005-runway-lanes-housekeeping-v1.md  \n\t00009-A_b.c-2.md\t\n"
+     "# ignored\n00005-runway-lanes-housekeeping-v1.md\n",
+     frozenset({"00005-runway-lanes-housekeeping-v1.md", "00009-A_b.c-2.md"})),
+    ("99999-z.md\r\n00000-a.md", frozenset({"99999-z.md", "00000-a.md"})),
+    ("# header\n\n00001-first.md\n# middle\n\n# sixth line\n00008-late.md\n",
+     frozenset({"00001-first.md", "00008-late.md"})),
+])
+def test_scope_file_reads_v1_names_comments_whitespace_and_empty_scope(
+    project: Path, text: str, expected: frozenset[str],
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    path.write_text(text, encoding="utf-8")
+    result = scope.read_scope(project)
+    assert isinstance(result, frozenset)
+    assert result == expected
+    assert path.read_text(encoding="utf-8") == text.replace("\r\n", "\n")
+
+
+@pytest.mark.parametrize("invalid", [
+    "0005-valid.md", "000005-valid.md", "00005-valid.md.bak", "00005-valid.MD",
+    "../00005-valid.md", "folder/00005-valid.md", "00005-.md",
+    "00005-valid name.md", "00005-café.md", "00005-valid.md # comment",
+] + [
+    f"{prefix}-generated-{index}.md"
+    for index, prefix in enumerate(["7", "1234", "123456", "abcde", "１２３４５"])
+] + [
+    f"00017-generated{separator}{index}.md"
+    for index, separator in enumerate(["/", "\\", " ", "\t", ":", "é", "#"])
+] + [
+    f"00023-generated-{index}{suffix}"
+    for index, suffix in enumerate([".MD", ".txt", ".md.backup", "md", ".md/child"])
+])
+@pytest.mark.parametrize("prefix,line", [
+    ("# header\n\n00005-valid.md\n", 4),
+    ("# header\n\n00005-valid.md\n# middle\n\n00007-valid.md\n\n", 8),
+])
+def test_scope_file_invalid_line_errors(
+    project: Path, invalid: str, prefix: str, line: int,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    text = f"{prefix}{invalid}\n00009-other.md\n"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(scope.ScopeError) as caught:
+        scope.read_scope(project)
+    assert str(caught.value) == (
+        f"autopilot scope file {path} line {line} is not a PRD file name: {invalid}"
+    )
+    assert path.read_text(encoding="utf-8") == text
+
+
+@pytest.mark.parametrize("failure", ["decoding", "directory", "permission"])
+def test_scope_file_read_errors_raise_scope_error(
+    project: Path, failure: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    if failure == "decoding":
+        path.write_bytes(b"00005-valid.md\n\xff\n")
+    elif failure == "directory":
+        path.mkdir()
+    else:
+        path.write_text("00005-valid.md\n", encoding="utf-8")
+        read_text = Path.read_text
+
+        def deny_scope_read(file: Path, *args: object, **kwargs: object) -> str:
+            if file == path:
+                raise PermissionError("scope read denied")
+            return read_text(file, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "read_text", deny_scope_read)
+    with pytest.raises(scope.ScopeError):
+        scope.read_scope(project)
+
+
+@pytest.mark.parametrize("operation", ["path", "linked", "read", "write"])
+def test_scope_file_git_inspection_failure_is_not_treated_as_absence(
+    tmp_path: Path, operation: str,
+) -> None:
+    root = tmp_path / "not a repository"
+    root.mkdir()
+    with pytest.raises(scope.ScopeError):
+        if operation == "path":
+            scope.scope_path(root)
+        elif operation == "linked":
+            scope.is_linked_worktree(root)
+        elif operation == "read":
+            scope.read_scope(root)
+        else:
+            scope.write_scope(root, ["00001-new.md"])
+    assert list(root.iterdir()) == []
+
+
+def test_scope_file_write_replaces_atomically_with_sorted_unique_names(
+    project: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    path.write_text("00003-old.md\n", encoding="utf-8")
+    replace = os.replace
+
+    def inspect_replace(source: str | Path, destination: str | Path) -> None:
+        source, destination = Path(source), Path(destination)
+        assert source.parent == path.parent
+        assert source != path and destination == path
+        assert path.read_text(encoding="utf-8") == "00003-old.md\n"
+        assert source.read_text(encoding="utf-8") == "00001-a.md\n00002-b.md\n00004-d.md\n"
+        replace(source, destination)
+
+    with path.open(encoding="utf-8") as original, monkeypatch.context() as patch:
+        patch.setattr(os, "replace", inspect_replace)
+        assert scope.write_scope(project, iter([
+            "00004-d.md", "00002-b.md", "00001-a.md", "00002-b.md",
+        ])) == path
+        assert original.read() == "00003-old.md\n"
+    assert path.read_text(encoding="utf-8") == "00001-a.md\n00002-b.md\n00004-d.md\n"
+    assert scope.read_scope(project) == frozenset({
+        "00001-a.md", "00002-b.md", "00004-d.md",
+    })
+    assert scope.write_scope(project, []) == path
+    assert path.is_file() and path.read_bytes() == b""
+    assert scope.read_scope(project) == frozenset()
+
+
+@pytest.mark.parametrize("invalid", [
+    "0005-malformed.md", "00003-wrong.txt", "folder/00007-path.md",
+    "00008-bad name.md", "00009-.md",
+])
+def test_scope_file_invalid_write_preserves_existing_scope(
+    project: Path, invalid: str,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    previous = b"# retain these bytes\n00001-keep.md\n"
+    path.write_bytes(previous)
+    with pytest.raises(scope.ScopeError):
+        scope.write_scope(project, iter(["00002-valid.md", "00004-other.md", invalid]))
+    assert path.read_bytes() == previous
+
+
+def test_scope_file_write_failure_preserves_existing_scope(
+    project: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    path.write_text("00001-keep.md\n", encoding="utf-8")
+
+    def deny_replace(source: str | Path, destination: str | Path) -> None:
+        raise OSError("scope replacement denied")
+
+    monkeypatch.setattr(os, "replace", deny_replace)
+    with pytest.raises(scope.ScopeError):
+        scope.write_scope(project, ["00002-new.md", "00003-other.md"])
+    assert path.read_text(encoding="utf-8") == "00001-keep.md\n"
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_filter_keeps_only_exact_scoped_names_in_both_queues(linked: bool) -> None:
+    wip = ["00002-b.md", "00001-a-more.md", "00001-a.md", "10001-a.md"]
+    backlog = ["00004-d.md", "00003-c-more.md", "00003-c.md", "00005-e.md"]
+    active = frozenset({"00001-a.md", "00002-b.md", "00003-c.md", "00004-d.md",
+                        "00099-already-done.md"})
+    result = scope.filter_candidates(wip, backlog, active, linked)
+    assert isinstance(result, tuple) and len(result) == 2
+    assert result[0] == ["00002-b.md", "00001-a.md"]
+    assert result[1] == ["00004-d.md", "00003-c.md"]
+    assert wip == ["00002-b.md", "00001-a-more.md", "00001-a.md", "10001-a.md"]
+    assert backlog == ["00004-d.md", "00003-c-more.md", "00003-c.md", "00005-e.md"]
+
+
+@pytest.mark.parametrize("active", [frozenset(), frozenset({"00099-done.md"})])
+@pytest.mark.parametrize("linked", [False, True])
+def test_filter_empty_or_unmatched_scope_leaves_no_candidates(
+    active: frozenset[str], linked: bool,
+) -> None:
+    assert scope.filter_candidates(
+        ["00001-a.md", "00002-b.md"], ["00003-c.md", "00004-d.md"], active, linked,
+    ) == ([], [])
+    assert scope.filter_candidates([], [], active, linked) == ([], [])
+
+
+def test_filter_unscoped_main_checkout_preserves_both_queues() -> None:
+    wip = ["00001-a.md", "00002-b.md"]
+    backlog = ["00003-c.md", "00004-d.md"]
+    assert scope.filter_candidates(wip, backlog, None, False) == (wip, backlog)
+    assert scope.filter_candidates([], [], None, False) == ([], [])
+
+
+@pytest.mark.parametrize("wip", [[], ["00002-b.md"], ["00009-other.md"]])
+def test_filter_unscoped_linked_worktree_keeps_sole_wip_and_never_pulls_backlog(
+    wip: list[str],
+) -> None:
+    assert scope.filter_candidates(wip, [], None, True) == (wip, [])
+    assert scope.filter_candidates(
+        wip, ["00001-a.md", "00003-c.md"], None, True,
+    ) == (wip, [])
+
+
+@pytest.mark.parametrize("wip", [
+    ["00001-a.md", "00002-b.md"],
+    ["00003-c.md", "00004-d.md", "00005-e.md"],
+])
+def test_filter_unscoped_linked_worktree_refuses_multiple_wip(wip: list[str]) -> None:
+    backlog = ["00006-f.md", "00007-g.md"]
+    before = (list(wip), list(backlog))
+    with pytest.raises(scope.ScopeRefusal):
+        scope.filter_candidates(wip, backlog, None, True)
+    assert (wip, backlog) == before
+
+
+@pytest.mark.parametrize("separator", ["\u2028", "\f"], ids=["unicode-line-separator", "form-feed"])
+def test_scope_file_comment_ends_only_at_physical_newline(
+    project: Path, separator: str,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    text = f"# comment{separator}00002-comment-only.md\n00001-allowed.md\n"
+    path.write_text(text, encoding="utf-8")
+    assert scope.read_scope(project) == frozenset({"00001-allowed.md"})
+    assert path.read_text(encoding="utf-8") == text
+
+
+@pytest.mark.parametrize("separator", ["\u2028", "\f"], ids=["unicode-line-separator", "form-feed"])
+def test_scope_file_error_after_comment_uses_physical_line_number(
+    project: Path, separator: str,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    text = f"# comment{separator}00002-comment-only.md\n00001-allowed.md\ninvalid-name\n"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(scope.ScopeError) as caught:
+        scope.read_scope(project)
+    assert str(caught.value) == (
+        f"autopilot scope file {path} line 3 is not a PRD file name: invalid-name"
+    )
+    assert path.read_text(encoding="utf-8") == text
+
+
+def test_scope_file_path_keeps_symlink_at_git_path(project: Path, tmp_path: Path) -> None:
+    path = project / ".git" / "autopilot-scope"
+    target = tmp_path / "scope target"
+    target.write_bytes(b"00003-old.md\n")
+    path.symlink_to(target)
+    assert scope.scope_path(project) == path
+    assert path.is_symlink()
+    assert target.read_bytes() == b"00003-old.md\n"
+
+
+def test_scope_file_write_replaces_symlink_and_preserves_target(
+    project: Path, tmp_path: Path,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    target = tmp_path / "scope target"
+    previous = b"# preserve target bytes\n00003-old.md\n"
+    target.write_bytes(previous)
+    path.symlink_to(target)
+    written = scope.write_scope(project, ["00002-new.md", "00001-first.md"])
+    assert target.read_bytes() == previous
+    assert written == path
+    assert not path.is_symlink()
+    assert path.read_bytes() == b"00001-first.md\n00002-new.md\n"
+    assert scope.read_scope(project) == frozenset({"00001-first.md", "00002-new.md"})
+
+
+PRD_ROOT = Path("docs/dev/project-management/prds")
+
+
+@pytest.fixture
+def linked_project(project: Path, tmp_path: Path) -> Path:
+    git(project, "-c", "user.name=Scope Test", "-c", "user.email=scope@example.test",
+        "commit", "--allow-empty", "-m", "test: initialize selection fixture")
+    linked = tmp_path / "selection lane"
+    git(project, "worktree", "add", "-b", "feature/selection-test", str(linked))
+    return linked
+
+
+def selection_candidates(root: Path, **buckets: dict[str, str | None]) -> None:
+    for bucket in ("wip", "backlog", "done", "hold"):
+        directory = root / PRD_ROOT / bucket
+        directory.mkdir(parents=True, exist_ok=True)
+        for name, command in buckets.get(bucket, {}).items():
+            line = "" if command is None else f"eligibility: {command}\n"
+            (directory / name).write_text(f"---\n{line}---\n# PRD\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize("allowed,near_miss", [
+    ("00005-own.md", "00005-own-more.md"),
+    ("00009-other.md", "00001-other.md"),
+])
+@pytest.mark.parametrize("symlinked_backlog", [False, True])
+def test_scoped_worktree_picks_only_scoped_backlog_prd(
+    linked_project: Path, allowed: str, near_miss: str, symlinked_backlog: bool,
+) -> None:
+    root = linked_project
+    selection_candidates(root, wip={near_miss: None, "00002-unrelated.md": None},
+                         backlog={allowed: "touch symlinked-gate" if symlinked_backlog else None,
+                                  "00001-backlog.md": None})
+    if symlinked_backlog:
+        backlog = root / PRD_ROOT / "backlog"
+        target = backlog.rename(root / "external backlog")
+        backlog.symlink_to(target, target_is_directory=True)
+    scope.write_scope(root, [allowed])
+    before = selection_tree(root)
+    assert lifecycle.select_eligible(root) == {
+        "prd": None if symlinked_backlog else allowed,
+        "source": "drained" if symlinked_backlog else "backlog",
+        "skipped": [], "scope": [allowed],
+    }
+    assert selection_tree(root) == before
+    assert not (root / "symlinked-gate").exists()
+
+
+def test_scoped_worktree_picks_only_scoped_prd(linked_project: Path) -> None:
+    selection_candidates(linked_project, wip={
+        "00003-unrelated.md": None, "00007-scoped.md": None,
+    })
+    scope.write_scope(linked_project, ["00007-scoped.md"])
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00007-scoped.md", "source": "wip", "skipped": [],
+        "scope": ["00007-scoped.md"],
+    }
+    assert selection_tree(linked_project) == before
+
+
+@pytest.mark.parametrize("bucket", ["wip", "backlog"])
+def test_scoped_selection_uses_lowest_sequence_then_filename_within_queue(
+    linked_project: Path, bucket: str,
+) -> None:
+    selection_candidates(linked_project, **{bucket: {
+        "00009-later.md": None, "00003-second.md": None,
+        "00003-first.md": None, "00001-outside.md": None,
+    }})
+    active = ["00003-first.md", "00003-second.md", "00009-later.md"]
+    scope.write_scope(linked_project, reversed(active))
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00003-first.md", "source": bucket, "skipped": [],
+        "scope": active,
+    }
+    (linked_project / PRD_ROOT / bucket / "00003-first.md").unlink()
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00003-second.md", "source": bucket, "skipped": [], "scope": active,
+    }
+
+
+def test_scope_with_two_prds_runs_lowest_scoped_first(linked_project: Path) -> None:
+    selection_candidates(linked_project,
+                         wip={"00003-unrelated.md": None, "00007-scoped.md": None},
+                         backlog={"00009-later.md": None})
+    active = ["00007-scoped.md", "00009-later.md"]
+    scope.write_scope(linked_project, reversed(active))
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00007-scoped.md", "source": "wip", "skipped": [], "scope": active,
+    }
+    assert selection_tree(linked_project) == before
+    (linked_project / PRD_ROOT / "wip" / "00007-scoped.md").unlink()
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00009-later.md", "source": "backlog", "skipped": [], "scope": active,
+    }
+    assert selection_tree(linked_project) == before
+    active = ["00001-absent.md", "00002-absent.md", "00006-absent.md", "00009-later.md"]
+    scope.write_scope(linked_project, reversed(active))
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00009-later.md", "source": "backlog", "skipped": [], "scope": active,
+    }
+    assert selection_tree(linked_project) == before
+
+
+def test_scoped_selection_keeps_wip_first_even_when_backlog_number_is_lower(
+    linked_project: Path,
+) -> None:
+    selection_candidates(linked_project, wip={"00008-wip.md": "touch wip-gate"},
+                         backlog={"00002-backlog.md": "touch backlog-gate"})
+    scope.write_scope(linked_project, ["00002-backlog.md", "00008-wip.md"])
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00008-wip.md", "source": "wip", "skipped": [],
+        "scope": ["00002-backlog.md", "00008-wip.md"],
+    }
+    assert selection_tree(linked_project) == before
+
+
+@pytest.mark.parametrize("bucket,expected", [
+    ("wip", "00007-second.md"), ("backlog", "00007-second.md"),
+])
+def test_main_checkout_selection_unchanged(
+    project: Path, bucket: str, expected: str,
+) -> None:
+    selection_candidates(project, **{bucket: {
+        "00009-last.md": None, expected: None,
+    }})
+    before = selection_tree(project)
+    assert lifecycle.select_eligible(project) == {
+        "prd": expected, "source": bucket, "skipped": [], "scope": None,
+    }
+    assert selection_tree(project) == before
+    assert not (project / ".git" / "autopilot-scope").exists()
+
+
+@pytest.mark.parametrize("bucket", ["wip", "backlog"])
+def test_main_checkout_honours_scope(project: Path, bucket: str) -> None:
+    selection_candidates(project, **{bucket: {
+        "00001-outside.md": None, "00006-allowed.md": None,
+    }})
+    scope.write_scope(project, ["00006-allowed.md"])
+    assert lifecycle.select_eligible(project) == {
+        "prd": "00006-allowed.md", "source": bucket,
+        "skipped": [], "scope": ["00006-allowed.md"],
+    }
+
+
+@pytest.mark.parametrize("names", [
+    ["00001-first.md", "00002-second.md"],
+    ["00003-third.md", "00004-fourth.md", "00005-fifth.md"],
+    ["00001-first.md", "00002-second.md", "00003-third.md", "00004-fourth.md"],
+])
+def test_unscoped_worktree_refuses_two_wip(
+    linked_project: Path, names: list[str],
+) -> None:
+    selection_candidates(linked_project, wip=dict.fromkeys(names, "touch wip-gate"),
+                         backlog={"00000-backlog.md": "touch backlog-gate"})
+    (linked_project / ".autopilot").mkdir()
+    state = linked_project / ".autopilot" / "state.json"
+    state.write_bytes(b'{"keep": "existing state"}\n')
+    before = selection_tree(linked_project)
+    with pytest.raises(scope.ScopeRefusal) as caught:
+        lifecycle.select_eligible(linked_project)
+    assert str(caught.value) == (
+        f"worktree {linked_project} has {len(names)} PRDs in wip/ and no autopilot "
+        "scope; run: autopilot scope add <basename>"
+    )
+    assert selection_tree(linked_project) == before
+
+
+@pytest.mark.parametrize("name", ["00005-own.md", "00011-another.md"])
+def test_unscoped_worktree_single_wip_selected(linked_project: Path, name: str) -> None:
+    selection_candidates(linked_project, wip={name: "touch wip-gate"},
+                         backlog={"00001-backlog.md": "touch backlog-gate"})
+    wip = linked_project / PRD_ROOT / "wip"
+    (wip / "notes.md").write_text("# not selectable\n", encoding="utf-8")
+    (wip / "00002-directory.md").mkdir()
+    (wip / "00000-linked.md").symlink_to(wip / name)
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": name, "source": "wip", "skipped": [], "scope": None,
+    }
+    assert selection_tree(linked_project) == before
+    assert (wip / "00000-linked.md").is_symlink()
+
+
+@pytest.mark.parametrize("backlog", [
+    {}, {"00001-first.md": "touch first-gate", "00002-next.md": "touch second-gate"},
+])
+def test_unscoped_worktree_never_pulls_backlog(
+    linked_project: Path, backlog: dict[str, str],
+) -> None:
+    selection_candidates(linked_project, backlog=backlog)
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": None, "source": "drained", "skipped": [], "scope": None,
+    }
+    assert selection_tree(linked_project) == before
+
+
+@pytest.mark.parametrize("has_live_entry", [False, True])
+def test_scope_entry_in_done_is_ignored(project: Path, has_live_entry: bool) -> None:
+    selection_candidates(project, done={"00001-done.md": None},
+                         backlog={"00008-live.md": None, "00002-outside.md": None})
+    active = ["00001-done.md", "00099-not-yet-created.md"]
+    if has_live_entry:
+        active.append("00008-live.md")
+    scope.write_scope(project, reversed(active))
+    before = selection_tree(project)
+    assert lifecycle.select_eligible(project) == {
+        "prd": "00008-live.md" if has_live_entry else None,
+        "source": "backlog" if has_live_entry else "drained",
+        "skipped": [], "scope": sorted(active),
+    }
+    assert selection_tree(project) == before
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_empty_scope_file_drains(
+    project: Path, linked_project: Path, linked: bool,
+) -> None:
+    root = linked_project if linked else project
+    selection_candidates(root, wip={"00003-first.md": None, "00004-next.md": None},
+                         backlog={"00001-backlog.md": "touch backlog-gate"})
+    scope.write_scope(root, [])
+    before = selection_tree(root)
+    assert lifecycle.select_eligible(root) == {
+        "prd": None, "source": "drained", "skipped": [], "scope": [],
+    }
+    assert selection_tree(root) == before
+
+
+@pytest.mark.parametrize("linked", [False, True])
+@pytest.mark.parametrize("exit_code", [1, 2, 7, 126, 127])
+def test_scoped_selection_filters_before_eligibility_and_runs_scoped_gate_at_root(
+    project: Path, linked_project: Path, tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch, linked: bool, exit_code: int,
+) -> None:
+    root = linked_project if linked else project
+    rejected_command = f"touch rejected-gate; exit {exit_code}"
+    selection_candidates(root, backlog={
+        "00001-target-more.md": "touch outside-gate; exit 1",
+        "00002-rejected.md": rejected_command,
+        "00005-target.md": "test -f ready && touch selected-gate",
+        "00009-later.md": "touch later-gate",
+    })
+    (root / "ready").write_bytes(b"ready\n")
+    active = ["00009-later.md", "00005-target.md", "00002-rejected.md"]
+    scope.write_scope(root, active)
+    monkeypatch.chdir(tmp_path)
+    result = lifecycle.select_eligible(root)
+    assert (result["prd"], result["source"], result["scope"]) == (
+        "00005-target.md", "backlog", sorted(active),
+    )
+    assert [{key: row[key] for key in ("prd", "command", "exit_code", "note")}
+            for row in result["skipped"]] == [{
+        "prd": "00002-rejected.md", "command": rejected_command,
+        "exit_code": exit_code, "note": "",
+    }]
+    for row in result["skipped"]:
+        assert row["at"].endswith("Z")
+        at = datetime.fromisoformat(row["at"][:-1] + "+00:00")
+        assert at.tzinfo is not None and at.utcoffset() == timedelta(0)
+    assert (root / "rejected-gate").is_file() and (root / "selected-gate").is_file()
+    assert not (root / "outside-gate").exists() and not (root / "later-gate").exists()
+    assert not (tmp_path / "selected-gate").exists()
+    assert not (root / ".autopilot").exists()
+    assert sorted(path.name for path in (root / PRD_ROOT / "backlog").iterdir()) == [
+        "00001-target-more.md", "00002-rejected.md", "00005-target.md", "00009-later.md",
+    ]
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_scoped_selection_preserves_eligibility_timeout_note(
+    project: Path, linked_project: Path, monkeypatch: pytest.MonkeyPatch, linked: bool,
+) -> None:
+    root = linked_project if linked else project
+    selection_candidates(root, backlog={"00002-rejected.md": "sleep 5"})
+    scope.write_scope(root, ["00002-rejected.md"])
+    monkeypatch.setattr(lifecycle, "evaluate", lambda command, root: (-1, "timeout"))
+    before = selection_tree(root)
+    result = lifecycle.select_eligible(root)
+    assert (result["prd"], result["source"], result["scope"]) == (
+        None, "drained", ["00002-rejected.md"],
+    )
+    assert [{key: row[key] for key in ("prd", "command", "exit_code", "note")}
+            for row in result["skipped"]] == [{
+        "prd": "00002-rejected.md", "command": "sleep 5",
+        "exit_code": -1, "note": "timeout",
+    }]
+    assert selection_tree(root) == before
+
+
+def test_scoped_selection_invalid_scope_fails_before_eligibility(project: Path) -> None:
+    selection_candidates(project, backlog={"00001-first.md": "touch backlog-gate"})
+    path = scope.scope_path(project)
+    path.write_text("# invalid scope\n../00001-first.md\n", encoding="utf-8")
+    before = selection_tree(project)
+    with pytest.raises(scope.ScopeError) as caught:
+        lifecycle.select_eligible(project)
+    assert str(caught.value) == (
+        f"autopilot scope file {path} line 2 is not a PRD file name: ../00001-first.md"
+    )
+    assert selection_tree(project) == before
+
+
+def test_selection_git_inspection_failure_fails_closed(tmp_path: Path) -> None:
+    selection_candidates(tmp_path, backlog={"00001-first.md": "touch backlog-gate"})
+    before = selection_tree(tmp_path)
+    with pytest.raises(scope.ScopeError):
+        lifecycle.select_eligible(tmp_path)
+    assert selection_tree(tmp_path) == before
+
+
+from scope_command_cases import (
+    test_scope_command_add_remove_show,
+    test_scope_command_invalid_names_never_change_scope,
+    test_scope_command_rejects_missing_json_and_invalid_arguments,
+    test_scope_command_remove_absent_scope_creates_deliberate_empty_scope,
+    test_scope_command_remove_unmatched_names_preserves_populated_scope,
+    test_scope_command_show_preserves_external_scope,
+    test_scope_command_show_with_explicit_root_works_without_current_directory,
+    test_scope_command_surfaces_scope_errors_without_mutation,
+    test_scope_command_write_failure_exits_without_success_or_mutation,
+    test_scope_command_write_replaces_symlink_and_preserves_target,
+)
+
+__all__ = [
+    "test_scope_command_add_remove_show",
+    "test_scope_command_invalid_names_never_change_scope",
+    "test_scope_command_rejects_missing_json_and_invalid_arguments",
+    "test_scope_command_remove_absent_scope_creates_deliberate_empty_scope",
+    "test_scope_command_remove_unmatched_names_preserves_populated_scope",
+    "test_scope_command_show_preserves_external_scope",
+    "test_scope_command_show_with_explicit_root_works_without_current_directory",
+    "test_scope_command_surfaces_scope_errors_without_mutation",
+    "test_scope_command_write_failure_exits_without_success_or_mutation",
+    "test_scope_command_write_replaces_symlink_and_preserves_target",
+]
+
+
+Public interfaces/types relevant to this task:
+scope.scope_path(root: Path) -> Path
+scope.read_scope(root: Path) -> frozenset[str] | None
+scope.ScopeError(RuntimeError)
+Scope format: UTF-8, physical LF-separated names. Strip surrounding whitespace. Ignore empty lines and lines starting with #. Valid names match [0-9]{5}-[A-Za-z0-9._-]+\.md. Invalid lines raise ScopeError with exact message: autopilot scope file <path> line <n> is not a PRD file name: <stripped line>. File access and decoding errors raise ScopeError; only a genuinely absent scope is None. Symlinks at the scope path are supported. No production source access.
+
+
+Test framework: pytest
+
+Rules:
+1. Write tests from requirements only. You are a USER of this API, not its builder.
+2. Each test name describes a behavior: "rejects empty email", "returns 404 for missing user"
+3. Assert on outputs, return values, side effects, and errors. Never assert on mock existence.
+4. Cover edge cases: empty input, null/undefined, boundary values, error conditions
+5. Use real code paths. Mock only external dependencies (network, filesystem, databases).
+6. For EACH test, ask yourself: "What wrong implementation would still pass this?" If easy to answer, add constraints.
+6a. DEVON-PROOF: for every function you test, include all six: (1) two distinct fixture values per asserted field, so a hardcoded value fails; (2) a near-miss negative that shares a prefix, suffix or substring with a positive and must not match, so substring, prefix and basename matching fail; (3) an input with more than one element and an empty input, so first-element, last-element and truncation shortcuts fail; (4) for any guard, filter or classifier, an accept and a reject case of the same shape, so a constant return fails; (5) an error case that asserts the exception or failure signal is surfaced, so a swallowed error or fail-open passes nothing; (6) a dependency assertion that a cwd, environment value or passed argument reached the call or changed a side effect, so dropped plumbing fails. Devon will try exactly these; a draft that lacks one is sent back to you.
+7. Do not write implementation code. Do not modify non-test files.
+8. Do not add test-only methods to production classes. Use test utilities instead.
+9. SIMPLICITY FIRST: Test only the behavior in the acceptance criteria. Do not add tests for features nobody asked for. If you write 20 tests when 6 cover the spec, cut back.
+10. THINK BEFORE CODING: If the acceptance criteria are ambiguous (unclear input shape, unstated error behavior, multiple valid interpretations), STOP and report the ambiguity instead of picking an interpretation silently.
+10a. NEVER INVENT A CONTRACT: If the task names a data structure (JSON object, API response, enum, config schema, record type) but does not pin its EXACT field names, enum values, or types, STOP and report it as a blocker. Do not invent a plausible schema and test against it — a self-consistent wrong contract is worse than a reported gap, because the implementer will build to your tests and the mistake survives until PRD-level review. Likewise for "which kind of thing" choices the task leaves open (e.g. which hook event, which file location). The task description must hand you the exact strings; if it does not, that is a blocker, not a judgement call.
+11. SURGICAL: Only create/modify test files. Match the existing test file's style (quote style, import order, assertion library, naming). Do not reformat sample files you were given for reference.
+12. SIZE LIMITS: keep every test function under 50 lines and every test file under 800 lines; split by behavior into sibling files named after the test module (for example test_events_completion.py, test_events_usage.py) before you exceed either.
+
+Do NOT:
+- Think about how to implement the feature
+- Read or reference implementation files
+- Write stubs, placeholders, or TODO comments
+- Mock internal modules (only mock external boundaries)
+- Create tests that just check a function exists or returns truthy
+
+Read only the files listed above. If a file or symbol you need is not listed, stop and report it as a blocker — do not run broad `rg` sweeps to discover scope.
+
+Abort and report if you read more than 100K of total input. Return the partial result and an abort_reason: context_overrun field.
+
+Read every file before your first Edit to it. Never call bash `head`, `tail`, `cat`, `grep`, or `find` - a hook blocks them. Use the Read tool (offset/limit), `rg`, or `rg --files` instead. Never combine an inspection (read, list, search, diff) with a test, lint or build invocation in one Bash call - run them as two calls, because a combined command has two ways to hang and one exit code. Pass an explicit `timeout` on every Bash call: 60000 ms for an inspection, 300000 ms for a lint run or a narrow test run, 600000 ms for a full suite or a full build.
+
+Run only the test files this task names (the tests you wrote, or the
+failing tests in your prompt), with `-q --tb=line`. Never run a whole test
+directory or `dev/bin/release-checks`: the orchestrator runs the full suite
+once, after every task. Read the pass count and exit code from that one
+run; never re-run a suite to recover a number.
+
+End your report with `ASSUMPTIONS:` - one line per assumption you made where the task, tests, or listed files were silent (guessed interface, data shape, resolved ambiguity, unstated behavior). Write `ASSUMPTIONS: none` if you made none.

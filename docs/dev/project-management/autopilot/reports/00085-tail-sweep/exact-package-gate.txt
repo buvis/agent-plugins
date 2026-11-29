@@ -1,0 +1,4 @@
+Tool session 74663, combined native output, exit 0.
+Command: AUTOPILOT_SOURCE_ROOT=/Users/bob/git/src/github.com/buvis/claude-autopilot uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q --tb=line -ra
+.........................                                                [100%]
+25 passed in 8.68s

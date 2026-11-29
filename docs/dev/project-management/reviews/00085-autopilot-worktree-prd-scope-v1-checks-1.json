@@ -4,6 +4,9 @@
     "finding": "validate.py exit criterion",
     "file": null,
     "command": "python3 scripts/validate.py",
-    "source": "bob"
+    "source": "bob",
+    "result": {
+      "exit": 0
+    }
   }
 ]

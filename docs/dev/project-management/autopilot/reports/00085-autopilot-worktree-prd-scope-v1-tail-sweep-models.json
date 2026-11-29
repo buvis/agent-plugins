@@ -1,0 +1,365 @@
+{
+  "fingerprint": "ad17fec5e0d491b5436e1a2c9a87c9d3ce91a68aa615b18d26d53520e727fc23",
+  "snapshot": {
+    "prd": "00085-autopilot-worktree-prd-scope-v1.md",
+    "cycle": 1,
+    "work_start_sha": "f2358090f7cf9ad752e633ebc8d230ae7ca1cdf4",
+    "tasks": [
+      {
+        "id": "1",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "escalated"
+          },
+          {
+            "attempt": 2,
+            "actual_model": "gpt-6-astra",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "completed"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "aborted"
+          },
+          {
+            "attempt": 2,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "completed"
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "escalated"
+          },
+          {
+            "attempt": 2,
+            "actual_model": "gpt-6-astra",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "completed"
+          }
+        ]
+      },
+      {
+        "id": "4",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "completed"
+          }
+        ]
+      },
+      {
+        "id": "5",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "completed"
+          }
+        ]
+      },
+      {
+        "id": "6",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "completed"
+          }
+        ]
+      },
+      {
+        "id": "7",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "completed"
+          }
+        ]
+      },
+      {
+        "id": "8",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "completed"
+          }
+        ]
+      },
+      {
+        "id": "9",
+        "attempts": [
+          {
+            "attempt": 1,
+            "actual_model": "gpt-6.1-sol",
+            "actual_provider": "openai",
+            "implementor": "codex",
+            "outcome": "completed"
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "task": "1",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_1-metadata.jsonl",
+      "line": 2,
+      "sha256": "682bc7b2ce747adfc70ed14228acf65672347b9503dfcad45b66d09758808710"
+    },
+    {
+      "task": "1",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_1_strengthen-metadata.jsonl",
+      "line": 2,
+      "sha256": "45f29ee59deb2802dab97a96714b863244204fd49120608a9a0f785b64ec7d46"
+    },
+    {
+      "task": "1",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_1-metadata.jsonl",
+      "line": 2,
+      "sha256": "83d2f22d419baa6c5ffd64d147d47e4aee00d67436921a7303bac40d1d66d7ea"
+    },
+    {
+      "task": "1",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/deslop_1-metadata.jsonl",
+      "line": 2,
+      "sha256": "cce7d80aedca4dffa360c66be8d4c0edefe2f99661781d046e76ef85cb364891"
+    },
+    {
+      "task": "1",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_1_regression-metadata.jsonl",
+      "line": 2,
+      "sha256": "41c9f3f4cf648dffa871ecd168fa1341b188b307c1ea8ffbc4d925dfcac29cf4"
+    },
+    {
+      "task": "1",
+      "role": "implementation",
+      "model": "gpt-6-astra",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_1_repair-metadata.jsonl",
+      "line": 2,
+      "sha256": "09a829e3445f0bc2d1483bd0b00601e4a97a90a85b045f79ef123fe61a1afd9f"
+    },
+    {
+      "task": "2",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_2-metadata.jsonl",
+      "line": 2,
+      "sha256": "023dfddd4f2d2c3acee1b9d809c89f175309cc0a15ae396c29c20c1a365dfe6a"
+    },
+    {
+      "task": "2",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_2_quality-metadata.jsonl",
+      "line": 2,
+      "sha256": "cb0593108e092faffe14d4bf8af1938204a5d7f6cea6e164e9f79217a7401ca5"
+    },
+    {
+      "task": "2",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_2_strengthen-metadata.jsonl",
+      "line": 2,
+      "sha256": "f965393978e25df315d80976e4e10261ada58a05bf78d4dfd0d2bb43b1a8e4ce"
+    },
+    {
+      "task": "2",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_2-metadata.jsonl",
+      "line": 2,
+      "sha256": "052f9a0e0ec790f5ec9f7b9366e835170ea0b1f88d95bdb82414c1ea06324e1b"
+    },
+    {
+      "task": "3",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_3_strengthen-metadata.jsonl",
+      "line": 2,
+      "sha256": "816cf06d721294bcee8378f8714d882579fb2431322b23d9c7c4bc68612cca7d"
+    },
+    {
+      "task": "3",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_3_exports-metadata.jsonl",
+      "line": 2,
+      "sha256": "3eaaa9d4efdbd920424b77f6cf8a7b68fe91c1559845f0176c5a03087ba75151"
+    },
+    {
+      "task": "3",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_3-metadata.jsonl",
+      "line": 2,
+      "sha256": "5887d7d3c5f0fd08b6462b741df9bd7c1fd1dd7ec1588b9d8579d2c9cbf7099f"
+    },
+    {
+      "task": "3",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_3-metadata.jsonl",
+      "line": 2,
+      "sha256": "69da1a7c6bb42efadbddcf6969271338cb003f858ff66e93d754adc38b35674b"
+    },
+    {
+      "task": "3",
+      "role": "implementation",
+      "model": "gpt-6-astra",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_3_cwd-metadata.jsonl",
+      "line": 2,
+      "sha256": "df8e97345d01bd2ab5f3a20ea7e97ce9f8ec2199e7ba3eddb3948d57ff2ac678"
+    },
+    {
+      "task": "3",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_3_cwd-metadata.jsonl",
+      "line": 2,
+      "sha256": "43510b8e6556a35e0a01b8fafd384601dd3db4cd538add48fddc4df71225c079"
+    },
+    {
+      "task": "4",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_4-metadata.jsonl",
+      "line": 2,
+      "sha256": "4e6c2f4978b275468e01cdd1b8dd0282fe4a294fef0be59dd8d4fc2d3ddbba7f"
+    },
+    {
+      "task": "5",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_5-metadata.jsonl",
+      "line": 2,
+      "sha256": "3f0526a5fcb6982438bd43973e863bc6ff1c5618b410399a15c4ec5423fc27ff"
+    },
+    {
+      "task": "5",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_5_retry-metadata.jsonl",
+      "line": 2,
+      "sha256": "d8ea9cb0e88b62e2b042f066e34d35590049abc518d69ff339179adc45c9103e"
+    },
+    {
+      "task": "6",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/ivan-6-metadata.jsonl",
+      "line": 2,
+      "sha256": "bc47586334f4866477b64a4c0bb1f7964ac5673feecb53603037832266706a98"
+    },
+    {
+      "task": "7",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/tess-7-metadata.jsonl",
+      "line": 2,
+      "sha256": "620a77f35f7e35236903af57562242142b9d52fcf59e673de3044f67c1fc8198"
+    },
+    {
+      "task": "7",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/tess-7-boundary-metadata.jsonl",
+      "line": 2,
+      "sha256": "d90b5066c2caecdd698ba7a192163865bd4655a8d24cf34da5530d413f646a8c"
+    },
+    {
+      "task": "7",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/ivan-7-metadata.jsonl",
+      "line": 2,
+      "sha256": "8648668497aa1853561d40fafdc6c32e008fe01170bfc37428ff5565f8814419"
+    },
+    {
+      "task": "8",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/tess-8-metadata.jsonl",
+      "line": 2,
+      "sha256": "7da8f01127aaba96d38c63be9bcd89c13b80fa78e22cdd6358c086db5d20e0a7"
+    },
+    {
+      "task": "8",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/ivan-8-metadata.jsonl",
+      "line": 2,
+      "sha256": "07754a5b845e98aab78b089f1e8607a5ed9bd9f7ddeaa111976997aced9065d4"
+    },
+    {
+      "task": "9",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/ivan-9-prose-metadata.jsonl",
+      "line": 2,
+      "sha256": "27a10cb4d88a63dd941a4a95642e77992dd5fb737bf7df4df91e48f857d34a81"
+    },
+    {
+      "task": "9",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/coordinator-9-metadata.jsonl",
+      "line": 2,
+      "sha256": "ae939b848b73e53026a6aa1a301aac599d9025c088452558adcc11fc3157e429"
+    },
+    {
+      "task": "9",
+      "role": "implementation",
+      "model": "gpt-6.1-sol",
+      "path": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/ivan-9-delivery-metadata.jsonl",
+      "line": 2,
+      "sha256": "7e57bebfa935a23bf5ef01129dc58e0cb720fa13365bf9ad869816b4dbd0741b"
+    }
+  ]
+}
