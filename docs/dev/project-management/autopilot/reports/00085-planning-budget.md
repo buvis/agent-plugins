@@ -18,6 +18,8 @@ Catchup completed. Latest master CI green as observed 2026-11-29. Historical sta
 
 Resume only after resolving the estimator rule, then return this exact PRD from hold to wip using the installed lifecycle and start a fresh scoped build. Keep AP00014 and its receipts unchanged. Merge/push remains with the supervising session.
 
+AP00012 hit the same limit on this generated file. Its [bounded recovery](00012-bounded-recovery.md) used explicit operator authorization and kept the existing per-task and review caps. The normal AP00085 run ended at the planning stall. The AP00014 session was told to continue its integration independently because AP00085 has no implementation to merge or reseal.
+
 Closeout verification: python3 scripts/validate.py exited 0, reporting 4 plugin packages and 16 skills. No product tests ran because no implementation or test files changed. The installed report renderer initially exited 12 because the canonical stall record had detail but no issue field. Added a descriptive issue field to that same deferred record; retained its op_id, site, detail and PRD. No duplicate deferred item was created.
 
 Final boundary: phase done, next_phase empty, completed_prds empty, task counters zero. This is a drained single-PRD batch with one stall, not a completed PRD. The generated batch report's per-PRD `Completed` timestamp labels render time and must not be read as completion evidence. Its summary correctly records zero completed PRDs.
