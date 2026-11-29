@@ -738,5 +738,34 @@ class LiveProbeCase(unittest.TestCase):
         self.assertTrue(any(re.search(rf"autopilot\.py\b.*--hook[ =]{host_id}\b", c) for c in commands), commands)
 
 
+CHARACTERIZATION = Path(__file__).resolve().parent / "hook_characterization.json"
+
+
+class EffortForwardingCorrectedTargetTest(unittest.TestCase):
+    """v1c2-R14: the `effort_forwarding` fixtures in hook_characterization.json
+    record cases where the SOURCE sonnet-run.sh drops a trailing --effort
+    (a '*)' branch that overwrites the prompt instead), and the fixture's
+    `divergence` text claims the TARGET forwards it correctly instead. That
+    claim is a fact about the recorded data, not about code this repo ships
+    (sonnet-run.sh is documented in use-sonnet/SKILL.md but not committed as
+    a script) - so this test binds the claim to the fixture's own facts:
+    whenever the input argv carries --effort high, the recorded target
+    claude_argv must carry it too, corrected-target cases included."""
+
+    def test_effort_mismatch_is_a_corrected_target(self) -> None:
+        document = json.loads(CHARACTERIZATION.read_text(encoding="utf-8"))
+        cases = [case for case in document["cases"] if case["case_id"].startswith("effort-sonnet-wrapper")]
+        self.assertTrue(cases, "expected at least one sonnet-wrapper effort_forwarding fixture")
+        for case in cases:
+            with self.subTest(case_id=case["case_id"]):
+                argv = case["payload"]["argv"]
+                input_has_effort = "--effort" in argv and "high" in argv
+                target_argv = case["facts"]["claude_argv"]
+                target_has_effort = target_argv[-2:] == ["--effort", "high"]
+                self.assertEqual(target_has_effort, input_has_effort, case["case_id"])
+                if case["divergence"] is not None:
+                    self.assertTrue(target_has_effort, case["case_id"])
+
+
 if __name__ == "__main__":
     unittest.main()
