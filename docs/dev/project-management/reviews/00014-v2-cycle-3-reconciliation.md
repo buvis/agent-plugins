@@ -317,3 +317,38 @@ key, the PRD in `prds/hold/`, the 00085 lane idle in its own worktree.
   the project and the worktree.
 - The PRD then moved from `hold/` to `backlog/` for a fresh full lifecycle
   with the same cap (rework_cap 3), admitted by its explicit basename.
+
+### Attempt 3: batch 202611291453
+
+- Entry: `autopilot enter --prd 00014-autopilot-host-execution-v2.md`
+  (source `arg`), lane `full`, cap 3. One headless build session
+  (`47baaf10-…`, Opus, $12.15) verified the repairs as three tasks,
+  set `work_start_sha` `3a2c5a1a` so the roster reviewed the whole v2
+  delivery, and archived the attempt-2 review files to
+  `reviews/archive/00014-v2-attempt-2/` (`b53bded`).
+- Review cycle 1 (`autopilot review-once`, head `ece41b9`,
+  `00014-autopilot-host-execution-v2-review-1.md`): Alice, PRD-only Blake,
+  Bob and Carl (Copilot `gemini-3.8-flash`). 33 findings, no Critical; the
+  one High (R2, hook activation) is the settled cycle-3 deferral to the
+  publication/install PRD. Converged at cycle 1 of 3; the constraint gate
+  exited 0. Codex refused the 2.76 MB inlined prompt at its 1,048,576-char
+  limit, so Bob's exact prompt ran on a Claude subagent; Carl kept the
+  non-Anthropic voice.
+- Tail sweep task 4 (`c157064`): `is_git_push` split under 50 lines, the
+  substitution shortcut made whole-word (`pushd $(…)` no longer a push).
+- Supervisor fixes after the sweep: Bob's single-voice R7 (`491f434`, an
+  absolute store-directory operand denied from a repo subdirectory, a
+  regression of the cap-recovery R10 fix), red first; Pat (native
+  `autopilot:pat`) closed R7 with no findings and R1, R3, R8 of the sweep
+  with three Lows, fixed in `3dd2ca8` (comment, docstring, parity pins).
+  Bob's R9 (receipt validator ignores `failed`/`exit_code`) and R10 (weak
+  containment test) stay in the review ledger as single-voice follow-ups.
+- Reseal `23915a2` at package revision `3dd2ca8`; probes rerun at
+  `3dd2ca8` on 2026-11-29 15:10 UTC with the same unavailable result; the
+  `63fc135` run is kept under `previous_agent_runs`. Task lists at
+  `3dd2ca8`: 235, 288, 50, 121, 216 passed.
+- Gate on the sealed bytes `23915a2`, clean detached checkout, read-only
+  `AUTOPILOT_SOURCE_ROOT`: **2286 passed, 1 xfailed in 530.50 s**, exit 0,
+  zero skips (the AP 00020 strict xfail). Validator 4 packages and 16
+  skills, validator suite 59 OK, `build-compatibility.py --check` and
+  `update_helper_map.py --check` clean.
