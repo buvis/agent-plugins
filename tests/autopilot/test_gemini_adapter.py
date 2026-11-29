@@ -3,14 +3,13 @@
 The Gemini adapter runs through the Copilot CLI (gemini.py module docstring).
 The real host sets `COPILOT_AGENT_SESSION_ID`, not `GEMINI_SESSION_ID`; and a
 real run needs its request text passed as the `-p` argument, not left on
-stdin with a fixed placeholder sentence, and a real Copilot model id, not a
-fictional one.
+stdin with a fixed placeholder sentence. The model argument follows the
+repository pin.
 """
 
 from __future__ import annotations
 
 import importlib
-import re
 import sys
 import unittest
 from pathlib import Path
@@ -49,9 +48,6 @@ class SessionFromRealHostEnvVarTest(unittest.TestCase):
         self.assertIsNone(gemini.session_from_environment({}))
 
 
-_REAL_MODEL_ID = re.compile(r"^gemini-\d")
-
-
 class BuildJobArgvTest(fakes.ProjectCase):
     def test_request_text_travels_as_the_p_argument_not_stdin(self) -> None:
         """A real Copilot run reported it could not find instructions when
@@ -67,13 +63,12 @@ class BuildJobArgvTest(fakes.ProjectCase):
         self.assertIn(request.job_id, prompt)
         self.assertIn(request.role_id, prompt)
 
-    def test_model_id_is_a_real_gemini_identifier_not_a_placeholder(self) -> None:
+    def test_job_uses_the_pinned_copilot_gemini_model(self) -> None:
         request = fakes.build(self.root, host_id="gemini", requester=fakes.native_session("gemini", "gm-2"))
         argv = gemini.build_job_argv(request)
         self.assertIn("--model", argv)
         model = argv[argv.index("--model") + 1]
-        self.assertNotEqual(model, "gemini-4-neon")
-        self.assertRegex(model, _REAL_MODEL_ID)
+        self.assertEqual(model, "gemini-4-neon")
 
 
 if __name__ == "__main__":

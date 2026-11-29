@@ -45,7 +45,7 @@ EXPECTED_ARGV = {
     "claude": ["claude", "-p"],
     "codex": ["codex", "exec", "-"],
 }
-GEMINI_MODEL = "gemini-2.5-pro"
+GEMINI_MODEL = "gemini-4-neon"
 
 
 def _which_only(binary: str):

@@ -47,6 +47,7 @@
 
 ### Fixed
 
+- **autopilot**: Send the Gemini job request in the Copilot prompt and retain the pinned `gemini-4-neon` model.
 - **autopilot**: Recognize wrapped and redirected Git pushes in the custody guard. Doctor reports missing capabilities when probe evidence is malformed.
 
 - **autopilot**: `--verify` works on a project root tracked by a bare repository with a separate work tree (`~/.claude` under `~/.buvis`). Pass `--git-dir` and `--work-tree` together; untracked files in that work tree no longer refuse the record as `dirty-tree`, and edits to tracked files still do. Before, every such run failed with `unsafe-artifact-path`, or with `dirty-tree` when the git context came from the environment.
