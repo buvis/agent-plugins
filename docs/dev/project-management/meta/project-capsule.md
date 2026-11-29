@@ -85,7 +85,7 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 
 ## Active Work
 
-Batch 202611291414: 0 completed, AP00085 stalled at planning (oversized_task). Scope is AP00085 only; batch ends with no next PRD selection. PRD in hold; reviewed design and budget evidence retained in autopilot/reports/00085-planning-budget.{md,json}. No implementation dispatched. AP00014 and historical receipts remain unchanged. Recovery requires an explicit estimator rule for generated outputs, then a fresh scoped build.
+AP00085 only on feature/ap00085-worktree-prd-scope. Build paused at task 2 required Devon gate after two infrastructure failures. Task 1 completed; 1/5 tasks done. Task 2 tests committed dbbfb96. Host lifecycle-path hook falsely rejects required refusal prose. Operator resolution and attended Resume are required. See autopilot/reports/00085-build-pause.md. No next PRD, AP00014 changes, delivery reseal or completion review. Caps unchanged.
 
 ## 2026-11-08T16:39Z AP00014 build catchup
 
@@ -304,3 +304,11 @@ GitHub: issues 18 (stale rule paths), 19 (audit render ignores resolved), 20 (So
 Related context topic: ap00085 worktree prd scope Autopilot worktree PRD scope. Repo hits: AP00085 PRD (0.0164), AP00013 scratch review (0.0161), AP00013 v3 review 2 (0.0159), review 1 (0.0156), AP00019 review 2 (0.0154). Portfolio adds old state-machine-core review (0.0161). Repo index refreshed. Portfolio stamp: memory stale6/dead0; transcripts stale8/dead14300; findings fresh; PRD stale3/dead102; code stale19/dead66; decisions stale1/dead0. Native task restore: no_project_data. Branch diff empty; no changed-symbol consumers yet. Scope integration consumers remain lifecycle.select_eligible callers.
 
 Review harvest 2026-11-29: exit 1; frontmatted reviews upserted, legacy files without frontmatter parse_failed.
+
+## 2026-11-29 AP00085 bounded recovery catchup
+
+Measured this session: branch changes contain planning/lifecycle records only; huge raw transcripts inspected by stat-only fallback. No production changes yet. Latest master Validate succeeded; open issues 18-20 and PRs 15-17 unchanged. Task restore: no_tasks_dir. Related context query ap00085 worktree prd scope Autopilot worktree PRD scope: AP00085 PRD and AP00013 reviews; portfolio adds old state-machine review. Portfolio stale/dead rows remain (memory 9/0, transcripts 8/14300, PRD 4/102, code 19/66). No new relevant architecture fact.
+
+Catchup gap: engram harvest exceeded the 60000 ms inspection budget; retried once at 300000 ms, result recorded below when complete.
+
+Harvest retry result: exit 1, frontmatted reviews imported; legacy missing-frontmatter rows parse_failed. No task restoration occurred.

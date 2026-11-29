@@ -1,0 +1,57 @@
+2026-11-29T13:27:23.928987Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: [Fact-Forcing Gate]
+
+Before the first Bash command this session, present these facts:
+
+1. The current user request in one sentence
+2. What this specific command verifies or produces
+
+Present the facts, then retry the same operation.. Command: pwd; git rev-parse --show-toplevel; git branch --show-current; cat ~/.claude/AGENTS.md; cat AGENTS.md; cat /Users/bob/.claude/plugins/cache/buvis-plugins/autopilot/0.10.0/skills/run-autopilot/SKILL.md
+2026-11-29T13:59:52.026221Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: BLOCKED: command references a repo-root `backlog/`, `wip/`, or `done/` directory.
+
+PRDs must live under `docs/dev/project-management/prds/`:
+  - docs/dev/project-management/prds/backlog/    (planned, not started)
+  - docs/dev/project-management/prds/wip/        (actively implementing)
+  - docs/dev/project-management/prds/done/       (completed)
+
+Offending references in the command:
+  wip/
+
+If this is a PRD move, retry with `docs/dev/project-management/prds/<lifecycle>/` paths on both sides.
+If this is genuinely an unrelated directory, rename it to avoid clashing with PRD lifecycle folders.. Command: python - <<'PY'
+from pathlib import Path
+p=Path('plugins/autopilot/controller/autopilot_state/lifecycle.py')
+s=Path('docs/dev/tmp/devon-2-lifecycle.backup').read_text()
+s=s.replace('from . import actors, files, schema','from . import actors, files, schema, scope')
+s=s.replace('    skipped: list[dict] = []\n    while True:\n', '''    active_scope = scope.read_scope(project_root)
+    linked = scope.is_linked_worktree(project_root)
+    try:
+        in_wip, in_backlog = scope.filter_candidates(
+            selectable(in_wip), selectable(in_backlog), active_scope, linked)
+    except scope.ScopeRefusal:
+        raise scope.ScopeRefusal(
+            f"worktree {project_root} has {len(selectable(in_wip))} PRDs in wip/ "
+            "and no autopilot scope; run: autopilot scope add <basename>"
+        ) from None
+    selected_scope = None if active_scope is None else sorted(active_scope)
+    skipped: list[dict] = []
+    while True:
+''')
+s=s.replace('"skipped": skipped}', '"skipped": skipped, "scope": selected_scope}')
+Path('docs/dev/tmp/devon-2-integrated-baseline').write_text(s)
+s=s.replace('if not entry.is_symlink() and entry.is_file()]','if entry.is_file()]')
+p.write_text(s)
+print('Mutant 1: symlink PRD files admitted')
+PY
+uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -k 'selection or scoped or unscoped or main_checkout or drains or ignored' -q --tb=line
+2026-11-29T14:00:40.810525Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: BLOCKED: command references a repo-root `backlog/`, `wip/`, or `done/` directory.
+
+PRDs must live under `docs/dev/project-management/prds/`:
+  - docs/dev/project-management/prds/backlog/    (planned, not started)
+  - docs/dev/project-management/prds/wip/        (actively implementing)
+  - docs/dev/project-management/prds/done/       (completed)
+
+Offending references in the command:
+  wip/
+
+If this is a PRD move, retry with `docs/dev/project-management/prds/<lifecycle>/` paths on both sides.
+If this is genuinely an unrelated directory, rename it to avoid clashing with PRD lifecycle folders.. Command: python3 /Users/bob/.claude/plugins/cache/buvis-plugins/autopilot/0.10.0/skills/work/scripts/record_dispatch.py end 6c1ce614 --outcome error --detail 'Second infrastructure failure: lifecycle-path PreToolUse hook rejected literal wip/ in required refusal message; no mutation or test; target restored'

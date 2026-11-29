@@ -1692,3 +1692,36 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1795958088,"phase":"build","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1795958111,"phase":"build","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1795958538,"phase":"done","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1795958769,"phase":"build","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1795958836,"phase":"build","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1795958876,"phase":"build","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
+{"id":"b64b28ca","kind":"tess","task":"1","queued_at":1795959046,"prompt_bytes":43260}
+{"id":"b64b28ca","ended_at":1795959219,"elapsed_s":173,"outcome":"ok","detail":null}
+{"id":"fc0b9bf5","kind":"devon","task":"1","queued_at":1795959228,"prompt_bytes":12470}
+{"id":"fc0b9bf5","ended_at":1795959389,"elapsed_s":161,"outcome":"ok","detail":null}
+{"id":"176573e2","kind":"tess","task":"1","queued_at":1795959389,"prompt_bytes":14165}
+{"id":"176573e2","ended_at":1795959508,"elapsed_s":119,"outcome":"ok","detail":null}
+{"id":"dcf17a29","kind":"ivan","task":"1","queued_at":1795959519,"prompt_bytes":19003}
+{"id":"dcf17a29","ended_at":1795959622,"elapsed_s":103,"outcome":"ok","detail":null}
+{"id":"3d9079f5","kind":"deslop","task":"1","queued_at":1795959653,"prompt_bytes":16296}
+{"id":"3d9079f5","ended_at":1795959739,"elapsed_s":86,"outcome":"ok","detail":null}
+{"id":"eba80b5f","kind":"pat","task":"1","queued_at":1795959740,"prompt_bytes":29919}
+{"id":"b819b7bb","kind":"tess","task":"2","queued_at":1795959771,"prompt_bytes":34716}
+{"id":"eba80b5f","ended_at":1795959935,"elapsed_s":195,"outcome":"ok","detail":null}
+{"id":"4b617ef0","kind":"tess","task":"1","queued_at":1795959935,"prompt_bytes":12705}
+{"id":"4b617ef0","ended_at":1795960019,"elapsed_s":84,"outcome":"ok","detail":null}
+{"id":"01809353","kind":"ivan","task":"1","queued_at":1795960037,"prompt_bytes":21675}
+{"id":"01809353","ended_at":1795960134,"elapsed_s":97,"outcome":"ok","detail":null}
+{"id":"2152bfa1","kind":"pat","task":"1","queued_at":1795960154,"prompt_bytes":7818}
+{"id":"2152bfa1","ended_at":1795960243,"elapsed_s":89,"outcome":"ok","detail":null}
+{"id":"976a9d59","kind":"pat","task":"1","queued_at":1795960244,"prompt_bytes":33205}
+{"id":"976a9d59","ended_at":1795960294,"elapsed_s":50,"outcome":"ok","detail":null}
+{"id":"b819b7bb","ended_at":1795960607,"elapsed_s":836,"outcome":"ok","detail":"Test work completed; reported cap hit disproved: worker counted bytes, current context 62027 tokens"}
+{"id":"e58fe257","kind":"tess","task":"2","queued_at":1795960608,"prompt_bytes":14385}
+{"id":"e58fe257","ended_at":1795960675,"elapsed_s":67,"outcome":"ok","detail":null}
+{"id":"f7a6d27e","kind":"devon","task":"2","queued_at":1795960675,"prompt_bytes":28543}
+{"id":"f7a6d27e","ended_at":1795960702,"elapsed_s":27,"outcome":"error","detail":"Superseded before dispatch to narrow the runner to task 2 tests"}
+{"id":"6c1ce614","kind":"devon","task":"2","queued_at":1795960702,"prompt_bytes":28618}
+{"id":"6c1ce614","ended_at":1795960748,"elapsed_s":46,"outcome":"error","detail":"Native Devon platform rejected turn before test work: possible cybersecurity risk"}
+{"id":"6c1ce614","ended_at":1795960892,"elapsed_s":190,"outcome":"error","detail":"Second infrastructure failure: lifecycle-path guard rejected required refusal prose; no mutation or test; target unchanged"}
+{"kind":"handoff","site":"build","edge":"leave","at":1795961109,"phase":"paused","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
