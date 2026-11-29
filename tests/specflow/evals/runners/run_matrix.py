@@ -127,6 +127,38 @@ def execute_host(
     return rows
 
 
+def selection(
+    hosts: list[str] | None, sessions: list[str] | None, diagnostic: bool = False
+) -> dict[str, list[str]]:
+    """Session groups to run for each host; a host with none is left out.
+
+    A full run does not converge (two runs, 2026-11-29), so a repair run
+    names its sessions. A named session runs as its whole group.
+    """
+    if diagnostic:
+        return {host: ["conversion-calcard"] for host in hosts or HOSTS}
+    plan = {}
+    known = set()
+    for host in hosts or HOSTS:
+        available = groups(host)
+        known.update(available)
+        if sessions is None:
+            plan[host] = list(available)
+            continue
+        roots = []
+        for name in sessions:
+            if not (runner.SESSIONS / f"{name}.json").is_file():
+                raise ValueError(f"unknown session: {name}")
+            root = runner.sessions_for(name)[0][1]["name"]
+            if root in available and root not in roots:
+                roots.append(root)
+        if roots:
+            plan[host] = roots
+    if not plan:
+        raise ValueError("no chosen host runs a chosen session")
+    return plan
+
+
 def frozen_inputs() -> dict:
     runtime = score.git("rev-parse", "HEAD:plugins/specflow").decode().strip()
     sessions = {}
@@ -178,10 +210,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     for host, (_, _, model) in HOSTS.items():
         parser.add_argument(f"--{host}-model", default=model)
+    parser.add_argument(
+        "--host", action="append", choices=list(HOSTS), help="run only this host"
+    )
+    parser.add_argument(
+        "--session",
+        action="append",
+        help="run only this session group, on each chosen host that has it; no handoff",
+    )
     args = parser.parse_args(argv)
-    selected = ["conversion-calcard"] if args.diagnostic else None
+    try:
+        plan = selection(args.host, args.session, args.diagnostic)
+    except ValueError as error:
+        parser.error(str(error))
+    partial = bool(args.host or args.session)
     if args.dry_run:
-        print(json.dumps({h: selected or groups(h) for h in HOSTS}, indent=2))
+        print(json.dumps(plan, indent=2))
         return 0
     if not sys.stdin.isatty():
         parser.error("run in a developer terminal for independent Codex sign-in")
@@ -195,24 +239,20 @@ def main(argv: list[str] | None = None) -> int:
         args.out /= "diagnostic"
         args.proofs /= "diagnostic"
     args.proofs.mkdir(parents=True, exist_ok=True)
-    scope = "diagnostic" if args.diagnostic else "full"
+    scope = "diagnostic" if args.diagnostic else "selected" if partial else "full"
     score.write_json(
         args.proofs / "frozen-inputs.json",
-        {
-            **frozen_inputs(),
-            "scope": scope,
-            "selectedGroups": {host: selected or groups(host) for host in HOSTS},
-        },
+        {**frozen_inputs(), "scope": scope, "selectedGroups": plan},
     )
     rows = []
     try:
         with runner.interruption_signals():
-            for host in HOSTS:
+            for host, names in plan.items():
                 model = getattr(args, host.replace("-", "_") + "_model")
                 if model in {"auto", "default"}:
                     parser.error("choose explicit models")
                 rows.extend(
-                    execute_host(host, model, args.out, args.proofs, selected=selected)
+                    execute_host(host, model, args.out, args.proofs, selected=names)
                 )
             models = {h: getattr(args, h.replace("-", "_") + "_model") for h in HOSTS}
             passed_hosts = {
@@ -220,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
                 for row in rows
                 if row["session"] == "probe" and row["code"] == 0
             }
-            if passed_hosts == set(HOSTS):
+            if passed_hosts == set(HOSTS) and not partial:
                 handoff = run_handoff.execute(
                     models, args.proofs, args.proofs / "handoff.json", HOSTS
                 )

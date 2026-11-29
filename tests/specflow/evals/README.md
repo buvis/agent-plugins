@@ -10,9 +10,15 @@ Run only in a developer terminal outside run-agent, after committing all inputs.
 The batch probes each host, writes `frozen-inputs.json`, runs independent groups
 through failures, then captures the one-order handoff and external-edit trace.
 Every Codex isolated batch can request its own independent sign-in. No active
-credentials are copied. No automatic retry occurs. Exit 1 includes pending human
+credentials are copied. A group whose first session collected no reply runs once
+more; a scored failure never runs again. Exit 1 includes pending human
 review; it is not a release certificate. Inspect the summary and retained records.
 Failed or broken parents block children; pending human review alone does not.
+
+To run chosen groups only, repeat `--host <host>` and `--session <name>`. A
+session runs as its whole group, on each chosen host that has it. Such a run
+skips the handoff and labels its summary `selected`; give it its own `--proofs`
+folder so that it does not replace the full-run summary.
 
 After a collector failure, use
 `python3 -B tests/specflow/evals/runners/run_matrix.py --diagnostic --out docs/dev/tmp/specflow/results`

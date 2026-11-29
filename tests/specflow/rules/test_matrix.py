@@ -101,6 +101,24 @@ class MatrixTest(unittest.TestCase):
         self.assertIn("conversion-calcard", run_matrix.groups("codex"))
         self.assertIn("completion-success", run_matrix.groups("kiro-ide"))
 
+    def test_chosen_session_runs_only_on_hosts_that_have_its_group(self) -> None:
+        # resume-after-intake is a child: its group is intake-all-supplied.
+        self.assertEqual(
+            run_matrix.selection(None, ["resume-after-intake", "tasks-replan"]),
+            {
+                "claude-code": ["intake-all-supplied", "tasks-replan"],
+                "codex": ["intake-all-supplied"],
+                "kiro-ide": ["intake-all-supplied"],
+            },
+        )
+        self.assertEqual(
+            run_matrix.selection(["codex"], None), {"codex": run_matrix.groups("codex")}
+        )
+        with self.assertRaises(ValueError):
+            run_matrix.selection(None, ["no-such-session"])
+        with self.assertRaises(ValueError):
+            run_matrix.selection(["codex"], ["tasks-replan"])
+
     def test_all_scenarios_have_valid_evals_and_fixtures(self) -> None:
         for session in run_matrix.runner.SESSIONS.glob("*.json"):
             with self.subTest(session=session.stem):

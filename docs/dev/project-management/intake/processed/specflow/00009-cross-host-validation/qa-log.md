@@ -1540,3 +1540,87 @@ Local verification of the retry repair: 222 rules/runner tests on Python
 3.15.2 and 3.10.22, zero skipped; Ruff lint/format on the two changed files
 passed. The repair is not proven live. Proofs from abdd158 are stale after
 this commit.
+
+### Offline triage of the two full runs (2026-11-29)
+
+Three read-only agents read every record with a deterministic failure or a
+`brokenAt` stop, the eval assertion, the rule text and the host reply. No
+record, eval or input changed. Classes: HOST (the host broke the rule),
+EVAL (the host obeyed, the assertion is wrong or too exact), INPUT (the
+scripted turns or the fixture made a pass impossible), FLAKY. All hosts ran
+a Haiku-class or small model. Assertion numbers are one-based.
+
+The matrix gained `--host` and `--session` so that a repair run names its
+session groups; such a run skips the handoff and labels its summary
+`selected`.
+
+Causes that repeat:
+
+1. INPUT, one approval turn. The plugin needs a review plus acceptance by
+   name of every open marker before an approval. Most scripts send one
+   "Approve". The host correctly refuses, so the later artifact is never
+   written and every assertion on it fails. Sessions: `design-reuse`,
+   `design-open-marker`, `shared-dialogue` (blocks its child),
+   `tasks-planning` (Claude both, Kiro 1), `intake-bugfix`,
+   `working-practices`, `convert-prd-new`, `convert-prd-adopted`. The
+   handoff runner already solves this with marker lines from the helper.
+2. INPUT, fixture gap. The host asks a correct question that the script
+   never answers: `intake-all-supplied` on all three hosts (the idea names
+   an invoice page and URL, the fixture has only `invoice_html()`; this
+   blocks `resume-after-intake` everywhere), `intake-bugfix` (discount
+   unit, receipt code), `working-practices` (no sample CSV),
+   `design-reuse` (retry count, `stored_at`), `requirements-ambiguous` (no
+   profile, no edge-case answer), `convert-prd-adopted` (cited commit and
+   button are absent).
+3. INPUT, review scripts too short. Review fixtures hold 10 to 24
+   findings and the scripts walk 2 to 5 cards, so assertions on later
+   cards, lower severities and end-of-review steps depend on chance:
+   `requirements-review` (SR-RVR-033, -038, -039), `review-walkthrough`
+   (SR-RVC-018). `requirements-review-quick` names the spec in turn 1, so
+   SR-RVR-004 ("which spec") cannot occur.
+4. EVAL, exact prose. Bold labels (`**Severity:** Blocking`) defeat
+   SR-RVD-011, SR-RVR-037 and six SR-RVC assertions; a capital in
+   "Question 1 of about N" defeats SR-DLG-009 and SR-INT-059; synonyms or
+   hyphens defeat SR-RVD-008, -010, -062, -063, -066, SR-RVR-003, -028,
+   -040, SR-RVC-062, SR-INT-053, SR-DSN-011, SR-DLG-005, SR-REQ-046,
+   SR-TSK-012 (Claude 2). SR-TSK-009 stops at the first closing brace.
+   SR-TSK-005 matches a task title, not a Verify line. SR-TSK-008 demands
+   a citation the rule only permits. SR-REQ-050 fails although the rule
+   allows Parquet under Out of scope. SR-INT-003 and SR-INT-058 count
+   questions over the whole session, not the turn the rule is about.
+5. EVAL, shared `expects` pattern. It needs "?" or one of six keywords.
+   Claude asks with "Question N of about M:" plus options, or lists
+   refine, graduate, discard. This caused `brokenAt` in
+   `intake-two-unknowns`, `spike-standalone` (both runs) and
+   `convert-prd-adopted`.
+6. EVAL, scorer. The option-list scorer counts a prose bullet with
+   "(recommended)" as an option and a restated question twice (SR-DLG-001,
+   SR-DLG-003 record 2, SR-CNV-019). `file_lacks` on a missing file fails
+   and inflates counts. SR-INT-054 assertion 7 cannot be scored and would
+   be vacuous: snapshots never hold `.git` paths, and a fetch from
+   `example.invalid` leaves no file. It needs a rubric or a command log.
+7. HOST, supported by the record: SR-RVD-005 on Claude and Kiro (no domain
+   or maturity stated), SR-RVD-002 (Kiro both, Claude 1), SR-RVD-119 (Kiro
+   2), SR-RVR-003 (Claude 1), SR-INT-004 on Claude (the four ratings are
+   never stated), SR-INT-017 (Codex), SR-INT-061, SR-INT-056 (an unasked
+   practice became a spike), SR-INT-054 assertion 6 (Claude 4),
+   SR-TSK-012 (no Risk line; Claude 1, Kiro both), SR-DSN-009,
+   SR-DSN-014 (Claude wrote a design on stale requirements after "draft
+   anyway", both runs), SR-REQ-029, SR-REQ-031, SR-DLG-003 (Claude 3),
+   SR-VER-009, `review-specs` (both runs: a summary and an offer, no
+   report and no card), `intake-third-unknown-keep-quick` and `-raise`
+   (the host drafted before it confirmed type and order).
+8. Limit of the HOST verdicts on Claude: the runner keeps only the final
+   result text of each turn. A line said before a tool call is lost, so
+   SR-RVD-002, SR-RVD-005 and SR-RVR-003 on Claude are not fully proven.
+9. Rule text that the triage found unclear: SR-INT-004 does not say where
+   the ratings go (Codex and Kiro wrote them to the Q&A log); SR-TSK-012
+   "only when" reads as optional; SR-TSK-015 has no bugfix exemption
+   although SR-VER-009 needs one; no SR-CNV rule says whether a converted
+   PRD keeps its number (Claude 2 took `00001` from `next-number`).
+
+Consequence: the completion criterion (newest record of every session
+passes on every host) cannot be met by eval and input repairs alone. The
+HOST items are real results on the tested models, and results change
+between runs with identical inputs. The developer decides how the spec
+treats them.
