@@ -164,14 +164,14 @@ def test_scope_file_read_errors_raise_scope_error(
         path.mkdir()
     else:
         path.write_text("00005-valid.md\n", encoding="utf-8")
-        read_text = Path.read_text
+        open_file = Path.open
 
-        def deny_scope_read(file: Path, *args: object, **kwargs: object) -> str:
+        def deny_scope_read(file: Path, *args: object, **kwargs: object) -> object:
             if file == path:
                 raise PermissionError("scope read denied")
-            return read_text(file, *args, **kwargs)
+            return open_file(file, *args, **kwargs)
 
-        monkeypatch.setattr(Path, "read_text", deny_scope_read)
+        monkeypatch.setattr(Path, "open", deny_scope_read)
     with pytest.raises(scope.ScopeError):
         scope.read_scope(project)
 
