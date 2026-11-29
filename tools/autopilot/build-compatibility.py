@@ -146,23 +146,37 @@ def _hooks_asset(host_id: str, declaration: dict) -> dict | None:
     return {"hooks": events}
 
 
+def _require_contained(path: Path, plugin_root: Path) -> Path:
+    """`path` resolved and proven to be `plugin_root` or one of its
+    descendants. Mirrors the containment check in
+    plugins/autopilot/scripts/guards.py's _store_path_verdict. Raises
+    ValueError rather than letting a write/unlink escape the plugin root."""
+    resolved = path.resolve()
+    resolved_root = plugin_root.resolve()
+    if resolved != resolved_root and not resolved.is_relative_to(resolved_root):
+        raise ValueError(f"path {path} escapes the plugin root {plugin_root}")
+    return resolved
+
+
 def _planned_files(contract: dict, compatibility_dir: Path) -> dict[Path, dict]:
+    plugin_root = compatibility_dir.parent
     planned: dict[Path, dict] = {}
     for host_id, declaration in contract["hosts"].items():
         planned[compatibility_dir / f"{host_id}.json"] = _bundle(host_id, declaration)
         hooks = _hooks_asset(host_id, declaration)
         if hooks is not None:
-            asset_path = compatibility_dir.parent / declaration["registration"]["asset"]
+            asset_path = plugin_root / declaration["registration"]["asset"]
+            _require_contained(asset_path, plugin_root)
             planned[asset_path] = hooks
     return planned
 
 
 def _existing_files(compatibility_dir: Path) -> set[Path]:
-    if not compatibility_dir.is_dir():
+    if not compatibility_dir.is_dir() or compatibility_dir.is_symlink():
         return set()
     found = {p for p in compatibility_dir.glob("*.json") if p.is_file()}
     for host_dir in compatibility_dir.iterdir():
-        if host_dir.is_dir():
+        if host_dir.is_dir() and not host_dir.is_symlink():
             hooks_path = host_dir / "hooks.json"
             if hooks_path.is_file():
                 found.add(hooks_path)
@@ -185,8 +199,13 @@ def main() -> None:
             print(violation, file=sys.stderr)
             sys.exit(1)
 
-    compatibility_dir = project_root / "plugins" / "autopilot" / "compatibility"
-    planned = _planned_files(contract, compatibility_dir)
+    plugin_root = project_root / "plugins" / "autopilot"
+    compatibility_dir = plugin_root / "compatibility"
+    try:
+        planned = _planned_files(contract, compatibility_dir)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(1)
     existing = _existing_files(compatibility_dir)
 
     if args.check:
@@ -204,9 +223,19 @@ def main() -> None:
         return
 
     for path in existing - set(planned):
+        try:
+            _require_contained(path, plugin_root)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
         path.unlink()
 
     for path, obj in planned.items():
+        try:
+            _require_contained(path, plugin_root)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp_path = path.with_suffix(path.suffix + ".tmp")
         tmp_path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
