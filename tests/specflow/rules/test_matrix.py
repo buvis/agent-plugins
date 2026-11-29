@@ -57,6 +57,28 @@ class MatrixTest(unittest.TestCase):
         )
         self.assertEqual(run.call_count, 3)
 
+    def test_collected_parent_is_not_run_again_for_a_child_that_could_not_start(
+        self,
+    ) -> None:
+        # Full matrix 2026-11-28: a child without a parent gave code 2, and the
+        # parent's real failure got a second chance.
+        proof = {"checks": {k: {"passed": True} for k in score.RELEASE_BOUNDARY_CHECKS}}
+        run = Mock(return_value=2)
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "codex/a").mkdir(parents=True)
+            score.write_json(Path(folder) / "codex/a/1.json", {"messages": ["reply"]})
+            rows = run_matrix.execute_host(
+                "codex",
+                "explicit",
+                Path(folder),
+                Path(folder),
+                run=run,
+                registry={"codex": (Mock(), Mock(return_value=proof), "explicit")},
+                selected=["a"],
+            )
+        self.assertEqual(rows[1], {"host": "codex", "session": "a", "code": 2})
+        run.assert_called_once()
+
     def test_failed_probe_blocks_every_session(self) -> None:
         run = Mock()
         with tempfile.TemporaryDirectory() as folder:

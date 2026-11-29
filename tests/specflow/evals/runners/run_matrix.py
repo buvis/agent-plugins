@@ -105,10 +105,22 @@ def execute_host(
         ) as error:
             return {"host": host, "session": name, "code": 2, "reason": str(error)}
 
+    def uncollected(name: str) -> bool:
+        """The group's first session has no record, or its newest is notRun.
+
+        A child that could not start also gives code 2; that must not run a
+        parent with a real failure again (full matrix 2026-11-28).
+        """
+        records = list((out / host / name).glob("*.json"))
+        if not records:
+            return True
+        newest = max(records, key=lambda p: int(p.stem))
+        return bool(score.read_json(newest).get("notRun"))
+
     for name in names:
         row = attempt(name)
-        if row["code"] == 2:
-            # No reply collected (live run 2026-11-28: one denied tool request).
+        if row["code"] == 2 and uncollected(name):
+            # Collection failure (live run 2026-11-28: one denied tool request).
             # One more attempt; records are numbered, so the first one stays.
             row = {**attempt(name), "retried": True}
         rows.append(row)

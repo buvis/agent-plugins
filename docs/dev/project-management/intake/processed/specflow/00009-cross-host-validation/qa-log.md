@@ -1462,3 +1462,81 @@ zero skipped; Ruff lint/format on the four changed files passed. The new
 tests were not watched failing against the old code. The security and
 conversion suites do not import these scripts and were not rerun. Neither
 repair is proven live. Proofs from 0957e00 are stale.
+
+### Fifth diagnostic and two full matrix runs (2026-11-28 to 2026-11-29)
+
+The developer ran all three outside run-agent on commit abdd158. Preserve
+`docs/dev/tmp/specflow/repair5-proofs/`, `repair5-results/`, `full-proofs/`
+and `tests/specflow/evals/results/`. The second full run overwrote
+`full-proofs/matrix-summary.json` and `handoff.json` of the first; the
+numbered records of both runs remain.
+
+Fifth diagnostic: handoff failures `[]`, the first clean handoff. All
+conversions were collected; the Claude conversion needed the second attempt.
+
+First full run (ended 2026-11-29 03:15). All probes exited 0. Codex: seven
+of ten sessions have no reply because `codex login` timed out after 600
+seconds; the handoff stopped at the same timeout. This is a missed sign-in,
+not a host result.
+
+Second full run (10:03 to 14:56). All probes exited 0. Handoff: failures
+`[]`, ten steps, so both handoff repairs (Verify input, marker lines) are
+now proven in a full run. Codex sign-in timed out again in several sessions.
+
+Newest record per session after both runs (72 Claude records exist for 59
+sessions because child sessions have their own folders):
+
+- Claude Code, 59: 1 passed (`tasks-replan`), 33 fail only unjudged
+  rubrics, 17 have deterministic failures, 3 stopped at a scripted turn
+  (`brokenAt`), 5 have no usable record.
+- Codex, 10: 4 fail only unjudged rubrics, 1 deterministic
+  (`intake-all-supplied`), 5 have no usable record (sign-in timeout, or a
+  child of such a parent).
+- Kiro, 10: 5 fail only unjudged rubrics, 4 deterministic (`design-review`,
+  `intake-all-supplied`, `requirements-review`, `tasks-planning`), 1 child
+  without a finished parent.
+
+The completion criterion is not met on any host. No human verdict exists.
+
+Findings:
+
+1. Defect in the retry of abdd158. Code 2 also comes from a child that
+   could not start because its parent failed. The matrix then ran the whole
+   group again although the parent had a real, collected failure. Sessions
+   that got such an unearned attempt: Claude `intake-all-supplied`,
+   `shared-dialogue`, `review-walkthrough` and Kiro `intake-all-supplied`;
+   Codex groups after a sign-in timeout (earned: no reply). No
+   later record of these sessions counts as better than the first: every
+   later record still fails. For Claude `intake-all-supplied` record 2 is a
+   denied-tool `notRun`. Repair: the retry now needs the group's first
+   session to have no record or a `notRun` newest record. A test covers a
+   collected parent with an unstartable child; it was not watched failing
+   against the old code.
+2. Results are not stable between runs. Several Claude sessions changed class
+   between the two runs with identical frozen inputs (for example
+   `bugfix-confirmed`, `sketch-spike`, `requirements-incomplete` got worse;
+   `design-open-marker`, `other-language` got better). A full rerun does
+   not converge; the next live step must run chosen sessions only. The
+   matrix has no option for that yet.
+3. Stable deterministic failures (same rule in both runs, to triage as
+   host, input or eval defect): Claude `convert-prd-new`, `design-reuse`,
+   `design-review`, `design-stale-upstream`, `intake-all-supplied`,
+   `intake-bugfix`, `requirements-ambiguous`, `requirements-review`,
+   `requirements-review-quick`, `shared-dialogue`, `tasks-planning`; Kiro
+   the four named above. `design-review`, `requirements-review`,
+   `tasks-planning` and `intake-all-supplied` fail the same rules on two
+   hosts, which points at the input or the eval more than at one host.
+4. Scorer and eval conflict: SR-INT-054 asserts `file_absent` on
+   `vendor/partner-sdk/.git`, and `score.safe_path` rejects every path with
+   a `.git` part. `intake-existing-code` can never be scored (four `notRun`
+   records, "unsafe workspace path"). Not repaired yet.
+5. Claude denied a tool request in eight records across both runs. The
+   boundary held each time; the turn has no reply. This is a host
+   observation for the compatibility report.
+6. `review-specs` and `spike-standalone` stopped at a scripted turn in both
+   runs; the scripted developer replies need review.
+
+Local verification of the retry repair: 222 rules/runner tests on Python
+3.15.2 and 3.10.22, zero skipped; Ruff lint/format on the two changed files
+passed. The repair is not proven live. Proofs from abdd158 are stale after
+this commit.
