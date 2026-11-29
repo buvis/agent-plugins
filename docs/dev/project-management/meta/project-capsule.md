@@ -91,7 +91,17 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 
 ## Active Work
 
-AP00085 only on feature/ap00085-worktree-prd-scope. Build paused at task 2 required Devon gate after two infrastructure failures. Task 1 completed; 1/5 tasks done. Task 2 tests committed dbbfb96. Host lifecycle-path hook falsely rejects required refusal prose. Operator resolution and attended Resume are required. See autopilot/reports/00085-build-pause.md. No next PRD, AP00014 changes, delivery reseal or completion review. Caps unchanged.
+### Batch 202611291426
+
+- [x] AP00085 worktree PRD scope (1 cycle, 9/9 tasks)
+
+Observations: AP00085 is complete on feature/ap00085-worktree-prd-scope.
+The original three-lens review and completed Tail sweep retain all receipts.
+Full verification: 2641 passed, one expected AP00020 xfail, no failures or skips.
+The current package pin is 8efdec4ed3009a13f2878959e1d728386e748fdb.
+This scoped run ends drained without selecting or evaluating another PRD.
+The supervisor owns the coordinated AP00014 merge and combined evidence refresh.
+See autopilot/reports/00085-closeout.md. Older build and pause entries are history.
 
 ## 2026-11-08T16:39Z AP00014 build catchup
 

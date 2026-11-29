@@ -1,5 +1,19 @@
 # Decisions
 
+## AP00085 closeout projection (2026-11-29)
+
+Source: [AP00085 audit](../reviews/00085-autopilot-worktree-prd-scope-v1-audit.md).
+
+| Date | Decision | Rationale | Source |
+|------|----------|-----------|--------|
+| 2026-11-29 | Reject dangling scope symlinks. | Unreadable scope files must fail closed. | batch-202611291426 PRD 00085 |
+| 2026-11-29 | Parse scope lines at physical LF boundaries. | Preserve comment meaning and error line numbers. | batch-202611291426 PRD 00085 |
+| 2026-11-29 | Share basename validation across scope commands. | Prevent grammar drift and name the rejected value. | batch-202611291426 PRD 00085 |
+| 2026-11-29 | Fold scope changelog corrections into Added entries. | Describe the unreleased feature without duplicate fix claims. | batch-202611291426 PRD 00085 |
+| 2026-11-29 | Share scope test fixtures and constants. | Remove identical helpers from both consumers. | batch-202611291426 PRD 00085 |
+| 2026-11-29 | Use the PRD's exact invalid-line test name. | Keep the required named symbol available. | batch-202611291426 PRD 00085 |
+| 2026-11-29 | Test scope isolation with two linked worktrees. | Pin the full isolation scenario. | batch-202611291426 PRD 00085 |
+
 One section per decision date, oldest first. Cite a decision as
 "decision <date> #n". A superseded decision keeps its text, with a notice.
 
