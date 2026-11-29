@@ -20,6 +20,12 @@ class ScopeRefusal(ScopeError):
     """An unscoped linked worktree has ambiguous work in progress."""
 
 
+def validate_name(name: str) -> None:
+    """Reject a requested name unless it is a complete PRD basename."""
+    if _PRD_NAME.fullmatch(name) is None:
+        raise ScopeError(f"invalid PRD file name: {name}")
+
+
 def _git_path(root: Path, *args: str) -> Path:
     try:
         result = subprocess.run(
@@ -77,12 +83,11 @@ def read_scope(root: Path) -> frozenset[str] | None:
 
 def write_scope(root: Path, names: Iterable[str]) -> Path:
     """Atomically replace this checkout's scope with sorted, unique PRD names."""
-    path = scope_path(root)
     unique_names = set()
     for name in names:
-        if _PRD_NAME.fullmatch(name) is None:
-            raise ScopeError(f"autopilot scope file {path} is not a PRD file name: {name}")
+        validate_name(name)
         unique_names.add(name)
+    path = scope_path(root)
     temporary = None
     try:
         try:

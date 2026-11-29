@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- **autopilot**: Report the exact invalid PRD name consistently in scope commands and scope writes before changing the scope file.
 - **autopilot**: Allow scope commands with an explicit project root when the current directory is unavailable.
 - **autopilot**: Apply each checkout's PRD scope before eligibility checks, refuse ambiguous unscoped worktrees, and report the active scope with each selection.
 - **autopilot**: Keep scope comments and error line numbers tied to physical LF newlines, preserve lone carriage returns, reject dangling scope-file symlinks, and replace a scope-file symlink without changing its target.

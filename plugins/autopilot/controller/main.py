@@ -1,7 +1,6 @@
 """Syntax-neutral entry point; reject unsupported Python before runtime imports."""
 
 import json
-import re
 import sys
 
 
@@ -50,9 +49,9 @@ def main() -> int:
             path = scope.scope_path(arguments.project_root)
             selected = scope.read_scope(arguments.project_root)
             if arguments.operation != "show":
+                for name in arguments.names:
+                    scope.validate_name(name)
                 requested = set(arguments.names)
-                if any(re.fullmatch(r"[0-9]{5}-[A-Za-z0-9_.-]+\.md", name) is None for name in requested):
-                    raise scope.ScopeError("invalid PRD file name")
                 current = set(selected or ())
                 selected = current | requested if arguments.operation == "add" else current - requested
                 path = scope.write_scope(arguments.project_root, selected)
