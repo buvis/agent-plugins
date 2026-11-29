@@ -14,6 +14,7 @@
 
 ### Added
 
+- **autopilot**: Add `scope show`, `scope add`, and `scope remove` controller commands to inspect and update each checkout's PRD scope without loading workflow state.
 - **autopilot**: Add per-worktree PRD scope files with atomic updates and exact candidate filtering. Unscoped linked worktrees resume a sole WIP PRD and do not pull backlog work.
 - **autopilot**: Implement the controller's `workflow.lifecycle.v1`, `workflow.tasks.v1`, `workflow.policy.v1` and `workflow.jobs.v1` capabilities: PRD entry, phase handoff, stall, park, defer and completion with recoverable bucket moves; task replace, start, finish and attempt tracking; lane routing and policy binding; and deterministic job plans, exclusive job claims and recorded exit facts. The controller never launches processes, and exit facts never replace review acceptance. No host execution or certification is claimed.
 - **autopilot**: Add host adapters that read each host's real native session variable, with `--probe-host`, `--record-session` and the `--run-guard` guard duties, which always pass `seam=None`, so every stateful duty refuses there. No host execution or certification is claimed.
