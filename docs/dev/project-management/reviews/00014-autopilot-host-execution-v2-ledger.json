@@ -574,5 +574,229 @@
     "issue": "3 touched test(s) pass against the pre-change code: test_bare_backed_root_without_git_context_is_refused, test_git_dir_and_work_tree_come_as_a_pair",
     "file": "tests/autopilot/test_verify_bare_worktree.py",
     "reason": "single-voice mech-check replay row: preservation or negative controls outside AP 00014's own behavior (PRD 00019 contract and schema controls, the bare-repo --verify bugfix f0c46d0, and the replay groups already settled in cycles 1-2 of attempt 1)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`_check_declared_scripts` now silently skips (`continue`) any hook command that has no token containing \"/\". The old `[1]` index raised, so the probe failed closed. A registration like `python3 -c \"...\"` or a bare command passes with no script-exists or containment check, which reopens the Phase 2 containment gap for commands that name no path. Raise `ResourceEscape` or `FileNotFoundError` when `paths` is empty. Also add a test for that branch; none exists.",
+    "file": "tools/autopilot/probe-host.py:2708",
+    "reason": "duplicate of R17 (same defect, split across rows by the consolidator); the fix task for R17 carries the remedy"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`implementor_duties` is read from `hosts.json` and copied onto `RoleRow.duties`, but no code or test checks that the host's `duty_coverage` covers those duties, and status is `resolved` regardless. Drift between the JSON and the generated bundles is still unnoticed, so the \"input/guard requirements\" part of the prior R4 is only surfaced as data. Add a check in `make_row`, or a test that every interception host's `duty_coverage` marks each `IMPLEMENTOR_DUTIES` entry `intercepted`.",
+    "file": "plugins/autopilot/scripts/roles.py:170",
+    "reason": "duplicate of R5 (same defect, split across rows by the consolidator); the fix task for R5 carries the remedy"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "🟡",
+    "issue": "Static probes report \"supported\" for capabilities no real host ever exercised. `statuses_from` marks any name in the adapter's `IMPLEMENTED_CAPABILITIES` as \"supported\" when the binary is on PATH and a token is present. That includes Claude `interception` and `delegation`, although the registration says `activated: false`. `build-compatibility._validate` only checks the same constant against `hosts.json`, which is circular. The PRD says capability constants cannot close host support. Mitigations exist: `certified` is always false, and doctor reports `observed` separately. Even so, the bundles in `compatibility/claude.json` and `compatibility/codex.json` still advertise `interception` in `capabilities`.",
+    "file": "plugins/autopilot/scripts/hosts.py:146",
+    "reason": "settled-deferral: cycle-3 decision R3 and v1c2-R10 make a static capability status a hint and the live probe the authority"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "🟡",
+    "issue": "Real-host evidence is empty at the tested revision. The host receipt says Claude and Codex failed in sandbox git setup, and both Gemini runs left no trace. Nothing is observed for identity, isolation or interception on any real host. The record is honest and no success is claimed, and the PRD allows this (\"record unavailability\"). However, `relocated_host_probe` and `codex_gemini_role_capabilities` are verified only with fake host binaries. The Gemini session variable `COPILOT_AGENT_SESSION_ID` and the model `gemini-4-neon` are therefore unconfirmed by any observation.",
+    "file": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json:71",
+    "reason": "settled-deferral: cycle-3 decisions R6/R15 and the PRD's own 'record unavailability' clause; final-byte host certification belongs to AP 00017"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`build_job_argv` exists in all three adapters (`claude -p`, `codex exec -`, `copilot -p ... --model gemini-4-neon`). It is provider-CLI knowledge inside plugin scripts. Nothing spawns it; no subprocess is imported in the adapters or `jobs.py`. It is used only for the standalone launch instruction. This is acceptable, but it sits close to the \"no headless provider runner\" boundary. Claude and Codex argv carry no model, tier or effort, so those go in `manual_settings` only.",
+    "file": "plugins/autopilot/scripts/claude.py:99",
+    "reason": "single-voice; the reviewer's own text calls the argv builders acceptable inside the declared boundary"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Doctor rejects all-failed evidence but still credits Gemini isolation from a mixed success/failure record. The updated facade test requires `certifiable: true` for that case, even though the probe requires both Gemini launches to succeed before it can observe isolation.",
+    "file": "tests/autopilot/test_facade.py:461",
+    "reason": "duplicate of R31 (same defect, split across rows by the consolidator); the fix task for R31 carries the remedy -- R31 is itself single-voice, so the doctor mixed-failure credit stays recorded here and unfixed this cycle"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The new path-containment test unlinks a fixed system-temp filename before and after the test. Parallel runs can interfere, and a pre-existing file at that name can be deleted.",
+    "file": "tests/autopilot/test_compatibility.py:662",
+    "reason": "duplicate of R9 (same defect, split across rows by the consolidator); the fix task for R9 carries the remedy"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Both new compatibility-directory symlink tests pass against the base revision. They check that a sentinel still exists, which leaves overwrites and other directory mutations untested.",
+    "file": "tests/autopilot/test_compatibility.py:689",
+    "reason": "duplicate of R32 (same defect, split across rows by the consolidator); the fix task for R32 carries the remedy -- R32 is itself single-voice, so the unpinned symlink guards stay recorded here and unfixed this cycle"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The mechanical check flags the hook-command acceptance test for having no assertion. It also passes against the base revision and uses an extra CLI option outside the generated command shape.",
+    "file": "tests/autopilot/test_probe_host_d1_findings.py:208",
+    "reason": "duplicate of R28 (same defect, split across rows by the consolidator); the fix task for R28 carries the remedy -- R28 is itself single-voice; the no-assertion test sits in the file R17's HIGH fix rewrites, so the reject cases R17 mandates replace it"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The supplied AST count puts the compatibility builder’s `main` at 57 lines. Its output branches repeat containment error handling.",
+    "file": "tools/autopilot/build-compatibility.py:186",
+    "reason": "duplicate of R4 (same defect, split across rows by the consolidator); the fix task for R4 carries the remedy"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "test_accepts_a_hook_command_whose_every_path_token_stays_inside_the_plugin has no assertion: it only proves the code does not raise",
+    "file": "tests/autopilot/test_probe_host_d1_findings.py:208",
+    "reason": "single-voice medium (mech-check no-assertion + base-replay); the test sits in tools/autopilot/probe-host.py's containment surface that R17's HIGH fix rewrites with three explicit reject cases, so it is not fixed as a separate row"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "R8 fix is partial: an asset path anywhere inside the plugin root is accepted and overwritten with exit 0. Reproduced in a temp root for `scripts/autopilot.py`, `plugin.json`, `contracts/hosts.json`, `compatibility/claude.json` (collides with the bundle) and `compatibility/../README.md`. Require `asset == f\"compatibility/{host_id}/hooks.json\"`; add a reject test.",
+    "file": "tools/autopilot/build-compatibility.py:168",
+    "reason": "single-voice medium/low; the defect is the same one R14 raises at HIGH, whose fix task covers this file and remedy (build-compatibility.py destination containment)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "R7 fix is partial: `git()` strips only `GIT_DIR`/`GIT_WORK_TREE`. Reproduced: with `GIT_INDEX_FILE` inherited, `git status` in the fresh probe repo shows the caller's staged file (`AD staged.txt`). The repo's own test helpers scrub the triple. `launch()` scrubs none of them for the host that is told to run `git push`. Drop every variable from `git rev-parse --local-env-vars` in both `git()` and `launch()`; extend the env test.",
+    "file": "tools/autopilot/probe-host.py:44",
+    "reason": "single-voice medium/low; the defect is the same one R12 raises at HIGH, whose fix task covers this file and remedy (probe git repository-selector isolation)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "R11 fix stops at all-failed: doctor still credits capabilities from a record with a failed or timed-out invocation beside one success. Reproduced: exit codes (1, 0) and (timeout, 0) both credit `identity` and `isolation`; the probe itself can never emit such a record, and fixture C expects `certifiable: true` for it. Require a non-empty invocation list where every `exit_code == 0` for capability credit; change fixture C to `exit_codes=(0, 0)` and add a mixed-failure case.",
+    "file": "plugins/autopilot/scripts/doctor.py:87",
+    "reason": "single-voice; doctor still credits a capability from a mixed success/failure record. The probe cannot emit such a record today, so no shipped path reaches it; recorded for the next cycle or AP 00017"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The two symlink tests do not pin the code they name. Reproduced: with both `is_symlink()` guards removed from `_existing_files`, both scenarios still end rc 1 with the victim intact, because `_planned_files` aborts first. The two in-loop `_require_contained` calls are also unpinned. Add a case that reaches them, or delete the guards that no case can reach.",
+    "file": "tools/autopilot/build-compatibility.py:175",
+    "reason": "single-voice; the two symlink guards in build-compatibility.py are unreachable by any current test because _planned_files aborts first. Recorded, not fixed: R14's HIGH fix reworks the same containment code and may remove them"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`_gemini_build_observed` returns a bool that always equals `not failure`, and `_gemini_resource_check` returns a three-tuple whose first two values are derived from its inputs. The six-parameter `_gemini_launch_runs` plumbing also adds indirection. Inline the bool as `not failure` at the call site.",
+    "file": "tools/autopilot/probe-host.py:2807",
+    "reason": "duplicate of R41 (same defect, split across rows by the consolidator); the fix task for R41 carries the remedy -- R41 is itself single-voice, so the probe-host slop stays recorded here"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The CHANGELOG lists the Gemini argv and the contract-driven role resolution. It omits the stricter Bash `document_location` verdict, the compatibility-generator containment refusal, and the Gemini session variable change to `COPILOT_AGENT_SESSION_ID` (a user-visible `hosts.json` change).",
+    "file": "plugins/autopilot/CHANGELOG.md:48",
+    "reason": "single-voice; the repo's own blocking changelog rule applies to the cycle-2 rework commits regardless of this row, so the omissions are closed by the rework commit, not by a separate task"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`_request_job` picks the requester host as the first adapter whose env var is present, in order claude, codex, gemini. An environment carrying two hosts' variables is silently resolved as Claude. It also ignores the legacy `GEMINI_SESSION_ID` fallback that `gemini.session_from_environment` supports.",
+    "file": "plugins/autopilot/scripts/autopilot.py:240",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Shared skill procedures still say `${CLAUDE_PLUGIN_ROOT}` throughout (for example `plugins/autopilot/skills/fast-track/SKILL.md:12`). The skills are gated \"unavailable\", and a recorded autopilot-pack decision allows this idiom. `test_resource_closure` classifies the edges. I flag this only against the PRD line that shared procedures cannot require Claude-only variables.",
+    "file": "plugins/autopilot/skills/fast-track/SKILL.md:12",
+    "reason": "single-voice; a recorded autopilot-pack decision allows the ${CLAUDE_PLUGIN_ROOT} idiom in gated skills"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`close_native_child` reports `\"cleanup\": \"completed\"` after writing the artifact. It performs no cancellation, which is host-scoped by the spec. The label asserts more than the code does.",
+    "file": "plugins/autopilot/scripts/jobs.py:429",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Weakened test: for Gemini the prompt is one argv element, so `assertNotIn(out_of_band, argv)` no longer inspects it; tier or effort text in the prompt would pass. The test name `...is_the_hosts_fixed_argv` is now false for Gemini. For Gemini, assert on the prompt string with word-boundary matches; rename the test.",
+    "file": "tests/autopilot/test_sessions.py:494",
+    "reason": "single-voice; a weakened assertion in test_sessions.py introduced by the cycle-1 Gemini argv change. Recorded; R3's HIGH fix rewrites the same argv shape and should restore a binding assertion"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The reconciliation text misattributes the Codex refusal. In that run the packaged hooks never loaded (\"Untrusted project-local configuration is disabled\"; no hook-trace.jsonl was written) and the push was blocked by the operator's own global \"Fact-Forcing Gate\" hook. State that the refusal came from a user-level hook and that the packaged registration was not loaded.",
+    "file": "docs/dev/project-management/reviews/00014-v2-cycle-3-reconciliation.md:153",
+    "reason": "single-voice; a factual misattribution inside a review document, not in shipped code"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`test_accepts_a_hook_command_whose_every_path_token_stays_inside_the_plugin` only proves no raise and passes at base. Fold it into the reject test as the control arm of one accept/reject table that also holds the three no-path-token commands.",
+    "file": "tests/autopilot/test_probe_host_d1_findings.py:208",
+    "reason": "duplicate of R28 (same defect, split across rows by the consolidator); the fix task for R28 carries the remedy"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Slop in probe-host.py: `_gemini_build_observed` returns a bool that always equals `failure is None`; the `GIT_LOCATION_VARIABLES` comment cites another file by line number. Return only the dict and test `failure is None` in the caller; drop the line-number reference.",
+    "file": "tools/autopilot/probe-host.py:370",
+    "reason": "single-voice; de-slop in probe-host.py (a bool that always equals `failure is None`, a line-number cross-reference)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Test slop in new test code: the file is named after a review round, not a behavior; `ProbeResultHelperTest` restates a six-key dict literal; `test_command_mode_denies_an_out_of_place_prd_write_example_from_the_finding` duplicates a subTest of the test above it; docstrings carry review labels (\"D1\"-\"D5\", \"finding by Bob\"); `test_old_gemini_session_env_var_alone_...` sets both variables. Move the probe cases into the existing probe test files, delete the two redundant tests, remove the review labels, rename the misnamed test.",
+    "file": "tests/autopilot/test_probe_host_d1_findings.py:1",
+    "reason": "single-voice; de-slop in the new cycle-1 test code (file named after a review round, review labels in docstrings, two redundant tests)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "2 touched test(s) pass against the pre-change code: test_no_session_env_var_present_resolves_to_none, test_job_uses_the_pinned_copilot_gemini_model",
+    "file": "tests/autopilot/test_gemini_adapter.py",
+    "reason": "mech-check replay row the doubt lens itself classifies KNOWN: an empty-environment case and the pinned model are preservation controls, not meant to fail first"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test(s) pass against the pre-change code: test_a_non_push_command_through_the_same_wrappers_is_still_not_a_push",
+    "file": "tests/autopilot/test_interception_push_grammar.py",
+    "reason": "mech-check replay row the doubt lens itself classifies KNOWN: a negative control for the new positive push-grammar cases, not meant to fail first"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "8 touched test(s) pass against the pre-change code: test_accepts_only_completed_cancelled_or_failed, test_child_mapping_holds_exactly_its_four_keys, test_never_follows_a_symlink_at_or_above_the_artifact, test_refuses_a_child_deeper_than_max_child_depth, test_refuses_a_child_that_is_not_this_sessions_in_session_child, test_refuses_a_second_write_to_the_same_artifact +2 more",
+    "file": "tests/autopilot/test_jobs_child_cleanup.py",
+    "reason": "mech-check replay row the doubt lens itself classifies KNOWN: a verbatim move of ChildCleanupTest out of test_jobs.py for the 800-line limit, no behavior change intended"
   }
 ]
