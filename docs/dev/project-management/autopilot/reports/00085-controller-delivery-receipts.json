@@ -1,13 +1,39 @@
 {
   "schema_version": 1,
   "prd": "00085",
-  "delivery_identity": "AP00085 worktree PRD scope branch-local controller delivery refresh",
-  "package_revision": "8efdec4ed3009a13f2878959e1d728386e748fdb",
+  "delivery_identity": "AP00085 combined delivery after AP00014 acceptance",
+  "package_revision": "ddd08c831a99ef7751c1192feeb58737e97c3245",
   "status": "passed",
-  "metadata_revision_tested": "394c1f57eb0bf3d25a458197c9cfbc936575dd64",
+  "metadata_revision_tested": "52f54ce2e14454bd42019d26b58f0ef5c60896be",
   "schema_compatibility": "Default generator links retain prd labels 00018 and 00014 to satisfy the unchanged delivery schemas. Those labels do not rename AP00085 or claim new historical test or host observations.",
-  "validation_report": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/delivery-validation.md",
+  "validation_report": "docs/dev/project-management/autopilot/reports/00085-combined/verification.md",
   "tasks": [
+    {
+      "task": "combined package and provenance gate",
+      "tests": "tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py",
+      "command": "AUTOPILOT_SOURCE_ROOT=/Users/bob/git/src/github.com/buvis/claude-autopilot uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q --tb=line -p no:cacheprovider",
+      "metadata_revision_tested": "52f54ce2e14454bd42019d26b58f0ef5c60896be",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "exit_code": 0,
+      "duration_seconds": 9.11,
+      "note": "Unfiltered combined-byte gate with the pinned read-only source audit input."
+    },
+    {
+      "task": "combined full Autopilot suite",
+      "tests": "tests/autopilot",
+      "command": "AUTOPILOT_SOURCE_ROOT=/Users/bob/git/src/github.com/buvis/claude-autopilot uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot -q",
+      "metadata_revision_tested": "52f54ce2e14454bd42019d26b58f0ef5c60896be",
+      "passed": 2660,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 1,
+      "exit_code": 0,
+      "duration_seconds": 463.1,
+      "note": "Unfiltered combined-byte gate with the pinned read-only source audit input."
+    },
     {
       "task": "tail sweep exact gate against final package and committed metadata",
       "tests": "tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py",
@@ -60,12 +86,13 @@
       "skipped": 1,
       "xfailed": 0,
       "exit_code": 1,
-      "duration_seconds": 2.70,
+      "duration_seconds": 2.7,
       "note": "Package test archives HEAD, which does not yet include the map refresh. Current-byte closure identified three README references; their edges were then added without changing tooling or tests. Final gate remains pending."
     }
   ],
   "real_host": {
     "status": "unavailable",
     "reason": "No live host run was performed for AP00085. Historical host observations remain bound to their original revisions and byte-exact archived receipts. This refresh makes no new host-certification claim."
-  }
+  },
+  "branch_local_package_revision": "8efdec4ed3009a13f2878959e1d728386e748fdb"
 }
