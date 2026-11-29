@@ -222,6 +222,57 @@ def _command_tokens(command: str) -> list[str]:
         return command.split()
 
 
+def _guard_document_path(duty: GuardDuty, document_path: str, project_root: str | None) -> GuardOutcome:
+    path = _normalize_rel(document_path, project_root)
+    if path is None:
+        return _allow(duty)
+    allowed, reason = _store_path_verdict(path)
+    if allowed:
+        return _allow(duty)
+    assert reason is not None
+    return _deny(duty, reason)
+
+
+def _guard_command_token(duty: GuardDuty, cleaned: str, project_root: str | None) -> GuardOutcome | None:
+    normalized = _normalize_rel(cleaned, project_root)
+    if normalized is None:
+        return None
+    # A trailing slash names a destination directory (e.g. a `mv ...
+    # prds/wip/` move target), not a file: a lifecycle directory one
+    # level inside prds/ is itself a legitimate move target, even though
+    # a bare *file* directly under that same directory level is not.
+    parts = PurePosixPath(posixpath.normpath(normalized)).parts
+    rel = _store_rel(parts)
+    no_file_segment = cleaned.endswith("/") or "." not in PurePosixPath(normalized).name
+    if rel is not None and no_file_segment:
+        # A command naming a store directory itself (ls, rg, git add, a
+        # "--" pathspec, or an mv destination ending in "/") carries no
+        # file segment to validate against the full store-path rule.
+        if _store_dir_allowed(rel):
+            return None
+        return _deny(duty, f"path not allowed in the project-management store: {normalized}")
+    # The same store-path verdict the document_path branch above applies,
+    # so a direct shell write to a PRD-tree path that branch would reject
+    # (e.g. a prds/ file with no backlog/wip/hold/done stage) is rejected
+    # here too, not only a bare lifecycle directory leaked outside the store.
+    allowed, reason = _store_path_verdict(normalized)
+    if not allowed:
+        assert reason is not None
+        return _deny(duty, reason)
+    return None
+
+
+def _guard_command(duty: GuardDuty, command: str, project_root: str | None) -> GuardOutcome:
+    for token in _command_tokens(command):
+        cleaned = _clean_command_token(token)
+        if "/" not in cleaned:
+            continue
+        outcome = _guard_command_token(duty, cleaned, project_root)
+        if outcome is not None:
+            return outcome
+    return _allow(duty)
+
+
 def _guard_document_location(context: dict) -> GuardOutcome:
     duty = GuardDuty.DOCUMENT_LOCATION
     has_path = "document_path" in context and _is_type(context["document_path"], str)
@@ -236,45 +287,8 @@ def _guard_document_location(context: dict) -> GuardOutcome:
     project_root = context.get("project_root")
 
     if has_path:
-        path = _normalize_rel(context["document_path"], project_root)
-        if path is None:
-            return _allow(duty)
-        allowed, reason = _store_path_verdict(path)
-        if allowed:
-            return _allow(duty)
-        assert reason is not None
-        return _deny(duty, reason)
-
-    for token in _command_tokens(context["command"]):
-        cleaned = _clean_command_token(token)
-        if "/" not in cleaned:
-            continue
-        normalized = _normalize_rel(cleaned, project_root)
-        if normalized is None:
-            continue
-        # A trailing slash names a destination directory (e.g. a `mv ...
-        # prds/wip/` move target), not a file: a lifecycle directory one
-        # level inside prds/ is itself a legitimate move target, even though
-        # a bare *file* directly under that same directory level is not.
-        parts = PurePosixPath(posixpath.normpath(normalized)).parts
-        rel = _store_rel(parts)
-        no_file_segment = cleaned.endswith("/") or "." not in PurePosixPath(normalized).name
-        if rel is not None and no_file_segment:
-            # A command naming a store directory itself (ls, rg, git add, a
-            # "--" pathspec, or an mv destination ending in "/") carries no
-            # file segment to validate against the full store-path rule.
-            if _store_dir_allowed(rel):
-                continue
-            return _deny(duty, f"path not allowed in the project-management store: {normalized}")
-        # The same store-path verdict the document_path branch above applies,
-        # so a direct shell write to a PRD-tree path that branch would reject
-        # (e.g. a prds/ file with no backlog/wip/hold/done stage) is rejected
-        # here too, not only a bare lifecycle directory leaked outside the store.
-        allowed, reason = _store_path_verdict(normalized)
-        if not allowed:
-            assert reason is not None
-            return _deny(duty, reason)
-    return _allow(duty)
+        return _guard_document_path(duty, context["document_path"], project_root)
+    return _guard_command(duty, context["command"], project_root)
 
 
 def _guard_delegation(context: dict) -> GuardOutcome:

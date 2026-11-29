@@ -128,6 +128,49 @@ def make_row(role: str, role_id: str, host_id: str | None, adapter: str | None,
     )
 
 
+def _reviewer_rows(policy: dict[str, Any], lane: str, facts: ProfileFacts,
+                   bindings: dict[str, Any], role_ids: dict[str, str],
+                   context: dict[str, Any]) -> list[RoleRow]:
+    rows = []
+    for job in roster(policy, policy["procedure"]["lanes"][lane], facts):
+        binding = bindings.get(job)
+        if binding is None:
+            rows.append(make_row(job, role_ids[job], None, None, None, [f"no_role_binding:{job}"],
+                                 capability_kind=None, **context))
+            continue
+        adapter = binding["adapters"][0]
+        if adapter not in ADAPTER_KINDS:
+            rows.append(make_row(job, role_ids[job], None, adapter, None, [f"unknown_adapter:{adapter}"],
+                                 capability_kind=None, **context))
+            continue
+        host_id, execution = ADAPTER_KINDS[adapter]
+        rows.append(make_row(job, role_ids[job], host_id, adapter, execution, [],
+                             capability_kind=execution, **context))
+    return rows
+
+
+def _implementor_rows(profile: dict[str, Any], implemented: Mapping[str, frozenset[str]],
+                      context: dict[str, Any]) -> list[RoleRow]:
+    rows = []
+    for provider in profile["implementor_providers"]:
+        host_id = PROVIDER_HOSTS.get(provider)
+        blockers = [] if host_id else [f"unknown_provider:{provider}"]
+        duties = IMPLEMENTOR_DUTIES if host_id else ()
+        if host_id:
+            # A duty name that is also a known capability name (e.g.
+            # "delegation") gates resolution the same way a required
+            # capability does: the host must actually implement it.
+            blockers += [
+                f"{host_id}:{duty}" for duty in duties
+                if duty in CAPABILITY_NAMES and duty not in implemented.get(host_id, frozenset())
+            ]
+        rows.append(make_row(f"implementor:{provider}", "implementor", host_id, None,
+                             "cross-session", blockers,
+                             capability_kind="implementor" if host_id else None,
+                             duties=duties, **context))
+    return rows
+
+
 def resolve_profile(policy: dict[str, Any], *, profile_id: str, lane: str, facts: ProfileFacts,
                     implemented: Mapping[str, frozenset[str]],
                     observed: Mapping[str, frozenset[str]] | None) -> ResolvedProfile:
@@ -146,37 +189,8 @@ def resolve_profile(policy: dict[str, Any], *, profile_id: str, lane: str, facts
     context = {"claude_free": claude_free, "implemented": implemented, "observed": observed or {}}
     role_ids = {job["job_id"]: job["role_id"] for job in policy["reviewer_jobs"]}
 
-    rows = []
-    for job in roster(policy, policy["procedure"]["lanes"][lane], facts):
-        binding = bindings.get(job)
-        if binding is None:
-            rows.append(make_row(job, role_ids[job], None, None, None, [f"no_role_binding:{job}"],
-                                 capability_kind=None, **context))
-            continue
-        adapter = binding["adapters"][0]
-        if adapter not in ADAPTER_KINDS:
-            rows.append(make_row(job, role_ids[job], None, adapter, None, [f"unknown_adapter:{adapter}"],
-                                 capability_kind=None, **context))
-            continue
-        host_id, execution = ADAPTER_KINDS[adapter]
-        rows.append(make_row(job, role_ids[job], host_id, adapter, execution, [],
-                             capability_kind=execution, **context))
-    for provider in profile["implementor_providers"]:
-        host_id = PROVIDER_HOSTS.get(provider)
-        blockers = [] if host_id else [f"unknown_provider:{provider}"]
-        duties = IMPLEMENTOR_DUTIES if host_id else ()
-        if host_id:
-            # A duty name that is also a known capability name (e.g.
-            # "delegation") gates resolution the same way a required
-            # capability does: the host must actually implement it.
-            blockers += [
-                f"{host_id}:{duty}" for duty in duties
-                if duty in CAPABILITY_NAMES and duty not in implemented.get(host_id, frozenset())
-            ]
-        rows.append(make_row(f"implementor:{provider}", "implementor", host_id, None,
-                             "cross-session", blockers,
-                             capability_kind="implementor" if host_id else None,
-                             duties=duties, **context))
+    rows = _reviewer_rows(policy, lane, facts, bindings, role_ids, context)
+    rows += _implementor_rows(profile, implemented, context)
 
     blocked = any(row.status == "blocked" for row in rows)
     return ResolvedProfile(
