@@ -1662,3 +1662,22 @@
 {"id":"4e1e5e33","ended_at":1795916822,"elapsed_s":1324,"outcome":"ok","detail":null}
 {"id":"11abaae5","ended_at":1795916822,"elapsed_s":1324,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1795916851,"phase":"review","prd":"00014-autopilot-host-execution-v2.md"}
+{"id":"80f09266","kind":"tess","task":"8","queued_at":1795917026,"prompt_bytes":89600}
+{"id":"0e03a861","kind":"tess","task":"8","queued_at":1795917039,"prompt_bytes":53412}
+{"id":"6484916b","kind":"tess","task":"8","queued_at":1795917055,"prompt_bytes":40771}
+{"id":"dcb20322","kind":"ivan","task":"8","queued_at":1795917665,"prompt_bytes":87523}
+{"id":"6c2e9bed","kind":"ivan","task":"8","queued_at":1795917689,"prompt_bytes":20545}
+{"id":"4854a325","kind":"ivan","task":"8","queued_at":1795917697,"prompt_bytes":23509}
+{"id":"a4ae9234","kind":"deslop","task":"8","queued_at":1795918464,"prompt_bytes":3261}
+{"id":"a4ae9234","ended_at":1795918496,"elapsed_s":32,"outcome":"ok","detail":null}
+{"id":"ed255bfc","kind":"ivan","task":"8","queued_at":1795918533,"prompt_bytes":7312}
+{"id":"b660f296","kind":"pat","task":"8","queued_at":1795918677,"prompt_bytes":34636}
+{"id":"80f09266","ended_at":1795918785,"elapsed_s":605,"outcome":"ok","detail":"closed-by: commit f81cc0b3f4f908f0376d36ed79a26e3e290e4d66"}
+{"id":"0e03a861","ended_at":1795918785,"elapsed_s":592,"outcome":"ok","detail":"closed-by: commit f81cc0b3f4f908f0376d36ed79a26e3e290e4d66"}
+{"id":"6484916b","ended_at":1795918785,"elapsed_s":576,"outcome":"ok","detail":"closed-by: commit f81cc0b3f4f908f0376d36ed79a26e3e290e4d66"}
+{"id":"dcb20322","ended_at":1795918785,"elapsed_s":945,"outcome":"ok","detail":"closed-by: commit 5b27a5b3b9e165594995700079e53cdfe32bfddd"}
+{"id":"6c2e9bed","ended_at":1795918785,"elapsed_s":921,"outcome":"ok","detail":"closed-by: commit 5b27a5b3b9e165594995700079e53cdfe32bfddd"}
+{"id":"4854a325","ended_at":1795918785,"elapsed_s":913,"outcome":"ok","detail":"closed-by: commit 5b27a5b3b9e165594995700079e53cdfe32bfddd"}
+{"id":"ed255bfc","ended_at":1795918785,"elapsed_s":77,"outcome":"ok","detail":"closed-by: commit 5b27a5b3b9e165594995700079e53cdfe32bfddd"}
+{"id":"b660f296","ended_at":1795918785,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"kind":"handoff","site":"review","edge":"leave","at":1795918785,"phase":"review","prd":"00014-autopilot-host-execution-v2.md"}
