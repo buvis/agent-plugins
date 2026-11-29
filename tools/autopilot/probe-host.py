@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -145,15 +146,27 @@ def _check_no_escaping_symlink(source: Path) -> None:
                 raise ResourceEscape(f"source plugin symlink escapes its tree: {path}")
 
 
+def _generated_hook_command(host_id: str, event: str) -> str:
+    """The exact command build-compatibility.py renders for (host_id, event)."""
+    spec = importlib.util.spec_from_file_location(
+        "build_compatibility", Path(__file__).resolve().parent / "build-compatibility.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    return builder._HOOK_COMMAND.format(
+        root=hosts.adapter(host_id).PLUGIN_ROOT_EXPR, host_id=host_id, event=event)
+
+
 def _check_declared_scripts(plugin: Path, host_id: str, hooks: str) -> None:
-    """Every path-like token of a hook command - not just the script named
-    by the command's second token - must resolve inside the copied tree; the
-    script itself (the first path-like token) must also exist."""
+    """Each registered command must equal the generated command for its
+    (host_id, event); every path-like token must also resolve inside the
+    copied tree, and the script (the first path-like token) must exist."""
     root = os.path.realpath(plugin)
     expr = hosts.adapter(host_id).PLUGIN_ROOT_EXPR
-    for entries in json.loads(hooks)["hooks"].values():
+    for event, entries in json.loads(hooks)["hooks"].items():
         for entry in entries:
             for hook in entry["hooks"]:
+                if hook["command"] != _generated_hook_command(host_id, event):
+                    raise ResourceEscape(f"declared command is not the generated one: {hook['command']}")
                 tokens = shlex.split(hook["command"].replace(expr, str(plugin)))
                 paths = [token for token in tokens if "/" in token]
                 if not paths:

@@ -126,7 +126,8 @@ class ProbeHostPreparationTest(unittest.TestCase):
     def test_a_missing_declared_hook_script_fails_preparation_and_launches_nothing(self) -> None:
         for host_id in ("claude", "codex"):
             with self.subTest(host_id=host_id):
-                self._source(f"missing-script-{host_id}", host_id, "scripts/absent_hook.py")
+                source = self._source(f"missing-script-{host_id}", host_id)
+                (source / "scripts" / "autopilot.py").unlink()
                 run_dir = self.root / f"run-missing-script-{host_id}"
                 self.assert_failed_before_launch(
                     self._live(host_id, run_dir), "preparation_failed", "not_run")
@@ -180,11 +181,10 @@ class ProbeHostPreparationTest(unittest.TestCase):
         self.assert_failed_before_launch(self._live("claude", run_dir), "preparation_failed", "not_run")
 
     def test_a_declared_script_that_stays_inside_the_copied_tree_is_accepted(self) -> None:
-        cases = (("claude", "plugin-dir", "scripts/../scripts/autopilot.py"),
-                 ("codex", "project-layer", "scripts/autopilot.py"))
-        for host_id, surface, script in cases:
+        cases = (("claude", "plugin-dir"), ("codex", "project-layer"))
+        for host_id, surface in cases:
             with self.subTest(host_id=host_id):
-                source = self._source(f"valid-{host_id}", host_id, script)
+                source = self._source(f"valid-{host_id}", host_id)
                 run_dir = self.root / f"run-valid-{host_id}"
                 run_dir.mkdir()
                 self.assertEqual(self.module.prepare(run_dir, host_id), surface)
