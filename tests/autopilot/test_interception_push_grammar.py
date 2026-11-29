@@ -394,5 +394,26 @@ class SourcePushLikeParityTest(unittest.TestCase):
         self.assertTrue(guards.is_git_push('git commit -m "fix; done" && git push'))
 
 
+class PushWordBoundaryTest(unittest.TestCase):
+    """R8 (cycle-1 tail sweep): the command-substitution shortcut and the
+    per-segment `_is_push_like` check both tested `push` as a substring of
+    the quote-stripped text, so a word that merely contains "push" - `pushd`,
+    or `pushed` reached only through a substitution - was misclassified as a
+    push. Both checks now require `push` as a whole word."""
+
+    NOT_PUSH = (
+        "pushd $(mktemp -d)",
+        'echo "$(git log)" | rg pushed',
+    )
+
+    def test_pushd_is_not_a_push(self) -> None:
+        for command in self.NOT_PUSH:
+            with self.subTest(command=command):
+                self.assertFalse(guards.is_git_push(command), command)
+
+    def test_a_real_push_substitution_is_still_a_push(self) -> None:
+        self.assertTrue(guards.is_git_push("echo $(git push)"))
+
+
 if __name__ == "__main__":
     unittest.main()

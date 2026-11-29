@@ -543,6 +543,31 @@ def _is_push_like(segment: str) -> bool:
     return exe == "git" and any(_needs_expansion(word) for word in rest[1:])
 
 
+def _segment_names_git_push(segment: str) -> bool:
+    """True if `segment`, tokenized and with leading assignments/keywords
+    skipped, names `git` followed later by a `push` token - unless the
+    leading command only prints its arguments (`echo git push`)."""
+    cleaned = _BRACKET_CHARS.sub(" ", segment)
+    lexer = shlex.shlex(cleaned, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""  # a `#` inside a word is not a comment
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        tokens = cleaned.split()
+    i = 0
+    while i < len(tokens) and (
+        _ASSIGNMENT_WORD.match(tokens[i]) or tokens[i] in _SKIP_KEYWORDS
+    ):
+        i += 1
+    if i < len(tokens) and PurePosixPath(tokens[i]).name in _NON_WRAPPERS:
+        return False
+    return any(
+        PurePosixPath(tokens[j]).name == "git" and "push" in tokens[j + 1 :]
+        for j in range(i, len(tokens))
+    )
+
+
 def is_git_push(command: str) -> bool:
     """Conservative superset of the git-push grammar (§7): a false positive
     only costs a seam consultation, so ambiguous forms fail closed to True.
@@ -564,29 +589,14 @@ def is_git_push(command: str) -> bool:
     segments = _split_segments(command)
     if segments is None:  # malformed quoting: fall back to the plain split
         segments = _SEGMENT_SPLIT.split(command)
-    if ("$(" in command or "`" in command) and "push" in command.translate(_QUOTE_CHARS):
-        return True  # a substitution's own segments are split apart above
+    # A command substitution's own parens are split apart as segment
+    # boundaries above, so a `$(...)` or backtick substitution is caught
+    # here against the whole command instead, before the per-segment scan.
+    if ("$(" in command or "`" in command) and _WORD_PUSH.search(command.translate(_QUOTE_CHARS)):
+        return True
     for segment in segments:
-        if _is_push_like(segment):
+        if _is_push_like(segment) or _segment_names_git_push(segment):
             return True
-        cleaned = _BRACKET_CHARS.sub(" ", segment)
-        lexer = shlex.shlex(cleaned, posix=True, punctuation_chars=True)
-        lexer.whitespace_split = True
-        lexer.commenters = ""  # a `#` inside a word is not a comment
-        try:
-            tokens = list(lexer)
-        except ValueError:
-            tokens = cleaned.split()
-        i = 0
-        while i < len(tokens) and (
-            _ASSIGNMENT_WORD.match(tokens[i]) or tokens[i] in _SKIP_KEYWORDS
-        ):
-            i += 1
-        if i < len(tokens) and PurePosixPath(tokens[i]).name in _NON_WRAPPERS:
-            continue
-        for j in range(i, len(tokens)):
-            if PurePosixPath(tokens[j]).name == "git" and "push" in tokens[j + 1 :]:
-                return True
     if (
         (any(marker in command for marker in _INDIRECT_MARKERS) or _SHELL_DASH_C_FLAG.search(command))
         and _WORD_GIT.search(command)
