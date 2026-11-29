@@ -1,0 +1,11 @@
+LOW | plugins/autopilot/controller/main.py:54 | Unresolved. The delta does not touch the regex. The CLI still re-types the PRD basename pattern that `scope.read_scope` enforces, and the error `invalid PRD file name` still omits the offending name. | Reuse the scope module's pattern or validator, for example `scope.check_name(name)` raising `ScopeError` with `<name> is not a PRD file name`.
+
+LOW | plugins/autopilot/controller/main.py:47-62 | Unresolved. The delta changes only the `--project-root` default. The scope branch is still inline in `main()` at the same nesting. `scope_path` is still computed and then recomputed inside `read_scope`, and `path` is still reassigned from `write_scope`. | Move it into a `_run_scope(arguments) -> int` helper that takes `path` from one source.
+
+LOW | tests/autopilot/test_controller_scope.py:651 | Unresolved. The bottom-of-file import and `__all__` re-export remain, and the delta adds one more name to each list. A renamed case still drops silently out of collection. | Move the cases into their own `test_*` module, or keep the pattern and add a comment saying why.
+
+LOW | tests/autopilot/scope_command_cases.py:176 | Unresolved. The delta adds a new test above this line and leaves the vacuous `not path.is_file()` assertion in the `git` and `directory` failure cases. | Drop that assertion for those two cases, or assert that `root` has no `autopilot-scope` file.
+
+LOW | tests/autopilot/scope_command_cases.py:115 | New. The new test copies the three-line entrypoint loader (`spec_from_file_location`, `module_from_spec`, `exec_module`) from `test_scope_command_write_failure_exits_without_success_or_mutation`. | Extract a small `load_entrypoint()` helper in `scope_command_cases.py` and call it from both tests.
+
+LOW | plugins/autopilot/CHANGELOG.md:11 | New. The `Fixed` entry describes a defect in the scope command, which this same unreleased section lists under `Added`. No released version ever had the defect. It also names only scope commands, although the removed `Path.cwd()` call affected every command. | Delete the entry, since the `Added` bullet already covers the feature. Otherwise word it as "no longer reads the current directory at startup".

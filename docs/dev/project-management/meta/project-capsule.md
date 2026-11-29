@@ -1,6 +1,12 @@
 # Project Capsule: buvis agent-plugins
 
-Generated: 2026-11-28
+Generated: 2026-11-29
+
+## AP00085 current worktree build complete (2026-11-29)
+
+Branch feature/ap00085-worktree-prd-scope contains only AP00085 work. All five tasks are complete; PRD 00085 remains in wip for a fresh completion review. Package revision d5177a1, passing exact delivery gate at 1ef15b8 (25 passed, no failures/skips/xfails), final receipt commit 95f30c0. Full suite at 95f30c0: 2460 passed, 1 strict xfailed (existing AP00020 acceptance), zero failed/skipped, 564.39 seconds. Validator unit suite 59 passed; repository 4 packages/16 skills; marketplace current. The installed verify wrapper exited 3 because its PASS/FAIL/SKIP/EXIT regex does not parse pytest summaries; no cached verification record was fabricated. See reports/00085-build/verification-record-gap.md.
+
+Original controller/host receipt bytes and observation objects are archived unchanged; current links are separate delivery pins. Original 990 resource edges and all old owners remain unchanged. Portable README examples reuse the documented installed argv. Generator, package/provenance test gates, runtime tooling and AP00014 implementation are unchanged. Full failed/final map diffs and all rejected/aborted evidence remain available. Model audit validates 19 contributing native OpenAI dispatches (gpt-6.1-sol and gpt-6-astra); next review requires independent Anthropic Alice/Blake/Bob, full rubrics and receipts. Recompute the audit if review initializes cycle 1. See reports/00085-build-completion.md and per-task evidence. Finalization must drain after AP00085 without selecting another PRD; supervisor owns AP00014 merge and combined reseal.
 
 ## 2026-11-28 AP00014 v2 readmission catchup (read this first; older entries are history)
 
@@ -312,3 +318,9 @@ Measured this session: branch changes contain planning/lifecycle records only; h
 Catchup gap: engram harvest exceeded the 60000 ms inspection budget; retried once at 300000 ms, result recorded below when complete.
 
 Harvest retry result: exit 1, frontmatted reviews imported; legacy missing-frontmatter rows parse_failed. No task restoration occurred.
+
+## 2026-11-29 AP00085 attended build recovery catchup
+
+Scope verified: feature/ap00085-worktree-prd-scope and state PRD 00085. Task 1 complete; task 2 tests committed at dbbfb96. Operator authorized retry of the independent Devon gate with apply_patch for temporary source edits and restoration. Keep prior aborted evidence and all caps. Controller selection consumers include lifecycle and integration tests; their exact-result assertions already retain old fields and add scope. Main checkout has advanced AP00014 work; this branch does not merge or modify it.
+
+Fresh GitHub query: issues 18-20, PRs 15-17, no releases; latest master Validate successful. Historical digest failures remain historical. Branch context uses the skill's large-branch stat fallback for retained raw sessions; production scope module and caller diffs inspected separately. Related repo query: AP00085 capability/title/module/scenarios (scores 0.0164 to 0.0154). Portfolio adds old transcript and policy references. Topic: ap00085 worktree prd scope. Portfolio stamp: memory stale6/dead0, transcripts stale8/dead14300, PRD stale4/dead102, code stale19/dead66, decisions stale1/dead0. Harvest exit 1 on legacy missing-frontmatter files; other reviews imported. Task restore: no_tasks_dir; existing workflow tasks remain authoritative.

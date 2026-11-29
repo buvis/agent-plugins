@@ -1,0 +1,13 @@
+2026-11-29T14:36:51.545392Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: [Fact-Forcing Gate]
+
+Before the first Bash command this session, present these facts:
+
+1. The current user request in one sentence
+2. What this specific command verifies or produces
+
+Present the facts, then retry the same operation.. Command: pwd; git rev-parse --show-toplevel; git branch --show-current; git status --short
+2026-11-29T15:20:31.050219Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find context '-284237,36 +284237,6 @@' in /Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/tools/autopilot/source-map.json
+2026-11-29T15:23:12.371045Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: BLOCKED: shell redirects into docs/dev/project-management/ or docs/dev/tmp/ are not allowed.
+
+Use the Write tool for development artifacts.
+See ~/.claude/AGENTS.md (Working documents).. Command: AUTOPILOT_SOURCE_ROOT=/Users/bob/git/src/github.com/buvis/claude-autopilot uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q --tb=line -ra > docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-final-pytest.txt 2>&1

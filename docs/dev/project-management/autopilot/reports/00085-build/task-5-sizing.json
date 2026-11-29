@@ -1,0 +1,168 @@
+{
+  "task": "5",
+  "measured_at_head": "e3aea5d8c4cf6866c066c530db3678296dd54861",
+  "exception": "Only generated tools/autopilot/source-map.json output is replaced with exact bounded input projection; full generator and support code counted. No full map in model input.",
+  "inputs": [
+    {
+      "path": "tools/autopilot/update_helper_map.py",
+      "bytes": 30797,
+      "sha256": "f045d1c507e32a88a94c773d64c4952293019e01eeef9097c67117be008d7ef5"
+    },
+    {
+      "path": "tools/autopilot/helper_map_successor.py",
+      "bytes": 10478,
+      "sha256": "0477b4a401f32e97e461323625c96736877e7df2041cf51648ad433b9f96e3d3"
+    },
+    {
+      "path": "tools/autopilot/export-controller-contract.py",
+      "bytes": 4790,
+      "sha256": "ec1c884ff90631833d08b74e4d17c2411dccb471017df6c28f84e11424ff3bf5"
+    },
+    {
+      "path": "tests/autopilot/test_helper_provenance_real.py",
+      "bytes": 27233,
+      "sha256": "d8511be699a460bba20eee08f1714062c8aeadb2b1bc7027b4794710a381f0ec"
+    },
+    {
+      "path": "tests/autopilot/test_package.py",
+      "bytes": 29319,
+      "sha256": "796bd8358ee78ea4643f88cc1bc5156d633df6082d740b9a32a1a4135f53d2c7"
+    },
+    {
+      "path": "docs/dev/tmp/00085-map-projection.json",
+      "bytes": 35304,
+      "sha256": "21c6d540991a7d225a6eccf619c92dccd53aa0eac7446e579772166344543f8f"
+    },
+    {
+      "path": "plugins/autopilot/README.md",
+      "bytes": 29976,
+      "sha256": "4ae1d47ea6cea1ecd937cd0e1ef57c39f0a590712fb4f13ad0b75c6fc2125ca7"
+    },
+    {
+      "path": "plugins/autopilot/CHANGELOG.md",
+      "bytes": 18623,
+      "sha256": "9616987b9ad259e12ef0cc3a76675ee380abb987775f829f1ba625daed58a2f8"
+    },
+    {
+      "path": "plugins/autopilot/contracts/controller-v1.json",
+      "bytes": 784,
+      "sha256": "48bc64f54530b1cf81b4953b93dc9487c271b5fd3167bc4595a39b7e5a22930a"
+    },
+    {
+      "path": "docs/dev/project-management/autopilot/reports/00013-helper-delivery-receipts.json",
+      "bytes": 46013,
+      "sha256": "90aebab748d73c5a2f858ddd7b8763ffeb0ddc4a03ef302c198d1948c3099e0e"
+    },
+    {
+      "path": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+      "bytes": 5536,
+      "sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61"
+    },
+    {
+      "path": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
+      "bytes": 12212,
+      "sha256": "c34ba65f2d906c48a87f12b51cd25a06134c05da4dd6a217158abdab30811c1b"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 3049,
+      "sha256": "1a7e7422d93b6dc9731252400648266e338b2f5d52c880202367236c4c10fbf6"
+    }
+  ],
+  "new_receipt_archive_and_summary_reserve_bytes": 20000,
+  "estimated_tokens": 126310,
+  "caps": {
+    "per_task_tokens": 150000,
+    "dispatch_bytes": 50000,
+    "worker_input_tokens": 100000,
+    "rework_cap": 2
+  },
+  "full_map_bytes": 14166885,
+  "final_measurement": {
+    "basis": "Initial all-input count, replace 20KB reserve with actual new receipt/archive/report/diff/log bytes; add exact measured supplemental projections/support code. Includes both failed and final diff outputs conservatively. Automatic native session logs/metadata are transport evidence, not model inputs.",
+    "additional_inputs": [
+      {
+        "path": "tests/autopilot/test_resource_closure.py",
+        "bytes": 7997,
+        "sha256": "7b46828f827bab09f2e000b473c3d316d1f3649bd5de8fa785e52379c4c33427"
+      },
+      {
+        "path": "docs/dev/tmp/00085-edge-projection.json",
+        "bytes": 1377,
+        "sha256": "10474c362bbf002b9fd9955729018fec4ab31f6e1fcdceca0d44982988a1d332"
+      },
+      {
+        "path": "docs/dev/tmp/00085-edge-pattern-projection.json",
+        "bytes": 3,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "path": "docs/dev/tmp/00085-edge-patterns.json",
+        "bytes": 1566,
+        "sha256": "05b47c5ef43f1dd27d0e950138b4294d1b522de2947d35bf44dfc58e5228736d"
+      },
+      {
+        "path": "docs/dev/tmp/00085-edge-refresh-projection.json",
+        "bytes": 1909,
+        "sha256": "92aab6bc6170b211e6fbb45c523a903f365f5286786f0c357ef4642c6a16a178"
+      },
+      {
+        "path": "docs/dev/tmp/00085-retry-edge-projection.json",
+        "bytes": 1821,
+        "sha256": "10d9b9b816309bc3b8eb70ef881fd7bb51a7b71fe2977230cd86a18526e7bcc7"
+      },
+      {
+        "path": "docs/dev/tmp/00085-retry-validation-projection.json",
+        "bytes": 1594,
+        "sha256": "4e38cc27c49e4dec80d53d999490ab34864fcff72966c2dc9a390e39f8eada8e"
+      }
+    ],
+    "actual_artifacts": [
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-controller-delivery-receipts.json",
+        "bytes": 3898
+      },
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-build/historical/00014-v2-host-delivery-receipts.json",
+        "bytes": 12212
+      },
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-build/historical/00018-v2-controller-delivery-receipts.json",
+        "bytes": 5536
+      },
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-validation.md",
+        "bytes": 5559
+      },
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-validation.md",
+        "bytes": 5782
+      },
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-source-map.diff",
+        "bytes": 27174
+      },
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-source-map-final.diff",
+        "bytes": 24752
+      },
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-final-pytest.log",
+        "bytes": 677
+      },
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-final-pytest.txt",
+        "bytes": 100
+      },
+      {
+        "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5.md",
+        "bytes": 4147
+      }
+    ],
+    "estimated_tokens": 147836,
+    "per_task_cap_tokens": 150000,
+    "worker_cap_tokens": 100000,
+    "dispatch_cap_bytes": 50000,
+    "measured_at": "2026-11-29T15:30:49.516658+00:00"
+  }
+}
