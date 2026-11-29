@@ -338,6 +338,19 @@ class DocumentLocationTest(_DutyTestCase):
             with self.subTest(command=command):
                 self.assertAllowed({"command": command, "project_root": root})
 
+    def test_an_absolute_store_dir_operand_is_allowed_from_a_repo_subdirectory(self) -> None:
+        """Attempt-3 review R7: _normalize_rel rebases an absolute token on
+        the ancestor git top-level, but the existence check joined the
+        rebased path to project_root, so a real store directory named by
+        absolute path was denied whenever project_root was a subdirectory."""
+        repo = Path(self._store_root("prds/wip"))
+        (repo / ".git").mkdir()
+        sub = repo / "src"
+        sub.mkdir()
+        context = {"command": f"git add {repo}/{STORE}/prds/wip", "project_root": str(sub)}
+        self.assertAllowed(context)
+        self.assertDenied({"command": f"touch {repo}/{STORE}/prds/hold", "project_root": str(sub)})
+
     def test_command_mode_denies_creating_a_file_at_a_missing_lifecycle_path(self) -> None:
         """Cycle-3 R10: an extensionless operand names a directory only when
         that directory exists. At a missing prds/<stage> path, touch, cp and

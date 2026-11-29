@@ -255,8 +255,11 @@ def _guard_command_token(
     # redirect target and the directory exists: at a missing path, touch,
     # cp or mv would create a regular file.
     rel = _store_rel(PurePosixPath(posixpath.normpath(normalized)).parts)
+    # An absolute operand is checked as written: _normalize_rel may have
+    # rebased it on an ancestor git top-level, not on project_root.
+    on_disk = cleaned if posixpath.isabs(cleaned) else normalized
     directory = cleaned.endswith("/") or (
-        not write and _existing_dir(normalized, project_root)
+        not write and _existing_dir(on_disk, project_root)
     )
     if rel is not None and directory and _store_dir_allowed(rel):
         return None
