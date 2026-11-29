@@ -36,12 +36,10 @@ def _git_path(root: Path, *args: str) -> Path:
 
 
 def scope_path(root: Path) -> Path:
-    """Return the absolute scope file path for this checkout."""
     return _git_path(root, "--git-path", "autopilot-scope")
 
 
 def is_linked_worktree(root: Path) -> bool:
-    """Check whether this checkout uses a separate worktree Git directory."""
     return _git_path(root, "--git-dir") != _git_path(root, "--git-common-dir")
 
 
