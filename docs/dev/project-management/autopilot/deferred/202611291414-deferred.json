@@ -1,0 +1,13 @@
+{
+  "batch_id": "202611291414",
+  "items": [
+    {
+      "type": "stall",
+      "site": "oversized_task",
+      "detail": "Task 5 estimates 3610104 tokens against 150000 cap. File split leaves tools/autopilot/source-map.json (14166885 bytes) at >=3596722 tokens; no independent capability split of one atomic generated output. Evidence: reports/00085-planning-budget.json. Single-PRD batch ends here.",
+      "op_id": "55894a8ec251",
+      "prd": "00085-autopilot-worktree-prd-scope-v1.md",
+      "issue": "AP00085 generated source-map output exceeds the installed planning estimator cap"
+    }
+  ]
+}

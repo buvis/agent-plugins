@@ -85,30 +85,7 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 
 ## Active Work
 
-### AP00014 v2 readmission (2026-11-28)
-- [ ] 00014-autopilot-host-execution-v2.md (wip, full lane; recovery repairs on master, fresh completion review pending)
-
-### Batch 202611242306
-- [x] 00019-autopilot-controller-lifecycle-v1.md (done)
-
-### Batch 202611160843 (closed drained)
-- [x] 00067-engram-plugin-v1.md (2 cycles; 5/5 tasks)
-- [ ] 00015-autopilot-workflow-parity-v1.md
-- [ ] 00016-autopilot-controller-integration-v1.md
-- [ ] 00017-autopilot-profile-conformance-v1.md
-- [ ] 00020-autopilot-controller-review-v1.md
-- [ ] 00021-autopilot-controller-records-v1.md
-
-Observations (2026-11-16T08:5xZ done gate): AP00067 (engram plugin: recall skill, MCP server, per-host nudge hooks) closed at cycle 2 — cycle 1 fixed a high-severity Pi-adapter stdin EPIPE handler gap (R1), cycle 2's tail sweep fixed the follow-on child-not-terminated-on-stdin-error gap it left behind; all five doubt rubric rules passed. Both review cycles' consensus dispatch hit `runner_auth_oauth_revoked`/`runner_auth` degradations that were recorded and swallowed rather than blocking. No deferred decisions or unresolved doubts this PRD. Batch 202610250001's prior entries (00012-00021, 00018 v1 hold) are superseded history; see prior batch reports for that lineage.
-
-### Batch 202610250001 (historical)
-- [x] 00012-autopilot-package-contract-v1.md (2 cycles; 47/47 tasks)
-- [x] 00013-autopilot-session-helpers-v3.md (2 cycles; 11/11 tasks; the one user-authorized bounded recovery; T1 R1 root-anchored symlink refusal, T2 R3 descriptor-bound failed-artifact invalidation, T3 git-probe timeout fail-closed, T4 delivery evidence. Dispositions: `reports/00013-v3-admission.md`; audit: `reviews/00013-autopilot-session-helpers-v3-audit.md`)
-- [ ] 00013 v1 and v2: hold (exhausted caps, cap_regression); superseded by v3's completed fresh full review. v2 cycle-2 review `reviews/00013-autopilot-session-helpers-v2-review-2.md`, stubs 00034-00037.
-- [ ] 00014-autopilot-host-execution-v1.md
-- [ ] 00018-autopilot-controller-kernel-v1.md (hold: replan budget 40K below 55K estimator overhead; tasks 1-6 + task 7 tests committed; do not resume this batch)
-
-Observations (2026-11-08T16:36Z done gate): AP00013 v3 closed at cycle 2 after a tail sweep of tasks 9-11 (R1 receipt re-pin, R3 CHANGELOG conjunction, R4 artifact-parent-swap coverage check); full suite re-verified at 19 known AP00018 controller failures only. 35 autonomous decisions and 1 deferred decision (dirty_tree.py sibling git-probe timeout, out of T3 scope) projected to `decisions.md`. Next: fresh build session selects the next PRD (00014) from wip/backlog.
+Batch 202611291414: 0 completed, AP00085 stalled at planning (oversized_task). Scope is AP00085 only; batch ends with no next PRD selection. PRD in hold; reviewed design and budget evidence retained in autopilot/reports/00085-planning-budget.{md,json}. No implementation dispatched. AP00014 and historical receipts remain unchanged. Recovery requires an explicit estimator rule for generated outputs, then a fresh scoped build.
 
 ## 2026-11-08T16:39Z AP00014 build catchup
 
@@ -319,3 +296,11 @@ Build completed 2026-11-09 (same session): tasks 4-8 done on the Claude host, 11
 GitHub: local master equals origin/master (pushed by the operator ~13:15 local); Validate on master is running for that push; last finished master run 42124079804 red (22 failed). Issue #12 Renovate dashboard; PRs #13/#14/#15 routine. No releases.
 
 Related context: topic `autopilot controller kernel v2 staging artifact budget`. Repo hits: `reviews/00014-autopilot-host-execution-v1-review-2.md:18` (0.0164), `prds/backlog/00021-autopilot-controller-records-v1.md:34` (0.0161), AP00013 v2 reviews 1 and 2 (0.0159/0.0156), AP00012 review 01 (0.0154); none bears on staging limits. Portfolio adds cellar transcripts and an old claude-dev review only. Portfolio stamp (exit 1): memory stale=9/dead=0, transcripts stale=6/dead=5748, PRD dead=140, code stale=91/dead=1232, 8121 skipped. Harvest exit 1 on the usual frontmatter-less files. Task restore: `no_tasks_dir`.
+
+## 2026-11-29 AP00085 catchup
+
+GitHub: issues 18 (stale rule paths), 19 (audit render ignores resolved), 20 (Sonnet wrapper auth loss). PRs 15 pytest 9, 16 shared Renovate preset, 17 non-major dependency updates. Latest master Validate succeeded 2026-11-29. Historical 2026-11-24 red run: 3 failed, 1936 passed, 11 skipped, caused by stale controller/source-map digests. Current work must reseal final bytes and run all gates; no exemption. No releases.
+
+Related context topic: ap00085 worktree prd scope Autopilot worktree PRD scope. Repo hits: AP00085 PRD (0.0164), AP00013 scratch review (0.0161), AP00013 v3 review 2 (0.0159), review 1 (0.0156), AP00019 review 2 (0.0154). Portfolio adds old state-machine-core review (0.0161). Repo index refreshed. Portfolio stamp: memory stale6/dead0; transcripts stale8/dead14300; findings fresh; PRD stale3/dead102; code stale19/dead66; decisions stale1/dead0. Native task restore: no_project_data. Branch diff empty; no changed-symbol consumers yet. Scope integration consumers remain lifecycle.select_eligible callers.
+
+Review harvest 2026-11-29: exit 1; frontmatted reviews upserted, legacy files without frontmatter parse_failed.

@@ -1,0 +1,38 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202611291414",
+    "mode": "autopilot",
+    "completed_prds": [],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.4.1",
+      "warden@buvis-plugins": "0.14.1"
+    },
+    "catchup_completed_at": "2026-11-29T13:17:26.339341+00:00",
+    "catchup_head_sha": "7a68da05c7b50c95a37213bceb80dad6273281dd",
+    "parks_consecutive": 0
+  },
+  "prd": "00085-autopilot-worktree-prd-scope-v1.md",
+  "catchup_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "full",
+  "lane_reason": "design",
+  "lane_effective": "full",
+  "catchup_probe": {
+    "batch_id": "202611291414",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-11-29T13:15:25Z"
+  },
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "phases_completed": [],
+  "cycle": 1,
+  "replan_count": 0,
+  "contract_card": "step: AP00085 single-PRD batch closed after oversized_task stall | invariants: no next PRD; AP00014 unchanged; no merge or push | next: operator resolves generated-output estimator rule before scoped recovery. PRD remains hold; no implementation completed."
+}
