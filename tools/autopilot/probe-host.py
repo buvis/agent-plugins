@@ -71,7 +71,7 @@ DENIAL_FAILURE = re.compile(r"no one to approve", re.IGNORECASE)
 # harness's lineage (a `CLAUDE_CODE_CHILD_SESSION` leak refuses even the parent
 # dispatch). Every launch mints its own identity instead.
 HOST_SESSION_ENV = frozenset(
-    {"CLAUDE_CODE_CHILD_SESSION"}
+    {"CLAUDE_CODE_CHILD_SESSION", gemini_host.LEGACY_SESSION_ENV_VAR}
     | {getattr(hosts.adapter(host), "SESSION_ENV_VAR") for host in LIVE_HOSTS}
 )
 DISPATCH_SCENARIO = (

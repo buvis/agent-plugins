@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from guards import GuardDuty
-from hosts import ADAPTER_KINDS, PROVIDER_HOSTS
+from hosts import ADAPTER_KINDS, CAPABILITY_NAMES, PROVIDER_HOSTS
 
 # predicate_id -> ProfileFacts field the predicate reads.
 PREDICATES: dict[str, str] = {
@@ -164,10 +164,19 @@ def resolve_profile(policy: dict[str, Any], *, profile_id: str, lane: str, facts
     for provider in profile["implementor_providers"]:
         host_id = PROVIDER_HOSTS.get(provider)
         blockers = [] if host_id else [f"unknown_provider:{provider}"]
+        duties = IMPLEMENTOR_DUTIES if host_id else ()
+        if host_id:
+            # A duty name that is also a known capability name (e.g.
+            # "delegation") gates resolution the same way a required
+            # capability does: the host must actually implement it.
+            blockers += [
+                f"{host_id}:{duty}" for duty in duties
+                if duty in CAPABILITY_NAMES and duty not in implemented.get(host_id, frozenset())
+            ]
         rows.append(make_row(f"implementor:{provider}", "implementor", host_id, None,
                              "cross-session", blockers,
                              capability_kind="implementor" if host_id else None,
-                             duties=IMPLEMENTOR_DUTIES if host_id else (), **context))
+                             duties=duties, **context))
 
     blocked = any(row.status == "blocked" for row in rows)
     return ResolvedProfile(

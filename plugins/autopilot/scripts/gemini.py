@@ -86,6 +86,7 @@ def build_job_argv(request: JobRequest) -> list[str]:
     listed = "\n".join(f"- {ref.kind}: {ref.path}" for ref in request.inputs)
     prompt = (
         f"You are {request.role_id} for job {request.job_id}.\n"
-        f"Read only these inputs:\n{listed}\n"
+        f"Before anything else, bind this session to the job with --bind-job.\n"
+        f"Then read only these inputs:\n{listed}\n"
     )
     return [COPILOT_BINARY, "-p", prompt, "--model", COPILOT_MODEL]

@@ -137,6 +137,20 @@ def _store_rel_allowed(rel: tuple[str, ...]) -> bool:
     return top in _KNOWN_STORE_DIRS
 
 
+def _store_dir_allowed(rel: tuple[str, ...]) -> bool:
+    """Relaxed verdict for a command token that names a store directory
+    itself, with no file segment to validate (`ls`, `rg`, `git add` on a
+    directory, a `--` pathspec, or an `mv` destination ending in `/`)."""
+    if not rel:
+        return True  # the store root itself
+    top = rel[0]
+    if top == "prds":
+        return len(rel) == 1 or rel[1] in _LIFECYCLE_DIRS
+    if top == "meta":
+        return len(rel) == 1
+    return top in _KNOWN_STORE_DIRS
+
+
 def _guard_custody_push(context: dict, seam: ControllerSeam) -> GuardOutcome:
     return _relay(GuardDuty.CUSTODY_PUSH, context, seam)
 
@@ -242,10 +256,16 @@ def _guard_document_location(context: dict) -> GuardOutcome:
         # prds/wip/` move target), not a file: a lifecycle directory one
         # level inside prds/ is itself a legitimate move target, even though
         # a bare *file* directly under that same directory level is not.
-        if cleaned.endswith("/"):
-            rel = _store_rel(PurePosixPath(posixpath.normpath(normalized)).parts)
-            if rel is not None and len(rel) == 2 and rel[0] == "prds" and rel[1] in _LIFECYCLE_DIRS:
+        parts = PurePosixPath(posixpath.normpath(normalized)).parts
+        rel = _store_rel(parts)
+        no_file_segment = cleaned.endswith("/") or "." not in PurePosixPath(normalized).name
+        if rel is not None and no_file_segment:
+            # A command naming a store directory itself (ls, rg, git add, a
+            # "--" pathspec, or an mv destination ending in "/") carries no
+            # file segment to validate against the full store-path rule.
+            if _store_dir_allowed(rel):
                 continue
+            return _deny(duty, f"path not allowed in the project-management store: {normalized}")
         # The same store-path verdict the document_path branch above applies,
         # so a direct shell write to a PRD-tree path that branch would reject
         # (e.g. a prds/ file with no backlog/wip/hold/done stage) is rejected
@@ -359,9 +379,10 @@ def is_git_push(command: str) -> bool:
     a push, unless its leading command only prints its arguments
     (`echo git push`)."""
     # A shell line continuation (a trailing backslash before a newline) is not
-    # a segment boundary: collapse it to a space before splitting, so
-    # "git \\\npush" is not torn into two segments that each miss the match.
-    command = re.sub(r"\\\r?\n", " ", command)
+    # a segment boundary and may split a single word in two: splice it out
+    # entirely (not into a space), so "git pu\\\nsh" rejoins as "git push"
+    # instead of becoming the separate words "pu" and "sh".
+    command = re.sub(r"\\\r?\n", "", command)
     for segment in _SEGMENT_SPLIT.split(command):
         cleaned = _BRACKET_CHARS.sub(" ", segment)
         lexer = shlex.shlex(cleaned, posix=True, punctuation_chars=True)
@@ -381,6 +402,13 @@ def is_git_push(command: str) -> bool:
         for j in range(i, len(tokens)):
             if PurePosixPath(tokens[j]).name == "git" and "push" in tokens[j + 1 :]:
                 return True
+        # A wrapper command (make, ssh, bash -c, sudo, nice, ...) whose
+        # segment names "push" as a word is push-like even with no "git"
+        # token at all: the real command may run anything, so a trailing or
+        # standalone "push" word is tolerated as a false positive (§7),
+        # unless the leading command only prints its arguments.
+        if i < len(tokens) and _WORD_PUSH.search(cleaned):
+            return True
     if (
         (any(marker in command for marker in _INDIRECT_MARKERS) or _SHELL_DASH_C_FLAG.search(command))
         and _WORD_GIT.search(command)
