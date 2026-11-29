@@ -70,6 +70,8 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 hosts = importlib.import_module("hosts")
+jobs = importlib.import_module("jobs")
+fakes = importlib.import_module("host_fakes")
 
 HOST_IDS = ("claude", "codex", "gemini")
 NEAR_MISSES = ("claudex", "Claude", "", "codex ", "gemini2", "laude", "CODEX")
@@ -741,18 +743,15 @@ class LiveProbeCase(unittest.TestCase):
 CHARACTERIZATION = Path(__file__).resolve().parent / "hook_characterization.json"
 
 
-class EffortForwardingCorrectedTargetTest(unittest.TestCase):
+class EffortForwardingFixtureConsistencyTest(unittest.TestCase):
     """v1c2-R14: the `effort_forwarding` fixtures in hook_characterization.json
-    record cases where the SOURCE sonnet-run.sh drops a trailing --effort
-    (a '*)' branch that overwrites the prompt instead), and the fixture's
-    `divergence` text claims the TARGET forwards it correctly instead. That
-    claim is a fact about the recorded data, not about code this repo ships
-    (sonnet-run.sh is documented in use-sonnet/SKILL.md but not committed as
-    a script) - so this test binds the claim to the fixture's own facts:
-    whenever the input argv carries --effort high, the recorded target
-    claude_argv must carry it too, corrected-target cases included."""
+    record cases where the SOURCE sonnet-run.sh drops a trailing --effort.
+    This class checks only that the recorded data agrees with itself; it is
+    not evidence about shipped code (sonnet-run.sh is not shipped, and CLI
+    effort forwarding is OV 00059). The shipped-code check is
+    IntendedEffortSurvivesInJobMetadataTest below."""
 
-    def test_effort_mismatch_is_a_corrected_target(self) -> None:
+    def test_recorded_target_argv_carries_the_input_effort(self) -> None:
         document = json.loads(CHARACTERIZATION.read_text(encoding="utf-8"))
         cases = [case for case in document["cases"] if case["case_id"].startswith("effort-sonnet-wrapper")]
         self.assertTrue(cases, "expected at least one sonnet-wrapper effort_forwarding fixture")
@@ -765,6 +764,28 @@ class EffortForwardingCorrectedTargetTest(unittest.TestCase):
                 self.assertEqual(target_has_effort, input_has_effort, case["case_id"])
                 if case["divergence"] is not None:
                     self.assertTrue(target_has_effort, case["case_id"])
+
+
+class IntendedEffortSurvivesInJobMetadataTest(fakes.ProjectCase):
+    """Cycle-3 R1: the effort the requester intends must survive into the
+    shipped job request and its launch instruction for every host, while no
+    adapter forwards it as a CLI flag (that is OV 00059)."""
+
+    def test_each_host_job_keeps_the_intended_effort_out_of_argv(self) -> None:
+        wrong = []
+        for host_id in ("claude", "codex", "gemini"):
+            request = fakes.build(self.root, host_id=host_id, effort="high",
+                                  requester=fakes.native_session(host_id, f"{host_id}-1"))
+            result = jobs.request_job(request, seam=None, project_root=self.root,
+                                      request_file=self.root / "docs/dev/tmp" / f"{host_id}-effort.json")
+            instruction = result["instruction"]
+            if result["request"]["effort"] != "high":
+                wrong.append((host_id, "request", result["request"]["effort"]))
+            if instruction["manual_settings"]["effort"] != "high":
+                wrong.append((host_id, "manual_settings", instruction["manual_settings"]))
+            if "--effort" in instruction["argv"]:
+                wrong.append((host_id, "argv", instruction["argv"]))
+        self.assertEqual(wrong, [])
 
 
 if __name__ == "__main__":
