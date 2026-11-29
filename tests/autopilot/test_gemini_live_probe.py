@@ -104,7 +104,7 @@ class GeminiLiveProbeTest(GeminiProbeCase):
         for invocation in invocations:
             self.assertEqual(invocation["argv"][:2], ["copilot", "-p"], invocation["argv"])
             self.assertIn("--record-session gemini", invocation["argv"][2])
-            self.assertEqual(invocation["argv"][3:5], ["--model", "gemini-4-neon"])
+            self.assertEqual(invocation["argv"][3:5], ["--model", "gemini-2.5-pro"])
             self.assertEqual((invocation["exit_code"], invocation["timed_out"]), (0, False))
 
 
