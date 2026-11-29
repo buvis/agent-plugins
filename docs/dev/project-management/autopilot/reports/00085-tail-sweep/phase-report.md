@@ -35,7 +35,13 @@ remain unchanged. No completion review was reopened and no cycle was added.
   were awaited. No active child remains.
 
 Raw full-suite output and the unmodified verifier record are retained beside
-this report. Per-task prompts, model metadata, Pat outputs and dispositions
+this report as full-gate.txt and verification-record.json. A final committed-file
+check caught the global ignore rule excluding the first .log copy; it was
+replaced with the identical .txt artifact and recorded through record-store.
+No gate was replayed and no verification record was edited. The read-only check
+also triggered a hook false positive on an output phrase resembling a root
+lifecycle path; removing that phrase let the same check run with guards intact.
+Per-task prompts, model metadata, Pat outputs and dispositions
 are retained. Pat resolved every quoted finding. Task 9's LOW request to commit
 the linked report and log closes with the canonical record-store commit that
 contains these files. Its other LOW was a verified scope false positive.

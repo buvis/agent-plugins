@@ -9,3 +9,17 @@ Present the facts, then retry the same operation.. Command: pwd; git rev-parse -
 2026-11-29T16:26:47.661455Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/autopilot/reports/00085-tail-sweep/delivery-validation.md:
 tokens of execution/output overhead. It deliberately counts unexposed
 allowed test and README bytes. The input component is 62249 tokens, below the
+2026-11-29T16:39:21.243091Z ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: BLOCKED: command references a repo-root `backlog/`, `wip/`, or `done/` directory.
+
+PRDs must live under `docs/dev/project-management/prds/`:
+  - docs/dev/project-management/prds/backlog/    (planned, not started)
+  - docs/dev/project-management/prds/wip/        (actively implementing)
+  - docs/dev/project-management/prds/done/       (completed)
+
+Offending references in the command:
+  done/
+
+If this is a PRD move, retry with `docs/dev/project-management/prds/<lifecycle>/` paths on both sides.
+If this is genuinely an unrelated directory, rename it to avoid clashing with PRD lifecycle folders.. Command: python3 -c "import subprocess,json; from pathlib import Path; b='docs/dev/project-management/autopilot/reports/'; paths=[b+'00085-tail-sweep/handoff-state.json',b+'00085-tail-sweep/phase-report.md',b+'00085-tail-sweep/delivery-validation.md',b+'00085-tail-sweep/exact-package-gate.txt',b+'00085-tail-sweep/full-gate.log',b+'00085-autopilot-worktree-prd-scope-v1-tail-sweep-models.json'];
+for p in paths: subprocess.run(['git','cat-file','-e','HEAD:'+p],check=True)
+s=json.loads(Path('docs/dev/project-management/autopilot/state.json').read_text()); assert s['phase']==s['next_phase']=='done' and s['cycle']==1 and s['rework_cap']==2; assert s['tasks_completed']==s['tasks_total']==9; print('Committed handoff and linked evidence present at',subprocess.check_output(['git','rev-parse','--short','HEAD'],text=True).strip()); print('Fresh finalize boundary: done/done, 9/9 tasks, cycle 1, cap 2')"
