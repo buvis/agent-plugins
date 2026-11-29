@@ -35,20 +35,20 @@ carry a non-null divergence naming v1c2-R14 as the corrected target.
 |---|---|---|---|---|---|---|
 | v1c1-R1 | 00042 | F (v1 rework, verified) | AP00014 v2 | §1 | `test_sessions.py::GeminiCapabilityContractTest::test_missing_binary_yields_no_capability_and_a_recorded_reason` | host support |
 | v1c1-R2 | 00060 | F (v1 rework) + §7 normalization | AP00014 v2 | §7 | `test_guards_pure_duties.py` path and command cases | - |
-| v1c1-R3 | 00049 | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::test_each_implemented_capability_has_its_behavior` | host support |
+| v1c1-R3 | 00049 | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::DeclaredCapabilitiesMatchImplementationTest::test_each_adapter_implements_exactly_its_contract_capabilities` | host support |
 | v1c1-R4 | 00043 | F (v1 rework, verified 203 passed) | AP00014 v2 | §12 | full gate | - |
 | v1c1-R5 | 00044 | F (v1 rework, verified 203 passed) | AP00014 v2 | §12 | full gate | - |
 | v1c1-R6 | 00045 | F (v1 rework, verified 203 passed) | AP00014 v2 | §12 | full gate | - |
 | v1c1-R7 | 00046 | F (v1 rework, verified 203 passed) | AP00014 v2 | §12 | full gate | - |
 | v1c1-R8 | 00047 | F (v1 rework, verified 203 passed) | AP00014 v2 | §12 | full gate | - |
 | v1c1-R9 | 00048 | F | AP00014 v2 | §10 real probe | `test_host_argv.py::test_relocated_host_probe_*` with fake host binaries; Phase 2 real run evidence | real probing |
-| v1c1-R10 | 00050 | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::test_each_implemented_capability_has_its_behavior` | host support |
-| v1c1-R11 | 00051 | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::test_each_implemented_capability_has_its_behavior` | host support |
+| v1c1-R10 | 00050 | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::DeclaredCapabilitiesMatchImplementationTest::test_each_adapter_implements_exactly_its_contract_capabilities` | host support |
+| v1c1-R11 | 00051 | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::DeclaredCapabilitiesMatchImplementationTest::test_each_adapter_implements_exactly_its_contract_capabilities` | host support |
 | v1c1-R12 | 00052 | F | AP00014 v2 | §12 | `test_ap00014_rows_cite_the_host_receipt_and_digest_current_bytes` | - |
 | v1c1-R13 | 00053 | F | AP00014 v2 | §10, §11 | `test_facade.py` CLI cases for `--diagnose`, `--hook`, `--request-job`; `test_host_argv.py` probe CLI | - |
 | v1c1-R14 | 00054 | F | AP00014 v2 | §6, §10 | `test_roles.py` | host support |
 | v1c1-R15 | 00055 | F | AP00014 v2 | §6, §10 | `test_roles.py` | host support |
-| v1c1-R16 | 00056 | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::test_each_implemented_capability_has_its_behavior` | host support |
+| v1c1-R16 | 00056 | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::DeclaredCapabilitiesMatchImplementationTest::test_each_adapter_implements_exactly_its_contract_capabilities` | host support |
 | v1c1-R17 | 00057 | F (isolation, cleanup, digests, sessions; recursion for cooperating sessions) + D (adversarial standalone recursion: controller `job.plan` lineage) | F: AP00014 v2; D: AP 00016/00019 | §5 | `test_jobs.py::ReviewerIsolationTest`, `ChildCleanupTest`, `RecursionBoundTest` (env, depth variable and lineage record each refuse alone; stripped env with a lineage record still refuses) | isolation |
 | v1c1-R18 | 00058 | F | AP00014 v2 | §5 standalone instruction | `test_jobs.py::StandaloneInstructionTest` | isolation |
 | v1c1-R19 | 00059 | F (package assets) + D (activation) | F: AP00014 v2; D: publication/install PRD | §9 | `test_compatibility.py::test_hooks_assets_*`, `test_interception.py` | registration |
@@ -84,17 +84,17 @@ carry a non-null divergence naming v1c2-R14 as the corrected target.
 | v1c2-R1 | 00039, 00041 | F (on master) | AP00014 v2 | §12 keeps it fixed | `test_helper_provenance_real.py::test_new_helper_files_are_owned_and_digested_from_current_bytes` stays green after AP00014 edits, through §12's chain rule and its named test edits | - |
 | v1c2-R2 | - | F | AP00014 v2 | §10 simulation | `test_facade.py::test_diagnose_reports_simulation_apart_from_observation` | real probing |
 | v1c2-R3 | - | F | AP00014 v2 | §2, §6 | `test_roles.py::test_codex_gemini_full_lane_resolves_without_claude` | host support |
-| v1c2-R4 | - | F (package assets) + D (activation) | F: AP00014 v2; D: publication/install PRD | §9 | `test_compatibility.py::test_hooks_assets_*`, `test_interception.py` | registration |
+| v1c2-R4 | - | F (package assets) + D (activation) | F: AP00014 v2; D: publication/install PRD | §9 | `test_compatibility.py::HooksAssetTest`, `test_interception.py` | registration |
 | v1c2-R5 | - | F | AP00014 v2 | §10 real probe | `test_host_argv.py::test_relocated_host_probe_*` with fake host binaries; Phase 2 real run evidence | real probing |
-| v1c2-R6 | - | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::test_each_implemented_capability_has_its_behavior` | host support |
+| v1c2-R6 | - | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::DeclaredCapabilitiesMatchImplementationTest::test_each_adapter_implements_exactly_its_contract_capabilities` | host support |
 | v1c2-R7 | - | F | AP00014 v2 | §1 `adapter()`, §9 | `test_compatibility.py::test_unknown_host_executes_no_module` | host support |
 | v1c2-R8 | - | F | AP00014 v2 | §6, §10 | `test_roles.py` | host support |
-| v1c2-R9 | - | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::test_each_implemented_capability_has_its_behavior` | host support |
+| v1c2-R9 | - | F | AP00014 v2 | §2 capability-behavior binding, §9 | `test_sessions.py::DeclaredCapabilitiesMatchImplementationTest::test_each_adapter_implements_exactly_its_contract_capabilities` | host support |
 | v1c2-R10 | - | R | AP00014 v2 (rejection recorded) | §10 | static auth is a hint only; authority is the real probe. Evidence: `ProbeResult.certified` is False and doctor exposes `observed` separately | real probing |
 | v1c2-R11 | - | F | AP00014 v2 | §1 `CapabilityStatus.__post_init__` | `test_host_argv.py::test_capability_status_rejects_unknown_status` | - |
 | v1c2-R12 | - | F (isolation, cleanup, digests, sessions; recursion for cooperating sessions) + D (adversarial standalone recursion: controller `job.plan` lineage) | F: AP00014 v2; D: AP 00016/00019 | §5 | `test_jobs.py::ReviewerIsolationTest`, `ChildCleanupTest`, `RecursionBoundTest` | isolation |
 | v1c2-R13 | - | F | AP00014 v2 | §5 standalone instruction | `test_jobs.py::StandaloneInstructionTest` | isolation |
-| v1c2-R14 | - | F | AP00014 v2 | §13 characterization | `test_host_argv.py::test_effort_mismatch_is_a_corrected_target`, `test_interception.py::test_hook_behavior_equivalence`; data in `tests/autopilot/hook_characterization.json` | - |
+| v1c2-R14 | - | F | AP00014 v2 | §13 characterization | `test_host_argv.py::EffortForwardingCorrectedTargetTest::test_effort_mismatch_is_a_corrected_target`, `test_interception_push_grammar.py::HookBehaviorEquivalenceTest::test_hook_behavior_equivalence`; data in `tests/autopilot/hook_characterization.json` | - |
 | v1c2-R15 | - | F | AP00014 v2 | §14 | README/CHANGELOG tests | - |
 | v1c2-R16 | - | F | AP00014 v2 | §10 simulation | `test_facade.py::test_diagnose_reports_simulation_apart_from_observation` | real probing |
 | v1c2-R17 | - | F | AP00014 v2 | §7 | `test_guards_pure_duties.py::test_absolute_and_relative_spellings_decide_alike` | - |
