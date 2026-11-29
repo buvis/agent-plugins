@@ -5,8 +5,8 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00013-helper-delivery-receipts.json",
     "artifact_sha256": "90aebab748d73c5a2f858ddd7b8763ffeb0ddc4a03ef302c198d1948c3099e0e"
   },
-  "package_revision": "8efdec4ed3009a13f2878959e1d728386e748fdb",
-  "delivery_identity": "AP00085 branch-local delivery refresh",
+  "package_revision": "ddd08c831a99ef7751c1192feeb58737e97c3245",
+  "delivery_identity": "AP00085 combined controller delivery pins after AP00014 integration",
   "schema_compatibility": "prd 00018 is the unchanged generator's controller delivery schema label, not the identity of this refresh.",
   "historical_observations": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00085-build/historical/00018-v2-controller-delivery-receipts.json",

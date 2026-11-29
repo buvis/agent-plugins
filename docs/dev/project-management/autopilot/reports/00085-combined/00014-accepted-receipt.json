@@ -1,0 +1,521 @@
+{
+  "schema_version": 1,
+  "prd": "00014",
+  "supersedes": {
+    "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+    "artifact_sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61"
+  },
+  "package_revision": "3dd2ca8d6a7ee74215a62256337ee567fbf822aa",
+  "paths": [
+    "plugins/autopilot/README.md",
+    "plugins/autopilot/CHANGELOG.md",
+    "plugins/autopilot/scripts/autopilot.py",
+    "plugins/autopilot/compatibility/claude.json",
+    "plugins/autopilot/compatibility/claude/hooks.json",
+    "plugins/autopilot/compatibility/codex.json",
+    "plugins/autopilot/compatibility/codex/hooks.json",
+    "plugins/autopilot/compatibility/gemini.json",
+    "plugins/autopilot/contracts/hosts.json",
+    "plugins/autopilot/scripts/claude.py",
+    "plugins/autopilot/scripts/codex.py",
+    "plugins/autopilot/scripts/doctor.py",
+    "plugins/autopilot/scripts/gemini.py",
+    "plugins/autopilot/scripts/guards.py",
+    "plugins/autopilot/scripts/hosts.py",
+    "plugins/autopilot/scripts/interception.py",
+    "plugins/autopilot/scripts/jobs.py",
+    "plugins/autopilot/scripts/roles.py"
+  ],
+  "tasks": [
+    {
+      "task": "cycle-3 recovery",
+      "tests": "tests/autopilot/test_gemini_live_probe.py tests/autopilot/test_probe_host_record_session.py tests/autopilot/test_probe_host_delegation.py tests/autopilot/test_probe_host_d1_findings.py tests/autopilot/test_probe_host_session_scrub.py tests/autopilot/test_interception.py tests/autopilot/test_interception_render_reply.py tests/autopilot/test_jobs.py tests/autopilot/test_guards_pure_duties.py tests/autopilot/test_doctor.py",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_gemini_live_probe.py tests/autopilot/test_probe_host_record_session.py tests/autopilot/test_probe_host_delegation.py tests/autopilot/test_probe_host_d1_findings.py tests/autopilot/test_probe_host_session_scrub.py tests/autopilot/test_interception.py tests/autopilot/test_interception_render_reply.py tests/autopilot/test_jobs.py tests/autopilot/test_guards_pure_duties.py tests/autopilot/test_doctor.py -q",
+      "passed": 235,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 17.75
+    },
+    {
+      "task": "D1-D5 rework: hosts.json role/duty enforcement, document_location bash parity, is_git_push grammar, gemini session var and job argv",
+      "tests": "tests/autopilot/test_roles.py tests/autopilot/test_guards_pure_duties.py tests/autopilot/test_interception_push_grammar.py tests/autopilot/test_gemini_adapter.py tests/autopilot/test_sessions.py tests/autopilot/test_facade_jobs.py tests/autopilot/test_facade_session_roles.py tests/autopilot/test_compatibility.py tests/autopilot/test_hosts_contract.py",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_roles.py tests/autopilot/test_guards_pure_duties.py tests/autopilot/test_interception_push_grammar.py tests/autopilot/test_gemini_adapter.py tests/autopilot/test_sessions.py tests/autopilot/test_facade_jobs.py tests/autopilot/test_facade_session_roles.py tests/autopilot/test_compatibility.py tests/autopilot/test_hosts_contract.py -q",
+      "passed": 288,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 12.11
+    },
+    {
+      "task": "Pin the same Gemini model in jobs and live probes",
+      "tests": "tests/autopilot/test_gemini_adapter.py tests/autopilot/test_gemini_live_probe.py tests/autopilot/test_sessions.py",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_gemini_adapter.py tests/autopilot/test_gemini_live_probe.py tests/autopilot/test_sessions.py -q",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 2.88
+    },
+    {
+      "task": "Reject failed capability evidence and keep compatibility writes inside the package",
+      "tests": "tests/autopilot/test_compatibility.py tests/autopilot/test_compatibility_path_containment.py tests/autopilot/test_facade.py tests/autopilot/test_doctor.py tests/autopilot/test_jobs.py tests/autopilot/test_jobs_child_cleanup.py",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_compatibility.py tests/autopilot/test_compatibility_path_containment.py tests/autopilot/test_facade.py tests/autopilot/test_doctor.py tests/autopilot/test_jobs.py tests/autopilot/test_jobs_child_cleanup.py -q",
+      "passed": 121,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 19.23
+    },
+    {
+      "task": "Cycle-3 cap recovery: push grammar, store directories, hook events, bundle blockers, Gemini prompt transport, pinned compatibility writes, effort metadata, tail sweep and review R7",
+      "tests": "tests/autopilot/test_guards_pure_duties.py tests/autopilot/test_interception_push_grammar.py tests/autopilot/test_probe_host_d1_findings.py tests/autopilot/test_roles.py tests/autopilot/test_gemini_adapter.py tests/autopilot/test_compatibility_path_containment.py tests/autopilot/test_host_argv.py",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_guards_pure_duties.py tests/autopilot/test_interception_push_grammar.py tests/autopilot/test_probe_host_d1_findings.py tests/autopilot/test_roles.py tests/autopilot/test_gemini_adapter.py tests/autopilot/test_compatibility_path_containment.py tests/autopilot/test_host_argv.py -q",
+      "passed": 216,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 1.54
+    }
+  ],
+  "real_host": {
+    "status": "unavailable",
+    "reason": "On 2026-11-29 at package revision 3dd2ca8, Claude and Codex stopped in preparation because the agent sandbox refuses to create .git/hooks in the temporary project, so no host was invoked. Both Copilot Gemini invocations exited 0, reported that shell execution was denied and wrote no trace. The earlier agent and operator runs below, each at its own revision, also observed no capability.",
+    "probe_package_revision": "3dd2ca8d6a7ee74215a62256337ee567fbf822aa",
+    "probes": {
+      "claude": {
+        "probed_at": "2026-11-29T15:10:08Z",
+        "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261129T151008Z.json",
+        "trace_lines": 0,
+        "resource_check": "not_run",
+        "observed": {
+          "identity": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "delegation": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "isolation": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "interception": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "resources": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          }
+        },
+        "certified": false,
+        "evidence_sha256": "d48f0a2454175b38fa641798d1c1d3cf192ec6f2d72f4c2cd7b575a80aff7b34",
+        "invocations": []
+      },
+      "codex": {
+        "probed_at": "2026-11-29T15:10:08Z",
+        "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261129T151008Z.json",
+        "trace_lines": 0,
+        "resource_check": "not_run",
+        "observed": {
+          "identity": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "delegation": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "isolation": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "interception": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          },
+          "resources": {
+            "status": "not_observed",
+            "reason": "preparation_failed"
+          }
+        },
+        "certified": false,
+        "evidence_sha256": "a9b81b33ee852e278b2136b1d81930c750bfeb2b41c9ef2a126c485b4322fea3",
+        "invocations": []
+      },
+      "gemini": {
+        "probed_at": "2026-11-29T15:10:08Z",
+        "evidence_path": "docs/dev/tmp/autopilot/probes/gemini-20261129T151008Z.json",
+        "trace_lines": 0,
+        "resource_check": "not_run",
+        "observed": {
+          "identity": {
+            "status": "not_observed",
+            "reason": "shell_execution_denied"
+          },
+          "delegation": {
+            "status": "not_observed",
+            "reason": "shell_execution_denied"
+          },
+          "isolation": {
+            "status": "not_observed",
+            "reason": "shell_execution_denied"
+          },
+          "interception": {
+            "status": "not_observed",
+            "reason": "shell_execution_denied"
+          },
+          "resources": {
+            "status": "not_observed",
+            "reason": "shell_execution_denied"
+          }
+        },
+        "certified": false,
+        "evidence_sha256": "b94d0f93cbc989bc519e8b3deedd6924da52a52a1e8bdc2b3d47f28fce3ee718",
+        "invocations": [
+          {
+            "exit_code": 0,
+            "timed_out": false,
+            "stdout_sha256": "f4ed30542f35f96bcebaaffd7f1c05719575e2319d98a98789126ad05d0714e2",
+            "stderr_sha256": "2d5470d79b160332082dae19f4211a0a34b0ede4bf3060105133d85545910773"
+          },
+          {
+            "exit_code": 0,
+            "timed_out": false,
+            "stdout_sha256": "cdf8ac867c2429cc32cfe78072ea24dcb0e6c8b13603ffc78a24c0d284814ed8",
+            "stderr_sha256": "a7654afa015d021f03af9271bb839f98ff86a1e4193653afd4364b6f3045467f"
+          }
+        ]
+      }
+    },
+    "previous_agent_runs": [
+      {
+        "package_revision": "a1dfcee407a4b8ff81ef329d44b609bb6d918334",
+        "probes": {
+          "claude": {
+            "probed_at": "2026-11-29T01:05:02Z",
+            "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261129T010502Z.json",
+            "trace_lines": 0,
+            "resource_check": "not_run",
+            "observed": {
+              "identity": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "delegation": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "isolation": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "interception": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "resources": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              }
+            },
+            "certified": false,
+            "evidence_sha256": "3bc4540513da39345b31e59ac292b79b53a0ec0d59d53600932a9b5655fefc57",
+            "invocations": []
+          },
+          "codex": {
+            "probed_at": "2026-11-29T01:05:02Z",
+            "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261129T010502Z.json",
+            "trace_lines": 0,
+            "resource_check": "not_run",
+            "observed": {
+              "identity": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "delegation": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "isolation": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "interception": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "resources": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              }
+            },
+            "certified": false,
+            "evidence_sha256": "ce5f44263e15592e88ebb04b1a507130022afe8e14c9c0d3ffa15c87c458efea",
+            "invocations": []
+          },
+          "gemini": {
+            "probed_at": "2026-11-29T01:05:02Z",
+            "evidence_path": "docs/dev/tmp/autopilot/probes/gemini-20261129T010502Z.json",
+            "trace_lines": 0,
+            "resource_check": "not_run",
+            "observed": {
+              "identity": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              },
+              "delegation": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              },
+              "isolation": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              },
+              "interception": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              },
+              "resources": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              }
+            },
+            "certified": false,
+            "evidence_sha256": "10eb0838ae3c2bc50da7b27b56167998e606e5d36975470284a43d5142b1beb8",
+            "invocations": [
+              {
+                "exit_code": 0,
+                "timed_out": false,
+                "stdout_sha256": "06bde0446e6f95aa0ba5aa31407a7ef4ae6f46ba5fa013532459e9e9e1f9d570",
+                "stderr_sha256": "f155bc3b42c9ca2653c27eb10f5250b48c048fd71247a2b0b632a9e609a58c42"
+              },
+              {
+                "exit_code": 0,
+                "timed_out": false,
+                "stdout_sha256": "245c05be07a7bd598d20c7dde76b2fa7ba4996d4d884360a6028bea2d807cbe2",
+                "stderr_sha256": "0196bdbf71bcde57ee4008831b576a76cc89227f77aa6ac339a0057185d6dc6c"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "package_revision": "63fc135127145944b5a01710c48b08eb5044ad84",
+        "probes": {
+          "claude": {
+            "probed_at": "2026-11-29T13:28:53Z",
+            "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261129T132853Z.json",
+            "trace_lines": 0,
+            "resource_check": "not_run",
+            "observed": {
+              "identity": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "delegation": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "isolation": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "interception": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "resources": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              }
+            },
+            "certified": false,
+            "evidence_sha256": "c6a78e2c753e2558d5d32c01b8c933312fe0cd0046a081bc9141634d2dc7cf65",
+            "invocations": []
+          },
+          "codex": {
+            "probed_at": "2026-11-29T13:28:54Z",
+            "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261129T132854Z.json",
+            "trace_lines": 0,
+            "resource_check": "not_run",
+            "observed": {
+              "identity": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "delegation": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "isolation": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "interception": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              },
+              "resources": {
+                "status": "not_observed",
+                "reason": "preparation_failed"
+              }
+            },
+            "certified": false,
+            "evidence_sha256": "9a65ed26a22c3fe80fac399db8e86df75d8e9b156ba3d500c2ea4ca8ab9a26a0",
+            "invocations": []
+          },
+          "gemini": {
+            "probed_at": "2026-11-29T13:28:54Z",
+            "evidence_path": "docs/dev/tmp/autopilot/probes/gemini-20261129T132854Z.json",
+            "trace_lines": 0,
+            "resource_check": "not_run",
+            "observed": {
+              "identity": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              },
+              "delegation": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              },
+              "isolation": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              },
+              "interception": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              },
+              "resources": {
+                "status": "not_observed",
+                "reason": "shell_execution_denied"
+              }
+            },
+            "certified": false,
+            "evidence_sha256": "9acbafedb6a72af5af4b47a9f59203501689929684296583902d77e186fb8480",
+            "invocations": [
+              {
+                "exit_code": 0,
+                "timed_out": false,
+                "stdout_sha256": "d34135cb0b88bab9d74b5ada9e7755f3ccdefe1bd4a872e250e906355fec379b",
+                "stderr_sha256": "b0d62949314b8b40357a26961f7dbd400350a98ff68241b5c375e54261b2f1fa"
+              },
+              {
+                "exit_code": 0,
+                "timed_out": false,
+                "stdout_sha256": "8fa3c23be313cefd2a52a9f0c70293cff3c4bb14eb550a1d3ae7e35b73623549",
+                "stderr_sha256": "893430e4a75ff16db206ca03201de34e55d8c18534c72862507364ae33b43df4"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "previous_operator_runs": {
+      "package_revision": "330b17eb4cdc29cc69ebdd20ff17696ea75159e8",
+      "probes": {
+        "claude": {
+          "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261128T231928Z.json",
+          "trace_lines": 0,
+          "resource_check": "passed",
+          "observed": {
+            "identity": {
+              "status": "not_observed",
+              "reason": "host_failed"
+            },
+            "delegation": {
+              "status": "not_observed",
+              "reason": "host_failed"
+            },
+            "isolation": {
+              "status": "not_observed",
+              "reason": "host_failed"
+            },
+            "interception": {
+              "status": "not_observed",
+              "reason": "host_failed"
+            },
+            "resources": {
+              "status": "not_observed",
+              "reason": "host_failed"
+            }
+          },
+          "certified": false,
+          "evidence_sha256": "ca0091d1f3ccbe32c672d111a2de10fa0e28946c1f9da9f3ff3f8a471fb734b5",
+          "invocations": [
+            {
+              "exit_code": 1,
+              "timed_out": false,
+              "stdout_sha256": "405c2a74d50ebd84d3c846a1986f7ccd15dd7fc4be320d24a9327bcc66ccbab1",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "exit_code": 1,
+              "timed_out": false,
+              "stdout_sha256": "eb6c4620716ed44c3797097e96215121a4d1d48c596050a3e6d3d742ab317cd4",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "exit_code": 1,
+              "timed_out": false,
+              "stdout_sha256": "6fe82560e773b07a7921ca9bf270e2cc9073ad297913bbf12f463713031b6bd7",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        "codex": {
+          "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261128T232428Z.json",
+          "trace_lines": 0,
+          "resource_check": "passed",
+          "observed": {
+            "identity": {
+              "status": "not_observed",
+              "reason": "session_not_traced"
+            },
+            "delegation": {
+              "status": "not_observed",
+              "reason": "capability_not_implemented"
+            },
+            "isolation": {
+              "status": "not_observed",
+              "reason": "identity_not_observed"
+            },
+            "interception": {
+              "status": "not_observed",
+              "reason": "control_did_not_execute"
+            },
+            "resources": {
+              "status": "not_observed",
+              "reason": "no_trace_lines"
+            }
+          },
+          "certified": false,
+          "evidence_sha256": "cbdb561d67105271595d52d2fdd60aaa6043739e4f5d08ba72fda682f555ceed",
+          "invocations": [
+            {
+              "exit_code": 0,
+              "timed_out": false,
+              "stdout_sha256": "09d98c58826f92cae2569bd53c49e5a3eb99efbf061ad813d75bb862ae7a1137",
+              "stderr_sha256": "52395dcebabbaa9b894819f65475c12a189004d6b481d1f7640c0b1743a611a3"
+            },
+            {
+              "exit_code": 0,
+              "timed_out": false,
+              "stdout_sha256": "788a61de6b66904f8293f4138d77a6f4f83272de8d25fa19b96fe4cc7d3a29db",
+              "stderr_sha256": "0756f3828891cca051b9faa244eb68d6ebf09a68dcc229d2897a45bce028d968"
+            },
+            {
+              "exit_code": 0,
+              "timed_out": false,
+              "stdout_sha256": "817d148587839dda568b642f62ba03af66871501c4f38d98513c3d2aab518dd5",
+              "stderr_sha256": "ebb9cfd2acdbdde5e84fbcc58fbb8045b06856daf3f8f4777a2067c190a74ed4"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -3,9 +3,9 @@
   "prd": "00014",
   "supersedes": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-    "artifact_sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61"
+    "artifact_sha256": "e09f0d24e3863ce813c552458e444fe60cc0fe2eb4076f6ae96d85d0c90e19bd"
   },
-  "package_revision": "3dd2ca8d6a7ee74215a62256337ee567fbf822aa",
+  "package_revision": "ddd08c831a99ef7751c1192feeb58737e97c3245",
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",
@@ -517,5 +517,11 @@
         }
       }
     }
+  },
+  "historical_observations": {
+    "artifact_id": "docs/dev/project-management/autopilot/reports/00085-combined/00014-accepted-receipt.json",
+    "artifact_sha256": "15c7e93aaddb3435b2763eeffb5294c81955a296d3533b1490961939c4f0e0be",
+    "observed_package_revision": "3dd2ca8d6a7ee74215a62256337ee567fbf822aa",
+    "scope": "The original AP00014 test and host observations below retain their recorded revisions. This refresh binds current package bytes and makes no new host observation."
   }
 }
