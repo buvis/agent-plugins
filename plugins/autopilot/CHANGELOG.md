@@ -10,7 +10,7 @@
 
 - **autopilot**: Allow scope commands with an explicit project root when the current directory is unavailable.
 - **autopilot**: Apply each checkout's PRD scope before eligibility checks, refuse ambiguous unscoped worktrees, and report the active scope with each selection.
-- **autopilot**: Keep scope comments and error line numbers tied to physical newlines, and replace a scope-file symlink without changing its target.
+- **autopilot**: Keep scope comments and error line numbers tied to physical LF newlines, preserve lone carriage returns, reject dangling scope-file symlinks, and replace a scope-file symlink without changing its target.
 - **autopilot**: Bash guards no longer treat a commit message, search pattern or test filter that names `push` as a push, allow the extensionless meta keepers `upstream-cursor` and `ecc-cursor`, and refuse a redirect write onto a bare `prds/<stage>` path. A Gemini job's `-p` prompt now carries the runnable `--bind-job` command. `--resolve-roles` blocks an implementor whose host bundle does not intercept a required duty.
 
 ### Added

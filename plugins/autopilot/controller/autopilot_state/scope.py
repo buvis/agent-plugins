@@ -53,8 +53,11 @@ def read_scope(root: Path) -> frozenset[str] | None:
     """Read exact PRD names, distinguishing an absent scope from an empty one."""
     path = scope_path(root)
     try:
-        content = path.read_text(encoding="utf-8")
-    except FileNotFoundError:
+        with path.open(encoding="utf-8", newline="") as source:
+            content = source.read()
+    except FileNotFoundError as exc:
+        if path.is_symlink():
+            raise ScopeError(f"cannot read autopilot scope file {path}: {exc}") from exc
         return None
     except (OSError, UnicodeError) as exc:
         raise ScopeError(f"cannot read autopilot scope file {path}: {exc}") from exc
