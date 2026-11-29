@@ -3,9 +3,9 @@
   "prd": "00014",
   "supersedes": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-    "artifact_sha256": "277a5a9fae560974f10608ca2a8b861c653680024228ee843bdef0da53f99991"
+    "artifact_sha256": "603fb80a12a3ec411cf6f23e9a3af4c77cd55f24de45765ce3e09876ccc54d3e"
   },
-  "package_revision": "d5177a1ede115b1204adf7f4cef50afbdf26f840",
+  "package_revision": "8efdec4ed3009a13f2878959e1d728386e748fdb",
   "delivery_identity": "AP00085 branch-local delivery pin reconciliation",
   "schema_compatibility": "prd 00014 is the unchanged generator's host-asset delivery schema label. This refresh certifies no host execution.",
   "historical_observations": {

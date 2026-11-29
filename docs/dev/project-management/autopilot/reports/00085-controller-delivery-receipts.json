@@ -2,8 +2,16 @@
   "schema_version": 1,
   "prd": "00085",
   "delivery_identity": "AP00085 worktree PRD scope branch-local controller delivery refresh",
-  "package_revision": "d5177a1ede115b1204adf7f4cef50afbdf26f840",
-  "status": "passed",
+  "package_revision": "8efdec4ed3009a13f2878959e1d728386e748fdb",
+  "status": "task_9_metadata_ready_exact_gate_pending",
+  "pending_exact_gate": {
+    "status": "pending_coordinator_metadata_commit",
+    "package_revision": "8efdec4ed3009a13f2878959e1d728386e748fdb",
+    "tests": "tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py",
+    "source_root": "/Users/bob/git/src/github.com/buvis/claude-autopilot",
+    "validation_report": "docs/dev/project-management/autopilot/reports/00085-tail-sweep/delivery-validation.md",
+    "note": "No archive-based exact gate has run for this package pin. Existing tasks and metadata_revision_tested remain historical measurements."
+  },
   "metadata_revision_tested": "1ef15b8e9e243199606053a7be60a53e3ada6889",
   "schema_compatibility": "Default generator links retain prd labels 00018 and 00014 to satisfy the unchanged delivery schemas. Those labels do not rename AP00085 or claim new historical test or host observations.",
   "validation_report": "docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-validation.md",
