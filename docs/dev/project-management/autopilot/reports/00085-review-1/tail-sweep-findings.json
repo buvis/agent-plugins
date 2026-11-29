@@ -1,0 +1,82 @@
+[
+  {
+    "ref": "R1",
+    "severity": "\ud83d\udfe1",
+    "issue": "A scope file that is a dangling symlink reads as an absent scope. `path.read_text` raises `FileNotFoundError` for a symlink whose target is missing, and `read_scope` returns `None`. The main checkout then runs unscoped selection, and `scope show` prints `\"scope\": null`. Symlinked scope files are a supported case (see `test_scope_file_path_keeps_symlink_at_git_path`), and the design says unreadable files must fail closed. Fix: on `FileNotFoundError`, raise `ScopeError` when `path.is_symlink()` is true, and add a test for it",
+    "file": "plugins/autopilot/controller/autopilot_state/scope.py:56",
+    "found_by": [
+      "ALICE",
+      "BOB"
+    ],
+    "classification": "fix"
+  },
+  {
+    "ref": "R2",
+    "severity": "\ud83d\udfe1",
+    "issue": "`read_scope` uses `Path.read_text`, which turns a lone `\\r` into a newline. `# note\\r00002-x.md` then activates `00002-x.md` and shifts error line numbers. This contradicts the CHANGELOG claim \"tied to physical newlines\" and differs from readers of the public format that split only on LF.",
+    "file": "plugins/autopilot/controller/autopilot_state/scope.py:56",
+    "found_by": [
+      "ALICE",
+      "BOB"
+    ],
+    "classification": "fix"
+  },
+  {
+    "ref": "R3",
+    "severity": "\ud83d\udfe1",
+    "issue": "main.py repeats the scope grammar regex inline (`re.fullmatch(r\"[0-9]{5}-[A-Za-z0-9_.-]+\\.md\", ...)`), so it can drift from `scope._PRD_NAME`. Its error, \"invalid PRD file name\", does not name the rejected basename. Separately, the `write_scope` error says \"autopilot scope file <path> is not a PRD file name\", which blames the file instead of the name. Fix: expose one validator in scope.py that raises a message naming the bad basename, call it for add and remove, and drop `import re`",
+    "file": "plugins/autopilot/controller/main.py:54",
+    "found_by": [
+      "ALICE",
+      "BLAKE",
+      "BOB"
+    ],
+    "classification": "fix"
+  },
+  {
+    "ref": "R4",
+    "severity": "\ud83d\udfe1",
+    "issue": "CHANGELOG files three entries for the unreleased scope feature under \"Fixed\". These are the explicit-root/cwd entry, the \"Apply each checkout's PRD scope\u2026\" entry and the physical-newline/symlink entry. Users will read them as fixes to released behavior. The second entry also repeats the Added \"per-worktree PRD scope files\u2026\" entry. Fix: fold all three into the two Added bullets",
+    "file": "plugins/autopilot/CHANGELOG.md:11",
+    "found_by": [
+      "ALICE",
+      "BLAKE",
+      "BOB"
+    ],
+    "classification": "fix"
+  },
+  {
+    "ref": "R5",
+    "severity": "\ud83d\udfe1",
+    "issue": "`git`, `selection_tree`, `ROOT` and `CONTROLLER` are byte-identical copies in both test modules.",
+    "file": "tests/autopilot/test_controller_scope.py:20",
+    "found_by": [
+      "ALICE",
+      "BOB"
+    ],
+    "classification": "fix"
+  },
+  {
+    "ref": "R6",
+    "severity": "\u26aa",
+    "issue": "The PRD names the test `test_scope_file_invalid_line_errors`, but it exists only as `test_scope_file_invalid_line_errors_name_path_and_physical_line`. The `-k` filter still matches, but the PRD's named-symbol list does not",
+    "file": "tests/autopilot/test_controller_scope.py:109",
+    "found_by": [
+      "ALICE",
+      "BLAKE",
+      "BOB"
+    ],
+    "classification": "fix"
+  },
+  {
+    "ref": "R7",
+    "severity": "\ud83d\udfe1",
+    "issue": "The PRD isolation scenario says a scope must not be seen by the main checkout \"or a second worktree\". The test creates only one linked worktree, so linked-to-linked isolation is not pinned.",
+    "file": "tests/autopilot/test_controller_scope.py:46",
+    "found_by": [
+      "BLAKE",
+      "BOB"
+    ],
+    "classification": "fix"
+  }
+]

@@ -1,0 +1,61 @@
+[BOB] 🟡 The CLI copies the v1 name grammar as an inline regex (`main.py:54`) instead of reusing `scope._PRD_NAME` (`scope.py:12`). A later grammar change could make CLI validation disagree with the reader and writer. | File: plugins/autopilot/controller/main.py:54 | Task: 3
+[BOB] ⚪ The CLI's invalid-name error, "invalid PRD file name", does not name the rejected entry. `read_scope` and `write_scope` both name it. | File: plugins/autopilot/controller/main.py:55 | Task: 3
+[BOB] 🟡 `read_scope` uses `Path.read_text`, which turns a lone `\r` into a newline. `# note\r00002-x.md` then activates `00002-x.md` and shifts error line numbers. This contradicts the CHANGELOG claim "tied to physical newlines" and differs from readers of the public format that split only on LF. | File: plugins/autopilot/controller/autopilot_state/scope.py:56 | Task: 1
+[BOB] 🟡 `git`, `selection_tree`, `ROOT` and `CONTROLLER` are byte-identical copies in both test modules. | File: tests/autopilot/test_controller_scope.py:20 | Task: general
+[BOB] ⚪ The `__all__` list repeats the 10 imported command-test names. No linter in this repo needs it, and pytest collects imported tests without it. | File: tests/autopilot/test_controller_scope.py:665 | Task: 3
+[BOB] 🟡 Three `Fixed` entries (explicit root with no cwd, physical newlines, symlink replacement) describe build iterations of the unreleased scope feature. They also overlap the two `Added` entries. | File: plugins/autopilot/CHANGELOG.md:11 | Task: 4
+[BOB] ⚪ The `write_scope` invalid-name message reads "autopilot scope file <path> is not a PRD file name", which says the file is not a PRD name. | File: plugins/autopilot/controller/autopilot_state/scope.py:81 | Task: 1
+[BOB] ⚪ The README "Runtime and commands" list leaves out `--json scope ...`. It also says exit 2 means argument misuse, but scope exits 2 for git and read failures too. | File: plugins/autopilot/README.md:419 | Task: 4
+[BOB] ⚪ The PRD's new symbol `test_scope_file_invalid_line_errors` exists only as `test_scope_file_invalid_line_errors_name_path_and_physical_line`. `-k` still matches it. | File: tests/autopilot/test_controller_scope.py:109 | Task: 1
+[BOB] ⚪ A dangling symlink at the scope path raises FileNotFoundError and reads as absent. Selection then runs unscoped (all PRDs in the main checkout), although the tests treat symlinked scope files as supported. | File: plugins/autopilot/controller/autopilot_state/scope.py:57 | Task: 1
+[BOB] 🟡 The PRD isolation scenario says a scope must not be seen by the main checkout "or a second worktree". The test creates only one linked worktree, so linked-to-linked isolation is not pinned. | File: tests/autopilot/test_controller_scope.py:46 | Task: 1
+[BOB] ⚪ Cannot statically verify: `python3 scripts/validate.py` passes after the last task (PRD exit criterion). No run is recorded in the 00085-build reports. | File: N/A | Task: general
+[BOB] ⚪ `prd.enter` does not apply the scope. A caller-supplied `prds` list can still enter an out-of-scope wip PRD, and `select_eligible` has no CLI or protocol entry point. | File: plugins/autopilot/controller/autopilot_state/lifecycle.py:416 | Task: 2
+[BOB] ⚪ `source-map.json` and the 00018 successor receipt label `scope.py` as an AP00018 asset (`delivery_prd: "00018"`), although AP00085 delivered it. | File: docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json:10 | Task: 5
+[BOB] ⚪ `scope remove` on an absent file writes an empty scope. In an unscoped main checkout this changes "select all" to "select nothing". | File: plugins/autopilot/controller/main.py:57 | Task: 3
+[BOB] ⚪ `add` and `remove` rewrite the file without the comments that an external writer such as Runway put there. | File: plugins/autopilot/controller/autopilot_state/scope.py:75 | Task: 3
+[BOB] ⚪ Two concurrent `scope add` or `scope remove` runs can lose an update (read-modify-write with no lock). | File: plugins/autopilot/controller/main.py:51 | Task: 3
+[BOB] ⚪ Current loops still select through the frozen `autopilot select`, so they ignore the scope until cutover. | File: plugins/autopilot/skills/run-autopilot/references/phase-build.md:174 | Task: general
+
+FIX:
+- CLI duplicates the grammar regex — plugins/autopilot/controller/main.py:54 — validate with `scope._PRD_NAME.fullmatch(name)` (or rename it to a public `PRD_NAME`) and remove `import re` at main.py:4.
+- CLI error does not name the bad entry — plugins/autopilot/controller/main.py:55 — raise `ScopeError(f"not a PRD file name: {name}")` for the first invalid requested name.
+- Lone CR is treated as a line break — plugins/autopilot/controller/autopilot_state/scope.py:56 — use `content = path.read_bytes().decode("utf-8")` (strip still removes the CR of CRLF), and add a `"\r"` case to test_scope_file_comment_ends_only_at_physical_newline (tests/autopilot/test_controller_scope.py:279).
+- Duplicated test helpers — tests/autopilot/test_controller_scope.py:20 — define `git`, `selection_tree`, `ROOT` and `CONTROLLER` once (scope_command_cases.py or a new tests/autopilot/conftest.py) and import them. Remove the copies at test_controller_scope.py:13,14,20,351.
+- `__all__` is noise — tests/autopilot/test_controller_scope.py:665 — delete the `__all__` list. The import alone gets the tests collected.
+- CHANGELOG fixes for unreleased work — plugins/autopilot/CHANGELOG.md:11 — fold lines 11 and 13 into the Added entries at lines 18-19. Keep at most the line 12 entry under Fixed, as the wrong-PRD-pick fix.
+- Misleading writer message — plugins/autopilot/controller/autopilot_state/scope.py:81 — change it to `f"autopilot scope entry for {path} is not a PRD file name: {name}"`.
+- README commands and exit codes — plugins/autopilot/README.md:419 — add `--json scope show|add|remove [--project-root PATH] [NAME...]` to the list. Say at line 425 that scope also exits 2 on git or scope-file errors.
+- PRD-named test symbol missing — tests/autopilot/test_controller_scope.py:109 — rename the test to `test_scope_file_invalid_line_errors`.
+- Dangling symlink reads as absent scope — plugins/autopilot/controller/autopilot_state/scope.py:57 — in the FileNotFoundError branch, raise `ScopeError` when `path.is_symlink()`. Add a test for it.
+- Second-worktree isolation not tested — tests/autopilot/test_controller_scope.py:46 — add a second `git worktree add`. After the first linked worktree writes its scope, assert `read_scope(second) is None` and that the two scope paths differ.
+VERIFY:
+- validate.py exit criterion — run `python3 scripts/validate.py` from the repository root at 15cefa9858c7c6f7fcb59dec68a2a0007c5d41c1 and confirm exit 0.
+KNOWN:
+- `prd.enter` does not apply the scope — design 00019 keeps `prd.enter` a pure function of its payload, fed from `select_eligible`. PRD 00085 names `select_eligible` as its only integration point and leaves host wiring to PRD 00016.
+- Source map and receipt label `scope.py` as 00018 — the PRD requires the generator to stay unedited ("Run, not edited"). The receipt's `schema_compatibility` field and task-5-retry-validation.md say the real delivery identity is AP00085.
+- `remove` on an absent file writes an empty scope — the plan's design note chose this ("A missing scope remove writes an empty scope"), and the JSON output shows `"scope": []`.
+- Rewrites drop external comments — the PRD contract requires a sorted rewrite with one name per line.
+- Concurrent updates can be lost — the PRD requires only an atomic replace, not locking. A lock would be a new feature.
+- Legacy loops ignore the scope — the PRD Risks section accepts this. claude-autopilot is frozen, and the scope takes effect at cutover to the controller.
+
+R1: pass
+R2: pass
+R3: pass
+R4: pass
+R6: pass
+R7: pass
+R8: pass
+R9: pass
+R10: pass
+R11: pass
+R12: pass
+R13: pass
+
+```
+D1: pass
+D2: pass
+D3: pass
+D4: pass
+D5: pass
+```

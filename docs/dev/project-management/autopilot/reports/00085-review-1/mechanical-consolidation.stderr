@@ -1,0 +1,5 @@
+consolidate_findings: row 1 merged citations that matched only after suffix stripping: plugins/autopilot/controller/autopilot_state/scope.py:56 ~ plugins/autopilot/controller/autopilot_state/scope.py:81 ~ plugins/autopilot/controller/autopilot_state/scope.py:57
+consolidate_findings: row 2 merged citations that matched only after suffix stripping: plugins/autopilot/controller/autopilot_state/lifecycle.py:439 ~ plugins/autopilot/controller/autopilot_state/lifecycle.py:416
+consolidate_findings: row 3 merged citations that matched only after suffix stripping: plugins/autopilot/controller/main.py:54 ~ plugins/autopilot/controller/main.py:55 ~ plugins/autopilot/controller/main.py:51
+consolidate_findings: row 5 merged citations that matched only after suffix stripping: tests/autopilot/test_controller_scope.py:109 ~ tests/autopilot/test_controller_scope.py:46
+consolidate_findings: row 7 merged citations that matched only after suffix stripping: plugins/autopilot/controller/autopilot_state/scope.py:92 ~ plugins/autopilot/controller/autopilot_state/scope.py:75

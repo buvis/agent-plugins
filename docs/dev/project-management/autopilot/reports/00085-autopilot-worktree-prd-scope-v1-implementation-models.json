@@ -1,8 +1,8 @@
 {
-  "fingerprint": "5db20009436db98a04eb85af18e37a88a23bd7522afb45dca85b94722fcdbae1",
+  "fingerprint": "88f996cb55baf95bea1ae76c79d6710ce94db0638fc9ae5d0439355a9f44d303",
   "snapshot": {
     "prd": "00085-autopilot-worktree-prd-scope-v1.md",
-    "cycle": null,
+    "cycle": 1,
     "work_start_sha": "f2358090f7cf9ad752e633ebc8d230ae7ca1cdf4",
     "tasks": [
       {

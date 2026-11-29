@@ -1,0 +1,8 @@
+Optional Carl lane, 2026-11-29.
+Installed use-gemini wrapper executable; Copilot CLI resolves; native Gemini absent.
+Command: bash /Users/bob/.claude/plugins/cache/buvis-plugins/autopilot/0.10.0/skills/use-gemini/scripts/gemini-run.sh -f /Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/autopilot/reports/00085-review-1/carl-prompt-ap00085-c1-20261129.md -o /Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/autopilot/reports/00085-review-1/carl-output.txt
+Exit: 3
+stderr: refusing nested dispatch (already inside a CLI agent)
+No backend ran. No output was reused. No nesting guard was removed.
+Carl is unavailable for this cycle. Exit 3 does not latch batch unavailability.
+The required independent Anthropic Alice/Blake/Bob roster remains mandatory.

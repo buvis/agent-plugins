@@ -1,0 +1,308 @@
+[
+  {
+    "ref": "R1",
+    "issue": "A scope file that is a dangling symlink reads as an absent scope. `path.read_text` raises `FileNotFoundError` for a symlink whose target is missing, and `read_scope` returns `None`. The main checkout then runs unscoped selection, and `scope show` prints `\"scope\": null`. Symlinked scope files are a supported case (see `test_scope_file_path_keeps_symlink_at_git_path`), and the design says unreadable files must fail closed. Fix: on `FileNotFoundError`, raise `ScopeError` when `path.is_symlink()` is true, and add a test for it",
+    "file": "plugins/autopilot/controller/autopilot_state/scope.py:56",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "sweep",
+    "reason": "Confirmed in a temporary Git repository: dangling symlink returns None. Sweep regression and fail-closed fix.",
+    "sources": [
+      "alice:1",
+      "bob:10"
+    ]
+  },
+  {
+    "ref": "R2",
+    "issue": "`read_scope` uses `Path.read_text`, which turns a lone `\\r` into a newline. `# note\\r00002-x.md` then activates `00002-x.md` and shifts error line numbers. This contradicts the CHANGELOG claim \"tied to physical newlines\" and differs from readers of the public format that split only on LF.",
+    "file": "plugins/autopilot/controller/autopilot_state/scope.py:56",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "sweep",
+    "reason": "Confirmed in a temporary Git repository: lone CR activates a commented name. Sweep regression and physical-LF parsing.",
+    "sources": [
+      "bob:3",
+      "alice:7"
+    ]
+  },
+  {
+    "ref": "R3",
+    "issue": "main.py repeats the scope grammar regex inline (`re.fullmatch(r\"[0-9]{5}-[A-Za-z0-9_.-]+\\.md\", ...)`), so it can drift from `scope._PRD_NAME`. Its error, \"invalid PRD file name\", does not name the rejected basename. Separately, the `write_scope` error says \"autopilot scope file <path> is not a PRD file name\", which blames the file instead of the name. Fix: expose one validator in scope.py that raises a message naming the bad basename, call it for add and remove, and drop `import re`",
+    "file": "plugins/autopilot/controller/main.py:54",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "sweep",
+    "reason": "Three reviewers identify duplicated grammar and confusing diagnostics. Consolidated compound finding retains all quoted concerns; sweep one shared validation path with tests.",
+    "sources": [
+      "alice:3",
+      "blake:5",
+      "blake:7",
+      "bob:1",
+      "bob:2",
+      "bob:7"
+    ]
+  },
+  {
+    "ref": "R4",
+    "issue": "CHANGELOG files three entries for the unreleased scope feature under \"Fixed\". These are the explicit-root/cwd entry, the \"Apply each checkout's PRD scope\u2026\" entry and the physical-newline/symlink entry. Users will read them as fixes to released behavior. The second entry also repeats the Added \"per-worktree PRD scope files\u2026\" entry. Fix: fold all three into the two Added bullets",
+    "file": "plugins/autopilot/CHANGELOG.md:11",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "sweep",
+    "reason": "Three reviewers identify unreleased build history in Fixed. Sweep into Added while retaining user-visible behavior.",
+    "sources": [
+      "alice:5",
+      "blake:11",
+      "bob:6"
+    ]
+  },
+  {
+    "ref": "R5",
+    "issue": "`git`, `selection_tree`, `ROOT` and `CONTROLLER` are byte-identical copies in both test modules.",
+    "file": "tests/autopilot/test_controller_scope.py:20",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "sweep",
+    "reason": "Verified repeated helpers and constants in both test modules. Sweep minimal shared helpers while preserving exact collection and existing fixtures.",
+    "sources": [
+      "bob:4",
+      "alice:6"
+    ]
+  },
+  {
+    "ref": "R6",
+    "issue": "The PRD names the test `test_scope_file_invalid_line_errors`, but it exists only as `test_scope_file_invalid_line_errors_name_path_and_physical_line`. The `-k` filter still matches, but the PRD's named-symbol list does not",
+    "file": "tests/autopilot/test_controller_scope.py:109",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "sweep",
+    "reason": "PRD explicitly names this test symbol. Sweep exact rename and preserve regression assertions.",
+    "sources": [
+      "alice:10",
+      "blake:10",
+      "bob:9"
+    ]
+  },
+  {
+    "ref": "R7",
+    "issue": "The PRD isolation scenario says a scope must not be seen by the main checkout \"or a second worktree\". The test creates only one linked worktree, so linked-to-linked isolation is not pinned.",
+    "file": "tests/autopilot/test_controller_scope.py:46",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "sweep",
+    "reason": "Verified only one linked worktree is created. Sweep a second real linked worktree assertion as the PRD requires.",
+    "sources": [
+      "bob:11",
+      "blake:10"
+    ]
+  },
+  {
+    "ref": "R8",
+    "issue": "The `prd.enter` reducer ignores the scope. It picks with `select(_present(wip, candidates), _present(backlog, candidates))` from a list the caller supplies. `select_eligible` is not a protocol operation or a CLI command, so a host that runs out of process cannot reach the scoped selection. Such a host must carry its own selection rule, which defeats the PRD success metric and the exit criterion \"a loop in a scoped worktree can only pick a scoped PRD\". Fix: apply `filter_candidates` (and the refusal) in `enter`, or record this gap durably against host wiring PRD 00016",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:439",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: PRD explicitly names select_eligible as the integration point and leaves host wiring to 00016. The reviewed design preserves the payload reducer. No new protocol operation is authorized. Legacy cutover risk is already documented in the PRD.",
+    "sources": [
+      "alice:2",
+      "blake:1",
+      "bob:13"
+    ]
+  },
+  {
+    "ref": "R9",
+    "issue": "Running `scope remove` when no scope file exists creates an empty scope file. That silently changes an unscoped checkout to \"nothing to run\": the main checkout drains everything, and a linked worktree drains its sole `wip/` PRD. The spec says only `add` creates the file and that `remove` \"keeps\" a file that becomes empty. A test locks this behavior in (`test_scope_command_remove_absent_scope_creates_deliberate_empty_scope`).",
+    "file": "plugins/autopilot/controller/main.py:57",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: reviewed design Interfaces & contracts explicitly requires a missing scope remove to write an empty scope. Correct contract behavior, covered by tests.",
+    "sources": [
+      "blake:2",
+      "bob:15"
+    ]
+  },
+  {
+    "ref": "R10",
+    "issue": "`write_scope` has three weak points. It does not fsync before `os.replace`, so a crash can leave an empty scope (this fails closed, to drained). `add` and `remove` run read-modify-write with no lock, so a concurrent Runway write can be lost. The temp file is created mode 0600, which replaces the old file's mode.",
+    "file": "plugins/autopilot/controller/autopilot_state/scope.py:92",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: atomic replace is required; durability fsync, writer locking and mode preservation are not. Same-operator 0600 is valid. Bob explicitly categorizes concurrency as KNOWN. No scope expansion.",
+    "sources": [
+      "blake:8",
+      "bob:17"
+    ]
+  },
+  {
+    "ref": "R11",
+    "issue": "I could not verify the Phase 2 exit criterion `python3 scripts/validate.py` because shell use is prohibited. I found no record that it ran.",
+    "file": "N/A",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "verification",
+    "reason": "Route to verification: coordinator ran python3 scripts/validate.py successfully this cycle, and the queued exact command will run during the mandatory sweep work verification.",
+    "sources": [
+      "blake:13",
+      "bob:12"
+    ]
+  },
+  {
+    "ref": "R12",
+    "issue": "No test covers the temp-file cleanup when a write fails. `test_scope_file_write_failure_preserves_existing_scope` checks only the old bytes. `selection_tree` skips `.git/`, so a leftover `.git/.autopilot-scope-*` file goes unseen, and removing the `finally: unlink` would not fail any test. Fix: assert that `path.parent.glob(\".autopilot-scope-*\")` is empty after the forced `os.replace` failure",
+    "file": "tests/autopilot/test_controller_scope.py:209",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: single-voice Medium. Cleanup code exists; this is optional extra test coverage under the source single-voice rule.",
+    "sources": [
+      "alice:4"
+    ]
+  },
+  {
+    "ref": "R13",
+    "issue": "The tests that expect git inspection to fail assume `tmp_path` is not inside any git repository. If TMPDIR sits under a repository, git finds the parent repo and the tests break. Fix: set `GIT_CEILING_DIRECTORIES` to `tmp_path.parent` with monkeypatch",
+    "file": "tests/autopilot/test_controller_scope.py:147",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: single-voice Low. Test-environment hardening is not part of the pinned scope acceptance scenarios.",
+    "sources": [
+      "alice:8"
+    ]
+  },
+  {
+    "ref": "R14",
+    "issue": "The README does not say that `scope add` and `scope remove` rewrite the file as sorted names only. Comments that Runway or another tool wrote are dropped on the first command write",
+    "file": "plugins/autopilot/README.md:475",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: single-voice Low. Reader/writer rewrite contract is explicit; optional README detail does not block the feature.",
+    "sources": [
+      "alice:9"
+    ]
+  },
+  {
+    "ref": "R15",
+    "issue": "The refusal message tells the user to run `autopilot scope add <basename>`, but no `autopilot` executable exists (there is no `plugins/autopilot/bin`). The real command is `python3 <root>/controller/main.py --json scope add`, and it fails without `--json`. The fix hint that the Risks section relies on cannot be run as printed. The PRD dictates the message text, so this is partly a PRD gap.",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:267",
+    "severity": "medium",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: single-voice Medium and specified message is verbatim PRD contract. README supplies the complete runnable controller command. Changing the hint would violate that contract.",
+    "sources": [
+      "blake:3"
+    ]
+  },
+  {
+    "ref": "R16",
+    "issue": "Each scope subcommand adds a `--project-root` option that the spec does not list (the spec says \"run in the project root\"). The CHANGELOG also records this option under Fixed.",
+    "file": "plugins/autopilot/controller/main.py:43",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: reviewed design explicitly adds --project-root and retains --json. B7 fail is retained raw, not rewritten.",
+    "sources": [
+      "blake:4"
+    ]
+  },
+  {
+    "ref": "R17",
+    "issue": "`filter_candidates`, which is an export, raises `ScopeRefusal` with a non-spec message (\"unscoped linked worktree has multiple WIP PRDs\"). Only the `select_eligible` wrapper produces the specified message, so a direct caller gets different text.",
+    "file": "plugins/autopilot/controller/autopilot_state/scope.py:110",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: pure filter has no root parameter; reviewed design requires lifecycle to attach the exact refusal message. Current code follows it.",
+    "sources": [
+      "blake:6"
+    ]
+  },
+  {
+    "ref": "R18",
+    "issue": "`select_eligible` now raises `ScopeError` in a project root that is not a git repository, where PRD 00019 selection used to work. The README documents this fail-closed change, but the spec does not mention it.",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:259",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: fail-closed Git inspection is explicit in the reviewed contract. Per-worktree scope requires a Git checkout.",
+    "sources": [
+      "blake:9"
+    ]
+  },
+  {
+    "ref": "R19",
+    "issue": "The 00014 host receipt was rewritten in place: its delivery identity is now AP00085 and it has a new `package_revision`. The spec says \"without changing historical receipts\". An archived copy sits in `00085-build/historical/`, but the live file is still changed.",
+    "file": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json:9",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: operator expressly allows current delivery-pin reconciliation with byte-exact archived historical receipts. Historical observations remain unchanged and no new host certification is claimed.",
+    "sources": [
+      "blake:12"
+    ]
+  },
+  {
+    "ref": "R20",
+    "issue": "The `__all__` list repeats the 10 imported command-test names. No linter in this repo needs it, and pytest collects imported tests without it.",
+    "file": "tests/autopilot/test_controller_scope.py:665",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: __all__ was required by the existing style/export-hygiene gate during build. Removing it reopens an established gate, with no correctness gain.",
+    "sources": [
+      "bob:5"
+    ]
+  },
+  {
+    "ref": "R21",
+    "issue": "The README \"Runtime and commands\" list leaves out `--json scope ...`. It also says exit 2 means argument misuse, but scope exits 2 for git and read failures too.",
+    "file": "plugins/autopilot/README.md:419",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: single-voice Low. Dedicated scope section already gives complete commands and errors; main list completeness is optional polish.",
+    "sources": [
+      "bob:8"
+    ]
+  },
+  {
+    "ref": "R22",
+    "issue": "`source-map.json` and the 00018 successor receipt label `scope.py` as an AP00018 asset (`delivery_prd: \"00018\"`), although AP00085 delivered it.",
+    "file": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json:10",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: unchanged generator compatibility labels are documented separately from AP00085 delivery identity. Operator authorized this reconciliation and prohibits generator changes.",
+    "sources": [
+      "bob:14"
+    ]
+  },
+  {
+    "ref": "R23",
+    "issue": "`add` and `remove` rewrite the file without the comments that an external writer such as Runway put there.",
+    "file": "plugins/autopilot/controller/autopilot_state/scope.py:75",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: sorted rewrite with one name per line is the explicit writer contract. Retaining comments would change that contract.",
+    "sources": [
+      "bob:16"
+    ]
+  },
+  {
+    "ref": "R24",
+    "issue": "Current loops still select through the frozen `autopilot select`, so they ignore the scope until cutover.",
+    "file": "plugins/autopilot/skills/run-autopilot/references/phase-build.md:174",
+    "severity": "low",
+    "cycle": 1,
+    "disposition": "discarded",
+    "reason": "Discard: PRD Risks explicitly accepts legacy-host behavior until controller cutover. Frozen source stays read-only; host wiring belongs to 00016.",
+    "sources": [
+      "bob:18"
+    ]
+  }
+]

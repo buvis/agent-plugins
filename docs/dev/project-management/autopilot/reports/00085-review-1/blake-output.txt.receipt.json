@@ -1,0 +1,20 @@
+{
+  "provider": "kiro",
+  "model_provider": "anthropic",
+  "lens": "blake",
+  "model": "claude-opus-5.5",
+  "requested_model": "opus",
+  "effort": "xhigh",
+  "started": 1795967430.100986,
+  "completed": 1795967777.227925,
+  "output": "/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/autopilot/reports/00085-review-1/blake-output.txt",
+  "sha256": "ae1138b0a43a018b0486784f0bc28768130e470d437c7b5e3aa5cb98d621db8d",
+  "raw": "/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/autopilot/reports/00085-review-1/blake-output-6aecaa142cc549a2a5369d9244c59a6e.jsonl",
+  "raw_sha256": "b3db33b561d00ce767abb2a4d09fccd5bc3803bb5feb2441163dc7d87f68ebc6",
+  "thread_id": "sess_3efa639f-92ba-463e-8f68-bf2cf00d6d0e",
+  "stderr_sha256": "660b822baac542fb833dfe49260fc970b426df76fbbfbc55f68ac32d006f2ce6",
+  "root": "/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope",
+  "prd": "00085-autopilot-worktree-prd-scope-v1.md",
+  "cycle": 1,
+  "implementation_fingerprint": "88f996cb55baf95bea1ae76c79d6710ce94db0638fc9ae5d0439355a9f44d303"
+}

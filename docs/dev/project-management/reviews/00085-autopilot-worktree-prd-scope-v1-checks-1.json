@@ -1,0 +1,9 @@
+[
+  {
+    "cycle": 1,
+    "finding": "validate.py exit criterion",
+    "file": null,
+    "command": "python3 scripts/validate.py",
+    "source": "bob"
+  }
+]

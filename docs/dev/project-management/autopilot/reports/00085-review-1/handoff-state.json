@@ -1,0 +1,459 @@
+{
+  "phase": "review",
+  "next_phase": "review",
+  "schema_version": 1,
+  "batch": {
+    "id": "202611291426",
+    "mode": "autopilot",
+    "completed_prds": [],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.4.1",
+      "warden@buvis-plugins": "0.14.1"
+    },
+    "catchup_completed_at": "2026-11-29T14:39:57.200411+00:00",
+    "catchup_head_sha": "c86c3c9d62a2c5cd44cb234f814017cf10241151"
+  },
+  "prd_budget_since": "2026-11-29T13:26:09Z",
+  "prd": "00085-autopilot-worktree-prd-scope-v1.md",
+  "catchup_mode": "run",
+  "design_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "full",
+  "lane_reason": "design",
+  "lane_effective": "full",
+  "catchup_probe": {
+    "batch_id": "202611291426",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-11-29T13:28:02Z"
+  },
+  "design_doc": "docs/dev/project-management/designs/00085-autopilot-worktree-prd-scope-v1-design.md",
+  "tasks": [
+    {
+      "name": "Create worktree scope parsing and filtering",
+      "description": "Create worktree scope parsing and filtering\n\nLocation: plugins/autopilot/controller/autopilot_state/scope.py, tests/autopilot/test_controller_scope.py\n\nReuse: lifecycle.selectable, select, _regular_names, evaluate; main.Parser/emit; existing exporters and successor receipt patterns.\n\nPremise: `plugins/autopilot/controller/autopilot_state/lifecycle.py` exists (PRD 00019); if it does not, stop and report.\n\nContract (verbatim):\n### Capability: Worktree scope\n\n#### Feature: Scope file\n- **Description**: A per-worktree list of the PRDs that worktree may run, kept out of git history.\n- **Inputs**: The project root.\n- **Outputs**: `frozenset[str]` of PRD basenames, or `None` when the file is absent.\n- **Behavior**:\n  - Path: the output of `git rev-parse --git-path autopilot-scope`, run in the project root. In a linked worktree that is `<common-dir>/worktrees/<name>/autopilot-scope`; in the main checkout it is `.git/autopilot-scope`. Git never tracks it, and each worktree has its own.\n  - Format: UTF-8 text, one PRD basename per line (`00005-runway-lanes-housekeeping-v1.md`, a herdr-app PRD; link-ok: example). Surrounding whitespace is stripped. Empty lines and lines starting with `#` are ignored.\n  - A line that is not a basename matching `^[0-9]{5}-[A-Za-z0-9._-]+\\.md$` makes the whole file invalid. Reading it raises `ScopeError` naming the path and the 1-based line number: `autopilot scope file <path> line <n> is not a PRD file name: <line>`.\n  - An existing file with no entries is a valid empty scope, so selection finds nothing and reports drained.\n  - Other tools may write this file directly. herdr-app Runway will write it when it opens a lane. The format above is the public contract.\n\n#### Feature: Scoped selection\n- **Description**: Selection honours the scope, and refuses to guess in an unscoped linked worktree.\n- **Inputs**: `wip/` and `backlog/` names, the scope (`frozenset[str] | None`), and `linked` (true when `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`).\n- **Integration point**: `lifecycle.select_eligible(project_root)` from PRD 00019 (design `designs/00019-autopilot-controller-lifecycle-v1-design.md`, \"Candidate selection\"). It returns `{\"prd\", \"source\", \"skipped\"}` with `source` in `wip | backlog | drained`, moves no file and writes no state. This PRD calls `filter_candidates` inside it, after listing `wip/` and `backlog/` and before the wip-first rule, so an out-of-scope backlog PRD never runs its `eligibility:` command and never appears in `skipped`.\n- **Outputs**: the `select_eligible` result plus `scope`, or a raised `ScopeRefusal`.\n- **Behavior**:\n  - Scope present (main checkout or linked worktree): keep only the `wip/` and `backlog/` names that are in the scope, then apply the unchanged wip-first, lowest-number rule. Scope entries that match no file in `wip/` or `backlog/` (for example a PRD already in `done/`) are ignored. No scoped candidate means `drained`.\n  - Scope absent, main checkout: preserve the selected PRD, source and skipped values. Add the field `scope: null` to the result.\n  - Scope absent, linked worktree:\n    - `wip/` holds two or more selectable PRDs: refuse with `ScopeRefusal` and the message `worktree <root> has <n> PRDs in wip/ and no autopilot scope; run: autopilot scope add <basename>`.\n    - `wip/` holds exactly one: select it. This keeps today's behaviour for a worktree that has only its own PRD.\n    - `wip/` is empty: report `drained`. Never pull from `backlog/` in an unscoped linked worktree, or that worktree would start the lowest backlog PRD, which is the same defect.\n  - A refusal starts nothing: `select_eligible` raises `ScopeRefusal` before any eligibility command runs, no PRD moves and no state is written. How a host loop reports the refusal is host wiring (PRD 00016) and out of scope here.\n  - The `eligibility:` gate still runs only on the backlog candidate that survives the scope filter.\n  - The selection result carries `scope`: the sorted list of scope entries, or `null` when no file exists, so every host and status view can show the active scope.\n\n#### Feature: Scope command\n- **Description**: One command to read and edit the scope file, so nobody needs to know the git path.\n- **Inputs**: `scope show`, `scope add <basename>...`, `scope remove <basename>...`, run in the project root.\n- **Outputs**: one JSON line on stdout, `{\"path\": <scope file path>, \"scope\": [<sorted basenames>] | null}`, and exit 0. Invalid input prints the error on stderr and exits 2.\n- **Behavior**: `add` creates the file when absent, rejects a basename that fails the format rule above, and adds each name once. `remove` drops names, and keeps the file even when it becomes empty (an empty scope stays a deliberate \"nothing to run\"). `show` never creates the file. Writes replace the file atomically (write a sibling temp file, then `os.replace`). `add` does not require the PRD to exist yet, because a lane may scope a PRD before it moves into `wip/`.\n\n### Module: Scope\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Locate, parse and write the scope file; apply the scope and the refusal rule to selection candidates.\n- **Location**: `plugins/autopilot/controller/autopilot_state/scope.py`\n- **Exports**:\n  - `scope_path(root: Path) -> Path` - the `git rev-parse --git-path autopilot-scope` result, made absolute against `root`\n  - `is_linked_worktree(root: Path) -> bool` - `--git-dir` differs from `--git-common-dir` after both are resolved\n  - `read_scope(root: Path) -> frozenset[str] | None` - parse per the format; raises `ScopeError`\n  - `write_scope(root: Path, names: Iterable[str]) -> Path` - atomic write, sorted, one name per line\n  - `filter_candidates(wip, backlog, scope, linked) -> tuple[list[str], list[str]]` - apply the scope, or raise `ScopeRefusal` per the rule\n  - `ScopeError`, `ScopeRefusal` - exception classes\nNew symbols: `plugins/autopilot/controller/autopilot_state/scope.py`, `scope_path`, `is_linked_worktree`, `read_scope`, `write_scope`, `filter_candidates`, `ScopeError`, `ScopeRefusal`, `tests/autopilot/test_controller_scope.py`, `test_scoped_worktree_picks_only_scoped_prd`, `test_scope_with_two_prds_runs_lowest_scoped_first`, `test_main_checkout_selection_unchanged`, `test_main_checkout_honours_scope`, `test_unscoped_worktree_refuses_two_wip`, `test_unscoped_worktree_single_wip_selected`, `test_unscoped_worktree_never_pulls_backlog`, `test_scope_entry_in_done_is_ignored`, `test_empty_scope_file_drains`, `test_scope_file_invalid_line_errors`, `test_scope_file_is_per_worktree`, `test_scope_command_add_remove_show`\n\n### Module: Lifecycle selection\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Inside `select_eligible`, call `filter_candidates` before the existing wip-first rule and the eligibility gate, and add `scope` to its result.\n- **Location**: `plugins/autopilot/controller/autopilot_state/lifecycle.py` (created by PRD 00019)\nExisting selection entry point: `select_eligible`.\n\n### Module: Controller CLI\n- **Maps to capability**: Worktree scope\n- **Responsibility**: The `scope show|add|remove` subcommand.\n- **Location**: `plugins/autopilot/controller/main.py`\n\n\nThe basename/comment grammar is scope format v1 and remains backward compatible. Any incompatible successor must use a different git-path filename and an explicit migration that retains v1 readers during migration. No version marker is added to v1.\n\nCLI retains required --json and gains scope show|add|remove with --project-root (default current directory) and positional basenames for add/remove. Scope handling prints the specified JSON directly, errors to stderr with exit 2, without protocol.execute or StateStore initialization. A missing scope remove writes an empty scope. Validate all requested names before any write. ScopeError wraps git, decoding and file errors; fail closed on git inspection failure. Resolve git paths against root before comparing. filter_candidates receives selectable candidates; lifecycle attaches root to ScopeRefusal's exact message, since the pure filter signature has no root argument.\n\n\nDetails:\nImplement only scope file and pure filter behavior. Tess writes scope_file and test_filter tests only. Selection and command tests belong to later tasks.\n\nAcceptance criteria:\n`uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -k \"scope_file or filter\"` passes.\n\nVerify: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -k \"scope_file or filter\"` passes.\n",
+      "files": [
+        "plugins/autopilot/controller/autopilot_state/scope.py",
+        "plugins/autopilot/CHANGELOG.md",
+        "tests/autopilot/test_controller_scope.py"
+      ],
+      "blocked_by": [],
+      "estimated_tokens": 68076,
+      "est_context_peak": 88076,
+      "model": "opus",
+      "tier_reason": "contract",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "tier",
+      "id": "1",
+      "status": "completed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "opus",
+          "outcome": "escalated",
+          "review_cycle": null,
+          "cause": "gate_failure",
+          "implementor": "codex",
+          "actual_model": "gpt-6.1-sol",
+          "actual_provider": "openai",
+          "preflight_outcome": null,
+          "pipeline": "full",
+          "red_check": null,
+          "devon": "exploit_fixed",
+          "devon_exploit": "eight verified weak points strengthened before implementation",
+          "devon_weak_points": 8,
+          "self_deslop": "committed:a761937",
+          "style_gate": "clean",
+          "split_hygiene": "clean"
+        },
+        {
+          "attempt": 2,
+          "model": "opus",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "codex",
+          "actual_model": "gpt-6-astra",
+          "actual_provider": "openai",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "escalation_reason": "gate_failure",
+          "escalated_from": "opus",
+          "style_gate": "clean",
+          "split_hygiene": "clean",
+          "review": "medium-retry:fixed"
+        }
+      ]
+    },
+    {
+      "name": "Filter lifecycle selection by worktree scope",
+      "description": "Filter lifecycle selection by worktree scope\n\nLocation: plugins/autopilot/controller/autopilot_state/lifecycle.py, tests/autopilot/test_controller_scope.py, tests/autopilot/test_controller_lifecycle.py\n\nReuse: lifecycle.selectable, select, _regular_names, evaluate; main.Parser/emit; existing exporters and successor receipt patterns.\n\nContract (verbatim):\n### Capability: Worktree scope\n\n#### Feature: Scope file\n- **Description**: A per-worktree list of the PRDs that worktree may run, kept out of git history.\n- **Inputs**: The project root.\n- **Outputs**: `frozenset[str]` of PRD basenames, or `None` when the file is absent.\n- **Behavior**:\n  - Path: the output of `git rev-parse --git-path autopilot-scope`, run in the project root. In a linked worktree that is `<common-dir>/worktrees/<name>/autopilot-scope`; in the main checkout it is `.git/autopilot-scope`. Git never tracks it, and each worktree has its own.\n  - Format: UTF-8 text, one PRD basename per line (`00005-runway-lanes-housekeeping-v1.md`, a herdr-app PRD; link-ok: example). Surrounding whitespace is stripped. Empty lines and lines starting with `#` are ignored.\n  - A line that is not a basename matching `^[0-9]{5}-[A-Za-z0-9._-]+\\.md$` makes the whole file invalid. Reading it raises `ScopeError` naming the path and the 1-based line number: `autopilot scope file <path> line <n> is not a PRD file name: <line>`.\n  - An existing file with no entries is a valid empty scope, so selection finds nothing and reports drained.\n  - Other tools may write this file directly. herdr-app Runway will write it when it opens a lane. The format above is the public contract.\n\n#### Feature: Scoped selection\n- **Description**: Selection honours the scope, and refuses to guess in an unscoped linked worktree.\n- **Inputs**: `wip/` and `backlog/` names, the scope (`frozenset[str] | None`), and `linked` (true when `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`).\n- **Integration point**: `lifecycle.select_eligible(project_root)` from PRD 00019 (design `designs/00019-autopilot-controller-lifecycle-v1-design.md`, \"Candidate selection\"). It returns `{\"prd\", \"source\", \"skipped\"}` with `source` in `wip | backlog | drained`, moves no file and writes no state. This PRD calls `filter_candidates` inside it, after listing `wip/` and `backlog/` and before the wip-first rule, so an out-of-scope backlog PRD never runs its `eligibility:` command and never appears in `skipped`.\n- **Outputs**: the `select_eligible` result plus `scope`, or a raised `ScopeRefusal`.\n- **Behavior**:\n  - Scope present (main checkout or linked worktree): keep only the `wip/` and `backlog/` names that are in the scope, then apply the unchanged wip-first, lowest-number rule. Scope entries that match no file in `wip/` or `backlog/` (for example a PRD already in `done/`) are ignored. No scoped candidate means `drained`.\n  - Scope absent, main checkout: preserve the selected PRD, source and skipped values. Add the field `scope: null` to the result.\n  - Scope absent, linked worktree:\n    - `wip/` holds two or more selectable PRDs: refuse with `ScopeRefusal` and the message `worktree <root> has <n> PRDs in wip/ and no autopilot scope; run: autopilot scope add <basename>`.\n    - `wip/` holds exactly one: select it. This keeps today's behaviour for a worktree that has only its own PRD.\n    - `wip/` is empty: report `drained`. Never pull from `backlog/` in an unscoped linked worktree, or that worktree would start the lowest backlog PRD, which is the same defect.\n  - A refusal starts nothing: `select_eligible` raises `ScopeRefusal` before any eligibility command runs, no PRD moves and no state is written. How a host loop reports the refusal is host wiring (PRD 00016) and out of scope here.\n  - The `eligibility:` gate still runs only on the backlog candidate that survives the scope filter.\n  - The selection result carries `scope`: the sorted list of scope entries, or `null` when no file exists, so every host and status view can show the active scope.\n\n#### Feature: Scope command\n- **Description**: One command to read and edit the scope file, so nobody needs to know the git path.\n- **Inputs**: `scope show`, `scope add <basename>...`, `scope remove <basename>...`, run in the project root.\n- **Outputs**: one JSON line on stdout, `{\"path\": <scope file path>, \"scope\": [<sorted basenames>] | null}`, and exit 0. Invalid input prints the error on stderr and exits 2.\n- **Behavior**: `add` creates the file when absent, rejects a basename that fails the format rule above, and adds each name once. `remove` drops names, and keeps the file even when it becomes empty (an empty scope stays a deliberate \"nothing to run\"). `show` never creates the file. Writes replace the file atomically (write a sibling temp file, then `os.replace`). `add` does not require the PRD to exist yet, because a lane may scope a PRD before it moves into `wip/`.\n\n### Module: Scope\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Locate, parse and write the scope file; apply the scope and the refusal rule to selection candidates.\n- **Location**: `plugins/autopilot/controller/autopilot_state/scope.py`\n- **Exports**:\n  - `scope_path(root: Path) -> Path` - the `git rev-parse --git-path autopilot-scope` result, made absolute against `root`\n  - `is_linked_worktree(root: Path) -> bool` - `--git-dir` differs from `--git-common-dir` after both are resolved\n  - `read_scope(root: Path) -> frozenset[str] | None` - parse per the format; raises `ScopeError`\n  - `write_scope(root: Path, names: Iterable[str]) -> Path` - atomic write, sorted, one name per line\n  - `filter_candidates(wip, backlog, scope, linked) -> tuple[list[str], list[str]]` - apply the scope, or raise `ScopeRefusal` per the rule\n  - `ScopeError`, `ScopeRefusal` - exception classes\nNew symbols: `plugins/autopilot/controller/autopilot_state/scope.py`, `scope_path`, `is_linked_worktree`, `read_scope`, `write_scope`, `filter_candidates`, `ScopeError`, `ScopeRefusal`, `tests/autopilot/test_controller_scope.py`, `test_scoped_worktree_picks_only_scoped_prd`, `test_scope_with_two_prds_runs_lowest_scoped_first`, `test_main_checkout_selection_unchanged`, `test_main_checkout_honours_scope`, `test_unscoped_worktree_refuses_two_wip`, `test_unscoped_worktree_single_wip_selected`, `test_unscoped_worktree_never_pulls_backlog`, `test_scope_entry_in_done_is_ignored`, `test_empty_scope_file_drains`, `test_scope_file_invalid_line_errors`, `test_scope_file_is_per_worktree`, `test_scope_command_add_remove_show`\n\n### Module: Lifecycle selection\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Inside `select_eligible`, call `filter_candidates` before the existing wip-first rule and the eligibility gate, and add `scope` to its result.\n- **Location**: `plugins/autopilot/controller/autopilot_state/lifecycle.py` (created by PRD 00019)\nExisting selection entry point: `select_eligible`.\n\n### Module: Controller CLI\n- **Maps to capability**: Worktree scope\n- **Responsibility**: The `scope show|add|remove` subcommand.\n- **Location**: `plugins/autopilot/controller/main.py`\n\n\nThe basename/comment grammar is scope format v1 and remains backward compatible. Any incompatible successor must use a different git-path filename and an explicit migration that retains v1 readers during migration. No version marker is added to v1.\n\nCLI retains required --json and gains scope show|add|remove with --project-root (default current directory) and positional basenames for add/remove. Scope handling prints the specified JSON directly, errors to stderr with exit 2, without protocol.execute or StateStore initialization. A missing scope remove writes an empty scope. Validate all requested names before any write. ScopeError wraps git, decoding and file errors; fail closed on git inspection failure. Resolve git paths against root before comparing. filter_candidates receives selectable candidates; lifecycle attaches root to ScopeRefusal's exact message, since the pure filter signature has no root argument.\n\n\nDetails:\nWire selection only. Update exact legacy assertions, preserving prd/source/skipped, and initialize temporary git repositories in affected fixtures. Test all named selection scenarios and out-of-scope eligibility nonexecution.\n\nAcceptance criteria:\n`uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -k \"selection or scoped or unscoped or main_checkout or drains or ignored\"` passes, including `test_main_checkout_selection_unchanged`. Update and run the existing exact-result assertions in `tests/autopilot/test_controller_lifecycle.py` with the same pytest command and `-k select_eligible`; preserve all three existing field assertions.\n\nVerify: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -k \"selection or scoped or unscoped or main_checkout or drains or ignored\"` passes, including `test_main_checkout_selection_unchanged`. Update and run the existing exact-result assertions in `tests/autopilot/test_controller_lifecycle.py` with the same pytest command and `-k select_eligible`; preserve all three existing field assertions.\n\nNecessary existing caller coverage: tests/autopilot/test_controller_integration.py:198 has an exact selection result assertion and non-git temporary roots. Update only that selection scenario for the new scope field and real Git fixture. Keep historical behavior checks. Add or extend the scope Added changelog entry in the same feature commit.\n",
+      "files": [
+        "plugins/autopilot/controller/autopilot_state/lifecycle.py",
+        "tests/autopilot/test_controller_scope.py",
+        "tests/autopilot/test_controller_lifecycle.py",
+        "tests/autopilot/test_controller_integration.py",
+        "plugins/autopilot/CHANGELOG.md"
+      ],
+      "blocked_by": [
+        1
+      ],
+      "estimated_tokens": 82869,
+      "est_context_peak": 102869,
+      "model": "opus",
+      "tier_reason": "contract",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "tier",
+      "id": "2",
+      "status": "completed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "opus",
+          "outcome": "aborted",
+          "review_cycle": null,
+          "cause": "subagent_infra_failure",
+          "implementor": "codex",
+          "actual_model": "gpt-6.1-sol",
+          "actual_provider": "openai",
+          "preflight_outcome": null,
+          "pipeline": "full",
+          "red_check": "skipped:required Devon gate blocked before Ivan",
+          "verification": "skipped:required Devon gate blocked before Ivan"
+        },
+        {
+          "attempt": 2,
+          "model": "opus",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "codex",
+          "actual_model": "gpt-6.1-sol",
+          "actual_provider": "openai",
+          "preflight_outcome": null,
+          "pipeline": "full",
+          "red_check": null,
+          "verification": null,
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "clean",
+          "devon": "exploit_fixed",
+          "devon_exploit": "Eight independently passing selection mutants; all eight assertions strengthened",
+          "devon_weak_points": 8,
+          "devon_in_contract": [],
+          "review": null
+        }
+      ]
+    },
+    {
+      "name": "Add controller scope command",
+      "description": "Add controller scope command\n\nLocation: plugins/autopilot/controller/main.py, tests/autopilot/test_controller_scope.py\n\nReuse: lifecycle.selectable, select, _regular_names, evaluate; main.Parser/emit; existing exporters and successor receipt patterns.\n\nContract (verbatim):\n### Capability: Worktree scope\n\n#### Feature: Scope file\n- **Description**: A per-worktree list of the PRDs that worktree may run, kept out of git history.\n- **Inputs**: The project root.\n- **Outputs**: `frozenset[str]` of PRD basenames, or `None` when the file is absent.\n- **Behavior**:\n  - Path: the output of `git rev-parse --git-path autopilot-scope`, run in the project root. In a linked worktree that is `<common-dir>/worktrees/<name>/autopilot-scope`; in the main checkout it is `.git/autopilot-scope`. Git never tracks it, and each worktree has its own.\n  - Format: UTF-8 text, one PRD basename per line (`00005-runway-lanes-housekeeping-v1.md`, a herdr-app PRD; link-ok: example). Surrounding whitespace is stripped. Empty lines and lines starting with `#` are ignored.\n  - A line that is not a basename matching `^[0-9]{5}-[A-Za-z0-9._-]+\\.md$` makes the whole file invalid. Reading it raises `ScopeError` naming the path and the 1-based line number: `autopilot scope file <path> line <n> is not a PRD file name: <line>`.\n  - An existing file with no entries is a valid empty scope, so selection finds nothing and reports drained.\n  - Other tools may write this file directly. herdr-app Runway will write it when it opens a lane. The format above is the public contract.\n\n#### Feature: Scoped selection\n- **Description**: Selection honours the scope, and refuses to guess in an unscoped linked worktree.\n- **Inputs**: `wip/` and `backlog/` names, the scope (`frozenset[str] | None`), and `linked` (true when `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`).\n- **Integration point**: `lifecycle.select_eligible(project_root)` from PRD 00019 (design `designs/00019-autopilot-controller-lifecycle-v1-design.md`, \"Candidate selection\"). It returns `{\"prd\", \"source\", \"skipped\"}` with `source` in `wip | backlog | drained`, moves no file and writes no state. This PRD calls `filter_candidates` inside it, after listing `wip/` and `backlog/` and before the wip-first rule, so an out-of-scope backlog PRD never runs its `eligibility:` command and never appears in `skipped`.\n- **Outputs**: the `select_eligible` result plus `scope`, or a raised `ScopeRefusal`.\n- **Behavior**:\n  - Scope present (main checkout or linked worktree): keep only the `wip/` and `backlog/` names that are in the scope, then apply the unchanged wip-first, lowest-number rule. Scope entries that match no file in `wip/` or `backlog/` (for example a PRD already in `done/`) are ignored. No scoped candidate means `drained`.\n  - Scope absent, main checkout: preserve the selected PRD, source and skipped values. Add the field `scope: null` to the result.\n  - Scope absent, linked worktree:\n    - `wip/` holds two or more selectable PRDs: refuse with `ScopeRefusal` and the message `worktree <root> has <n> PRDs in wip/ and no autopilot scope; run: autopilot scope add <basename>`.\n    - `wip/` holds exactly one: select it. This keeps today's behaviour for a worktree that has only its own PRD.\n    - `wip/` is empty: report `drained`. Never pull from `backlog/` in an unscoped linked worktree, or that worktree would start the lowest backlog PRD, which is the same defect.\n  - A refusal starts nothing: `select_eligible` raises `ScopeRefusal` before any eligibility command runs, no PRD moves and no state is written. How a host loop reports the refusal is host wiring (PRD 00016) and out of scope here.\n  - The `eligibility:` gate still runs only on the backlog candidate that survives the scope filter.\n  - The selection result carries `scope`: the sorted list of scope entries, or `null` when no file exists, so every host and status view can show the active scope.\n\n#### Feature: Scope command\n- **Description**: One command to read and edit the scope file, so nobody needs to know the git path.\n- **Inputs**: `scope show`, `scope add <basename>...`, `scope remove <basename>...`, run in the project root.\n- **Outputs**: one JSON line on stdout, `{\"path\": <scope file path>, \"scope\": [<sorted basenames>] | null}`, and exit 0. Invalid input prints the error on stderr and exits 2.\n- **Behavior**: `add` creates the file when absent, rejects a basename that fails the format rule above, and adds each name once. `remove` drops names, and keeps the file even when it becomes empty (an empty scope stays a deliberate \"nothing to run\"). `show` never creates the file. Writes replace the file atomically (write a sibling temp file, then `os.replace`). `add` does not require the PRD to exist yet, because a lane may scope a PRD before it moves into `wip/`.\n\n### Module: Scope\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Locate, parse and write the scope file; apply the scope and the refusal rule to selection candidates.\n- **Location**: `plugins/autopilot/controller/autopilot_state/scope.py`\n- **Exports**:\n  - `scope_path(root: Path) -> Path` - the `git rev-parse --git-path autopilot-scope` result, made absolute against `root`\n  - `is_linked_worktree(root: Path) -> bool` - `--git-dir` differs from `--git-common-dir` after both are resolved\n  - `read_scope(root: Path) -> frozenset[str] | None` - parse per the format; raises `ScopeError`\n  - `write_scope(root: Path, names: Iterable[str]) -> Path` - atomic write, sorted, one name per line\n  - `filter_candidates(wip, backlog, scope, linked) -> tuple[list[str], list[str]]` - apply the scope, or raise `ScopeRefusal` per the rule\n  - `ScopeError`, `ScopeRefusal` - exception classes\nNew symbols: `plugins/autopilot/controller/autopilot_state/scope.py`, `scope_path`, `is_linked_worktree`, `read_scope`, `write_scope`, `filter_candidates`, `ScopeError`, `ScopeRefusal`, `tests/autopilot/test_controller_scope.py`, `test_scoped_worktree_picks_only_scoped_prd`, `test_scope_with_two_prds_runs_lowest_scoped_first`, `test_main_checkout_selection_unchanged`, `test_main_checkout_honours_scope`, `test_unscoped_worktree_refuses_two_wip`, `test_unscoped_worktree_single_wip_selected`, `test_unscoped_worktree_never_pulls_backlog`, `test_scope_entry_in_done_is_ignored`, `test_empty_scope_file_drains`, `test_scope_file_invalid_line_errors`, `test_scope_file_is_per_worktree`, `test_scope_command_add_remove_show`\n\n### Module: Lifecycle selection\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Inside `select_eligible`, call `filter_candidates` before the existing wip-first rule and the eligibility gate, and add `scope` to its result.\n- **Location**: `plugins/autopilot/controller/autopilot_state/lifecycle.py` (created by PRD 00019)\nExisting selection entry point: `select_eligible`.\n\n### Module: Controller CLI\n- **Maps to capability**: Worktree scope\n- **Responsibility**: The `scope show|add|remove` subcommand.\n- **Location**: `plugins/autopilot/controller/main.py`\n\n\nThe basename/comment grammar is scope format v1 and remains backward compatible. Any incompatible successor must use a different git-path filename and an explicit migration that retains v1 readers during migration. No version marker is added to v1.\n\nCLI retains required --json and gains scope show|add|remove with --project-root (default current directory) and positional basenames for add/remove. Scope handling prints the specified JSON directly, errors to stderr with exit 2, without protocol.execute or StateStore initialization. A missing scope remove writes an empty scope. Validate all requested names before any write. ScopeError wraps git, decoding and file errors; fail closed on git inspection failure. Resolve git paths against root before comparing. filter_candidates receives selectable candidates; lifecycle attaches root to ScopeRefusal's exact message, since the pure filter signature has no root argument.\n\n\nDetails:\nImplement scope show/add/remove only. Keep --json required. No controller state access. Test CLI errors and no mutation on invalid inputs.\n\nAcceptance criteria:\n`uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -k command` passes.\n\nVerify: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_scope.py -k command` passes.\n",
+      "files": [
+        "plugins/autopilot/controller/main.py",
+        "plugins/autopilot/CHANGELOG.md",
+        "tests/autopilot/test_controller_scope.py",
+        "tests/autopilot/scope_command_cases.py"
+      ],
+      "blocked_by": [
+        1
+      ],
+      "estimated_tokens": 61761,
+      "est_context_peak": 81761,
+      "model": "opus",
+      "tier_reason": "contract",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "tier",
+      "id": "3",
+      "status": "completed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "opus",
+          "outcome": "escalated",
+          "review_cycle": null,
+          "cause": "gate_failure",
+          "implementor": "codex",
+          "actual_model": "gpt-6.1-sol",
+          "actual_provider": "openai",
+          "preflight_outcome": null,
+          "pipeline": "full",
+          "red_check": null,
+          "verification": null,
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "clean",
+          "devon": "exploit_fixed",
+          "devon_exploit": "Eight independently passing CLI mutants; every weak point strengthened",
+          "devon_weak_points": 8,
+          "devon_in_contract": [],
+          "review": null
+        },
+        {
+          "attempt": 2,
+          "model": "opus",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "codex",
+          "actual_model": "gpt-6-astra",
+          "actual_provider": "openai",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "escalation_reason": "gate_failure",
+          "escalated_from": "opus",
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "clean",
+          "review": null
+        }
+      ]
+    },
+    {
+      "name": "Document worktree scope contract",
+      "description": "Document worktree scope contract\n\nLocation: plugins/autopilot/README.md, plugins/autopilot/CHANGELOG.md\n\nReuse: lifecycle.selectable, select, _regular_names, evaluate; main.Parser/emit; existing exporters and successor receipt patterns.\n\nContract (verbatim):\n### Capability: Worktree scope\n\n#### Feature: Scope file\n- **Description**: A per-worktree list of the PRDs that worktree may run, kept out of git history.\n- **Inputs**: The project root.\n- **Outputs**: `frozenset[str]` of PRD basenames, or `None` when the file is absent.\n- **Behavior**:\n  - Path: the output of `git rev-parse --git-path autopilot-scope`, run in the project root. In a linked worktree that is `<common-dir>/worktrees/<name>/autopilot-scope`; in the main checkout it is `.git/autopilot-scope`. Git never tracks it, and each worktree has its own.\n  - Format: UTF-8 text, one PRD basename per line (`00005-runway-lanes-housekeeping-v1.md`, a herdr-app PRD; link-ok: example). Surrounding whitespace is stripped. Empty lines and lines starting with `#` are ignored.\n  - A line that is not a basename matching `^[0-9]{5}-[A-Za-z0-9._-]+\\.md$` makes the whole file invalid. Reading it raises `ScopeError` naming the path and the 1-based line number: `autopilot scope file <path> line <n> is not a PRD file name: <line>`.\n  - An existing file with no entries is a valid empty scope, so selection finds nothing and reports drained.\n  - Other tools may write this file directly. herdr-app Runway will write it when it opens a lane. The format above is the public contract.\n\n#### Feature: Scoped selection\n- **Description**: Selection honours the scope, and refuses to guess in an unscoped linked worktree.\n- **Inputs**: `wip/` and `backlog/` names, the scope (`frozenset[str] | None`), and `linked` (true when `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`).\n- **Integration point**: `lifecycle.select_eligible(project_root)` from PRD 00019 (design `designs/00019-autopilot-controller-lifecycle-v1-design.md`, \"Candidate selection\"). It returns `{\"prd\", \"source\", \"skipped\"}` with `source` in `wip | backlog | drained`, moves no file and writes no state. This PRD calls `filter_candidates` inside it, after listing `wip/` and `backlog/` and before the wip-first rule, so an out-of-scope backlog PRD never runs its `eligibility:` command and never appears in `skipped`.\n- **Outputs**: the `select_eligible` result plus `scope`, or a raised `ScopeRefusal`.\n- **Behavior**:\n  - Scope present (main checkout or linked worktree): keep only the `wip/` and `backlog/` names that are in the scope, then apply the unchanged wip-first, lowest-number rule. Scope entries that match no file in `wip/` or `backlog/` (for example a PRD already in `done/`) are ignored. No scoped candidate means `drained`.\n  - Scope absent, main checkout: preserve the selected PRD, source and skipped values. Add the field `scope: null` to the result.\n  - Scope absent, linked worktree:\n    - `wip/` holds two or more selectable PRDs: refuse with `ScopeRefusal` and the message `worktree <root> has <n> PRDs in wip/ and no autopilot scope; run: autopilot scope add <basename>`.\n    - `wip/` holds exactly one: select it. This keeps today's behaviour for a worktree that has only its own PRD.\n    - `wip/` is empty: report `drained`. Never pull from `backlog/` in an unscoped linked worktree, or that worktree would start the lowest backlog PRD, which is the same defect.\n  - A refusal starts nothing: `select_eligible` raises `ScopeRefusal` before any eligibility command runs, no PRD moves and no state is written. How a host loop reports the refusal is host wiring (PRD 00016) and out of scope here.\n  - The `eligibility:` gate still runs only on the backlog candidate that survives the scope filter.\n  - The selection result carries `scope`: the sorted list of scope entries, or `null` when no file exists, so every host and status view can show the active scope.\n\n#### Feature: Scope command\n- **Description**: One command to read and edit the scope file, so nobody needs to know the git path.\n- **Inputs**: `scope show`, `scope add <basename>...`, `scope remove <basename>...`, run in the project root.\n- **Outputs**: one JSON line on stdout, `{\"path\": <scope file path>, \"scope\": [<sorted basenames>] | null}`, and exit 0. Invalid input prints the error on stderr and exits 2.\n- **Behavior**: `add` creates the file when absent, rejects a basename that fails the format rule above, and adds each name once. `remove` drops names, and keeps the file even when it becomes empty (an empty scope stays a deliberate \"nothing to run\"). `show` never creates the file. Writes replace the file atomically (write a sibling temp file, then `os.replace`). `add` does not require the PRD to exist yet, because a lane may scope a PRD before it moves into `wip/`.\n\n### Module: Scope\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Locate, parse and write the scope file; apply the scope and the refusal rule to selection candidates.\n- **Location**: `plugins/autopilot/controller/autopilot_state/scope.py`\n- **Exports**:\n  - `scope_path(root: Path) -> Path` - the `git rev-parse --git-path autopilot-scope` result, made absolute against `root`\n  - `is_linked_worktree(root: Path) -> bool` - `--git-dir` differs from `--git-common-dir` after both are resolved\n  - `read_scope(root: Path) -> frozenset[str] | None` - parse per the format; raises `ScopeError`\n  - `write_scope(root: Path, names: Iterable[str]) -> Path` - atomic write, sorted, one name per line\n  - `filter_candidates(wip, backlog, scope, linked) -> tuple[list[str], list[str]]` - apply the scope, or raise `ScopeRefusal` per the rule\n  - `ScopeError`, `ScopeRefusal` - exception classes\nNew symbols: `plugins/autopilot/controller/autopilot_state/scope.py`, `scope_path`, `is_linked_worktree`, `read_scope`, `write_scope`, `filter_candidates`, `ScopeError`, `ScopeRefusal`, `tests/autopilot/test_controller_scope.py`, `test_scoped_worktree_picks_only_scoped_prd`, `test_scope_with_two_prds_runs_lowest_scoped_first`, `test_main_checkout_selection_unchanged`, `test_main_checkout_honours_scope`, `test_unscoped_worktree_refuses_two_wip`, `test_unscoped_worktree_single_wip_selected`, `test_unscoped_worktree_never_pulls_backlog`, `test_scope_entry_in_done_is_ignored`, `test_empty_scope_file_drains`, `test_scope_file_invalid_line_errors`, `test_scope_file_is_per_worktree`, `test_scope_command_add_remove_show`\n\n### Module: Lifecycle selection\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Inside `select_eligible`, call `filter_candidates` before the existing wip-first rule and the eligibility gate, and add `scope` to its result.\n- **Location**: `plugins/autopilot/controller/autopilot_state/lifecycle.py` (created by PRD 00019)\nExisting selection entry point: `select_eligible`.\n\n### Module: Controller CLI\n- **Maps to capability**: Worktree scope\n- **Responsibility**: The `scope show|add|remove` subcommand.\n- **Location**: `plugins/autopilot/controller/main.py`\n\n\nThe basename/comment grammar is scope format v1 and remains backward compatible. Any incompatible successor must use a different git-path filename and an explicit migration that retains v1 readers during migration. No version marker is added to v1.\n\nCLI retains required --json and gains scope show|add|remove with --project-root (default current directory) and positional basenames for add/remove. Scope handling prints the specified JSON directly, errors to stderr with exit 2, without protocol.execute or StateStore initialization. A missing scope remove writes an empty scope. Validate all requested names before any write. ScopeError wraps git, decoding and file errors; fail closed on git inspection failure. Resolve git paths against root before comparing. filter_candidates receives selectable candidates; lifecycle attaches root to ScopeRefusal's exact message, since the pure filter signature has no root argument.\n\n\nDetails:\nDocument stable v1 grammar, worktree-local path, refusal, missing/empty distinction and complete python controller/main.py --json scope commands.\n\nAcceptance criteria:\n`rg -n \"autopilot-scope\" plugins/autopilot/README.md` and `rg -n -i \"scope\" plugins/autopilot/CHANGELOG.md` both find a match.\n\nVerify: `rg -n \"autopilot-scope\" plugins/autopilot/README.md` and `rg -n -i \"scope\" plugins/autopilot/CHANGELOG.md` both find a match.\n",
+      "files": [
+        "plugins/autopilot/README.md",
+        "plugins/autopilot/CHANGELOG.md"
+      ],
+      "blocked_by": [
+        2,
+        3
+      ],
+      "estimated_tokens": 72394,
+      "est_context_peak": 92394,
+      "model": "sonnet",
+      "tier_reason": "floor",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "files",
+      "id": "4",
+      "status": "completed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "codex",
+          "actual_model": "gpt-6.1-sol",
+          "actual_provider": "openai",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "red_check": "n/a:docs-only-task",
+          "verification": null,
+          "self_deslop": "skipped:trivial",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ]
+    },
+    {
+      "name": "Refresh branch-local controller delivery evidence",
+      "description": "Refresh branch-local controller delivery evidence\n\nLocation: plugins/autopilot/contracts/controller-v1.json, plugins/autopilot/README.md, tools/autopilot/source-map.json, docs/dev/project-management/autopilot/reports/00085-controller-delivery-receipts.json\n\nReuse: lifecycle.selectable, select, _regular_names, evaluate; main.Parser/emit; existing exporters and successor receipt patterns.\n\nContract (verbatim):\n### Capability: Worktree scope\n\n#### Feature: Scope file\n- **Description**: A per-worktree list of the PRDs that worktree may run, kept out of git history.\n- **Inputs**: The project root.\n- **Outputs**: `frozenset[str]` of PRD basenames, or `None` when the file is absent.\n- **Behavior**:\n  - Path: the output of `git rev-parse --git-path autopilot-scope`, run in the project root. In a linked worktree that is `<common-dir>/worktrees/<name>/autopilot-scope`; in the main checkout it is `.git/autopilot-scope`. Git never tracks it, and each worktree has its own.\n  - Format: UTF-8 text, one PRD basename per line (`00005-runway-lanes-housekeeping-v1.md`, a herdr-app PRD; link-ok: example). Surrounding whitespace is stripped. Empty lines and lines starting with `#` are ignored.\n  - A line that is not a basename matching `^[0-9]{5}-[A-Za-z0-9._-]+\\.md$` makes the whole file invalid. Reading it raises `ScopeError` naming the path and the 1-based line number: `autopilot scope file <path> line <n> is not a PRD file name: <line>`.\n  - An existing file with no entries is a valid empty scope, so selection finds nothing and reports drained.\n  - Other tools may write this file directly. herdr-app Runway will write it when it opens a lane. The format above is the public contract.\n\n#### Feature: Scoped selection\n- **Description**: Selection honours the scope, and refuses to guess in an unscoped linked worktree.\n- **Inputs**: `wip/` and `backlog/` names, the scope (`frozenset[str] | None`), and `linked` (true when `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`).\n- **Integration point**: `lifecycle.select_eligible(project_root)` from PRD 00019 (design `designs/00019-autopilot-controller-lifecycle-v1-design.md`, \"Candidate selection\"). It returns `{\"prd\", \"source\", \"skipped\"}` with `source` in `wip | backlog | drained`, moves no file and writes no state. This PRD calls `filter_candidates` inside it, after listing `wip/` and `backlog/` and before the wip-first rule, so an out-of-scope backlog PRD never runs its `eligibility:` command and never appears in `skipped`.\n- **Outputs**: the `select_eligible` result plus `scope`, or a raised `ScopeRefusal`.\n- **Behavior**:\n  - Scope present (main checkout or linked worktree): keep only the `wip/` and `backlog/` names that are in the scope, then apply the unchanged wip-first, lowest-number rule. Scope entries that match no file in `wip/` or `backlog/` (for example a PRD already in `done/`) are ignored. No scoped candidate means `drained`.\n  - Scope absent, main checkout: preserve the selected PRD, source and skipped values. Add the field `scope: null` to the result.\n  - Scope absent, linked worktree:\n    - `wip/` holds two or more selectable PRDs: refuse with `ScopeRefusal` and the message `worktree <root> has <n> PRDs in wip/ and no autopilot scope; run: autopilot scope add <basename>`.\n    - `wip/` holds exactly one: select it. This keeps today's behaviour for a worktree that has only its own PRD.\n    - `wip/` is empty: report `drained`. Never pull from `backlog/` in an unscoped linked worktree, or that worktree would start the lowest backlog PRD, which is the same defect.\n  - A refusal starts nothing: `select_eligible` raises `ScopeRefusal` before any eligibility command runs, no PRD moves and no state is written. How a host loop reports the refusal is host wiring (PRD 00016) and out of scope here.\n  - The `eligibility:` gate still runs only on the backlog candidate that survives the scope filter.\n  - The selection result carries `scope`: the sorted list of scope entries, or `null` when no file exists, so every host and status view can show the active scope.\n\n#### Feature: Scope command\n- **Description**: One command to read and edit the scope file, so nobody needs to know the git path.\n- **Inputs**: `scope show`, `scope add <basename>...`, `scope remove <basename>...`, run in the project root.\n- **Outputs**: one JSON line on stdout, `{\"path\": <scope file path>, \"scope\": [<sorted basenames>] | null}`, and exit 0. Invalid input prints the error on stderr and exits 2.\n- **Behavior**: `add` creates the file when absent, rejects a basename that fails the format rule above, and adds each name once. `remove` drops names, and keeps the file even when it becomes empty (an empty scope stays a deliberate \"nothing to run\"). `show` never creates the file. Writes replace the file atomically (write a sibling temp file, then `os.replace`). `add` does not require the PRD to exist yet, because a lane may scope a PRD before it moves into `wip/`.\n\n### Module: Scope\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Locate, parse and write the scope file; apply the scope and the refusal rule to selection candidates.\n- **Location**: `plugins/autopilot/controller/autopilot_state/scope.py`\n- **Exports**:\n  - `scope_path(root: Path) -> Path` - the `git rev-parse --git-path autopilot-scope` result, made absolute against `root`\n  - `is_linked_worktree(root: Path) -> bool` - `--git-dir` differs from `--git-common-dir` after both are resolved\n  - `read_scope(root: Path) -> frozenset[str] | None` - parse per the format; raises `ScopeError`\n  - `write_scope(root: Path, names: Iterable[str]) -> Path` - atomic write, sorted, one name per line\n  - `filter_candidates(wip, backlog, scope, linked) -> tuple[list[str], list[str]]` - apply the scope, or raise `ScopeRefusal` per the rule\n  - `ScopeError`, `ScopeRefusal` - exception classes\nNew symbols: `plugins/autopilot/controller/autopilot_state/scope.py`, `scope_path`, `is_linked_worktree`, `read_scope`, `write_scope`, `filter_candidates`, `ScopeError`, `ScopeRefusal`, `tests/autopilot/test_controller_scope.py`, `test_scoped_worktree_picks_only_scoped_prd`, `test_scope_with_two_prds_runs_lowest_scoped_first`, `test_main_checkout_selection_unchanged`, `test_main_checkout_honours_scope`, `test_unscoped_worktree_refuses_two_wip`, `test_unscoped_worktree_single_wip_selected`, `test_unscoped_worktree_never_pulls_backlog`, `test_scope_entry_in_done_is_ignored`, `test_empty_scope_file_drains`, `test_scope_file_invalid_line_errors`, `test_scope_file_is_per_worktree`, `test_scope_command_add_remove_show`\n\n### Module: Lifecycle selection\n- **Maps to capability**: Worktree scope\n- **Responsibility**: Inside `select_eligible`, call `filter_candidates` before the existing wip-first rule and the eligibility gate, and add `scope` to its result.\n- **Location**: `plugins/autopilot/controller/autopilot_state/lifecycle.py` (created by PRD 00019)\nExisting selection entry point: `select_eligible`.\n\n### Module: Controller CLI\n- **Maps to capability**: Worktree scope\n- **Responsibility**: The `scope show|add|remove` subcommand.\n- **Location**: `plugins/autopilot/controller/main.py`\n\n\nThe basename/comment grammar is scope format v1 and remains backward compatible. Any incompatible successor must use a different git-path filename and an explicit migration that retains v1 readers during migration. No version marker is added to v1.\n\nCLI retains required --json and gains scope show|add|remove with --project-root (default current directory) and positional basenames for add/remove. Scope handling prints the specified JSON directly, errors to stderr with exit 2, without protocol.execute or StateStore initialization. A missing scope remove writes an empty scope. Validate all requested names before any write. ScopeError wraps git, decoding and file errors; fail closed on git inspection failure. Resolve git paths against root before comparing. filter_candidates receives selectable candidates; lifecycle attaches root to ScopeRefusal's exact message, since the pure filter signature has no root argument.\n\n\nDetails:\nUse unchanged exporters and full-map generator. Never read complete map into model context. Read only docs/dev/tmp/00085-map-projection.json plus bounded additional projections measured before reads. Count generator/support code and exact projections. Preserve historical receipts and AP00014 bytes. Keep full generated diff on disk; inspect complete diff using programmatic field/path/identity/digest checks and bounded summaries. Reconcile current delivery successor pins if needed without rewriting historical host observations. Commit package bytes before pinning revision. Run exact package/provenance gates without exclusions.\n\nAcceptance criteria:\n`tests/autopilot/test_helper_provenance_real.py` and `tests/autopilot/test_package.py` pass against current bytes; no path exemption or test exclusion is introduced.\n\nVerify: `tests/autopilot/test_helper_provenance_real.py` and `tests/autopilot/test_package.py` pass against current bytes; no path exemption or test exclusion is introduced.\n",
+      "files": [
+        "plugins/autopilot/contracts/controller-v1.json",
+        "plugins/autopilot/README.md",
+        "tools/autopilot/source-map.json",
+        "docs/dev/project-management/autopilot/reports/00085-controller-delivery-receipts.json",
+        "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+        "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
+        "docs/dev/project-management/autopilot/reports/00085-build/historical/00018-v2-controller-delivery-receipts.json",
+        "docs/dev/project-management/autopilot/reports/00085-build/historical/00014-v2-host-delivery-receipts.json",
+        "docs/dev/project-management/autopilot/reports/00085-build/task-5-validation.md",
+        "docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-validation.md",
+        "docs/dev/project-management/autopilot/reports/00085-build/task-5-source-map.diff",
+        "docs/dev/project-management/autopilot/reports/00085-build/task-5-source-map-final.diff",
+        "docs/dev/project-management/autopilot/reports/00085-build/task-5-final-pytest.log",
+        "docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-final-pytest.txt"
+      ],
+      "blocked_by": [
+        4
+      ],
+      "estimated_tokens": 88648,
+      "est_context_peak": 108648,
+      "model": "sonnet",
+      "tier_reason": "default",
+      "qwen_eligible": false,
+      "qwen_excluded_reason": "files",
+      "id": "5",
+      "status": "completed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "model": "sonnet",
+          "outcome": "completed",
+          "review_cycle": null,
+          "cause": null,
+          "implementor": "codex",
+          "actual_model": "gpt-6.1-sol",
+          "actual_provider": "openai",
+          "preflight_outcome": null,
+          "pipeline": "lean",
+          "red_check": "n/a:config-only-task",
+          "verification": null,
+          "self_deslop": "noop",
+          "style_gate": "clean",
+          "split_hygiene": "skipped:no-tests"
+        }
+      ]
+    },
+    {
+      "name": "[D1] Tail sweep: tests/autopilot/test_controller_scope.py",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 tests/autopilot/test_controller_scope.py:20: `git`, `selection_tree`, `ROOT` and `CONTROLLER` are byte-identical copies in both test modules. (found by: ALICE, BOB)\n- \u26aa tests/autopilot/test_controller_scope.py:109: The PRD names the test `test_scope_file_invalid_line_errors`, but it exists only as `test_scope_file_invalid_line_errors_name_path_and_physical_line`. The `-k` filter still matches, but the PRD's named-symbol list does not (found by: ALICE, BLAKE, BOB)\n- \ud83d\udfe1 tests/autopilot/test_controller_scope.py:46: The PRD isolation scenario says a scope must not be seen by the main checkout \"or a second worktree\". The test creates only one linked worktree, so linked-to-linked isolation is not pinned. (found by: BLAKE, BOB)\n",
+      "model": "sonnet",
+      "id": "6",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] Tail sweep: plugins/autopilot/controller/autopilot_state/scope.py",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 plugins/autopilot/controller/autopilot_state/scope.py:56: A scope file that is a dangling symlink reads as an absent scope. `path.read_text` raises `FileNotFoundError` for a symlink whose target is missing, and `read_scope` returns `None`. The main checkout then runs unscoped selection, and `scope show` prints `\"scope\": null`. Symlinked scope files are a supported case (see `test_scope_file_path_keeps_symlink_at_git_path`), and the design says unreadable files must fail closed. Fix: on `FileNotFoundError`, raise `ScopeError` when `path.is_symlink()` is true, and add a test for it (found by: ALICE, BOB)\n- \ud83d\udfe1 plugins/autopilot/controller/autopilot_state/scope.py:56: `read_scope` uses `Path.read_text`, which turns a lone `\\r` into a newline. `# note\\r00002-x.md` then activates `00002-x.md` and shifts error line numbers. This contradicts the CHANGELOG claim \"tied to physical newlines\" and differs from readers of the public format that split only on LF. (found by: ALICE, BOB)\n",
+      "model": "sonnet",
+      "id": "7",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] Tail sweep: plugins/autopilot/controller/main.py",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 plugins/autopilot/controller/main.py:54: main.py repeats the scope grammar regex inline (`re.fullmatch(r\"[0-9]{5}-[A-Za-z0-9_.-]+\\.md\", ...)`), so it can drift from `scope._PRD_NAME`. Its error, \"invalid PRD file name\", does not name the rejected basename. Separately, the `write_scope` error says \"autopilot scope file <path> is not a PRD file name\", which blames the file instead of the name. Fix: expose one validator in scope.py that raises a message naming the bad basename, call it for add and remove, and drop `import re` (found by: ALICE, BLAKE, BOB)\n",
+      "model": "sonnet",
+      "id": "8",
+      "status": "pending"
+    },
+    {
+      "name": "[D1] Tail sweep: prose",
+      "description": "### Findings (verbatim)\n- \ud83d\udfe1 plugins/autopilot/CHANGELOG.md:11: CHANGELOG files three entries for the unreleased scope feature under \"Fixed\". These are the explicit-root/cwd entry, the \"Apply each checkout's PRD scope\u2026\" entry and the physical-newline/symlink entry. Users will read them as fixes to released behavior. The second entry also repeats the Added \"per-worktree PRD scope files\u2026\" entry. Fix: fold all three into the two Added bullets (found by: ALICE, BLAKE, BOB)\n",
+      "model": "sonnet",
+      "id": "9",
+      "status": "pending"
+    }
+  ],
+  "tasks_total": 9,
+  "work_start_sha": "f2358090f7cf9ad752e633ebc8d230ae7ca1cdf4",
+  "repo_root": "/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope",
+  "tasks_completed": 5,
+  "contract_card": "step: cycle 1 review complete; resume Tail sweep step 3 in a fresh work session for queued IDs 6, 7, 8, 9; phase and next_phase stay review, cycle stays 1, cap stays 2\ninvariants: only 00085 on feature/ap00085-worktree-prd-scope; original tasks, implementation audit and three Anthropic receipts stay intact; generated map never enters model context; all caps and hook safeguards stay enabled\nnext: read reports/00085-review-1/handoff.md; run queued sweep tasks sequentially through the complete installed work pipeline, then required branch-local delivery refresh and exact gates; preserve expected AP00020 xfail\nboundary: no repairs ran in review; no new completion review or cycle increment after sweep; create complete tail-sweep-models companion audit before converged handoff, then fresh single-PRD finalize and drained; never select another PRD",
+  "codex_probe": {
+    "batch_id": "202611291426",
+    "verdict": "unhealthy",
+    "backend": "codex",
+    "detail": "hook_doctor: missing /Users/bob/.codex/codex-hook",
+    "hook_doctor": "summary 4 ok, 7 stale, 4 broken",
+    "checked_at": "2026-11-29T15:09:00.255884+00:00"
+  },
+  "cycle": 1,
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "applied_review_batches": [
+    "/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/reviews/00085-autopilot-worktree-prd-scope-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/reviews/00085-autopilot-worktree-prd-scope-v1-review-1.md::tail-sweep"
+  ],
+  "rework_task_ids": [
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "autonomous_decisions": [
+    {
+      "cycle": 1,
+      "issue": "A scope file that is a dangling symlink reads as an absent scope. `path.read_text` raises `FileNotFoundError` for a symlink whose target is missing, and `read_scope` returns `None`. The main checkout then runs unscoped selection, and `scope show` prints `\"scope\": null`. Symlinked scope files are a supported case (see `test_scope_file_path_keeps_symlink_at_git_path`), and the design says unreadable files must fail closed. Fix: on `FileNotFoundError`, raise `ScopeError` when `path.is_symlink()` is true, and add a test for it",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "`read_scope` uses `Path.read_text`, which turns a lone `\\r` into a newline. `# note\\r00002-x.md` then activates `00002-x.md` and shifts error line numbers. This contradicts the CHANGELOG claim \"tied to physical newlines\" and differs from readers of the public format that split only on LF.",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "main.py repeats the scope grammar regex inline (`re.fullmatch(r\"[0-9]{5}-[A-Za-z0-9_.-]+\\.md\", ...)`), so it can drift from `scope._PRD_NAME`. Its error, \"invalid PRD file name\", does not name the rejected basename. Separately, the `write_scope` error says \"autopilot scope file <path> is not a PRD file name\", which blames the file instead of the name. Fix: expose one validator in scope.py that raises a message naming the bad basename, call it for add and remove, and drop `import re`",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "CHANGELOG files three entries for the unreleased scope feature under \"Fixed\". These are the explicit-root/cwd entry, the \"Apply each checkout's PRD scope\u2026\" entry and the physical-newline/symlink entry. Users will read them as fixes to released behavior. The second entry also repeats the Added \"per-worktree PRD scope files\u2026\" entry. Fix: fold all three into the two Added bullets",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "`git`, `selection_tree`, `ROOT` and `CONTROLLER` are byte-identical copies in both test modules.",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The PRD names the test `test_scope_file_invalid_line_errors`, but it exists only as `test_scope_file_invalid_line_errors_name_path_and_physical_line`. The `-k` filter still matches, but the PRD's named-symbol list does not",
+      "severity": "low",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The PRD isolation scenario says a scope must not be seen by the main checkout \"or a second worktree\". The test creates only one linked worktree, so linked-to-linked isolation is not pinned.",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "R11 validator runtime verification",
+      "severity": "low",
+      "action": "routed to verification",
+      "reason": "python3 scripts/validate.py passed in review and is queued for the sweep mandatory verification; no duplicate task"
+    }
+  ],
+  "review_cycles": [
+    {
+      "cycle": 1,
+      "review_file": "docs/dev/project-management/reviews/00085-autopilot-worktree-prd-scope-v1-review-1.md",
+      "agents": {
+        "alice": "available",
+        "blake": "available",
+        "bob": "available",
+        "carl": "unavailable"
+      },
+      "issues_found": 24,
+      "follow_up_tasks": 4,
+      "deferred": 0,
+      "recurring_issues": []
+    }
+  ]
+}

@@ -1,0 +1,462 @@
+[
+  {
+    "path": "docs/dev/project-management/autopilot/autocodex-metrics.jsonl",
+    "bytes": 4178,
+    "sha256": "3d3fd0f9e38ffe8b42b7f5f1f4628d3bede3bfb4e595669a1bb1bea7ae96d1b5"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/autocodex-sessions/589c47122ae64ef3ba90e7453ba94149.jsonl",
+    "bytes": 1683847,
+    "sha256": "7dc812ac6531e1a75efbce13a304e762011709aa7119e488ee0aa378ee1b60a9"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/autocodex-sessions/589c47122ae64ef3ba90e7453ba94149.prompt.md",
+    "bytes": 22559,
+    "sha256": "29af05ffc7990f10ac6694de1ba51a10f351801204b007ce55844e4a14d1f14f"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/autocodex-sessions/589c47122ae64ef3ba90e7453ba94149.stderr",
+    "bytes": 1755,
+    "sha256": "86ea5274baca9fc7485691e995e74a62ac9f3449ca5ef9a222c6f5544703b8e1"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/autocodex-sessions/64add9b697014b29b188ea38e3642e89.jsonl",
+    "bytes": 2282999,
+    "sha256": "26c958bb38ca44d90e17cb75841163d0a897ee09525427861452035825981275"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/autocodex-sessions/64add9b697014b29b188ea38e3642e89.prompt.md",
+    "bytes": 21475,
+    "sha256": "b2875609616fef00d6733d9ee449a982104bc9c87efd92f715d80dbf4ced236e"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/autocodex-sessions/64add9b697014b29b188ea38e3642e89.stderr",
+    "bytes": 4187,
+    "sha256": "b84f7719f066be0a99a062df6f623312f039af1fbb4b9bc26310529bc024a062"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl",
+    "bytes": 7916,
+    "sha256": "7b7482a027d185651b7adfddbd38ba88ebac0207d946753ffa4fd5b62b14b1ad"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/ledger/dispatch-metrics.jsonl",
+    "bytes": 7944,
+    "sha256": "63760c1c5a210d99dc76f909cdf45cd6ea6fa84201dca0256a5c784469720d73"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
+    "bytes": 1793,
+    "sha256": "6e1c53336abeb6b7f082c65c734b9a21c1a251e0a6a0f2f78d845ef958109b3f"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+    "bytes": 2032,
+    "sha256": "f6309b6f79a136428245b8a1873404c92e73dc78ef50198cab5f75d2f5c4e669"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-autopilot-worktree-prd-scope-v1-implementation-models.json",
+    "bytes": 8557,
+    "sha256": "9a7a5e20196fa4c029b6af5200f9965854902c7f6094fdaedf1aad5a6eb0672d"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-autopilot-worktree-prd-scope-v1-implementation-models.md",
+    "bytes": 3551,
+    "sha256": "fe6d76e933ea9f71592cb8a8f820fe28c4e4a1ca73862ed340f7320351defcdf"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-bounded-plan.json",
+    "bytes": 13871,
+    "sha256": "556ee8471bd8600d065eb14d6f79a8a7d4827abdcf8a2915e93d20b13b2cad60"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-bounded-plan.md",
+    "bytes": 2358,
+    "sha256": "11327160c9ac6d7ed36d51c732e553ce63d945495f2b29efd1ab7b3a82e3d0cf"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build-complete-state.json",
+    "bytes": 56808,
+    "sha256": "4d63a660b6f8314cf9c89fcf29b8eccbe0654308de8097e4d7808f57541f41d1"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build-completion.md",
+    "bytes": 3356,
+    "sha256": "7d0e285b7cc9bee385f5fc4cae41d8894d777f6b485a8a0faf8caad1fdce8508"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build-pause.md",
+    "bytes": 3507,
+    "sha256": "274aa25b4972ee7499d2d2fcaeb6279c17e0aad417b1d42baf267ee0d5e2cc11"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build-paused-state.json",
+    "bytes": 52162,
+    "sha256": "4b87edc0ef28dcae6c258eae558c61437394f45e121c6acf04a480020bd80efd"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/deslop_1-metadata.jsonl",
+    "bytes": 24153,
+    "sha256": "9de8a3ae9ceeb21b84bd0bb4b014d58875fbe2a6200575f54cea0302106c3400"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/deslop_5-metadata.jsonl",
+    "bytes": 24157,
+    "sha256": "686b2e343a1c20afcd15b06df64bed31d5beeea30e2c75c1061b0cfbce3b2981"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/devon_1-raw.jsonl",
+    "bytes": 422619,
+    "sha256": "b19c25f6896c534b1d21338b2ace98a3571cac4fcbe230385837fe401f438c81"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/devon_2-raw.jsonl",
+    "bytes": 378440,
+    "sha256": "6e56844e3b2ff987cbd6be4efd8dd0d47fbd54796c0900395bde3df424c0e96d"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/devon_2_recovery-metadata.jsonl",
+    "bytes": 24187,
+    "sha256": "f02d7ee927d9c3b217d69dd33ef6170659c8b4072bd7375b863f35033c40b8b8"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/devon_2_recovery-raw.jsonl",
+    "bytes": 564249,
+    "sha256": "1b63c5ed29a807f97af1f69f60b6ba05b9e04500d5833650ba03f96b61cac536"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/devon_3-raw.jsonl",
+    "bytes": 469808,
+    "sha256": "6dfd3e46848903f1c7ab24916cfc9462f12a8309eb43a3683353437376c6a820"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/dispatch-models.jsonl",
+    "bytes": 10559,
+    "sha256": "a6b16c554accf861c9c416fd8d92c38f4f4073391e22c7c3b5fbcc41ce060cfe"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/full-suite.txt",
+    "bytes": 3195,
+    "sha256": "d832d618c1fa7ad6696fa17c0e3e5eb4f3a1e2145f847e7fd9656e1e21db047b"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/historical/00014-v2-host-delivery-receipts.json",
+    "bytes": 12910,
+    "sha256": "e5ed39ff9368591ac4c2189d8aad379cb5d07716ea1cc955d2302a51fa41c5a3"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/historical/00018-v2-controller-delivery-receipts.json",
+    "bytes": 6045,
+    "sha256": "8862cdebb8dc71a2066fa100b7f9268e6d1cb5129fc669c6dc3fb69bbc8fc847"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/host-hook-doctor.md",
+    "bytes": 1608,
+    "sha256": "eb0e8dd82a135f0e10e13db8e328eb5967e72a06d59501d4123254218f44d1d1"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_1-metadata.jsonl",
+    "bytes": 24141,
+    "sha256": "30f448487a7d4dfc60e40358ef486b4d59a515d36beeaab0d071a0c9f72b2302"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_1_repair-metadata.jsonl",
+    "bytes": 24172,
+    "sha256": "9aea4c4526805537288bfe451565d8d4b3da9612d0031c8e5fc758ddc6a03aaf"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_2-metadata.jsonl",
+    "bytes": 24135,
+    "sha256": "85bd8cd209b35e0f46599d31d1f3210545e1c71598434d84894f5dcf657f1d9c"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_3-metadata.jsonl",
+    "bytes": 24141,
+    "sha256": "42df2020e4b335ce08517b12e9f8fcce8a0a1695e0c8c94a93ba8f5164bcb9c2"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_3_cwd-metadata.jsonl",
+    "bytes": 24159,
+    "sha256": "92d598ee8e13d15e8d47a0689500a928b37654f4611232e2b4ee63150f29d2c2"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_4-metadata.jsonl",
+    "bytes": 24139,
+    "sha256": "e1f6cd646b190849161fbe3f83a130002682cbae89d5058dc175197f778f4d78"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_5-metadata.jsonl",
+    "bytes": 24139,
+    "sha256": "3eb20177433fe924719cd9fb8a975f8b2459671cf93c9851997365010e3d52bc"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_5-raw.jsonl",
+    "bytes": 1137704,
+    "sha256": "6dc78733618e4790c058c1f2b2b04c1575463564392b1e6c4b8a523f701ec913"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_5_retry-metadata.jsonl",
+    "bytes": 24171,
+    "sha256": "0f89a0c610d63a6206cbaccc90f9986ecf3cfbe2364cffdd29ffbcb53d7d7df5"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/ivan_5_retry-raw.jsonl",
+    "bytes": 846778,
+    "sha256": "802a543b42b1bad1765faa024aec47fd312df69949a50ab650ee5114d39a1e77"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-1-pat-1.md",
+    "bytes": 2772,
+    "sha256": "99cfa415b9d27cbeb7fe8083fedfcce4fc3f07f2294c8da64aea9b2bf2a426fb"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-1-pat-2-raw.md",
+    "bytes": 1199,
+    "sha256": "07138745640aedb718c6c523ed2cbee0db38fcd10b341ac0400ac5228113b36c"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-1-pat-2.md",
+    "bytes": 1492,
+    "sha256": "b85b5017c11695ad2e8d557d99ffad5beff336142f046b565a3ed6919cf66265"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-1.md",
+    "bytes": 4010,
+    "sha256": "e43414bbcbd4c938dee5fe120b945061e63b1234905fd67f92ce4ae6d8b54357"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-2-context-diagnosis.md",
+    "bytes": 2936,
+    "sha256": "df2084cf43ab1e56461560df512e45e83042fb8472a95a66947d7e634f9c3ac1"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-2-context-raw.jsonl",
+    "bytes": 2344,
+    "sha256": "0677f0354ba777883c1af780dc1548d57de09f8994524c3ee73468e0145487b0"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-2-devon-recovery.md",
+    "bytes": 4624,
+    "sha256": "1b31c5132cd4f232b96349cf783d2c26acde116027640a4da7a35bee624a2a76"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-2-dispatch-diagnosis.md",
+    "bytes": 3704,
+    "sha256": "c9f0c41ec26f76798658cc46dd0ad51da2c2843c9e32f1168e71aa8c4c9c1400"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-2-pat.md",
+    "bytes": 1147,
+    "sha256": "002718bc18ed91aba93aa3fce8df602eee2a692ea102041b513843fa70aca7fc"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-2-strengthen-diagnosis.md",
+    "bytes": 2611,
+    "sha256": "5fd10de6e573838b1ba03ad16f4e7aac3f568de46cb8840721eeb88c8b821d73"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-2.md",
+    "bytes": 3085,
+    "sha256": "a9ee7cb2a46631b6b0e64908ed4e02de4a4fda04bace346294e03f0aca801947"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-3-devon.md",
+    "bytes": 4899,
+    "sha256": "226582be07c8628b37537a44280a39c49d7e19919882e81316bfb3cdeb6c8aa6"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-3-pat-1.md",
+    "bytes": 2514,
+    "sha256": "c2fb7aa718099f9fa38a7862d5b99fb545957ff238fb8c38e9c7999f1246f476"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-3-pat-2.md",
+    "bytes": 2541,
+    "sha256": "b4b3f87d3f2c0f850be2190d7c9511995b89ded77ce0d1d5815bc207b35a3a90"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-3.md",
+    "bytes": 4751,
+    "sha256": "6a4dd721d88a76ec8ecf4eef1ef986a09e90f9245902ec05655e0d3c4b958b9d"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-4.md",
+    "bytes": 1332,
+    "sha256": "25cb11229d38997c3c6e9bef67ddf77901b96c883b4628a9291aec1c08c8273d"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-final-pytest.log",
+    "bytes": 1025,
+    "sha256": "45f792b07eb08097cfbdd6112ce3ba0a3efbb4ced1ed73c89b5a92014bda66ac"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-final-pytest.txt",
+    "bytes": 461,
+    "sha256": "81b534211a98b443ef1d06caddf9151dc7dc966b00cc4568e9e76b4c59b68b01"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-retry-validation.md",
+    "bytes": 6235,
+    "sha256": "b5c017580a0ccc78e9229bcbfc1a6a32891f5f5bb76e0734637b066025a5a7cf"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-sizing.json",
+    "bytes": 6770,
+    "sha256": "77ec85fef56a11d1a3b37e7d870712ad834a7dfadf0387851ff5c1a23b5801bf"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-source-map-final.diff",
+    "bytes": 25591,
+    "sha256": "91aa4a43e2dc35be9015e072314aa6c7848e8e39b28a4145a867e42b57b2120d"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-source-map.diff",
+    "bytes": 28032,
+    "sha256": "f39c916b961a4fb6aca28d2c8c91b8a04ba2837988c8c4305dc580ba1fba4d84"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5-validation.md",
+    "bytes": 5985,
+    "sha256": "c0e19238e98cb4a155ce627e26b4f35142ef17d3f70e76ed324fd13c100fd905"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/task-5.md",
+    "bytes": 4512,
+    "sha256": "5e6670fbcd46746c0df1c2e2e4424b1f09b1a6fba964edcc1ddedeadfced2046"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_1-metadata.jsonl",
+    "bytes": 24137,
+    "sha256": "52c9558f0193acb56069ad5f12de1034297b0c5eee5155af370b5d5900a6ce31"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_1_regression-metadata.jsonl",
+    "bytes": 24190,
+    "sha256": "e99e8dae10cdf640837b1ac29f5dcafb8db1a1949ced3b36c4cad94a6dbba21d"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_1_strengthen-metadata.jsonl",
+    "bytes": 24196,
+    "sha256": "feec7b79ac6a114dab30ccea8f4151ed82ec8cc26a67c6d89cfde3c701bac996"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_2-metadata.jsonl",
+    "bytes": 24882,
+    "sha256": "7dcdca1d3da5e00f5f76d707218d5e62830a7afc1e96f1fc246a8b47f45f8af4"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_2_quality-metadata.jsonl",
+    "bytes": 24177,
+    "sha256": "a24d91e38ef45765dcd663adc9c1d3e69f268834a36545532c5b0eb7d21a4c9b"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_2_strengthen-metadata.jsonl",
+    "bytes": 24196,
+    "sha256": "aeb01f54ebded9ea9fdef66d7177a88778dff841fb60b837d8ab2368a4c4d36f"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_2_strengthen-raw.jsonl",
+    "bytes": 609691,
+    "sha256": "b0add0db17bb3ecfd31ee3e2d3012f92ca1ecd707ddd92b2ffe9377b479e1b84"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_3-metadata.jsonl",
+    "bytes": 24143,
+    "sha256": "927001066c3ea58d7d810f5e6e81bbaffd937e653816012ac39cb38a6be718ca"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_3_cwd-metadata.jsonl",
+    "bytes": 24159,
+    "sha256": "1ab1802c7b017da16772a2016d9546046501c1ec752f9e6be7898e99f77d73f0"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_3_exports-metadata.jsonl",
+    "bytes": 24175,
+    "sha256": "1c186824a799cb18f4631d134fe7bceb822d7428fa8324f13b8a6b1d17eee500"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/tess_3_strengthen-metadata.jsonl",
+    "bytes": 24200,
+    "sha256": "ec651bc6bfac78aaf0a2faea1e39c3d915bbf86044d17c42ad692c9e53431aee"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/verification-record-gap.md",
+    "bytes": 2236,
+    "sha256": "e67693468283007a6403c6f26f425ec95f15ef3e7ed9d771cd26cc3d34ad01a7"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-build/verification-wrapper-result.json",
+    "bytes": 742,
+    "sha256": "938964c9627686bcbd5fc9255c3b30fa24214f4ff2632a3b1a9759bade0fed7e"
+  },
+  {
+    "path": "docs/dev/project-management/autopilot/reports/00085-controller-delivery-receipts.json",
+    "bytes": 4309,
+    "sha256": "b260faa829b73d466babdb1672d2b596bf40c5d84c57e44bab7ead1f1c31c1cf"
+  },
+  {
+    "path": "docs/dev/project-management/meta/assumptions.md",
+    "bytes": 4648,
+    "sha256": "836f03575fdda37bd520ab732ab29ffc522a684c129077a4343978d4ca85e964"
+  },
+  {
+    "path": "docs/dev/project-management/meta/project-capsule.md",
+    "bytes": 6125,
+    "sha256": "4360d70169c3d2611807c6349c79e200939ac19b5f8ed2f282b0603bbbaba5ec"
+  },
+  {
+    "path": "docs/dev/project-management/prds/wip/00085-autopilot-worktree-prd-scope-v1.md",
+    "bytes": 373,
+    "sha256": "655fae43e5813697cdebf11c395164c0e519c3fb10e1c877bafa55dda7bc4534"
+  },
+  {
+    "path": "plugins/autopilot/CHANGELOG.md",
+    "bytes": 2509,
+    "sha256": "74da4e85fb61f6ea449b50c62e62628858ff722fcd68edfbab4a3e7ae5417355"
+  },
+  {
+    "path": "plugins/autopilot/README.md",
+    "bytes": 3801,
+    "sha256": "772d6c901d4e6538ced5c0bcaf2d08d56b5adc590cf47963392655fc781cd644"
+  },
+  {
+    "path": "plugins/autopilot/controller/autopilot_state/lifecycle.py",
+    "bytes": 2832,
+    "sha256": "27bc2e21c6078a37d851d4f99eb5fbc424fff6e7cbce1372240fdbca69f80937"
+  },
+  {
+    "path": "plugins/autopilot/controller/autopilot_state/scope.py",
+    "bytes": 4300,
+    "sha256": "e7c586038a9bd3568f7778488d5b76b6fa7c5afdfec64cb488bbade0d00f770d"
+  },
+  {
+    "path": "plugins/autopilot/controller/main.py",
+    "bytes": 2175,
+    "sha256": "94cc062c62d0fe99b09c26d4544ee36022e7811a1a73720451dac9d2ffc60983"
+  },
+  {
+    "path": "tests/autopilot/scope_command_cases.py",
+    "bytes": 13135,
+    "sha256": "7c39051528be8fda61f71af62716d871f6e84e1a7f0a62015efe04f96c4f28ca"
+  },
+  {
+    "path": "tests/autopilot/test_controller_integration.py",
+    "bytes": 2169,
+    "sha256": "501d8dde7c1b582ebe5567e0d5a80e25902d6e43ba6d0c4039de5160727c00f8"
+  },
+  {
+    "path": "tests/autopilot/test_controller_lifecycle.py",
+    "bytes": 2687,
+    "sha256": "ee8dbb7860a9204a45360629b009417dc6be44807686affee25fc1879e2da570"
+  },
+  {
+    "path": "tests/autopilot/test_controller_scope.py",
+    "bytes": 29849,
+    "sha256": "af114406d39f9b3ff3f628ffaec7968a7894382f2ceaf1299ddbea6b221b1332"
+  },
+  {
+    "path": "tools/autopilot/source-map.json",
+    "bytes": 24752,
+    "sha256": "99d23ee6d2f14335a7a0130cd6668f7c58438f58cfd2e2728f3e1928adb0e886"
+  }
+]

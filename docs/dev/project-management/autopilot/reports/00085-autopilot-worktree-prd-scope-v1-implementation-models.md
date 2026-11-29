@@ -2,7 +2,7 @@
 
 The sibling JSON binds the current PRD, cycle, work_start_sha and every attempt
 to 19 copied raw native dispatch metadata rows. Its fingerprint is
-`5db20009436db98a04eb85af18e37a88a23bd7522afb45dca85b94722fcdbae1`.
+`88f996cb55baf95bea1ae76c79d6710ce94db0638fc9ae5d0439355a9f44d303`.
 The host driver validated all evidence hashes, task coverage and provider
 mapping. It requires the independent Anthropic Alice, Blake and Bob roster.
 No completion reviewer has run in this build session.
@@ -33,9 +33,8 @@ prompt example, tier alias, auto route or coordinator model is used to infer
 an implementor. Every observed contributor is OpenAI; external Sonnet reviews
 are review evidence only.
 
-The current cycle is unset in the build snapshot. The fresh review session must
-regenerate this JSON and fingerprint if its normal entry sets cycle 1, then run
-the host review-route command before dispatch. Preserve these raw rows and all
-prior evidence. Do not relabel contributors or treat this audit as a review
-receipt. The full three-lens provider roster and fresh-session boundary remain
-required.
+Fresh review entry initialized cycle 1 and regenerated the snapshot fingerprint.
+All 19 evidence line hashes were rechecked against raw metadata and correlated
+with dispatch-models.jsonl and all five task reports. Attempt provenance is
+unchanged. Run review-route before dispatch. This audit is not a review receipt.
+The full three-lens provider roster and fresh-session boundary remain required.
