@@ -272,3 +272,55 @@ def test_filter_unscoped_linked_worktree_refuses_multiple_wip(wip: list[str]) ->
     with pytest.raises(scope.ScopeRefusal):
         scope.filter_candidates(wip, backlog, None, True)
     assert (wip, backlog) == before
+
+
+@pytest.mark.parametrize("separator", ["\u2028", "\f"], ids=["unicode-line-separator", "form-feed"])
+def test_scope_file_comment_ends_only_at_physical_newline(
+    project: Path, separator: str,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    text = f"# comment{separator}00002-comment-only.md\n00001-allowed.md\n"
+    path.write_text(text, encoding="utf-8")
+    assert scope.read_scope(project) == frozenset({"00001-allowed.md"})
+    assert path.read_text(encoding="utf-8") == text
+
+
+@pytest.mark.parametrize("separator", ["\u2028", "\f"], ids=["unicode-line-separator", "form-feed"])
+def test_scope_file_error_after_comment_uses_physical_line_number(
+    project: Path, separator: str,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    text = f"# comment{separator}00002-comment-only.md\n00001-allowed.md\ninvalid-name\n"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(scope.ScopeError) as caught:
+        scope.read_scope(project)
+    assert str(caught.value) == (
+        f"autopilot scope file {path} line 3 is not a PRD file name: invalid-name"
+    )
+    assert path.read_text(encoding="utf-8") == text
+
+
+def test_scope_file_path_keeps_symlink_at_git_path(project: Path, tmp_path: Path) -> None:
+    path = project / ".git" / "autopilot-scope"
+    target = tmp_path / "scope target"
+    target.write_bytes(b"00003-old.md\n")
+    path.symlink_to(target)
+    assert scope.scope_path(project) == path
+    assert path.is_symlink()
+    assert target.read_bytes() == b"00003-old.md\n"
+
+
+def test_scope_file_write_replaces_symlink_and_preserves_target(
+    project: Path, tmp_path: Path,
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    target = tmp_path / "scope target"
+    previous = b"# preserve target bytes\n00003-old.md\n"
+    target.write_bytes(previous)
+    path.symlink_to(target)
+    written = scope.write_scope(project, ["00002-new.md", "00001-first.md"])
+    assert target.read_bytes() == previous
+    assert written == path
+    assert not path.is_symlink()
+    assert path.read_bytes() == b"00001-first.md\n00002-new.md\n"
+    assert scope.read_scope(project) == frozenset({"00001-first.md", "00002-new.md"})
