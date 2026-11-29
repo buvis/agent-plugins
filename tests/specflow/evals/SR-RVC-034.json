@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "Location: "
+      "pattern": "Location:\\W{0,8}\\w"
     },
     {
       "kind": "rubric",

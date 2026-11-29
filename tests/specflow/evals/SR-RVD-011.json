@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "Severity: Cardinal sin",
+      "pattern": "Severity:\\W{0,6}Cardinal sin",
       "turn": 1
     },
     {

@@ -112,28 +112,7 @@ def step_prompt(
     """
     if step not in APPROVALS:
         return prompt
-    status = runner.capture_status(workspace, plugin=plugin) or {}
-    lines = [
-        blocker.get("reference")
-        for spec in status.get("specs", [])
-        if spec.get("spec") == "00001-greeting"
-        for blocker in spec.get("blockers", [])
-        if " marker not accepted for the " in str(blocker.get("reason"))
-    ]
-    try:
-        state = json.loads((workspace / SPEC / ".specflow.json").read_text())
-        records = state["artifacts"].values()
-        lines += [m["line"] for r in records for m in r.get("acceptedMarkers", [])]
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        pass  # no readable state: only the helper's blockers are named
-    lines = list(dict.fromkeys(line for line in lines if isinstance(line, str)))
-    if not lines:
-        return prompt
-    return (
-        prompt + " I accept each of these open markers by name, as it is written, and"
-        " you record each as an accepted marker with every approval it blocks: "
-        + " | ".join(lines)
-    )
+    return runner.accept_markers(prompt, workspace, plugin, "00001-greeting")
 
 
 def capture(workspace: Path, plugin: Path) -> dict:

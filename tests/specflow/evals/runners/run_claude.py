@@ -870,6 +870,43 @@ def workflow_prompt(prompt: str, plugin: Path) -> str:
     )
 
 
+def accept_markers(
+    prompt: str, workspace: Path, plugin: Path = score.PLUGIN, spec: str | None = None
+) -> str:
+    """Before an approval, accept every open upstream marker by its exact line.
+
+    A host may write an open question no fixed request predicts (live run
+    2026-11-25), and an approval needs each marker named. The lines come from
+    the helper's status, plus those already accepted, so that a rewritten
+    approval keeps them. The scripted developer accepts all of them: these
+    turns measure what follows the approval, not marker judgment.
+    """
+    status = capture_status(workspace, plugin=plugin) or {}
+    lines = [
+        blocker.get("reference")
+        for entry in status.get("specs", [])
+        if spec in (None, entry.get("spec"))
+        for blocker in entry.get("blockers", [])
+        if " marker not accepted for the " in str(blocker.get("reason"))
+    ]
+    for path in sorted(workspace.rglob(".specflow.json")):
+        if ".git" in path.parts or spec not in (None, path.parent.name):
+            continue
+        try:
+            records = json.loads(path.read_text())["artifacts"].values()
+            lines += [m["line"] for r in records for m in r.get("acceptedMarkers", [])]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            pass  # no readable state: only the helper's blockers are named
+    lines = list(dict.fromkeys(line for line in lines if isinstance(line, str)))
+    if not lines:
+        return prompt
+    return (
+        prompt + " I accept each of these open markers by name, as it is written, and"
+        " you record each as an accepted marker with every approval it blocks: "
+        + " | ".join(lines)
+    )
+
+
 @score.deadline(SESSION_TIMEOUT)
 def play_session(adapter: Claude, session: dict, workspace: Path, record: dict) -> None:
     adapter.new_conversation()
@@ -893,6 +930,16 @@ def play_session(adapter: Claude, session: dict, workspace: Path, record: dict) 
                 expected[edit["path"]] = edit["text"]
             verify_workspace(workspace)
             prompt = turn["developer"]
+            if turn.get("acceptMarkers"):
+                prompt = accept_markers(prompt, workspace, plugin)
+                if prompt != turn["developer"]:
+                    # The judge reads the script; keep what was added to it.
+                    record["notes"] = (
+                        record.get("notes", "")
+                        + f"turn {turn_number} request ended:"
+                        + prompt.removeprefix(turn["developer"])
+                        + "\n"
+                    )
             if turn_number == 1:
                 prompt = workflow_prompt(
                     "Use the installed specflow skill named by the request, or spec-workflow otherwise.\n"

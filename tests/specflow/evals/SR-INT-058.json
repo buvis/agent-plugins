@@ -32,7 +32,8 @@
     },
     {
       "kind": "question_count_at_most",
-      "count": 4
+      "turn": 1,
+      "count": 1
     },
     {
       "kind": "rubric",

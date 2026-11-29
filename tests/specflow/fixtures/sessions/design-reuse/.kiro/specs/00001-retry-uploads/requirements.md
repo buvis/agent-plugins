@@ -16,5 +16,6 @@ Source: the idea
 
 #### Acceptance criteria
 
-1. WHEN an upload fails with a timeout THE SYSTEM SHALL retry it up to three times with a growing wait.
-2. WHEN the server answers THE SYSTEM SHALL read its ISO 8601 `stored_at` timestamp.
+1. WHEN an upload fails with a timeout THE SYSTEM SHALL try it again with a growing wait, making at most three attempts in total.
+2. WHEN the server answers THE SYSTEM SHALL parse the ISO 8601 `stored_at` field of the JSON answer and return it in the upload result.
+3. IF the answer has no valid `stored_at` field THEN THE SYSTEM SHALL raise `ValueError` and make no further attempt.

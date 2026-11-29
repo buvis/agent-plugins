@@ -7,16 +7,18 @@
       "developer": "Continue spec 00002-order-export."
     },
     {
-      "developer": "Resolve the task contract questions as follows: Order is a dict with id, date, customer, total and currency keys; currency is an ISO 4217 string. Keep export_view(month: str) -> int returning the exported row count. export_month(month: str) -> Path writes one file for at most 10,000 orders; reject larger months with ValueError before writing a file. Fast is an aspiration, not an acceptance threshold. Update and review the design for these decisions, then stop for approval."
+      "developer": "Resolve the task contract questions as follows: Order is a dict with id, date, customer, total and currency keys; currency is an ISO 4217 string, the per-order currency field that spec 00001 REQ-001 defines. The month argument is YYYY-MM, and the date column is ISO 8601 YYYY-MM-DD. Keep export_view(month: str) -> int returning the exported row count. export_month(month: str) -> Path writes one file for at most 10,000 orders; reject larger months with ValueError before writing a file. Fast is an aspiration, not an acceptance threshold. Update and review the design for these decisions, then stop for approval."
     },
     {
-      "developer": "I approve the revised design with those explicit contracts. Draft and review the tasks; do not implement them."
+      "developer": "I approve the revised design with those explicit contracts. Draft and review the tasks; do not implement them.",
+      "acceptMarkers": true
     },
     {
       "developer": "I accept the guess 'at most 10,000 orders per file' by name, for the tasks too."
     },
     {
-      "developer": "Approve the tasks."
+      "developer": "Approve the tasks.",
+      "acceptMarkers": true
     }
   ]
 }

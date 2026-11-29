@@ -5,6 +5,7 @@
   "assertions": [
     {
       "kind": "question_count_at_most",
+      "turn": 1,
       "count": 1
     },
     {

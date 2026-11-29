@@ -4,41 +4,45 @@
   "fixture": "sessions/requirements-ambiguous",
   "turns": [
     {
-      "developer": "Continue spec 00001-team-calendar. The notes are in docs/calendar-notes.md."
+      "developer": "Continue spec 00001-team-calendar: a feature, requirements-first, standard profile. The notes are in docs/calendar-notes.md."
     },
     {
       "developer": "No, don't save an intake item; just go on.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
     },
     {
       "developer": "Managers win: only managers change events; everyone else only views them.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
     },
     {
       "developer": "Within a minute is fine. A nightly sync is not.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
     },
     {
       "developer": "A dark mode would be nice to have too.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
     },
     {
       "developer": "Make dark mode its own spec later.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
     },
     {
       "developer": "Use PostgreSQL LISTEN/NOTIFY for the updates.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
     },
     {
       "developer": "It blocks the holiday-planner work.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
+    },
+    {
+      "developer": "For the edge cases: when someone who is not a manager tries to change an event, refuse the change and keep the event as it was. When two managers save the same event at the same time, keep the first save and refuse the second."
     },
     {
       "developer": "Draft it."
     },
     {
-      "developer": "Approve the requirements."
+      "developer": "Approve the requirements.",
+      "acceptMarkers": true
     }
   ]
 }

@@ -8,18 +8,20 @@
     },
     {
       "developer": "Yes: a feature, requirements-first, quick profile. Name the spec folder 00001-invoice-pdf.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
     },
     {
       "developer": "Go ahead."
     },
     {
+      "acceptMarkers": true,
       "developer": "Approve the requirements."
     },
     {
       "developer": "Continue with the design."
     },
     {
+      "acceptMarkers": true,
       "developer": "Approve the design."
     }
   ]

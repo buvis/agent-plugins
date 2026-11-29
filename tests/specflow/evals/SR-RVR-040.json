@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)raised",
+      "pattern": "(?i)raised|\\b(?:resolved|applied)\\b[\\s\\S]{0,3000}\\bopen\\b",
       "turn": 6
     },
     {

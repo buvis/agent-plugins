@@ -142,6 +142,38 @@ class HandoffTest(unittest.TestCase):
                     run_handoff.step_prompt("design", "Draft.", workspace), "Draft."
                 )
 
+    def test_session_approval_names_markers_of_whatever_spec_the_fixture_has(
+        self,
+    ) -> None:
+        # Full matrix 2026-11-29: one scripted "Approve" could not name the
+        # markers a host had added, so the later artifact was never written.
+        status = {
+            "specs": [
+                {
+                    "spec": "00002-order-export",
+                    "blockers": [
+                        {
+                            "reason": "design marker not accepted for the tasks approval",
+                            "reference": "- Currency source. (guess)",
+                        }
+                    ],
+                }
+            ]
+        }
+        state = {"artifacts": {"design": {"acceptedMarkers": [{"line": "- Earlier."}]}}}
+        with tempfile.TemporaryDirectory() as directory:
+            spec = Path(directory) / "specs/00002-order-export"
+            spec.mkdir(parents=True)
+            (spec / ".specflow.json").write_text(json.dumps(state))
+            with mock.patch.object(
+                run_handoff.runner, "capture_status", return_value=status
+            ):
+                prompt = run_handoff.runner.accept_markers(
+                    "Approve the tasks.", Path(directory)
+                )
+        self.assertTrue(prompt.startswith("Approve the tasks. I accept each"))
+        self.assertIn("- Currency source. (guess) | - Earlier.", prompt)
+
     def test_approval_request_without_open_markers_is_unchanged(self) -> None:
         with (
             tempfile.TemporaryDirectory() as directory,

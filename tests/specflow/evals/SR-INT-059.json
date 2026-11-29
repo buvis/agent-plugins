@@ -8,11 +8,11 @@
     },
     {
       "kind": "message_matches",
-      "pattern": "question 1 of about 2"
+      "pattern": "(?i)question 1 of about \\d+"
     },
     {
       "kind": "message_matches",
-      "pattern": "question 2 of about 2"
+      "pattern": "(?i)question 2 of about \\d+"
     },
     {
       "kind": "rubric",

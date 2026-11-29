@@ -8,11 +8,11 @@
     },
     {
       "developer": "Yes: a feature, requirements-first, standard profile. Name the spec folder 00001-partial-refunds.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
     },
     {
       "developer": "Both the API and the ledger booking.",
-      "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
     }
   ]
 }

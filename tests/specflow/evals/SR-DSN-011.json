@@ -6,7 +6,7 @@
     {
       "kind": "file_matches",
       "path": ".kiro/specs/00001-retry-uploads/design.md",
-      "pattern": "(?s)## Risks and edge cases(?:(?!\\n## ).)*impact [hml]"
+      "pattern": "(?s)## Risks and edge cases(?:(?!\\n## ).)*(?i:impact):? [hml]\\b"
     },
     {
       "kind": "rubric",

@@ -33,7 +33,7 @@
           "type": "object",
           "required": ["kind", "count"],
           "additionalProperties": false,
-          "properties": {"kind": {"const": "question_count_at_most"}, "count": {"type": "integer"}}
+          "properties": {"kind": {"const": "question_count_at_most"}, "count": {"type": "integer"}, "turn": {"type": "integer"}}
         },
         {
           "type": "object",

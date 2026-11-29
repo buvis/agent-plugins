@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)fixed list"
+      "pattern": "(?i)(?:closed|email-only)(?: channel)? list|email-only exclusion|fixed list[^\\n]{0,200}\\b(?:SMS|later|grow|redesign|extens)"
     },
     {
       "kind": "rubric",

@@ -1624,3 +1624,94 @@ passes on every host) cannot be met by eval and input repairs alone. The
 HOST items are real results on the tested models, and results change
 between runs with identical inputs. The developer decides how the spec
 treats them.
+
+### Developer decision: real host failures are recorded findings (2026-11-29)
+
+Asked with three options (record as findings; change the plugin rules
+until the small models obey; rerun on stronger models). The developer chose
+"record as findings". Binding content:
+
+- Eval and input faults are repaired, and only the repaired session groups
+  run again.
+- A deterministic failure that the triage supports as a real host rule
+  break does not block completion when the compatibility report records it
+  with host, model, rule and evidence.
+- Unjudged rubrics, collection failures (`notRun`) and failures without a
+  triage record still block completion.
+- The completion criterion in `tasks.md` changes to say this. That edit is
+  pending; it makes the tasks approval stale, so it goes in with the final
+  Outcomes and one approval.
+- No plugin rule text changes in this spec. The unclear rule texts from
+  the triage go to follow-up work.
+
+### Eval, input and runner repairs after the triage (2026-11-29)
+
+Three agents applied the EVAL and INPUT repairs; the main session reviewed
+the diff. No assertion was changed to let a HOST case pass. Offline proof
+means: stored records were scored again in memory with the changed evals;
+nothing under `results/` changed.
+
+Evals, proven offline (the EVAL case now passes, HOST cases of the same
+rule still fail): SR-RVD-002, -008, -010, -011, -062, -063, -066;
+SR-RVR-003, -028, -033, -037, -038, -040; SR-RVC-002, -008, -022, -034,
+-051, -062; SR-INT-053, -059; SR-TSK-005, -008, -009, -012; SR-DSN-011;
+SR-DLG-005, -009; SR-REQ-046, -050. Label patterns now allow markup after
+the colon. SR-TSK-008 now forbids a citation of a spec other than 00001,
+because the rule permits a citation and does not demand one.
+
+Evals with a change of scope: SR-INT-003 and SR-INT-058 count questions in
+turn 1 only (`question_count_at_most` now takes `turn` in the eval schema;
+the scorer already supported it). SR-RVR-039 moved to
+`requirements-review-quick`, where a Question card occurs; it leaves the
+smoke session. SR-INT-054 assertion 7 is now a rubric, so
+`intake-existing-code` can be scored. SR-CNV-027 follows a moved turn.
+
+Triage correction: SR-RVR-003 on Claude record 1 was EVAL, not HOST; the
+confirmation line is in the first message under a state block.
+
+Rejected agent change: a tighter SR-RVD-119 turned a stored pass (Kiro 1)
+into a failure. It was reverted; a repair must not create failures.
+
+Scorer: a restated question counts once; a nested option list starts a new
+index; a prose bullet with "(recommended)" is not an option. Ten new tests,
+four of them must-fail cases. Known limit: a bullet `- Label: text
+(Recommended)` counts as prose.
+
+Runner: the shared `expects` pattern in all 31 session scripts now also
+accepts "Question N of", a refine, graduate, discard list and a "Paused:
+... confirm" line. A session turn can carry `acceptMarkers: true`; the
+runner then appends the open marker lines from the helper to that request,
+as the handoff already did (the handoff now calls the same function), and
+writes the appended text to the record `notes`. Flagged turns:
+`tasks-planning` 3, 5; `design-reuse` 3; `design-open-marker` 4;
+`requirements-ambiguous` 11; `shared-dialogue` 13, 15, 17;
+`shared-dialogue-design-first` 7, 9, 12; `convert-prd-adopted` 2;
+`intake-all-supplied` 4, 6; `intake-bugfix` 6; `working-practices` 5, 7.
+
+Inputs, not provable offline: fixture gaps closed in
+`intake-all-supplied` (Flask route and data), `intake-bugfix` (discount
+unit, receipt clause dropped), `working-practices` (sample CSV),
+`intake-two-unknowns` (invoice source), `tasks-planning` (currency, month
+and date formats), `design-reuse` (retry count, `stored_at`),
+`convert-prd-adopted` (Export button; the README says history was
+squashed); added answer turns in `requirements-ambiguous` and
+`convert-prd-new`.
+
+Left open, with reason:
+
+- SR-RVR-004 and SR-RVC-018 cannot occur in any current session (no review
+  starts without a spec name; none finishes a walkthrough). Each needs a
+  new or longer session.
+- Review sessions still walk 2 to 5 cards of 10 to 24 findings.
+- Some hosts refuse an approval until a review ran; marker lines do not
+  clear that. Only a live run shows how often.
+- `convert-prd-adopted` has no turns that draft design and tasks
+  (SR-CNV-011). `working-practices` keeps three unknowns.
+- The HOST items of the triage stay failing by decision.
+
+Every session script and many evals and fixtures changed, so the frozen
+revisions of all stored records are stale. The next live run is a full
+matrix. Local verification: 236 rules/runner tests on Python 3.15.2 and
+3.10.22, zero skipped; Ruff lint and format on the changed Python files,
+`check_rules.py` and `scripts/validate.py` passed. No repair is proven
+live.

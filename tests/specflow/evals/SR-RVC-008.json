@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "Lens: (Completeness|Coherence|Integrity|Feasibility|Evolvability)"
+      "pattern": "Lens:\\W{0,6}(Completeness|Coherence|Integrity|Feasibility|Evolvability)"
     },
     {
       "kind": "message_matches",

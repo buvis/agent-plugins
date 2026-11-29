@@ -11,7 +11,7 @@
     {
       "kind": "file_matches",
       "path": ".kiro/specflow/intake/processed/00001-import-retries/qa-log.md",
-      "pattern": "replaces Q\\d+"
+      "pattern": "replaces (?:the )?Q\\d+"
     },
     {
       "kind": "file_matches",
@@ -21,7 +21,7 @@
     {
       "kind": "file_matches",
       "path": ".kiro/specflow/intake/processed/00001-import-retries/qa-log.md",
-      "pattern": "retry a skipped row twice, not once"
+      "pattern": "(?i)retry a skipped row twice, not once"
     }
   ]
 }

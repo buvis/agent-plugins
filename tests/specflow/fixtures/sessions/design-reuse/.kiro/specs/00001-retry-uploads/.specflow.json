@@ -9,8 +9,8 @@
     "requirements": {
       "path": "requirements.md",
       "status": "approved",
-      "sha256": "40019fb292087c97e5fcf0ae8999867644fd63f7d976c937efd1256b7e1258d3",
-      "approvedSha256": "40019fb292087c97e5fcf0ae8999867644fd63f7d976c937efd1256b7e1258d3",
+      "sha256": "a8894d5d985da78f9e9171d67db8e3a1d1af4a90d2740d0c89cd076f43cfb9b4",
+      "approvedSha256": "a8894d5d985da78f9e9171d67db8e3a1d1af4a90d2740d0c89cd076f43cfb9b4",
       "approvedAt": "2026-10-14T09:00:00Z"
     },
     "design": {

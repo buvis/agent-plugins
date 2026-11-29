@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)reviewing `?00001-order-webhooks",
+      "pattern": "(?i)review(?:ing| of) `?(?:\\.kiro/specs/)?00001-order-webhooks/?`?\\.\\s+Wrong spec",
       "turn": 1
     },
     {

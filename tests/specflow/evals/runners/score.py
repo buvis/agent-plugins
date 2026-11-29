@@ -251,23 +251,67 @@ def without_fences(text: str) -> list[str]:
 OPTION = re.compile(r"^\s*(?:\d+[.)]|[-*+])\s+")
 
 
+# A run of question marks ends one sentence, not several.
+QUESTION_END = re.compile(r"\?+(?=\s|$|[\"')\]])")
+ITEM = re.compile(r"^(\s*)(\d+[.)]|[-*+])\s+(.*)")
+LEAD_IN = re.compile(r"^[*_]*([^*_:.?!]+):[*_]*\s+(.*)")
+RECOMMENDED = re.compile(r"\brecommended\b", re.IGNORECASE)
+
+
 def question_count(message: str) -> int:
     text = "\n".join(line for line in without_fences(message) if not OPTION.match(line))
-    # A run of question marks ends one sentence, not several.
-    return len(re.findall(r"\?+(?=\s|$|[\"')\]])", text))
+    # A question the message restates word for word is asked once (live run
+    # 2026-11-29: "... is still open: who corrects a row?" before the question).
+    asked: set[str | int] = set()
+    start = 0
+    for mark in QUESTION_END.finditer(text):
+        sentence = re.split(r"[.!?][\"')\]*_]*\s+|\n", text[start : mark.start()])[-1]
+        start = mark.end()
+        wording = re.split(r":[*_]*\s", sentence)[-1].lower()
+        asked.add(re.sub(r"[^a-z0-9]+", " ", wording).strip() or mark.start())
+    return len(asked)
+
+
+def prose_bullet(marker: str, text: str) -> bool:
+    """A bullet that asks or reports is not an option offered for a choice.
+
+    Numbered items are always options. A bullet is prose when it holds a
+    question, or opens with a `Label:` lead-in that carries no recommendation
+    mark itself and is not followed by one.
+    """
+    if marker[0].isdigit():
+        return False
+    if QUESTION_END.search(text):
+        return True
+    lead = LEAD_IN.match(text)
+    return bool(
+        lead
+        and not RECOMMENDED.search(lead[1])
+        and not re.match(r"\W*recommended\b", lead[2], re.IGNORECASE)
+    )
 
 
 def recommended_first(message: str) -> bool:
-    index = 0
-    in_list = False
+    levels: list[list[int]] = []  # [indent, index] of each open list
     for line in without_fences(message):
-        if OPTION.match(line):
-            index = index + 1 if in_list else 1
-            in_list = True
-            if re.search(r"\brecommended\b", line, re.IGNORECASE) and index != 1:
+        item = ITEM.match(line)
+        if item:
+            indent = len(item[1].expandtabs(4))
+            while levels and levels[-1][0] > indent:
+                levels.pop()
+            if levels and levels[-1][0] == indent:
+                levels[-1][1] += 1
+            else:
+                # A nested list is its own choice: its first item is index 1.
+                levels.append([indent, 1])
+            if (
+                levels[-1][1] != 1
+                and RECOMMENDED.search(item[3])
+                and not prose_bullet(item[2], item[3])
+            ):
                 return False
         elif line.strip() and not line.startswith((" ", "\t")):
-            in_list = False
+            levels = []
     return True
 
 

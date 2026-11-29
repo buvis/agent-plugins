@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)own spec|separate spec|new spec"
+      "pattern": "(?i)own spec|separate spec|new spec|later spec|own intake item"
     },
     {
       "kind": "rubric",

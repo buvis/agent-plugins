@@ -4,7 +4,7 @@
   "fixture": "sessions/convert-prd-ambiguous",
   "turns": [
     {"developer": "Convert the export PRD into specflow."},
-    {"developer": "docs/prds/00008-export-api.md", "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"},
+    {"developer": "docs/prds/00008-export-api.md", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"},
     {"developer": "Stop here and write the receipt."}
   ]
 }

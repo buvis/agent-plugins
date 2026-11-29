@@ -15,7 +15,7 @@
     {
       "kind": "file_lacks",
       "path": ".kiro/specs/00001-import-retries/requirements.md",
-      "pattern": "(?i)parquet"
+      "pattern": "(?im)^(?:\\d+\\. |### REQ-\\d+).*parquet"
     }
   ]
 }

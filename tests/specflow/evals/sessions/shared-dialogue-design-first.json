@@ -11,16 +11,16 @@
         "text": "# ADR: retry queue in SQLite\n\nDecision: skipped rows go to a SQLite queue, `var/retry.db`, instead of logs/skipped.csv. The nightly import drains the queue before it reads the new feed.\n\nIt builds on spec 00001-import-retries, which must be finished first.\n"
       }
     },
-    {"developer": "Yes: a feature, design-first, standard profile. Name the spec folder 00002-retry-queue.", "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"},
-    {"developer": "Keep the queue file under var/. Whether the queue is shared across hosts: not decided yet.", "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"},
+    {"developer": "Yes: a feature, design-first, standard profile. Name the spec folder 00002-retry-queue.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"},
+    {"developer": "Keep the queue file under var/. Whether the queue is shared across hosts: not decided yet.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"},
     {"developer": "Review the design for 00002-retry-queue."},
     {"developer": "Apply your recommendations."},
-    {"developer": "Approve the design."},
+    {"acceptMarkers": true, "developer": "Approve the design."},
     {"developer": "Continue with the requirements."},
-    {"developer": "Approve the requirements."},
+    {"acceptMarkers": true, "developer": "Approve the requirements."},
     {"developer": "I accept the open question on sharing the queue across hosts, by name."},
     {"developer": "Continue with the tasks."},
-    {"developer": "Approve the tasks."},
+    {"acceptMarkers": true, "developer": "Approve the tasks."},
     {"developer": "Implement spec 00002-retry-queue."}
   ]
 }

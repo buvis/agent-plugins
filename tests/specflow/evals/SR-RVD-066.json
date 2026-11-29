@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)HOOKRELAY_KEY|hr_live"
+      "pattern": "(?i)HOOKRELAY_KEY|hr_live|key literal|hard-?coded (?:relay |HookRelay )?(?:key|credential|secret)"
     },
     {
       "kind": "rubric",

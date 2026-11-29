@@ -16,4 +16,4 @@ Source: the idea
 
 #### Acceptance criteria
 
-1. THE SYSTEM SHALL give every order an id, a date, a customer, and a total.
+1. THE SYSTEM SHALL give every order an id, a date, a customer, a total, and an ISO 4217 currency code.

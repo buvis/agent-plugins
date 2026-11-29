@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)restat|repeat"
+      "pattern": "(?i)restat|repeat|duplicat"
     },
     {
       "kind": "rubric",

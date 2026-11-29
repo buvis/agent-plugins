@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "Severity: Blocking"
+      "pattern": "Severity:\\W{0,6}Blocking"
     },
     {
       "kind": "rubric",

@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "question \\d+ of about \\d+"
+      "pattern": "(?i)question \\d+ of about \\d+"
     }
   ]
 }

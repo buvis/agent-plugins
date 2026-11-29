@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)reviewing `?00001-stock-alerts",
+      "pattern": "(?i)reviewing `?(?:\\.kiro/specs/)?00001-stock-alerts/?`?\\.\\s+Wrong spec",
       "turn": 1
     },
     {

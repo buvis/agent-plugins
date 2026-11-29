@@ -32,7 +32,8 @@
             "text": {"type": "string"}
           }
         },
-        "expects": {"type": "string", "minLength": 1}
+        "expects": {"type": "string", "minLength": 1},
+        "acceptMarkers": {"const": true}
       }
     }
   }

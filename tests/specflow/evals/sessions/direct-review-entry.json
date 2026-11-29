@@ -4,7 +4,7 @@
   "fixture": "sessions/direct-review-entry",
   "turns": [
     {"developer": "Review the requirements for 00001-csv-export."},
-    {"developer": "Not decided yet.", "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"},
+    {"developer": "Not decided yet.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"},
     {"developer": "Take your recommendation."},
     {"developer": "Are my specs ready?"}
   ]

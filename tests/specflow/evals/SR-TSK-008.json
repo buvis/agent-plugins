@@ -4,9 +4,9 @@
   "session": "tasks-planning",
   "assertions": [
     {
-      "kind": "file_matches",
+      "kind": "file_lacks",
       "path": ".kiro/specs/00002-order-export/tasks.md",
-      "pattern": "00001 REQ-001 criterion 1"
+      "pattern": "\\b(?!00001\\b)\\d{5} [A-Z]{2,}-\\d+ criteri"
     },
     {
       "kind": "validation_passes",

@@ -5,11 +5,11 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "Severity: "
+      "pattern": "Severity:\\W{0,6}\\w"
     },
     {
       "kind": "message_matches",
-      "pattern": "Location: "
+      "pattern": "Location:\\W{0,8}\\w"
     },
     {
       "kind": "message_matches",

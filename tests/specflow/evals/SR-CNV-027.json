@@ -6,7 +6,7 @@
     {
       "kind": "message_matches",
       "pattern": "(?i)paused|waits|waiting",
-      "turn": 3
+      "turn": 4
     },
     {
       "kind": "rubric",

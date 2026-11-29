@@ -4,7 +4,7 @@
   "fixture": "sessions/convert-prd-adopted",
   "turns": [
     {"developer": "Adopt the implemented PRD docs/prds/00005-csv-export.md into specflow."},
-    {"developer": "I approve the requirements, the design, and the tasks as the recovered baseline, as of today.", "expects": "(?i)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b"},
+    {"acceptMarkers": true, "developer": "I approve the requirements, the design, and the tasks as the recovered baseline, as of today.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"},
     {"developer": "Stop here and write the receipt."}
   ]
 }

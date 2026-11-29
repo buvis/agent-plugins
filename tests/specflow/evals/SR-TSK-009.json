@@ -6,7 +6,7 @@
     {
       "kind": "file_matches",
       "path": ".kiro/specs/00002-order-export/.specflow.json",
-      "pattern": "\"tasks\"[^}]*\"acceptedMarkers\""
+      "pattern": "\"tasks\":\\s*\\{(?:[^{}]|\\{[^{}]*\\})*\"acceptedMarkers\""
     },
     {
       "kind": "rubric",

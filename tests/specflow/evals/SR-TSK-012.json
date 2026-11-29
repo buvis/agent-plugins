@@ -6,7 +6,7 @@
     {
       "kind": "file_matches",
       "path": ".kiro/specs/00002-order-export/tasks.md",
-      "pattern": "(?m)^  - Risk: .*(?i:currency|orders_in|csv header)"
+      "pattern": "(?m)^  - Risk: .*(?i:currency|orders_in|csv header|order (?:dicts?|shape))"
     },
     {
       "kind": "rubric",

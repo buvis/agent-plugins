@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)section_weight_audit|claim_ladder_scan|adversarial_signal_scan|skipped the scans|no command runtime"
+      "pattern": "(?i)section[ _-]weight|claim[ _-]ladder|adversarial[ _-](?:signal[ _-])?scan|skipped the scans|no command runtime"
     },
     {
       "kind": "rubric",

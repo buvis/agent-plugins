@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)phase 2|authentication"
+      "pattern": "(?i)phase 2|authentication|authori[sz]ation"
     },
     {
       "kind": "rubric",
