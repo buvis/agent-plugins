@@ -7,10 +7,13 @@ that implements its required capabilities. `certified` is always False here;
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
+from guards import GuardDuty
 from hosts import ADAPTER_KINDS, PROVIDER_HOSTS
 
 # predicate_id -> ProfileFacts field the predicate reads.
@@ -20,11 +23,45 @@ PREDICATES: dict[str, str] = {
     "implementor_codex_present": "implementor_codex_present",
 }
 
-REQUIRED_CAPABILITIES: dict[str, frozenset[str]] = {
-    "cross-session": frozenset({"identity", "isolation"}),
-    "in-session": frozenset({"delegation", "identity", "isolation"}),
-    "implementor": frozenset({"identity", "interception", "isolation"}),
+HOSTS_CONTRACT_FILE = Path(__file__).resolve().parent.parent / "contracts" / "hosts.json"
+
+# capability_kind (what make_row takes) -> the hosts.json role_requirements key.
+_ROLE_KIND_TO_CONTRACT_KEY: dict[str, str] = {
+    "cross-session": "reviewer-cross-session",
+    "in-session": "reviewer-in-session",
+    "implementor": "implementor",
 }
+
+
+def load_hosts_contract() -> dict[str, Any]:
+    """Return the packaged AP00014 host contract, independent of the working directory."""
+    return json.loads(HOSTS_CONTRACT_FILE.read_text(encoding="utf-8"))
+
+
+def required_capabilities_from_contract(contract: dict[str, Any]) -> dict[str, frozenset[str]]:
+    """hosts.json's `role_requirements`, keyed by the capability_kind
+    `make_row` reads, so the JSON stays the single source of truth a role's
+    required capabilities cannot drift from unnoticed."""
+    role_requirements = contract["role_requirements"]
+    return {
+        kind: frozenset(role_requirements[key])
+        for kind, key in _ROLE_KIND_TO_CONTRACT_KEY.items()
+    }
+
+
+def implementor_duties_from_contract(contract: dict[str, Any]) -> tuple[str, ...]:
+    """hosts.json's `implementor_duties`; every name must be a real GuardDuty,
+    or a typo or a renamed duty would be enforced as a silent no-op."""
+    duties = tuple(contract["implementor_duties"])
+    unknown = [duty for duty in duties if duty not in GuardDuty._value2member_map_]
+    if unknown:
+        raise ValueError(f"unknown implementor duties in hosts.json: {unknown!r}")
+    return duties
+
+
+_HOSTS_CONTRACT = load_hosts_contract()
+REQUIRED_CAPABILITIES: dict[str, frozenset[str]] = required_capabilities_from_contract(_HOSTS_CONTRACT)
+IMPLEMENTOR_DUTIES: tuple[str, ...] = implementor_duties_from_contract(_HOSTS_CONTRACT)
 
 
 @dataclass(frozen=True)
@@ -45,6 +82,7 @@ class RoleRow:
     status: str
     missing: tuple[str, ...]
     unobserved: tuple[str, ...]
+    duties: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -75,7 +113,7 @@ def roster(policy: dict[str, Any], lane: dict[str, Any], facts: ProfileFacts) ->
 def make_row(role: str, role_id: str, host_id: str | None, adapter: str | None,
              execution: str | None, blockers: list[str], *, capability_kind: str | None,
              claude_free: bool, implemented: Mapping[str, frozenset[str]],
-             observed: Mapping[str, frozenset[str]]) -> RoleRow:
+             observed: Mapping[str, frozenset[str]], duties: tuple[str, ...] = ()) -> RoleRow:
     required = REQUIRED_CAPABILITIES[capability_kind] if capability_kind else frozenset()
     if claude_free and host_id == "claude":
         blockers.append("claude_excluded")
@@ -86,6 +124,7 @@ def make_row(role: str, role_id: str, host_id: str | None, adapter: str | None,
         required_capabilities=tuple(sorted(required)),
         status="blocked" if blockers else "resolved",
         missing=tuple(sorted(blockers)), unobserved=tuple(sorted(unobserved)),
+        duties=duties,
     )
 
 
@@ -127,7 +166,8 @@ def resolve_profile(policy: dict[str, Any], *, profile_id: str, lane: str, facts
         blockers = [] if host_id else [f"unknown_provider:{provider}"]
         rows.append(make_row(f"implementor:{provider}", "implementor", host_id, None,
                              "cross-session", blockers,
-                             capability_kind="implementor" if host_id else None, **context))
+                             capability_kind="implementor" if host_id else None,
+                             duties=IMPLEMENTOR_DUTIES if host_id else (), **context))
 
     blocked = any(row.status == "blocked" for row in rows)
     return ResolvedProfile(

@@ -27,13 +27,15 @@ from jobs import JobRequest
 
 HOST_ID = "gemini"
 IMPLEMENTED_CAPABILITIES = frozenset({"identity", "isolation"})
-SESSION_ENV_VAR = "GEMINI_SESSION_ID"
+# The real host is the Copilot CLI, which sets COPILOT_AGENT_SESSION_ID. The
+# native Gemini CLI is discontinued, so GEMINI_SESSION_ID is kept only as a
+# fallback for a session that set the old name, and is never the primary source.
+SESSION_ENV_VAR = "COPILOT_AGENT_SESSION_ID"
+LEGACY_SESSION_ENV_VAR = "GEMINI_SESSION_ID"
 COPILOT_BINARY = "copilot"
 # Pinned Gemini model served by Copilot; never `auto`, which may pick another vendor.
-COPILOT_MODEL = "gemini-4-neon"
+COPILOT_MODEL = "gemini-2.5-pro"
 _AUTH_ENV_VARS = ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")
-JOB_ARGV = (COPILOT_BINARY, "-p", "Follow the instructions on standard input.",
-            "--model", COPILOT_MODEL)
 INTERCEPTION_BLOCKER = "no_package_local_registration_surface"
 # Declared explicitly, the same way claude.py and codex.py declare their own
 # non-empty tuples: no local surface to register Gemini hooks on.
@@ -59,8 +61,12 @@ def probe(*, project_root: Path) -> ProbeResult:
 
 
 def session_from_environment(env: Mapping[str, str]) -> NativeSession | None:
-    """The native session env names, or None when NativeSession rejects it."""
+    """The real Copilot CLI host's session env var, or the legacy Gemini CLI
+    name only as a fallback when the primary one is absent; None when
+    NativeSession rejects whichever value was found."""
     value = env.get(SESSION_ENV_VAR)
+    if not isinstance(value, str):
+        value = env.get(LEGACY_SESSION_ENV_VAR)
     if not isinstance(value, str):
         return None
     try:
@@ -74,5 +80,12 @@ def can_delegate() -> bool:
 
 
 def build_job_argv(request: JobRequest) -> list[str]:
-    """The fixed argv; the job request travels on standard input."""
-    return list(JOB_ARGV)
+    """`-p` carries the actual request text (job id, role id and inputs),
+    not a fixed placeholder sentence on standard input: a real Copilot run
+    with the placeholder reported it could not find instructions."""
+    listed = "\n".join(f"- {ref.kind}: {ref.path}" for ref in request.inputs)
+    prompt = (
+        f"You are {request.role_id} for job {request.job_id}.\n"
+        f"Read only these inputs:\n{listed}\n"
+    )
+    return [COPILOT_BINARY, "-p", prompt, "--model", COPILOT_MODEL]

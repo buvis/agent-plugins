@@ -142,7 +142,7 @@ class JobModesTest(FacadeModesMixin, unittest.TestCase):
                      "GEMINI_SESSION_ID": "requester-gemini"}, "claude", "requester-claude"),
             (JOB_B, {"CODEX_SESSION_ID": "requester-codex", "GEMINI_SESSION_ID": "requester-gemini"},
              "codex", "requester-codex"),
-            (JOB_A, {"GEMINI_SESSION_ID": "requester-gemini-2"}, "gemini", "requester-gemini-2"),
+            (JOB_A, {"COPILOT_AGENT_SESSION_ID": "requester-gemini-2"}, "gemini", "requester-gemini-2"),
         )
         all_ids = {"requester-claude", "requester-codex", "requester-gemini", "requester-gemini-2"}
         request_ids = set()

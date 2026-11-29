@@ -238,9 +238,22 @@ def _guard_document_location(context: dict) -> GuardOutcome:
         normalized = _normalize_rel(cleaned, project_root)
         if normalized is None:
             continue
-        parts = PurePosixPath(posixpath.normpath(normalized)).parts
-        if parts and parts[0] in _LIFECYCLE_DIRS and _store_rel(parts) is None:
-            return _deny(duty, f"lifecycle directory outside the store: {normalized}")
+        # A trailing slash names a destination directory (e.g. a `mv ...
+        # prds/wip/` move target), not a file: a lifecycle directory one
+        # level inside prds/ is itself a legitimate move target, even though
+        # a bare *file* directly under that same directory level is not.
+        if cleaned.endswith("/"):
+            rel = _store_rel(PurePosixPath(posixpath.normpath(normalized)).parts)
+            if rel is not None and len(rel) == 2 and rel[0] == "prds" and rel[1] in _LIFECYCLE_DIRS:
+                continue
+        # The same store-path verdict the document_path branch above applies,
+        # so a direct shell write to a PRD-tree path that branch would reject
+        # (e.g. a prds/ file with no backlog/wip/hold/done stage) is rejected
+        # here too, not only a bare lifecycle directory leaked outside the store.
+        allowed, reason = _store_path_verdict(normalized)
+        if not allowed:
+            assert reason is not None
+            return _deny(duty, reason)
     return _allow(duty)
 
 
@@ -326,6 +339,10 @@ _SKIP_KEYWORDS = frozenset({"if", "then", "else", "elif", "fi", "do", "done", "w
 _BRACKET_CHARS = re.compile(r"[(){}!]")
 _ASSIGNMENT_WORD = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 _INDIRECT_MARKERS = ("$(", "`", "eval", "sh -c", "bash -c", "zsh -c", "xargs", "<<")
+# A login/interactive shell invocation (`bash -lc`, `sh -lc`, ...): the `-c`
+# flag may carry other letters first (`-lc`, `-xc`), so a literal "sh -c"
+# marker alone misses it.
+_SHELL_DASH_C_FLAG = re.compile(r"\b(?:bash|sh|zsh|dash|ksh)\s+-\w*c\b")
 _WORD_GIT = re.compile(r"\bgit\b")
 _WORD_PUSH = re.compile(r"\bpush\b")
 
@@ -341,6 +358,10 @@ def is_git_push(command: str) -> bool:
     is kept: any segment holding a `git` token with a later `push` token is
     a push, unless its leading command only prints its arguments
     (`echo git push`)."""
+    # A shell line continuation (a trailing backslash before a newline) is not
+    # a segment boundary: collapse it to a space before splitting, so
+    # "git \\\npush" is not torn into two segments that each miss the match.
+    command = re.sub(r"\\\r?\n", " ", command)
     for segment in _SEGMENT_SPLIT.split(command):
         cleaned = _BRACKET_CHARS.sub(" ", segment)
         lexer = shlex.shlex(cleaned, posix=True, punctuation_chars=True)
@@ -361,7 +382,7 @@ def is_git_push(command: str) -> bool:
             if PurePosixPath(tokens[j]).name == "git" and "push" in tokens[j + 1 :]:
                 return True
     if (
-        any(marker in command for marker in _INDIRECT_MARKERS)
+        (any(marker in command for marker in _INDIRECT_MARKERS) or _SHELL_DASH_C_FLAG.search(command))
         and _WORD_GIT.search(command)
         and _WORD_PUSH.search(command)
     ):

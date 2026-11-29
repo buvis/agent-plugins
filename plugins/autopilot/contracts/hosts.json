@@ -13,7 +13,7 @@
     },
     "gemini": {
       "capabilities": ["identity", "isolation"],
-      "session_env_var": "GEMINI_SESSION_ID",
+      "session_env_var": "COPILOT_AGENT_SESSION_ID",
       "registration": null,
       "blockers": {"interception": "no_package_local_registration_surface"}
     }

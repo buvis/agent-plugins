@@ -65,7 +65,7 @@ REAL_CONTRACT = {
         },
         "gemini": {
             "capabilities": ["identity", "isolation"],
-            "session_env_var": "GEMINI_SESSION_ID",
+            "session_env_var": "COPILOT_AGENT_SESSION_ID",
             "registration": None,
             "blockers": {"interception": "no_package_local_registration_surface"},
         },
@@ -446,7 +446,7 @@ class BuildFailureTest(unittest.TestCase):
             "hosts": {
                 "gemini": {
                     "capabilities": ["identity", "isolation"],
-                    "session_env_var": "GEMINI_SESSION_ID",
+                    "session_env_var": "COPILOT_AGENT_SESSION_ID",
                     "registration": {"asset": "compatibility/gemini/hooks.json", "activation": "x"},
                 }
             },

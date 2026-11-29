@@ -44,8 +44,8 @@ ADAPTERS = (("claude", claude), ("codex", codex), ("gemini", gemini))
 EXPECTED_ARGV = {
     "claude": ["claude", "-p"],
     "codex": ["codex", "exec", "-"],
-    "gemini": ["copilot", "-p", "Follow the instructions on standard input.", "--model", "gemini-4-neon"],
 }
+GEMINI_MODEL = "gemini-2.5-pro"
 
 
 def _which_only(binary: str):
@@ -173,7 +173,15 @@ class SharedCoreWithoutClaudeTest(unittest.TestCase):
             with self.subTest(host=host_id):
                 requester = adapter.session_from_environment({adapter.SESSION_ENV_VAR: "req-1"})
                 request = host_fakes.build(self.root, host_id=host_id, requester=requester)
-                self.assertEqual(adapter.build_job_argv(request), EXPECTED_ARGV[host_id])
+                argv = adapter.build_job_argv(request)
+                if host_id == "gemini":
+                    # Gemini's -p argument carries the request content, not a
+                    # fixed sentence: assert on shape, not a frozen literal.
+                    self.assertEqual(argv[0], "copilot")
+                    self.assertEqual(argv[-2:], ["--model", GEMINI_MODEL])
+                    self.assertIn(request.job_id, argv[argv.index("-p") + 1])
+                else:
+                    self.assertEqual(argv, EXPECTED_ARGV[host_id])
 
     def test_identity_and_isolation_bind_codex_and_gemini_jobs(self) -> None:
         for host_id, adapter in (("codex", self.codex), ("gemini", self.gemini)):
@@ -334,7 +342,7 @@ class DeclaredCapabilitiesMatchImplementationTest(unittest.TestCase):
     EXPECTED_ENV_VAR = {
         "claude": "CLAUDE_CODE_SESSION_ID",
         "codex": "CODEX_SESSION_ID",
-        "gemini": "GEMINI_SESSION_ID",
+        "gemini": "COPILOT_AGENT_SESSION_ID",
     }
 
     def test_each_adapter_implements_exactly_its_contract_capabilities(self) -> None:
@@ -484,17 +492,29 @@ class IsolationAndJobArgvTest(host_fakes.ProjectCase):
                                  {"host_id": host_id, "session_id": "req-2", "source": "environment"})
 
     def test_build_job_argv_is_the_hosts_fixed_argv(self) -> None:
+        """claude and codex never carry tier, effort or job id in argv.
+        gemini is the one adapter whose -p argument intentionally carries the
+        request's job id and role id (D5 fix), so its argv is compared on
+        shape, not pinned to one literal across different job ids."""
         for host_id, module in ADAPTERS:
             with self.subTest(host=host_id):
                 low = self._request(host_id, module, "req-1", tier="haiku", effort="low")
                 high = self._request(host_id, module, "req-1", tier="opus", effort="max", job_id="bob-review")
                 argv = module.build_job_argv(low)
                 self.assertIsInstance(argv, list)
-                self.assertEqual(argv, EXPECTED_ARGV[host_id])
-                self.assertEqual(module.build_job_argv(high), EXPECTED_ARGV[host_id])
-                for out_of_band in ("haiku", "low", "opus", "max", "req-1", "bob-review"):
-                    # Whole tokens: gemini's fixed prompt "Follow ..." merely contains "low".
+                if host_id == "gemini":
+                    self.assertEqual(argv[0], "copilot")
+                    self.assertEqual(argv[-2:], ["--model", GEMINI_MODEL])
+                    self.assertIn(low.job_id, argv[argv.index("-p") + 1])
+                    high_argv = module.build_job_argv(high)
+                    self.assertIn(high.job_id, high_argv[high_argv.index("-p") + 1])
+                else:
+                    self.assertEqual(argv, EXPECTED_ARGV[host_id])
+                    self.assertEqual(module.build_job_argv(high), EXPECTED_ARGV[host_id])
+                for out_of_band in ("haiku", "low", "opus", "max", "req-1"):
                     self.assertNotIn(out_of_band, argv)
+                if host_id != "gemini":
+                    self.assertNotIn("bob-review", argv)
 
 
 class ClaudeCodexProbeContractTest(unittest.TestCase):
