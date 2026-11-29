@@ -459,14 +459,14 @@ raise `ScopeRefusal` before eligibility checks, file moves or state writes:
 Selection results include `scope`, a sorted list of entries or `null` when
 the file is absent. An empty list means deliberate empty scope.
 
-Run these complete commands from the repository root, or replace
-`plugins/autopilot` with the installed package path. `--project-root` defaults
+Replace `<installed-plugin-root>` with the installed package path in these
+complete commands. `--project-root` defaults
 to the current directory; `--json` is required:
 
 ```sh
-python3 plugins/autopilot/controller/main.py --json scope show --project-root PATH
-python3 plugins/autopilot/controller/main.py --json scope add --project-root PATH 00005-runway-lanes-housekeeping-v1.md
-python3 plugins/autopilot/controller/main.py --json scope remove --project-root PATH 00005-runway-lanes-housekeeping-v1.md
+python3 "<installed-plugin-root>/controller/main.py" --json scope show --project-root PATH
+python3 "<installed-plugin-root>/controller/main.py" --json scope add --project-root PATH 00005-runway-lanes-housekeeping-v1.md
+python3 "<installed-plugin-root>/controller/main.py" --json scope remove --project-root PATH 00005-runway-lanes-housekeeping-v1.md
 ```
 
 `add` and `remove` accept one or more basenames and validate them all before
