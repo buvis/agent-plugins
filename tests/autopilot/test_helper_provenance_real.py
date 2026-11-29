@@ -497,6 +497,31 @@ def test_controller_assets_digest_current_bytes_and_cite_the_successor(
     assert owners[CONTROLLER_CONTRACT]["acceptance_cases"]
 
 
+def test_ap00014_probe_evidence_names_its_own_revision_and_time() -> None:
+    """Cycle-3 R2: a reseal moved the receipt's package_revision while the
+    probe records and the reason kept describing an earlier revision as
+    "the tested package revision". The probes must name the revision they
+    ran against and the time each ran, and a reason must not claim the
+    sealed revision when the probes ran at an earlier one."""
+    host = load_host_receipt()
+    assert host is not None
+    real = host["real_host"]
+    probed = real["probe_package_revision"]
+    assert re.fullmatch(r"[0-9a-f]{40}", probed)
+    ancestry = subprocess.run(
+        ["git", "-C", str(ROOT), "merge-base", "--is-ancestor", probed, host["package_revision"]],
+        capture_output=True, timeout=60,
+    )
+    assert ancestry.returncode == 0, "probe revision is not the sealed revision or its ancestor"
+    for host_id, probe in real["probes"].items():
+        stamp = probe["probed_at"]
+        assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", stamp), host_id
+        assert stamp.replace("-", "").replace(":", "") in probe["evidence_path"], host_id
+    if probed != host["package_revision"]:
+        assert probed[:7] in real["reason"]
+        assert "tested package revision" not in real["reason"]
+
+
 def test_ap00014_rows_cite_the_host_receipt_and_digest_current_bytes(
     mapping: dict,
 ) -> None:
