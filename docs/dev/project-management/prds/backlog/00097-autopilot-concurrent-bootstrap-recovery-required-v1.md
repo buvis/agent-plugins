@@ -1,0 +1,144 @@
+---
+default_model: opus
+model_tier_rationale: concurrency - interleaving of four bootstrap processes decides correctness, and the root cause is not yet located.
+lane: full
+---
+# Autopilot concurrent bootstrap returns recovery_required under load
+
+Source: flaky test seen on 2026-11-28 during the bare-repo `--verify` fix (`bugfix/verify-bare-worktree`, merged as `266efa2`). Reproduced the same day; requirements settled in that session, no discovery doc.
+
+## Overview
+
+### Problem Statement
+`tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_concurrent_bootstrap_has_one_workflow_and_replays_same_request` starts four controller CLI processes with the same bootstrap request. It expects four identical success responses. Under CPU load one process sometimes exits 1 with `{"error_code":"recovery_required","ok":false,"result":null,"retryable":false,"revision":0}` and an empty stderr. The test then fails with `AssertionError: 1 != 0` at `ControllerCLITest.response` in `tests/autopilot/controller_cli_support.py`.
+
+This is a controller race, not only a test problem. A second caller of an already-accepted bootstrap request must replay the first response; `recovery_required` tells an operator to repair a workflow that is healthy.
+
+Reproduction record, 2026-11-28, macOS arm64, 18 CPUs, Python 3.15.2, pytest 9.2.0:
+- The test file alone: 21 passed in 8 s.
+- 48 pytest runs of the file at once (3 rounds of 16): 47 passed, 1 failed with the signature above.
+- A script that repeats only the four-process bootstrap, 8 scripts at once, 25 loops each (200 loops, 800 CLI calls): 4 loops returned `recovery_required` for one call.
+- Which `recovery_required` raise site fires is not yet known. Candidates are in `plugins/autopilot/controller/autopilot_state/protocol.py` (the `initialized` and lock-file check in `apply`), `plugins/autopilot/controller/autopilot_state/owner.py` (`finish_intent`) and `plugins/autopilot/controller/autopilot_state/lifecycle.py`. A copy of the controller tree placed outside the repo does not run (every call fails), so instrument in place.
+
+Reproduction steps (no repo edit needed):
+1. `cd ~/git/src/github.com/buvis/agent-plugins`
+2. Write the loop script below to `docs/dev/tmp/bootstrap_race.py` (the directory is git-ignored).
+3. Start 8 copies at once: `for k in 1 2 3 4 5 6 7 8; do (uv run python docs/dev/tmp/bootstrap_race.py 25 > docs/dev/tmp/race-$k.log 2>&1 &); done`
+4. After about 100 s, `rg -h "^RUN|^bad" docs/dev/tmp/race-*.log`. A line starting `RUN` is one failing CLI call.
+
+```python
+import sys, tempfile, concurrent.futures
+from pathlib import Path
+sys.path.insert(0, "tests/autopilot")
+import controller_cli_support as s
+bad = 0
+for n in range(int(sys.argv[1])):
+    with tempfile.TemporaryDirectory() as t:
+        base = Path(t).resolve(); root = base / "project"; root.mkdir()
+        request = s.fresh_request(root); path = base / "request-1.json"
+        path.write_bytes(s.canonical(request)); path.chmod(0o600)
+        args = ["--json", "apply", "--project-root", str(root), "--request", str(path)]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            outcomes = list(pool.map(lambda _: s.cli(args), range(4)))
+        for outcome in outcomes:
+            if outcome.returncode != 0:
+                bad += 1
+                print("RUN", n, outcome.returncode, outcome.stdout[:300], flush=True)
+print("bad", bad)
+```
+
+### Target Users
+Hosts and operators that start several Autopilot sessions at once on one project root, and maintainers whose CI runs the suite on loaded machines.
+
+### Success Metrics
+- `test_bootstrap_race_never_reports_recovery_required` in `tests/autopilot/test_controller_bootstrap.py` fails before the fix and passes after it.
+- `test_concurrent_bootstrap_has_one_workflow_and_replays_same_request` passes in 100 consecutive runs under the step 3 load (zero `RUN` lines from the script above).
+
+## Functional Decomposition
+
+### Capability: Bootstrap concurrency
+
+#### Feature: Locate the raising site
+- **Description**: Name the exact `recovery_required` raise that fires in the race.
+- **Inputs**: The reproduction script and the controller tree.
+- **Outputs**: The file and line of the raise, and the interleaving that reaches it, recorded in the commit message and in the new test's docstring.
+- **Behavior**: Instrument the raise sites temporarily in the working tree, loop the script until a failure prints the site, then revert the instrumentation.
+
+#### Feature: Deterministic race test
+- **Description**: Force the losing interleaving without load.
+- **Inputs**: The site and interleaving from the previous feature.
+- **Outputs**: `test_bootstrap_race_never_reports_recovery_required`, red on the current code.
+- **Behavior**: The test forces the interleaving through the smallest seam that exists in `plugins/autopilot/controller/autopilot_state/protocol.py` or `plugins/autopilot/controller/autopilot_state/actors.py`; when no seam exists it runs the four-process loop with a fixed iteration count and asserts zero `recovery_required` responses. (guess: a seam exists; the fallback is the loop test.)
+
+#### Feature: Replay instead of recovery
+- **Description**: A caller that loses the bootstrap race receives the winner's response.
+- **Inputs**: The same bootstrap request from four processes.
+- **Outputs**: Four byte-identical success responses at revision 0, one workflow, one receipt.
+- **Behavior**: The existing test encodes the contract and stays unchanged. The fix is in the controller. A genuinely half-written state still returns `recovery_required`; the existing recovery tests keep passing.
+
+## Structural Decomposition
+
+### Repository Structure
+
+```text
+plugins/autopilot/controller/autopilot_state/protocol.py
+plugins/autopilot/controller/autopilot_state/actors.py
+plugins/autopilot/controller/autopilot_state/owner.py
+plugins/autopilot/controller/autopilot_state/lifecycle.py
+tests/autopilot/test_controller_bootstrap.py
+```
+
+### Module: Controller bootstrap path
+- **Maps to capability**: Bootstrap concurrency
+- **Responsibility**: Accept one bootstrap and replay it to concurrent callers.
+- **Exports**: No new public symbols. Premise: one of the four files above holds the raising site; if the site is in another file, add that file to the task and report it. Only the file that holds the site is edited.
+
+### Module: Bootstrap race test
+- **Maps to capability**: Bootstrap concurrency
+- **Responsibility**: Fail on the race without depending on machine load.
+- **Exports**:
+  - `test_bootstrap_race_never_reports_recovery_required` - the race test.
+New symbols: `test_bootstrap_race_never_reports_recovery_required`
+
+## Dependency Graph
+
+### Foundation Layer (Phase 0)
+- **Bootstrap race test**: no dependencies; built first.
+
+### Core Layer (Phase 1)
+- **Controller bootstrap path**: depends on [Bootstrap race test].
+
+### Integration Layer (Phase 2)
+- No further modules; the exit check is the 100-run stress.
+
+## Implementation Phases
+
+### Phase 0: Locate and pin
+**Goal**: Know the raise site and have a failing test.
+
+**Tasks**:
+- [ ] Run the reproduction steps with the raise sites instrumented; record the site (no deps) - Acceptance: the commit message names the file, line and interleaving; `git diff --stat` shows the instrumentation reverted.
+- [ ] Add `test_bootstrap_race_never_reports_recovery_required` to `tests/autopilot/test_controller_bootstrap.py` (depends on: the task above) - Acceptance: `python -m pytest tests/autopilot/test_controller_bootstrap.py -k never_reports_recovery_required -q` fails on the unfixed code.
+
+**Exit Criteria**: One red test with a named cause.
+
+### Phase 1: Fix
+**Goal**: The losing caller replays.
+
+**Tasks**:
+- [ ] Change the one controller file that holds the site so a loser of the bootstrap race replays the winner's response (depends on: Phase 0) - Acceptance: `python -m pytest tests/autopilot/test_controller_bootstrap.py -k "bootstrap" -q` passes, including `test_concurrent_bootstrap_has_one_workflow_and_replays_same_request` and every existing recovery test in that file.
+- [ ] Run the step 3 stress with the fix (depends on: the task above) - Acceptance: 8 scripts x 25 loops print `bad 0` each. If any prints a `RUN` line, the task is unmet and reported; do not loosen the test.
+
+**Exit Criteria**: Race test green, stress clean. The orchestrator runs the full suite once at the end.
+
+## Test Strategy
+
+### Critical Scenarios
+- **Happy path**: four processes, one request → Expected: four identical responses, one workflow, one receipt.
+- **Edge case**: the loser starts after the winner wrote the intent but before the lock check → Expected: the loser replays, not `recovery_required`.
+- **Error case**: a state file exists with no lock and no winner running → Expected: `recovery_required`, as before.
+
+## Risks
+
+- **Fix hides a real half-written state**: the replay path could accept a crashed bootstrap. Mitigation: the existing recovery tests in `tests/autopilot/test_controller_bootstrap.py` must keep failing closed; the error-case scenario above pins it.
+- **Race rate is low (about 0.5% of loops, 2% of file runs)**: a green stress is weak evidence. Mitigation: the deterministic test is the gate; the stress is a second check.
