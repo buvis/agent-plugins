@@ -11,22 +11,7 @@ from pathlib import Path
 import pytest
 
 from autopilot_state import scope
-
-ROOT = Path(__file__).resolve().parents[2]
-CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
-
-
-def git(root: Path, *args: str) -> str:
-    return subprocess.run(
-        ["git", "-C", str(root), *args], check=True, capture_output=True,
-        text=True, timeout=30,
-    ).stdout.strip()
-
-
-def selection_tree(root: Path) -> dict[str, bytes]:
-    return {str(path.relative_to(root)): path.read_bytes()
-            for path in root.rglob("*")
-            if path.is_file() and ".git" not in path.relative_to(root).parts}
+from scope_test_helpers import CONTROLLER, git, selection_tree
 
 
 def run_scope_command(root: Path, *args: str, cwd: Path | None = None,

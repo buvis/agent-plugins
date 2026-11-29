@@ -3,25 +3,17 @@
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
-CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
+from scope_test_helpers import CONTROLLER, git, selection_tree
+
 sys.path.insert(0, str(CONTROLLER))
 
 from autopilot_state import lifecycle, scope
-
-
-def git(root: Path, *args: str) -> str:
-    return subprocess.run(
-        ["git", "-C", str(root), *args], check=True, capture_output=True,
-        text=True, timeout=30,
-    ).stdout.strip()
 
 
 @pytest.fixture
@@ -51,20 +43,35 @@ def test_scope_file_is_per_worktree(
         "commit", "--allow-empty", "-m", "test: initialize scope fixture")
     linked = tmp_path / linked_name
     git(project, "worktree", "add", "-b", "feature/scope-test", str(linked))
+    second_linked = tmp_path / "second linked tree"
+    git(project, "worktree", "add", "-b", "feature/second-scope-test", str(second_linked))
     main_path = scope.scope_path(project)
     linked_path = scope.scope_path(linked)
+    second_linked_path = scope.scope_path(second_linked)
     assert main_path == project / ".git" / "autopilot-scope"
     assert linked_path == Path(git(linked, "rev-parse", "--git-path", "autopilot-scope"))
     assert linked_path.is_absolute() and linked_path != main_path
+    assert second_linked_path == Path(git(second_linked, "rev-parse", "--git-path", "autopilot-scope"))
+    assert second_linked_path.is_absolute()
+    assert len({main_path, linked_path, second_linked_path}) == 3
     assert scope.is_linked_worktree(project) is False
     assert scope.is_linked_worktree(linked) is True
+    assert scope.is_linked_worktree(second_linked) is True
     assert scope.read_scope(linked) is None
+    assert scope.read_scope(second_linked) is None
     assert scope.write_scope(project, ["00001-main.md"]) == main_path
     assert scope.write_scope(linked, ["00002-linked.md"]) == linked_path
+    assert scope.write_scope(second_linked, ["00003-second-linked.md"]) == second_linked_path
     assert scope.read_scope(project) == frozenset({"00001-main.md"})
     assert scope.read_scope(linked) == frozenset({"00002-linked.md"})
+    assert scope.read_scope(second_linked) == frozenset({"00003-second-linked.md"})
+    assert scope.write_scope(second_linked, []) == second_linked_path
+    assert scope.read_scope(project) == frozenset({"00001-main.md"})
+    assert scope.read_scope(linked) == frozenset({"00002-linked.md"})
+    assert scope.read_scope(second_linked) == frozenset()
     assert git(project, "status", "--porcelain") == ""
     assert git(linked, "status", "--porcelain") == ""
+    assert git(second_linked, "status", "--porcelain") == ""
 
 
 @pytest.mark.parametrize("text,expected", [
@@ -106,7 +113,7 @@ def test_scope_file_reads_v1_names_comments_whitespace_and_empty_scope(
     ("# header\n\n00005-valid.md\n", 4),
     ("# header\n\n00005-valid.md\n# middle\n\n00007-valid.md\n\n", 8),
 ])
-def test_scope_file_invalid_line_errors_name_path_and_physical_line(
+def test_scope_file_invalid_line_errors(
     project: Path, invalid: str, prefix: str, line: int,
 ) -> None:
     path = project / ".git" / "autopilot-scope"
@@ -346,12 +353,6 @@ def selection_candidates(root: Path, **buckets: dict[str, str | None]) -> None:
         for name, command in buckets.get(bucket, {}).items():
             line = "" if command is None else f"eligibility: {command}\n"
             (directory / name).write_text(f"---\n{line}---\n# PRD\n", encoding="utf-8")
-
-
-def selection_tree(root: Path) -> dict[str, bytes]:
-    return {str(path.relative_to(root)): path.read_bytes()
-            for path in root.rglob("*")
-            if path.is_file() and ".git" not in path.relative_to(root).parts}
 
 
 @pytest.mark.parametrize("allowed,near_miss", [
