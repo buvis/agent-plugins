@@ -104,7 +104,9 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 ## Active Work
 
 ### Batch 202611291453 (AP00014 v2 attempt 3, 2026-11-29)
-- [ ] 00014-autopilot-host-execution-v2.md (wip, full lane; nine cycle-3 repairs on `bugfix/ap00014-v2-cap-recovery`, fresh completion review pending)
+- [x] 00014-autopilot-host-execution-v2.md (done, 1 cycle; nine cycle-3 repairs plus a converged D1 tail sweep (guards.py R1/R3/R8) verified and completed on `bugfix/ap00014-v2-cap-recovery`; 3 deferred decisions on hook-interception proof, one minted as hold stub 00104)
+
+Observations: attempt 3 planned and ran three verification tasks over the nine already-implemented cycle-3 repairs instead of re-planning the PRD, since Phase 3's work_start_sha stayed pinned to the original 2026-11-15 base so the completion review's diff still covered the whole v2 delivery.
 
 ### AP00014 v2 readmission (2026-11-28, batch 202611282319, capped at cycle 3)
 - [ ] 00014-autopilot-host-execution-v2.md (superseded by the attempt-3 entry above)
