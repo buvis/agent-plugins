@@ -1,0 +1,179 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202611291426",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00085-autopilot-worktree-prd-scope-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 8,
+        "escalated_decisions": 0,
+        "tasks_completed": 9,
+        "tasks_total": 9,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.4.1",
+      "warden@buvis-plugins": "0.14.1"
+    },
+    "catchup_completed_at": "2026-11-29T14:39:57.200411+00:00",
+    "catchup_head_sha": "c86c3c9d62a2c5cd44cb234f814017cf10241151",
+    "parks_consecutive": 0
+  },
+  "prd_budget_since": "2026-11-29T13:26:09Z",
+  "prd": "00085-autopilot-worktree-prd-scope-v1.md",
+  "catchup_mode": "run",
+  "design_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "full",
+  "lane_reason": "design",
+  "lane_effective": "full",
+  "catchup_probe": {
+    "batch_id": "202611291426",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-11-29T13:28:02Z"
+  },
+  "design_doc": "docs/dev/project-management/designs/00085-autopilot-worktree-prd-scope-v1-design.md",
+  "tasks": [],
+  "tasks_total": 0,
+  "work_start_sha": "f2358090f7cf9ad752e633ebc8d230ae7ca1cdf4",
+  "repo_root": "/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope",
+  "tasks_completed": 0,
+  "contract_card": "step: AP00085 closeout complete; PRD moved to done and verified; nine tasks archived before clearing; batch report and audit rendered; phase done with empty next_phase\ninvariants: only 00085 on feature/ap00085-worktree-prd-scope; original review receipts and both model audits preserved; cycle 1 and cap 2 unchanged; no other PRD selected or evaluated\nnext: end this scoped run; supervisor owns coordinated AP00014 merge and combined evidence refresh; see reports/00085-closeout.md\nboundary: drained is terminal; no further PRD or gate in this session; frozen source checkout stayed read-only; no push or merge",
+  "codex_probe": {
+    "batch_id": "202611291426",
+    "verdict": "unhealthy",
+    "backend": "codex",
+    "detail": "hook_doctor: missing /Users/bob/.codex/codex-hook",
+    "hook_doctor": "summary 4 ok, 7 stale, 4 broken",
+    "checked_at": "2026-11-29T15:09:00.255884+00:00"
+  },
+  "cycle": 1,
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "applied_review_batches": [
+    "/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/reviews/00085-autopilot-worktree-prd-scope-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/worktrees/agent-plugins/ap00085-worktree-prd-scope/docs/dev/project-management/reviews/00085-autopilot-worktree-prd-scope-v1-review-1.md::tail-sweep"
+  ],
+  "rework_task_ids": [
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "autonomous_decisions": [
+    {
+      "cycle": 1,
+      "issue": "A scope file that is a dangling symlink reads as an absent scope. `path.read_text` raises `FileNotFoundError` for a symlink whose target is missing, and `read_scope` returns `None`. The main checkout then runs unscoped selection, and `scope show` prints `\"scope\": null`. Symlinked scope files are a supported case (see `test_scope_file_path_keeps_symlink_at_git_path`), and the design says unreadable files must fail closed. Fix: on `FileNotFoundError`, raise `ScopeError` when `path.is_symlink()` is true, and add a test for it",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "`read_scope` uses `Path.read_text`, which turns a lone `\\r` into a newline. `# note\\r00002-x.md` then activates `00002-x.md` and shifts error line numbers. This contradicts the CHANGELOG claim \"tied to physical newlines\" and differs from readers of the public format that split only on LF.",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "main.py repeats the scope grammar regex inline (`re.fullmatch(r\"[0-9]{5}-[A-Za-z0-9_.-]+\\.md\", ...)`), so it can drift from `scope._PRD_NAME`. Its error, \"invalid PRD file name\", does not name the rejected basename. Separately, the `write_scope` error says \"autopilot scope file <path> is not a PRD file name\", which blames the file instead of the name. Fix: expose one validator in scope.py that raises a message naming the bad basename, call it for add and remove, and drop `import re`",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "CHANGELOG files three entries for the unreleased scope feature under \"Fixed\". These are the explicit-root/cwd entry, the \"Apply each checkout's PRD scope\u2026\" entry and the physical-newline/symlink entry. Users will read them as fixes to released behavior. The second entry also repeats the Added \"per-worktree PRD scope files\u2026\" entry. Fix: fold all three into the two Added bullets",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "`git`, `selection_tree`, `ROOT` and `CONTROLLER` are byte-identical copies in both test modules.",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The PRD names the test `test_scope_file_invalid_line_errors`, but it exists only as `test_scope_file_invalid_line_errors_name_path_and_physical_line`. The `-k` filter still matches, but the PRD's named-symbol list does not",
+      "severity": "low",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The PRD isolation scenario says a scope must not be seen by the main checkout \"or a second worktree\". The test creates only one linked worktree, so linked-to-linked isolation is not pinned.",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "R11 validator runtime verification",
+      "severity": "low",
+      "action": "routed to verification",
+      "reason": "python3 scripts/validate.py passed in review and is queued for the sweep mandatory verification; no duplicate task"
+    }
+  ],
+  "review_cycles": [
+    {
+      "cycle": 1,
+      "review_file": "docs/dev/project-management/reviews/00085-autopilot-worktree-prd-scope-v1-review-1.md",
+      "agents": {
+        "alice": "available",
+        "blake": "available",
+        "bob": "available",
+        "carl": "unavailable"
+      },
+      "issues_found": 24,
+      "follow_up_tasks": 4,
+      "deferred": 0,
+      "recurring_issues": []
+    }
+  ],
+  "phases_completed": [
+    "review"
+  ]
+}
