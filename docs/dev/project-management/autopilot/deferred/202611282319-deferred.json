@@ -1,0 +1,143 @@
+{
+  "batch_id": "202611282319",
+  "items": [
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "cycle 3 of cap 3, no CRITICAL, 9 unresolved findings (5 high); cap-check classified 3 as regressions introduced by this cycle's own rework: R2 8bd5c3f, R10 ed59915, R11 ed59915",
+      "op_id": "990968dc58b8",
+      "prd": "00014-autopilot-host-execution-v2.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "No real host has been observed working. The committed receipt cites probe evidence where Claude and Codex ended `preparation_failed` and Gemini ended `session_not_traced`. `prepare()` for claude and codex succeeds today, so the cited evidence is stale and was not rerun against final bytes.",
+      "severity": "\ud83d\udfe0",
+      "file": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json:41",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 3,
+      "ref": "R1",
+      "issue": "[R1] EffortForwardingCorrectedTargetTest.test_effort_mismatch_is_a_corrected_target calls no shipped code: it compares two values read from the same hook_characterization.json fixture, so only a fixture edit can fail it, while its name claims it checks the corrected target.",
+      "severity": "medium",
+      "consensus": "3/5",
+      "file": "tests/autopilot/test_host_argv.py:744",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 3,
+      "ref": "R2",
+      "issue": "[R2] The cycle-2 reseal (commit 8bd5c3f) stamped the delivery receipt with package_revision 46d27cf while keeping the earlier gate counts and probe records: the recorded gates say 262, 45 and 116 passed where the sealed bytes give 274, 49 and 112, three touched test files are missing from the lists, and the three probes are stamped 01:05:02Z against a 03:07:25Z commit. real_host.reason still says 'At the tested package revision'.",
+      "severity": "high",
+      "consensus": "2/5",
+      "file": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json:8",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; classified a regression introduced by this cycle's rework (commit 8bd5c3f)",
+      "regression_commit": "8bd5c3f",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd2"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 3,
+      "ref": "R3",
+      "issue": "[R3] In _check_declared_scripts the 'if not paths: raise ResourceEscape' branch is now dead, because every command must equal the generated command first, and that command always carries a / token. _generated_hook_command also re-executes build-compatibility.py once per hook entry.",
+      "severity": "medium",
+      "consensus": "2/5",
+      "file": "tools/autopilot/probe-host.py:172",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd3"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 3,
+      "ref": "R4",
+      "issue": "[R4] roles.host_duty_coverage reads and indexes the packaged bundle (['duty_coverage']) with no handling, so a missing or malformed bundle surfaces as a raw FileNotFoundError or KeyError from --resolve-roles and --diagnose instead of a host-specific blocker.",
+      "severity": "medium",
+      "consensus": "2/5",
+      "file": "plugins/autopilot/scripts/roles.py:42",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd4"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 3,
+      "ref": "R5",
+      "issue": "[R5] Gemini receives the same prompt in -p and on stdin, and the launch steps still tell the operator to pipe it; the new regression test pins that duplication even though -p now carries the complete prompt.",
+      "severity": "medium",
+      "consensus": "2/5",
+      "file": "plugins/autopilot/scripts/jobs.py:485",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd5"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 3,
+      "ref": "R8",
+      "issue": "[R8] The probe interpolates the hook event key from JSON into the expected shell command before validating it, so a command matching the template can still carry shell syntax supplied through the event key.",
+      "severity": "high",
+      "consensus": "1/5",
+      "file": "tools/autopilot/probe-host.py:159",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd6"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 3,
+      "ref": "R9",
+      "issue": "[R9] The compatibility builder checks containment before mutation but reopens output directories by path for unlink, temporary-file creation and replacement, so a directory replaced after validation can redirect those operations outside the package.",
+      "severity": "high",
+      "consensus": "1/5",
+      "file": "tools/autopilot/build-compatibility.py:216",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd7"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 3,
+      "ref": "R10",
+      "issue": "[R10] The Bash guard treats an extensionless operand as a directory unless it follows a redirect, so a file-creation command can create a regular file at a missing prds/<stage> path that file-edit mode would refuse. Introduced by this cycle's own rework (commit ed59915).",
+      "severity": "high",
+      "consensus": "1/5",
+      "file": "plugins/autopilot/scripts/guards.py:236",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; classified a regression introduced by this cycle's rework (commit ed59915)",
+      "regression_commit": "ed59915",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd8"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 3,
+      "ref": "R11",
+      "issue": "[R11] is_git_push is still not a superset of the source grammar (prior R16 partly open): it matches the whole word push instead of a substring of the quote-stripped segment, does not drop redirections before unwrapping, and tests '$(' after bracket stripping has already removed every '('. Ten commands the source reports push-like return False at HEAD. Introduced by this cycle's own rework (commit ed59915).",
+      "severity": "high",
+      "consensus": "1/5",
+      "file": "plugins/autopilot/scripts/guards.py:400",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; classified a regression introduced by this cycle's rework (commit ed59915)",
+      "regression_commit": "ed59915",
+      "prd": "00014-autopilot-host-execution-v2.md",
+      "op_id": "990968dc58b8-dd9"
+    }
+  ]
+}

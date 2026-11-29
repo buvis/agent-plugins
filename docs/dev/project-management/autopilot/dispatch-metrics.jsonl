@@ -1682,3 +1682,9 @@
 {"id":"b660f296","ended_at":1795918785,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"kind":"handoff","site":"review","edge":"leave","at":1795918785,"phase":"review","prd":"00014-autopilot-host-execution-v2.md"}
 {"kind":"handoff","site":"review","edge":"leave","at":1795920647,"phase":"review","prd":"00014-autopilot-host-execution-v2.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1795946052,"phase":"review","prd":"00014-autopilot-host-execution-v2.md"}
+{"id":"a7b090f1","kind":"bob","task":"review-v2c3","queued_at":1795946195,"prompt_bytes":80896}
+{"id":"6ba92bef","kind":"carl","task":"review-v2c3","queued_at":1795946196,"prompt_bytes":74305}
+{"id":"a7b090f1","ended_at":1795948491,"elapsed_s":2296,"outcome":"ok","detail":null}
+{"id":"6ba92bef","ended_at":1795948494,"elapsed_s":2298,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1795948874,"phase":"build","prd":"00014-autopilot-host-execution-v2.md"}
