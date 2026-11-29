@@ -1690,3 +1690,4 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1795948874,"phase":"build","prd":"00014-autopilot-host-execution-v2.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1795960445,"phase":"build","prd":"00014-autopilot-host-execution-v2.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1795960456,"phase":"build","prd":"00014-autopilot-host-execution-v2.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1795961039,"phase":"review","prd":"00014-autopilot-host-execution-v2.md"}
