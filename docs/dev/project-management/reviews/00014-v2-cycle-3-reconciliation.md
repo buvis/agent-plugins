@@ -215,3 +215,66 @@ and 16 skills; validator suite 59 tests OK.
 Left open: `tools/autopilot/helper_map_successor.py` (AP 00018) still strips
 only `GIT_DIR` and `GIT_WORK_TREE`. P9 and P10 have no real-host
 confirmation.
+
+### Cycle 3 and the cap stop (review-3, head `481ccaf`)
+
+- The first cycle-3 hop (04:24 CET) stopped before review: "You've hit your
+  weekly limit · resets 10am (Europe/Prague)". It reviewed nothing. No credit
+  was bought and no other Claude route was used.
+- A post-reset `review-once` (session `096c9b7f-4387-4c3a-baf6-bdf738d048c6`,
+  11:41 CET) ran all five lenses. Receipts: Alice and Blake
+  `claude-sonnet-5-5`, Eve `claude-fable-5-2`, Bob resumed Codex thread
+  `01a22469-…` with every turn on `gpt-6.2-sol`, Carl through Copilot session
+  `6b8a4060-3cc0-4dd5-b861-bbad723978cb` with `selectedModel`
+  `gemini-3.8-flash`. No reviewer hit a usage limit in that run.
+- Verdict: 39 findings, no Critical; gate 2267 passed, 1 xfailed. The
+  review file records that the fail-first replay is unreliable this cycle
+  (installed plugin 0.10.0 runs unpinned pytest 9.2.0, whose `SUBFAILED` lines
+  its parser misses); that defect belongs to the installed plugin.
+- `cap-check` classified R2, R10 and R11 as regressions from this cycle's own
+  rework. All three came from the supervised pre-cycle-3 repair: R2 from reseal
+  `8bd5c3f` (the receipt kept `real_host.reason` text and gate counts that no
+  longer match the new `package_revision`), R10 and R11 from `ed59915` (the
+  extensionless-operand rule and an incomplete port of the source
+  `is_push_like` grammar).
+- Result: stall `cap_regression`, op `990968dc58b8`, in
+  `autopilot/deferred/202611282319-deferred.json` (1 stall, 1 deferred
+  decision, 9 cap-overflow rows). The PRD is in `prds/hold/`. State now reads
+  `phase`/`next_phase: build`; nothing was readmitted and no downstream PRD ran.
+  The cap stayed 3 and no new version was cut.
+- Minted triage stubs: 00095, 00098, 00099, 00100, 00101, and two renumbered
+  in `c14bf67` because their numbers collided with the origin PRDs from
+  `53d1a4b`: 00096 became 00102, 00097 became 00103 (`state.batch.minted_stubs`
+  updated to match).
+
+### Closeout record
+
+- Shippable evidence at merge `beb6785` (origin `53d1a4b` merged without
+  rewriting reviewed SHAs): exact Python 3.12 suite with read-only
+  `AUTOPILOT_SOURCE_ROOT` **2267 passed, 1 xfailed in 498.74 s**, zero skips
+  (the xfail is the AP 00020 strict case); `scripts/validate.py` 4 packages
+  and 16 skills; validator suite 59 tests OK. The code is green but not
+  accepted: the PRD is held at the cap.
+- Remedy for the hold (operator decision, per
+  `run-autopilot/references/recovery.md`, `cap_regression`): repair R2, R10,
+  R11 and the six other cap-overflow rows on a branch with red-first tests,
+  reseal the AP 00014 receipt with an accurate `real_host.reason` and gate
+  counts, then move `prds/hold/00014-autopilot-host-execution-v2.md` to
+  `backlog/` for a fresh full review. The cap forbids reopening cycle 3.
+- Downstream eligibility (each command run 2026-11-29 and exiting 2):
+  - 00015: `ls docs/dev/project-management/prds/done/00013-* docs/dev/project-management/prds/done/00014-*`; 00013 is done, 00014 is not.
+  - 00016: needs 00015, 00020 and 00021 in `done/`; none is.
+  - 00017: needs 00016 in `done/`.
+  - 00020 (on the 00016 path): needs 00019 (done) and 00085 (backlog).
+- Triage stubs 00068-00084 stay open: they close only after acceptance, and
+  acceptance did not happen. Open stubs in `prds/hold/` now: 00068-00084 (17,
+  AP 00014 v2 attempt 1), 00095, 00098-00103 (7, this batch), plus the held
+  PRD 00014.
+- Probe warrants: both executed (exit 1, Python 3.9 `StrEnum` import error);
+  nothing pending. Recovery worktree `ap00014-recovery` and branch
+  `bugfix/ap00014-v2-recovery` removed after all its probe records were copied
+  to the primary `docs/dev/tmp/autopilot/probes/` (no remote copy of the branch
+  existed).
+- Pat route: `sonnet-run.sh` cannot authenticate inside a headless session
+  (the setup token does not reach the nested Bash). A future cycle should use
+  the native `autopilot:pat` agent until that is fixed in the plugin.
