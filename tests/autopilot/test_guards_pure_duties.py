@@ -340,6 +340,23 @@ class DocumentLocationTest(_DutyTestCase):
             with self.subTest(command=command):
                 self.assertDenied({"command": command})
 
+    def test_command_mode_allows_each_extensionless_meta_keeper(self) -> None:
+        for keeper in ("upstream-cursor", "ecc-cursor"):
+            path = f"{STORE}/meta/{keeper}"
+            with self.subTest(keeper=keeper):
+                self.assertAllowed({"document_path": path})  # control: path mode allows it
+                self.assertAllowed({"command": f"git add {path}"})
+                self.assertAllowed({"command": f"echo x > {path}"})
+
+    def test_command_mode_denies_a_redirect_write_onto_a_bare_lifecycle_dir(self) -> None:
+        for stage in ("done", "wip"):
+            path = f"{STORE}/prds/{stage}"
+            with self.subTest(stage=stage):
+                self.assertDenied({"command": f"echo x > {path}"})
+                self.assertDenied({"command": f"echo x >>{path}"})
+                self.assertAllowed({"command": f"mv x.md {path}"})  # non-write operand
+                self.assertAllowed({"command": f"mv x.md {path}/"})
+
 
 class DelegationTest(_DutyTestCase):
     duty = GuardDuty.DELEGATION
@@ -638,6 +655,11 @@ class IsGitPushTest(unittest.TestCase):
         "git status",
         "git pushd-notes",
         "echo git push",
+        # Quoted text or an ordinary argument naming push is not a push.
+        'git commit -m "fix push guard"',
+        'rg "git push" docs',
+        "cat docs/push-policy.md",
+        "pytest -k push",
     )
 
     def test_denies_every_push_fixture(self) -> None:

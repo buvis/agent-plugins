@@ -233,41 +233,45 @@ def _guard_document_path(duty: GuardDuty, document_path: str, project_root: str 
     return _deny(duty, reason)
 
 
-def _guard_command_token(duty: GuardDuty, cleaned: str, project_root: str | None) -> GuardOutcome | None:
+def _guard_command_token(
+    duty: GuardDuty, cleaned: str, project_root: str | None, write: bool
+) -> GuardOutcome | None:
     normalized = _normalize_rel(cleaned, project_root)
     if normalized is None:
         return None
-    # A trailing slash names a destination directory (e.g. a `mv ...
-    # prds/wip/` move target), not a file: a lifecycle directory one
-    # level inside prds/ is itself a legitimate move target, even though
-    # a bare *file* directly under that same directory level is not.
-    parts = PurePosixPath(posixpath.normpath(normalized)).parts
-    rel = _store_rel(parts)
-    no_file_segment = cleaned.endswith("/") or "." not in PurePosixPath(normalized).name
-    if rel is not None and no_file_segment:
-        # A command naming a store directory itself (ls, rg, git add, a
-        # "--" pathspec, or an mv destination ending in "/") carries no
-        # file segment to validate against the full store-path rule.
-        if _store_dir_allowed(rel):
-            return None
-        return _deny(duty, f"path not allowed in the project-management store: {normalized}")
-    # The same store-path verdict the document_path branch above applies,
-    # so a direct shell write to a PRD-tree path that branch would reject
-    # (e.g. a prds/ file with no backlog/wip/hold/done stage) is rejected
-    # here too, not only a bare lifecycle directory leaked outside the store.
+    # The document_path verdict first, so a store file it allows (including
+    # an extensionless meta keeper such as meta/upstream-cursor) is allowed.
     allowed, reason = _store_path_verdict(normalized)
-    if not allowed:
-        assert reason is not None
-        return _deny(duty, reason)
-    return None
+    if allowed:
+        return None
+    # Otherwise the token may name a store directory itself (ls, rg, git
+    # add, a "--" pathspec, an mv destination). A trailing slash always
+    # names a directory; an extensionless last segment does so only when
+    # the token is not a redirect target, which writes a file.
+    rel = _store_rel(PurePosixPath(posixpath.normpath(normalized)).parts)
+    directory = cleaned.endswith("/") or (
+        not write and "." not in PurePosixPath(normalized).name
+    )
+    if rel is not None and directory and _store_dir_allowed(rel):
+        return None
+    assert reason is not None
+    return _deny(duty, reason)
+
+
+def _redirect_write(token: str) -> bool:
+    match = _REDIR_PREFIX.match(token)
+    return bool(match) and ">" in match.group()
 
 
 def _guard_command(duty: GuardDuty, command: str, project_root: str | None) -> GuardOutcome:
+    after_redirect = False
     for token in _command_tokens(command):
         cleaned = _clean_command_token(token)
+        write = after_redirect or _redirect_write(token)
+        after_redirect = _redirect_write(token) and not cleaned
         if "/" not in cleaned:
             continue
-        outcome = _guard_command_token(duty, cleaned, project_root)
+        outcome = _guard_command_token(duty, cleaned, project_root, write)
         if outcome is not None:
             return outcome
     return _allow(duty)
@@ -379,6 +383,32 @@ _INDIRECT_MARKERS = ("$(", "`", "eval", "sh -c", "bash -c", "zsh -c", "xargs", "
 _SHELL_DASH_C_FLAG = re.compile(r"\b(?:bash|sh|zsh|dash|ksh)\s+-\w*c\b")
 _WORD_GIT = re.compile(r"\bgit\b")
 _WORD_PUSH = re.compile(r"\bpush\b")
+# The source hook's `is_push_like` sets: a wrapper whose -flag may hide the
+# real executable, and executables that can run a push the parser cannot see.
+_HIDING_WRAPPERS = frozenset({"command", "env", "exec", "nohup", "sudo", "nice", "time"})
+_PUSH_CAPABLE = frozenset({
+    "sh", "bash", "zsh", "dash", "ksh", "eval", "xargs", "timeout", "ssh",
+    "script", "watch", "find", "parallel", "make",
+})
+
+
+def _may_run_hidden_push(tokens: list[str]) -> bool:
+    """Source `is_push_like` for a segment that names push: a command
+    substitution, a wrapper -flag that may hide the executable, or an
+    expanded or push-capable executable. An ordinary command with push in
+    an argument (`pytest -k push`, `rg "git push"`) is not a push."""
+    if any("$(" in token or "`" in token for token in tokens):
+        return True
+    k = 0
+    while k < len(tokens) and PurePosixPath(tokens[k]).name in _HIDING_WRAPPERS:
+        k += 1
+        if k < len(tokens) and tokens[k].startswith("-"):
+            return True
+        while k < len(tokens) and _ASSIGNMENT_WORD.match(tokens[k]):
+            k += 1
+    if k >= len(tokens):
+        return False
+    return "$" in tokens[k] or PurePosixPath(tokens[k]).name in _PUSH_CAPABLE
 
 
 def is_git_push(command: str) -> bool:
@@ -416,12 +446,10 @@ def is_git_push(command: str) -> bool:
         for j in range(i, len(tokens)):
             if PurePosixPath(tokens[j]).name == "git" and "push" in tokens[j + 1 :]:
                 return True
-        # A wrapper command (make, ssh, bash -c, sudo, nice, ...) whose
-        # segment names "push" as a word is push-like even with no "git"
-        # token at all: the real command may run anything, so a trailing or
-        # standalone "push" word is tolerated as a false positive (§7),
-        # unless the leading command only prints its arguments.
-        if i < len(tokens) and _WORD_PUSH.search(cleaned):
+        # A push-capable command (make, ssh, bash -c, a flagged sudo or
+        # nice, ...) whose segment names "push" is push-like even with no
+        # "git" token: the real command may run anything (§7).
+        if _WORD_PUSH.search(cleaned) and _may_run_hidden_push(tokens[i:]):
             return True
     if (
         (any(marker in command for marker in _INDIRECT_MARKERS) or _SHELL_DASH_C_FLAG.search(command))

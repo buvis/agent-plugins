@@ -6,6 +6,10 @@
 
 - **autopilot**: The Gemini host adapter now runs Gemini models through the Copilot CLI (`copilot --model gemini-4-neon`) because the native Gemini CLI is discontinued. Host id `gemini` is unchanged.
 
+### Fixed
+
+- **autopilot**: Bash guards no longer treat a commit message, search pattern or test filter that names `push` as a push, allow the extensionless meta keepers `upstream-cursor` and `ecc-cursor`, and refuse a redirect write onto a bare `prds/<stage>` path.
+
 ### Added
 
 - **autopilot**: Implement the controller's `workflow.lifecycle.v1`, `workflow.tasks.v1`, `workflow.policy.v1` and `workflow.jobs.v1` capabilities: PRD entry, phase handoff, stall, park, defer and completion with recoverable bucket moves; task replace, start, finish and attempt tracking; lane routing and policy binding; and deterministic job plans, exclusive job claims and recorded exit facts. The controller never launches processes, and exit facts never replace review acceptance. No host execution or certification is claimed.
