@@ -8,16 +8,12 @@
 
 ### Fixed
 
-- **autopilot**: Report the exact invalid PRD name consistently in scope commands and scope writes before changing the scope file.
-- **autopilot**: Allow scope commands with an explicit project root when the current directory is unavailable.
-- **autopilot**: Apply each checkout's PRD scope before eligibility checks, refuse ambiguous unscoped worktrees, and report the active scope with each selection.
-- **autopilot**: Keep scope comments and error line numbers tied to physical LF newlines, preserve lone carriage returns, reject dangling scope-file symlinks, and replace a scope-file symlink without changing its target.
 - **autopilot**: Bash guards no longer treat a commit message, search pattern or test filter that names `push` as a push, allow the extensionless meta keepers `upstream-cursor` and `ecc-cursor`, and refuse a redirect write onto a bare `prds/<stage>` path. A Gemini job's `-p` prompt now carries the runnable `--bind-job` command. `--resolve-roles` blocks an implementor whose host bundle does not intercept a required duty.
 
 ### Added
 
-- **autopilot**: Add `scope show`, `scope add`, and `scope remove` controller commands to inspect and update each checkout's PRD scope without loading workflow state.
-- **autopilot**: Add per-worktree PRD scope files with atomic updates and exact candidate filtering. Unscoped linked worktrees resume a sole WIP PRD and do not pull backlog work.
+- **autopilot**: Add `scope show`, `scope add`, and `scope remove` controller commands to inspect and update each checkout's PRD scope without loading workflow state. An explicit project root works when the current directory is unavailable. Scope commands and writes report the exact invalid PRD name before changing the scope file.
+- **autopilot**: Add per-worktree PRD scope files with atomic updates and exact candidate filtering before eligibility checks, reporting the active scope with each selection. Unscoped linked worktrees resume a sole WIP PRD, refuse ambiguity and do not pull backlog work. Scope comments and error line numbers follow physical LF newlines, preserving lone carriage returns. Updates reject dangling scope-file symlinks and replace other scope-file symlinks without changing their targets.
 - **autopilot**: Implement the controller's `workflow.lifecycle.v1`, `workflow.tasks.v1`, `workflow.policy.v1` and `workflow.jobs.v1` capabilities: PRD entry, phase handoff, stall, park, defer and completion with recoverable bucket moves; task replace, start, finish and attempt tracking; lane routing and policy binding; and deterministic job plans, exclusive job claims and recorded exit facts. The controller never launches processes, and exit facts never replace review acceptance. No host execution or certification is claimed.
 - **autopilot**: Add host adapters that read each host's real native session variable, with `--probe-host`, `--record-session` and the `--run-guard` guard duties, which always pass `seam=None`, so every stateful duty refuses there. No host execution or certification is claimed.
 - **autopilot**: Add `--request-job`, `--bind-job` and `--close-child` for job requests, child session bindings and in-session child closes, refusing with `missing_native_session` when no native host session is present. No host execution or certification is claimed.
