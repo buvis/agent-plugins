@@ -318,7 +318,16 @@ class DocumentLocationTest(_DutyTestCase):
     def test_command_mode_denies_an_out_of_place_prd_write_example_from_the_finding(self) -> None:
         self.assertDenied({"command": "echo x > docs/dev/project-management/prds/bogus.md"})
 
+    def _store_root(self, *dirs: str) -> str:
+        """A temporary project root holding only the named store directories."""
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        for name in dirs:
+            (Path(holder.name) / STORE / name).mkdir(parents=True)
+        return holder.name
+
     def test_command_mode_allows_naming_a_store_directory_with_no_file_segment(self) -> None:
+        root = self._store_root("reviews", "prds/wip")
         for command in (
             "ls docs/dev/project-management",
             "rg foo docs/dev/project-management/reviews",
@@ -327,7 +336,38 @@ class DocumentLocationTest(_DutyTestCase):
             "git log -- docs/dev/project-management/prds",
         ):
             with self.subTest(command=command):
-                self.assertAllowed({"command": command})
+                self.assertAllowed({"command": command, "project_root": root})
+
+    def test_an_absolute_store_dir_operand_is_allowed_from_a_repo_subdirectory(self) -> None:
+        """Attempt-3 review R7: _normalize_rel rebases an absolute token on
+        the ancestor git top-level, but the existence check joined the
+        rebased path to project_root, so a real store directory named by
+        absolute path was denied whenever project_root was a subdirectory."""
+        repo = Path(self._store_root("prds/wip"))
+        (repo / ".git").mkdir()
+        sub = repo / "src"
+        sub.mkdir()
+        context = {"command": f"git add {repo}/{STORE}/prds/wip", "project_root": str(sub)}
+        self.assertAllowed(context)
+        self.assertDenied({"command": f"touch {repo}/{STORE}/prds/hold", "project_root": str(sub)})
+
+    def test_command_mode_denies_creating_a_file_at_a_missing_lifecycle_path(self) -> None:
+        """Cycle-3 R10: an extensionless operand names a directory only when
+        that directory exists. At a missing prds/<stage> path, touch, cp and
+        mv create a regular file there, which file-edit mode refuses. A move
+        into the existing lifecycle directory stays allowed."""
+        root = self._store_root("prds/wip")
+        missing = f"{STORE}/prds/hold"
+        wrong = [
+            command
+            for command in (f"touch {missing}", f"cp a.md {missing}", f"mv x.md {missing}",
+                            f"mv x.md {root}/{missing}")
+            if _run(self.duty, {"command": command, "project_root": root}).allowed
+        ]
+        self.assertEqual(wrong, [])
+        self.assertAllowed({"command": f"mv x.md {STORE}/prds/wip", "project_root": root})
+        self.assertAllowed({"command": f"mv x.md {root}/{STORE}/prds/wip", "project_root": root})
+        self.assertAllowed({"command": f"mv x.md {missing}/", "project_root": root})
 
     def test_command_mode_still_denies_an_actual_disallowed_file_under_the_store(self) -> None:
         # Same shape as the directory-only commands above, but each names a
@@ -349,13 +389,15 @@ class DocumentLocationTest(_DutyTestCase):
                 self.assertAllowed({"command": f"echo x > {path}"})
 
     def test_command_mode_denies_a_redirect_write_onto_a_bare_lifecycle_dir(self) -> None:
+        root = self._store_root("prds/done", "prds/wip")
         for stage in ("done", "wip"):
             path = f"{STORE}/prds/{stage}"
             with self.subTest(stage=stage):
-                self.assertDenied({"command": f"echo x > {path}"})
-                self.assertDenied({"command": f"echo x >>{path}"})
-                self.assertAllowed({"command": f"mv x.md {path}"})  # non-write operand
-                self.assertAllowed({"command": f"mv x.md {path}/"})
+                self.assertDenied({"command": f"echo x > {path}", "project_root": root})
+                self.assertDenied({"command": f"echo x >>{path}", "project_root": root})
+                # a non-write operand naming an existing directory
+                self.assertAllowed({"command": f"mv x.md {path}", "project_root": root})
+                self.assertAllowed({"command": f"mv x.md {path}/", "project_root": root})
 
 
 class DelegationTest(_DutyTestCase):

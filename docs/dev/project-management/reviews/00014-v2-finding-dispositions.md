@@ -94,7 +94,7 @@ carry a non-null divergence naming v1c2-R14 as the corrected target.
 | v1c2-R11 | - | F | AP00014 v2 | §1 `CapabilityStatus.__post_init__` | `test_host_argv.py::test_capability_status_rejects_unknown_status` | - |
 | v1c2-R12 | - | F (isolation, cleanup, digests, sessions; recursion for cooperating sessions) + D (adversarial standalone recursion: controller `job.plan` lineage) | F: AP00014 v2; D: AP 00016/00019 | §5 | `test_jobs.py::ReviewerIsolationTest`, `RecursionBoundTest`, `test_jobs_child_cleanup.py::ChildCleanupTest` | isolation |
 | v1c2-R13 | - | F | AP00014 v2 | §5 standalone instruction | `test_jobs.py::StandaloneInstructionTest` | isolation |
-| v1c2-R14 | - | F (hook_behavior_equivalence; the effort mismatch is recorded as a corrected-target data case) + R (code-bound effort forwarding) | F: AP00014 v2; R: AP00014 v2 (rejection recorded), CLI forwarding OV 00059 | §13 characterization | F: `test_interception_push_grammar.py::HookBehaviorEquivalenceTest::test_hook_behavior_equivalence`; data in `tests/autopilot/hook_characterization.json`. R: the Sonnet runner (`sonnet-run.sh`) is not shipped in this package, so no package code forwards effort; `test_host_argv.py::EffortForwardingCorrectedTargetTest` checks only that the fixture agrees with itself and is not evidence of a fix. Job requests require the intended effort (`test_jobs.py::BuildJobRequestValidationTest`) | - |
+| v1c2-R14 | - | F (hook_behavior_equivalence; the effort mismatch is recorded as a corrected-target data case) + R (code-bound effort forwarding) | F: AP00014 v2; R: AP00014 v2 (rejection recorded), CLI forwarding OV 00059 | §13 characterization | F: `test_interception_push_grammar.py::HookBehaviorEquivalenceTest::test_hook_behavior_equivalence`; data in `tests/autopilot/hook_characterization.json`. R: the Sonnet runner (`sonnet-run.sh`) is not shipped in this package, so no package code forwards effort; `test_host_argv.py::EffortForwardingFixtureConsistencyTest` (renamed from `EffortForwardingCorrectedTargetTest` in the cycle-3 cap recovery) checks only that the fixture agrees with itself and is not evidence of a fix; `IntendedEffortSurvivesInJobMetadataTest` checks the shipped job requests. Job requests require the intended effort (`test_jobs.py::BuildJobRequestValidationTest`) | - |
 | v1c2-R15 | - | F | AP00014 v2 | §14 | README/CHANGELOG tests | - |
 | v1c2-R16 | - | F | AP00014 v2 | §10 simulation | `test_facade.py::test_diagnose_reports_simulation_apart_from_observation` | real probing |
 | v1c2-R17 | - | F | AP00014 v2 | §7 | `test_guards_pure_duties.py::test_absolute_and_relative_spellings_decide_alike` | - |
@@ -222,3 +222,29 @@ after both commits (re-run below).
 | R3 | Rejected | v1c2-R10 and design §10 separate implemented adapter capabilities from observed capabilities. Doctor reads live probe evidence before reporting observations. |
 | R5 | Rejected | Design §8 requires unbound hooks to skip controller-keyed duties and bound hooks to refuse without a seam. AP 00016 owns the controller connection. |
 | R15 | Rejected | Design §12 assigns final-byte checks to the AP 00014 successor receipt. The scoped historical check preserves the AP 00013 and AP 00018 receipts. |
+
+## Readmission batch 202611282319: cap-overflow dispositions
+
+Recovery of stall `cap_regression`, op `990968dc58b8`
+(`autopilot/deferred/202611282319-deferred.json`), on branch
+`bugfix/ap00014-v2-cap-recovery`, 2026-11-29. Refs are the review-3 refs
+(`00014-autopilot-host-execution-v2-review-3.md`). Each behavior fix was
+watched failing on the old code first; the failing count is in its commit.
+
+| Ref | Deferred row | Disp. | Owning paths | Fix | Evidence |
+|---|---|---|---|---|---|
+| R1 | `990968dc58b8-dd1` | F | `tests/autopilot/test_host_argv.py` | `9d96656` | The fixture test is renamed to say it checks fixture consistency; `IntendedEffortSurvivesInJobMetadataTest` drives `jobs.request_job` for all three hosts: effort `high` survives in the request and manual settings and never appears in argv. Test-only, no behavior defect. |
+| R2 (regression of `8bd5c3f`) | `990968dc58b8-dd2` | F | `docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json`, `tools/autopilot/source-map.json` | `77f511f` | `test_helper_provenance_real.py::test_ap00014_probe_evidence_names_its_own_revision_and_time` failed on the old receipt (no `probe_package_revision`). The reseal records probes run at the sealed revision `63fc135`, dates each probe, keeps the earlier agent (`a1dfcee`) and operator (`330b17e`) runs apart, and lists test counts measured at `63fc135`. |
+| R3 | `990968dc58b8-dd3` | F | `tools/autopilot/probe-host.py` | `72c5f45` | The builder loads once per check; the unreachable no-path branch is gone. Quality only, behavior unchanged (193 probe and compatibility tests pass). |
+| R4 | `990968dc58b8-dd4` | F | `plugins/autopilot/scripts/roles.py` | `06b4f0b` | `test_roles.py::test_an_unreadable_host_bundle_blocks_only_its_implementor_by_name`: 5 cases (missing, not JSON, no coverage, coverage not an object, not an object) failed with raw exceptions, now block with `codex:compatibility_bundle_unreadable` while reviewer rows resolve. |
+| R5 | `990968dc58b8-dd5` | F | `plugins/autopilot/scripts/jobs.py`, `tests/autopilot/test_gemini_adapter.py` | `c8e459c` | `test_the_prompt_travels_once_in_p_with_empty_stdin_and_matching_steps` failed on the old code. The prior test that required the duplicate stdin no longer asserts it. Claude and Codex keep the prompt on stdin. |
+| R8 | `990968dc58b8-dd6` | F | `tools/autopilot/probe-host.py` | `72c5f45` | `test_rejects_an_unregistered_event_key_that_smuggles_shell_syntax` (slash-free payload) failed on the old code; only the adapter's registered events are accepted. |
+| R9 | `990968dc58b8-dd7` | F | `tools/autopilot/build-compatibility.py` | `38585d2` | `test_a_host_dir_swapped_for_a_symlink_after_validation_redirects_nothing` failed on the old code (the write landed outside); writes now walk `O_NOFOLLOW` descriptors from the plugin root. Mode 0644 and temp cleanup are pinned too. |
+| R10 (regression of `ed59915`) | `990968dc58b8-dd8` | F | `plugins/autopilot/scripts/guards.py` | `5bd09f4` | `test_command_mode_denies_creating_a_file_at_a_missing_lifecycle_path` failed on the old code (4 creations allowed); an extensionless operand names a directory only when it exists. Existing directory tests now build their directories in a temporary root. |
+| R11 (regression of `ed59915`) | `990968dc58b8-dd9` | F | `plugins/autopilot/scripts/guards.py` | `5bd09f4` | `SourcePushLikeParityTest`: all ten source push-like commands were missed and two quoted-text commands were false pushes on the old code; the port now splits outside quotes, strips redirections and tests the quote-stripped substring. Written without `subTest` so a replay parser that misses `SUBFAILED` still sees it. |
+| Real host (deferred decision) | `990968dc58b8-dd0` | D (live certification) | AP 00017 | `77f511f` | Rerun against final bytes: at `63fc135` on 2026-11-29 13:28-13:29 UTC, Claude and Codex stopped in preparation (the agent Seatbelt refuses `.git/hooks`; `git init` in `docs/dev/tmp` reproduces it), and Copilot Gemini (`gemini-4-neon`) exited 0 twice with shell execution denied. No capability observed; recorded unavailable, never certified. A probe run outside the agent sandbox is an operator action. |
+
+The 9 cap-overflow rows are closed by these fixes; the real-host row stays
+deferred to AP 00017 with fresh evidence. Single-voice findings outside
+the 9 rows (review-3 R6, R7, R12-R39) were not cap-overflow and go to the
+fresh full review for re-adjudication.

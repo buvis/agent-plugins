@@ -39,10 +39,15 @@ def load_hosts_contract() -> dict[str, Any]:
     return json.loads(HOSTS_CONTRACT_FILE.read_text(encoding="utf-8"))
 
 
-def host_duty_coverage(host_id: str) -> dict[str, str]:
-    """The packaged compatibility bundle's duty_coverage for one host."""
+def host_duty_coverage(host_id: str) -> dict[str, str] | None:
+    """The packaged compatibility bundle's duty_coverage for one host, or
+    None when the bundle is missing, unreadable or has no coverage object."""
     bundle = COMPATIBILITY_DIR / f"{host_id}.json"
-    return json.loads(bundle.read_text(encoding="utf-8"))["duty_coverage"]
+    try:
+        coverage = json.loads(bundle.read_text(encoding="utf-8")).get("duty_coverage")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return coverage if isinstance(coverage, dict) else None
 
 
 def required_capabilities_from_contract(contract: dict[str, Any]) -> dict[str, frozenset[str]]:
@@ -166,7 +171,11 @@ def _implementor_rows(profile: dict[str, Any], context: dict[str, Any]) -> list[
             # Each required duty gates resolution: the host's generated
             # bundle must mark it intercepted.
             coverage = host_duty_coverage(host_id)
-            blockers += [f"{host_id}:{duty}" for duty in duties if coverage.get(duty) != "intercepted"]
+            if coverage is None:
+                blockers.append(f"{host_id}:compatibility_bundle_unreadable")
+            else:
+                blockers += [f"{host_id}:{duty}" for duty in duties
+                             if coverage.get(duty) != "intercepted"]
         rows.append(make_row(f"implementor:{provider}", "implementor", host_id, None,
                              "cross-session", blockers,
                              capability_kind="implementor" if host_id else None,

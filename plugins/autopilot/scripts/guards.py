@@ -233,6 +233,11 @@ def _guard_document_path(duty: GuardDuty, document_path: str, project_root: str 
     return _deny(duty, reason)
 
 
+def _existing_dir(path: str, project_root: str | None) -> bool:
+    base = Path(project_root) if isinstance(project_root, str) and project_root else Path.cwd()
+    return (base / path).is_dir()
+
+
 def _guard_command_token(
     duty: GuardDuty, cleaned: str, project_root: str | None, write: bool
 ) -> GuardOutcome | None:
@@ -246,11 +251,15 @@ def _guard_command_token(
         return None
     # Otherwise the token may name a store directory itself (ls, rg, git
     # add, a "--" pathspec, an mv destination). A trailing slash always
-    # names a directory; an extensionless last segment does so only when
-    # the token is not a redirect target, which writes a file.
+    # names a directory. Any other operand does so only when it is not a
+    # redirect target and the directory exists: at a missing path, touch,
+    # cp or mv would create a regular file.
     rel = _store_rel(PurePosixPath(posixpath.normpath(normalized)).parts)
+    # An absolute operand is checked as written: _normalize_rel may have
+    # rebased it on an ancestor git top-level, not on project_root.
+    on_disk = cleaned if posixpath.isabs(cleaned) else normalized
     directory = cleaned.endswith("/") or (
-        not write and "." not in PurePosixPath(normalized).name
+        not write and _existing_dir(on_disk, project_root)
     )
     if rel is not None and directory and _store_dir_allowed(rel):
         return None
@@ -383,32 +392,183 @@ _INDIRECT_MARKERS = ("$(", "`", "eval", "sh -c", "bash -c", "zsh -c", "xargs", "
 _SHELL_DASH_C_FLAG = re.compile(r"\b(?:bash|sh|zsh|dash|ksh)\s+-\w*c\b")
 _WORD_GIT = re.compile(r"\bgit\b")
 _WORD_PUSH = re.compile(r"\bpush\b")
-# The source hook's `is_push_like` sets: a wrapper whose -flag may hide the
-# real executable, and executables that can run a push the parser cannot see.
+# The source hook's (claude-autopilot e960ef1, guard_push_on_critical.py)
+# grammar sets: reserved words, wrappers whose -flag may hide the real
+# executable, executables that can run a push the parser cannot see, and
+# the separators and redirections of its quote-aware splitter.
+_RESERVED = frozenset({
+    "{", "}", "!", "if", "then", "else", "elif", "while", "until", "do", "fi",
+    "done", "esac", "in",
+})
 _HIDING_WRAPPERS = frozenset({"command", "env", "exec", "nohup", "sudo", "nice", "time"})
 _PUSH_CAPABLE = frozenset({
     "sh", "bash", "zsh", "dash", "ksh", "eval", "xargs", "timeout", "ssh",
     "script", "watch", "find", "parallel", "make",
 })
+_QUOTE_CHARS = str.maketrans("", "", "'\"\\")
+_TWO_CHAR_SEPARATORS = ("&&", "||", "|&")
+_ONE_CHAR_SEPARATORS = frozenset("\n;|&()")
+_REDIRECT_OPERATOR = re.compile(r"[0-9]*[<>]{1,2}(&([0-9-]*))?")
+_ATTACHED_REDIRECT = re.compile(r"[0-9]*[<>]{1,2}\S+|&>\S*")
 
 
-def _may_run_hidden_push(tokens: list[str]) -> bool:
-    """Source `is_push_like` for a segment that names push: a command
-    substitution, a wrapper -flag that may hide the executable, or an
-    expanded or push-capable executable. An ordinary command with push in
-    an argument (`pytest -k push`, `rg "git push"`) is not a push."""
-    if any("$(" in token or "`" in token for token in tokens):
-        return True
-    k = 0
-    while k < len(tokens) and PurePosixPath(tokens[k]).name in _HIDING_WRAPPERS:
-        k += 1
-        if k < len(tokens) and tokens[k].startswith("-"):
-            return True
-        while k < len(tokens) and _ASSIGNMENT_WORD.match(tokens[k]):
-            k += 1
-    if k >= len(tokens):
+def _quote_end(command: str, start: int) -> int | None:
+    """Index of the quote closing the one at `start`, or None if unterminated."""
+    if command[start] == "'":
+        end = command.find("'", start + 1)
+        return None if end < 0 else end
+    i = start + 1
+    while i < len(command):
+        if command[i] == "\\":
+            i += 2
+        elif command[i] == '"':
+            return i
+        else:
+            i += 1
+    return None
+
+
+def _is_separator(command: str, i: int) -> int:
+    """Length of the unquoted separator starting at i, or 0. A `&` that is
+    part of a redirect (`>&`, `<&`, `&>`) is not a separator."""
+    if command[i : i + 2] in _TWO_CHAR_SEPARATORS:
+        return 2
+    ch = command[i]
+    if ch not in _ONE_CHAR_SEPARATORS:
+        return 0
+    if ch == "&" and (command[i - 1 : i] in ("<", ">") or command[i + 1 : i + 2] == ">"):
+        return 0
+    return 1
+
+
+def _split_segments(command: str) -> list[str] | None:
+    """The source `split_simple_commands`: split outside quotes at newline,
+    `;`, `|`, `||`, `|&`, `&&`, `(`, `)` and a lone `&`; an unquoted `#` at a
+    word start opens a comment. None on an unterminated quote or a trailing
+    lone backslash."""
+    pieces: list[str] = []
+    buf: list[str] = []
+    boundary = True
+    i, n = 0, len(command)
+    while i < n:
+        ch = command[i]
+        if ch == "\\":
+            if i + 1 >= n:
+                return None
+            buf.append(command[i : i + 2])
+            boundary, i = False, i + 2
+            continue
+        if ch in "'\"":
+            end = _quote_end(command, i)
+            if end is None:
+                return None
+            buf.append(command[i : end + 1])
+            boundary, i = False, end + 1
+            continue
+        if ch == "#" and boundary:
+            newline = command.find("\n", i)
+            i = n if newline < 0 else newline
+            continue
+        width = _is_separator(command, i)
+        if width:
+            pieces.append("".join(buf))
+            buf, boundary, i = [], True, i + width
+            continue
+        buf.append(ch)
+        boundary, i = ch in " \t", i + 1
+    pieces.append("".join(buf))
+    return pieces
+
+
+def _strip_redirects(words: list[str]) -> list[str]:
+    """Drop redirection operators and their operands from a word list."""
+    kept: list[str] = []
+    skip = False
+    for word in words:
+        if skip:
+            skip = False
+            continue
+        operator = _REDIRECT_OPERATOR.fullmatch(word)
+        if operator:
+            skip = not operator.group(2)  # `2>&1` names its operand, `>` does not
+            continue
+        if _ATTACHED_REDIRECT.fullmatch(word):
+            continue
+        kept.append(word)
+    return kept
+
+
+def _unwrap(words: list[str]) -> tuple[list[str], bool]:
+    """Drop redirections, then leading reserved words, NAME=value
+    assignments and wrappers with their -flags. Returns the remaining words
+    and whether a wrapper consumed a -flag, which may hide the executable."""
+    rest = _strip_redirects(words)
+    hidden = False
+    while rest:
+        if rest[0] in _RESERVED or _ASSIGNMENT_WORD.match(rest[0]):
+            rest = rest[1:]
+        elif PurePosixPath(rest[0]).name in _HIDING_WRAPPERS:
+            rest = rest[1:]
+            while rest and rest[0].startswith("-"):
+                hidden = True
+                rest = rest[1:]
+        else:
+            break
+    return rest, hidden
+
+
+def _needs_expansion(word: str) -> bool:
+    return "$" in word or "`" in word
+
+
+def _is_push_like(segment: str) -> bool:
+    """The source `is_push_like`: the quote-stripped segment holds `push`
+    and could run a push the parser cannot see: a command substitution, a
+    wrapper -flag that may hide the executable, an expanded or push-capable
+    executable, or a git call needing expansion. An ordinary command with
+    push in an argument (`pytest -k push`, `rg "git push"`) is not a push."""
+    if "push" not in segment.translate(_QUOTE_CHARS):
         return False
-    return "$" in tokens[k] or PurePosixPath(tokens[k]).name in _PUSH_CAPABLE
+    try:
+        words = shlex.split(segment)
+    except ValueError:
+        words = segment.split()
+    if any("$(" in word or "`" in word for word in words):
+        return True
+    rest, hidden = _unwrap(words)
+    if hidden:
+        return True
+    if not rest:
+        return False
+    exe = PurePosixPath(rest[0]).name
+    if _needs_expansion(rest[0]) or exe in _PUSH_CAPABLE:
+        return True
+    return exe == "git" and any(_needs_expansion(word) for word in rest[1:])
+
+
+def _segment_names_git_push(segment: str) -> bool:
+    """True if `segment`, tokenized and with leading assignments/keywords
+    skipped, names `git` followed later by a `push` token - unless the
+    leading command only prints its arguments (`echo git push`)."""
+    cleaned = _BRACKET_CHARS.sub(" ", segment)
+    lexer = shlex.shlex(cleaned, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""  # a `#` inside a word is not a comment
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        tokens = cleaned.split()
+    i = 0
+    while i < len(tokens) and (
+        _ASSIGNMENT_WORD.match(tokens[i]) or tokens[i] in _SKIP_KEYWORDS
+    ):
+        i += 1
+    if i < len(tokens) and PurePosixPath(tokens[i]).name in _NON_WRAPPERS:
+        return False
+    return any(
+        PurePosixPath(tokens[j]).name == "git" and "push" in tokens[j + 1 :]
+        for j in range(i, len(tokens))
+    )
 
 
 def is_git_push(command: str) -> bool:
@@ -421,35 +581,23 @@ def is_git_push(command: str) -> bool:
     commands is open-ended (`sudo`, `doas`, `flock`, ...), so no list of them
     is kept: any segment holding a `git` token with a later `push` token is
     a push, unless its leading command only prints its arguments
-    (`echo git push`)."""
+    (`echo git push`). Segments split outside quotes only, so a separator
+    inside a quoted commit message starts no command, and every segment
+    the source `is_push_like` reports is a push here too."""
     # A shell line continuation (a trailing backslash before a newline) is not
     # a segment boundary and may split a single word in two: splice it out
     # entirely (not into a space), so "git pu\\\nsh" rejoins as "git push"
     # instead of becoming the separate words "pu" and "sh".
     command = re.sub(r"\\\r?\n", "", command)
-    for segment in _SEGMENT_SPLIT.split(command):
-        cleaned = _BRACKET_CHARS.sub(" ", segment)
-        lexer = shlex.shlex(cleaned, posix=True, punctuation_chars=True)
-        lexer.whitespace_split = True
-        lexer.commenters = ""  # a `#` inside a word is not a comment
-        try:
-            tokens = list(lexer)
-        except ValueError:
-            tokens = cleaned.split()
-        i = 0
-        while i < len(tokens) and (
-            _ASSIGNMENT_WORD.match(tokens[i]) or tokens[i] in _SKIP_KEYWORDS
-        ):
-            i += 1
-        if i < len(tokens) and PurePosixPath(tokens[i]).name in _NON_WRAPPERS:
-            continue
-        for j in range(i, len(tokens)):
-            if PurePosixPath(tokens[j]).name == "git" and "push" in tokens[j + 1 :]:
-                return True
-        # A push-capable command (make, ssh, bash -c, a flagged sudo or
-        # nice, ...) whose segment names "push" is push-like even with no
-        # "git" token: the real command may run anything (§7).
-        if _WORD_PUSH.search(cleaned) and _may_run_hidden_push(tokens[i:]):
+    segments = _split_segments(command)
+    if segments is None:  # malformed quoting: fall back to the plain split
+        segments = _SEGMENT_SPLIT.split(command)
+    # `$(...)` parens are split apart as segment boundaries above, so check
+    # a substitution (`$(...)` or backticks) against the whole command here.
+    if ("$(" in command or "`" in command) and _WORD_PUSH.search(command.translate(_QUOTE_CHARS)):
+        return True
+    for segment in segments:
+        if _is_push_like(segment) or _segment_names_git_push(segment):
             return True
     if (
         (any(marker in command for marker in _INDIRECT_MARKERS) or _SHELL_DASH_C_FLAG.search(command))

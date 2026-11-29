@@ -278,3 +278,77 @@ confirmation.
 - Pat route: `sonnet-run.sh` cannot authenticate inside a headless session
   (the setup token does not reach the nested Bash). A future cycle should use
   the native `autopilot:pat` agent until that is fixed in the plugin.
+
+## Cap recovery 2026-11-29 (stall op 990968dc58b8)
+
+Attended recovery by one Claude Opus 5.5 session, branch
+`bugfix/ap00014-v2-cap-recovery` cut from master `7a68da0`, worktree
+`~/git/src/worktrees/agent-plugins/ap00014-v2-cap-recovery`. At start,
+master and origin were clean at `7a68da0`, no stash, no `autopilot.*` git
+key, the PRD in `prds/hold/`, the 00085 lane idle in its own worktree.
+
+- Nine cap-overflow rows fixed red-first; dispositions per row in
+  `00014-v2-finding-dispositions.md` § Readmission batch 202611282319.
+  Commits `5bd09f4` (R10, R11), `72c5f45` (R3, R8), `06b4f0b` (R4),
+  `c8e459c` (R5), `38585d2` (R9), `9d96656` (R1), `63fc135` (changelog
+  wording), `77f511f` (R2 reseal).
+- Package revision `63fc135`. Receipt task lists measured in a clean
+  detached checkout at `63fc135`: 234, 284, 50, 121 and 212 passed, zero
+  failed or skipped.
+- Real probes at `63fc135`, 2026-11-29 13:28-13:29 UTC: Claude and Codex
+  `preparation_failed` (the agent Seatbelt refuses `.git/hooks`; a plain
+  `git init` under `docs/dev/tmp` fails the same way), Copilot Gemini
+  `gemini-4-neon` twice exit 0 with `shell_execution_denied`, zero trace
+  lines. Evidence and stream hashes match the receipt; the records are
+  copied to the primary `docs/dev/tmp/autopilot/probes/`. An earlier
+  identical run at `9d96656` (13:25 UTC) was superseded by the changelog
+  edit and is not in the receipt.
+- Gate on final bytes `925a5ac` in a clean detached checkout, with
+  read-only `AUTOPILOT_SOURCE_ROOT` (frozen source): `uv run --no-project
+  --python 3.12 --with-requirements tools/autopilot/requirements-test.txt
+  python -m pytest tests/autopilot -q` gave **2282 passed, 1 xfailed in
+  1150.11 s**, exit 0, zero skips; the xfail is the AP 00020 strict case
+  `test_bypass_review_via_handoff_converged_is_rejected_without_evidence`.
+  Package and provenance tests (109) passed at the seal. `python3
+  scripts/validate.py`: 4 packages, 16 skills; validator suite 59 OK;
+  `build-compatibility.py --check` clean.
+- Loupe reformatted 13 edited files at a session stop after the gate;
+  the churn was reverted to the committed bytes and loupe turned off for
+  the project and the worktree.
+- The PRD then moved from `hold/` to `backlog/` for a fresh full lifecycle
+  with the same cap (rework_cap 3), admitted by its explicit basename.
+
+### Attempt 3: batch 202611291453
+
+- Entry: `autopilot enter --prd 00014-autopilot-host-execution-v2.md`
+  (source `arg`), lane `full`, cap 3. One headless build session
+  (`47baaf10-…`, Opus, $12.15) verified the repairs as three tasks,
+  set `work_start_sha` `3a2c5a1a` so the roster reviewed the whole v2
+  delivery, and archived the attempt-2 review files to
+  `reviews/archive/00014-v2-attempt-2/` (`b53bded`).
+- Review cycle 1 (`autopilot review-once`, head `ece41b9`,
+  `00014-autopilot-host-execution-v2-review-1.md`): Alice, PRD-only Blake,
+  Bob and Carl (Copilot `gemini-3.8-flash`). 33 findings, no Critical; the
+  one High (R2, hook activation) is the settled cycle-3 deferral to the
+  publication/install PRD. Converged at cycle 1 of 3; the constraint gate
+  exited 0. Codex refused the 2.76 MB inlined prompt at its 1,048,576-char
+  limit, so Bob's exact prompt ran on a Claude subagent; Carl kept the
+  non-Anthropic voice.
+- Tail sweep task 4 (`c157064`): `is_git_push` split under 50 lines, the
+  substitution shortcut made whole-word (`pushd $(…)` no longer a push).
+- Supervisor fixes after the sweep: Bob's single-voice R7 (`491f434`, an
+  absolute store-directory operand denied from a repo subdirectory, a
+  regression of the cap-recovery R10 fix), red first; Pat (native
+  `autopilot:pat`) closed R7 with no findings and R1, R3, R8 of the sweep
+  with three Lows, fixed in `3dd2ca8` (comment, docstring, parity pins).
+  Bob's R9 (receipt validator ignores `failed`/`exit_code`) and R10 (weak
+  containment test) stay in the review ledger as single-voice follow-ups.
+- Reseal `23915a2` at package revision `3dd2ca8`; probes rerun at
+  `3dd2ca8` on 2026-11-29 15:10 UTC with the same unavailable result; the
+  `63fc135` run is kept under `previous_agent_runs`. Task lists at
+  `3dd2ca8`: 235, 288, 50, 121, 216 passed.
+- Gate on the sealed bytes `23915a2`, clean detached checkout, read-only
+  `AUTOPILOT_SOURCE_ROOT`: **2286 passed, 1 xfailed in 530.50 s**, exit 0,
+  zero skips (the AP 00020 strict xfail). Validator 4 packages and 16
+  skills, validator suite 59 OK, `build-compatibility.py --check` and
+  `update_helper_map.py --check` clean.

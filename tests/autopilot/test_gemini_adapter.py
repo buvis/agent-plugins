@@ -95,7 +95,17 @@ class BuildJobArgvTest(fakes.ProjectCase):
                 f"--project-root {shlex.quote(str(self.root.resolve()))}")
         self.assertIn(f"\n{bind}\n", prompt)
         self.assertIn(f"- {fakes.DIFF['kind']}: {fakes.DIFF['path']}", prompt)
-        self.assertEqual(prompt, instruction["stdin"])
+
+    def test_the_prompt_travels_once_in_p_with_empty_stdin_and_matching_steps(self) -> None:
+        """Cycle-3 R5: -p carries the complete prompt, so the instruction must
+        not also put it on stdin or tell the operator to pipe it."""
+        request = fakes.build(self.root, host_id="gemini", requester=fakes.native_session("gemini", "gm-5"))
+        instruction = jobs.request_job(request, seam=None, project_root=self.root,
+                                       request_file=self.root / "docs/dev/tmp" / "gemini-job.json")["instruction"]
+        self.assertEqual(instruction["stdin"], "")
+        steps = "\n".join(instruction["steps"])
+        self.assertNotIn("stdin", steps)
+        self.assertIn("argv", steps)
 
 
 if __name__ == "__main__":
