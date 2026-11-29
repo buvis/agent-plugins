@@ -165,3 +165,53 @@ The regression test failed on the substitution, then passed with the configured 
 At seal `42df6a2`, a clean detached checkout ran the exact Python 3.12 PRD gate with read-only source provenance: **2238 passed, 1 xfailed in 558.23 seconds**, exit 0 and zero skips. The repository validator passed for 4 packages and 16 skills. The compatibility generator passed `--check`.
 
 Commit `1d13949` restored the verified model and its tests. The subsequent doctor and compatibility rework is sealed at `000583434b77402567ad7507473cb57f9ff67802`, with package revision `a1dfcee407a4b8ff81ef329d44b609bb6d918334`. The receipt includes the final three host attempts and the two earlier operator runs. The focused gate passed 116 tests. The exact Python 3.12 PRD suite in a clean detached checkout reported **2243 passed, 1 xfailed in 517.83 seconds**, exit 0 with zero skips. The strict expected failure belongs to AP 00020. The validator passed for 4 packages and 16 skills. Generated compatibility assets passed `--check`.
+
+## Readmission batch 202611282319, post-review supervision
+
+Supervisor session (Claude Opus 5.5) from 2026-11-29. It ran each hop as one
+fresh headless session through `autopilot review-once` (no loop) or one
+`claude -p` repair session, and wrote no code itself.
+
+### Cycle 1 verification (review-1, head `330b17e`)
+
+- Verdict: 43 findings, no Critical, rework queued as tasks 4-7. Gate
+  2207 passed, 1 xfailed.
+- Model receipts (subagent meta files and the Codex rollout): Alice and Blake
+  `claude-sonnet-5-5` (their pinned tier), Eve `claude-fable-5-2`, Bob native
+  Codex `gpt-6.2-sol` with a read-only sandbox, Carl through
+  `gemini-run.sh` with `backend=copilot model=gemini-3.8-flash`. Eve is the
+  independent doubt lens added because a task was Codex-implemented.
+- R22-R34 replay ran for real: the review context records "113 touched
+  test(s) ran, 91 failed against base, 22 passed", and the passing rows became
+  R22, R23 and R37-R43.
+- Warrants `f3731818b9a76fb537f9c1a1fd7ab488` (Claude probe) and
+  `41a450db6a321693d45c0e0386686cab` (Codex probe) were approved and executed
+  with exit 1. The broker ran the system Python 3.9, so `probe-host.py`
+  stopped at `from enum import StrEnum`. No capability evidence came from
+  them, and none is pending. The operator-run probe records above are separate
+  runs; their hashes match.
+
+### Cycle 2 (review-2, head `29ce517`)
+
+45 findings, 11 High, no Critical; same roster and the same model receipts.
+Rework tasks 8-11.
+
+### Pre-cycle-3 repair
+
+The per-task Pat lane failed (`sonnet-run.sh` could not authenticate inside a
+headless session) or did not run. The supervisor ran Pat through the native
+`autopilot:pat` agent at the same tier. Findings P1-P16 are in
+`00014-v2-cycle-2-pat-reviews.md`; the supervisor reproduced P1 and P2. One
+fresh `claude -p` session (Opus 5.5) repaired them in `ed59915..8bd5c3f`,
+with a red run recorded for each behavior fix (P7 and P14 change no
+behavior; P6 and P13 were checked against a deliberately broken copy). P15
+closed by disposition: row v1c2-R14 rejects code-bound effort forwarding
+because the Sonnet runner is not shipped in this package. Reseal `8bd5c3f`
+changed only the AP 00014 `package_revision` and the source map; host probe
+results and the AP 00013 and AP 00018 receipts are unchanged. Repair-session
+gate at `8bd5c3f`: 2267 passed, 1 xfailed, 0 skipped; validator 4 packages
+and 16 skills; validator suite 59 tests OK.
+
+Left open: `tools/autopilot/helper_map_successor.py` (AP 00018) still strips
+only `GIT_DIR` and `GIT_WORK_TREE`. P9 and P10 have no real-host
+confirmation.
