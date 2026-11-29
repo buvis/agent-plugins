@@ -1,0 +1,35 @@
+{
+  "batch_id": "202611291453",
+  "items": [
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "Duty coverage says \"intercepted\" for Claude (all nine duties) and Codex (seven). It is derived from HOOK_REGISTRATIONS, not observed. The bundles also say `activated: false`, and plugin.json has no hooks field. `host_duty_coverage` uses these strings to unblock implementor roles. The PRD says to retain Claude hooks through supported packaging and prove interception. Nothing shipped registers the hooks, and no real run proved interception.",
+      "severity": "\ud83d\udfe0",
+      "file": "plugins/autopilot/compatibility/claude.json:12",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00014-autopilot-host-execution-v2.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "The shipped Codex hook asset resolves `${AUTOPILOT_PLUGIN_ROOT}`, which no real Codex session sets (Codex exports `PLUGIN_ROOT` and `CLAUDE_PLUGIN_ROOT`); README states the launching environment must set it and the registration is `activated: false`",
+      "severity": "\u26aa",
+      "file": "plugins/autopilot/compatibility/codex/hooks.json",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00014-autopilot-host-execution-v2.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "No real-host probe observed any capability at the tested revision; identity, isolation and interception are unobserved on every host and the receipt records `unavailable` honestly",
+      "severity": "\u26aa",
+      "file": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00014-autopilot-host-execution-v2.md"
+    }
+  ]
+}

@@ -2,13 +2,30 @@
 
 Generated: 2026-11-29
 
-## AP00085 current worktree build complete (2026-11-29)
+## AP00085 build handoff history (2026-11-29)
 
 Branch feature/ap00085-worktree-prd-scope contains only AP00085 work. All five tasks are complete; PRD 00085 remains in wip for a fresh completion review. Package revision d5177a1, passing exact delivery gate at 1ef15b8 (25 passed, no failures/skips/xfails), final receipt commit 95f30c0. Full suite at 95f30c0: 2460 passed, 1 strict xfailed (existing AP00020 acceptance), zero failed/skipped, 564.39 seconds. Validator unit suite 59 passed; repository 4 packages/16 skills; marketplace current. The installed verify wrapper exited 3 because its PASS/FAIL/SKIP/EXIT regex does not parse pytest summaries; no cached verification record was fabricated. See reports/00085-build/verification-record-gap.md.
 
 Original controller/host receipt bytes and observation objects are archived unchanged; current links are separate delivery pins. Original 990 resource edges and all old owners remain unchanged. Portable README examples reuse the documented installed argv. Generator, package/provenance test gates, runtime tooling and AP00014 implementation are unchanged. Full failed/final map diffs and all rejected/aborted evidence remain available. Model audit validates 19 contributing native OpenAI dispatches (gpt-6.1-sol and gpt-6-astra); next review requires independent Anthropic Alice/Blake/Bob, full rubrics and receipts. Recompute the audit if review initializes cycle 1. See reports/00085-build-completion.md and per-task evidence. Finalization must drain after AP00085 without selecting another PRD; supervisor owns AP00014 merge and combined reseal.
+## 2026-11-29 AP00014 v2 attempt-3 build catchup (read this first; older entries are history)
 
-## 2026-11-28 AP00014 v2 readmission catchup (read this first; older entries are history)
+Batch `202611291453` (freshly minted; the prior readmission batch `202611282319` capped out at cycle 3 and was never closed, so it has no `-state-final.json`). Work runs in the worktree `~/git/src/worktrees/agent-plugins/ap00014-v2-cap-recovery` on `bugfix/ap00014-v2-cap-recovery`, 10 commits above master `7a68da0`. `origin/master` is one docs commit ahead (`87973ef`, a PRD 00104 row); nothing is pushed from this branch. Only AP 00014 v2 is in scope; the 00085 lane owns its own worktree. Full lane, `rework_cap: 3`, `design: reuse` (`designs/00014-autopilot-host-execution-v2-design.md`, its `## Review log` gate passes). `catchup-probe` skip list empty. custody_pending 0.
+
+The branch carries the nine cycle-3 cap-overflow repairs (`5bd09f4` R10/R11, `72c5f45` R3/R8, `06b4f0b` R4, `c8e459c` R5, `38585d2` R9, `9d96656` R1, `63fc135` changelog wording, `77f511f` R2 receipt reseal, `925a5ac` dispositions). Branch diff vs master: 19 files, +748/-143 - production bytes only in `plugins/autopilot/scripts/{guards,jobs,roles}.py`, `tools/autopilot/{build-compatibility,probe-host}.py`, the changelog, the receipt, the source map and eight test files. The recovery measured the full PRD suite at `925a5ac`: 2282 passed, 1 xfailed (the AP 00020 strict case), zero skips; `37803bb` on top is docs only.
+
+Attempt-3 invariants:
+- **The build is already implemented.** This lifecycle verifies and reviews; it does not re-plan or re-implement the 9 PRD tasks. Attempt 2 did the same (its `review-1.md` records three post-hoc record tasks and "no code was written in this build").
+- `work_start_sha` is `3a2c5a1a` (2026-11-15, the v2 task-plan commit), the same base attempt 2 reviewed from, so the fresh roster sees the whole v2 delivery and the range never shrinks.
+- Attempt 2's review satellites (`-review-1/2/3.md`, `00014-v2-cycle-2-pat-reviews.md`) move to `reviews/archive/00014-v2-attempt-2/`. Left in place they make Phase 4 skip cycle 1 as already reviewed, and they leak prior findings into Blake's blind lens. Attempt 1 is already under `reviews/archive/00014-v2-attempt-1/`.
+- Still rejected, not open: R2, R3, R5, R15 (`reviews/00014-v2-finding-dispositions.md`). Still true: no host is certified (Claude and Codex `preparation_failed` under Seatbelt, Copilot-routed Gemini exits 0 with `shell_execution_denied` and no trace).
+- The Pat per-task route needs the native `autopilot:pat` agent: `sonnet-run.sh` loses setup-token auth in a tool subprocess (now filed as issue #20).
+- `engram harvest` of the reviews now succeeds, including all three v2 cycle files (190/304/277 chunks); the 2026-11-28 note that cycle-3 findings are not in engram is stale.
+
+GitHub (2026-11-29): open issues #20 (sonnet-run.sh setup-token drift, new), #19 (`render audit` ignores the resolved block on deferred items, new), #18 (autopilot skill text names moved rule files); open PRs #17, #16, #15, all routine dependency/config work; no releases. Master `Validate` is green on its latest completed runs with one run in progress; the 2026-11-24 red (AP00019 `schema.py` digest drift) stays resolved. This branch has no failed run.
+
+Related context (topic `ap00014 v2 cap recovery Autopilot host execution and enforcement`, repo and portfolio returned the same rows): only this PRD's own review files, in the main checkout and in the 00085 worktree copy - nothing externally actionable. Portfolio `engram status` (exit 1, expected): memory stale=9/dead=0, transcripts stale=7/dead=14300, prd stale=4/dead=102, code stale=19/dead=66, findings and discovery fresh. Task restore not run (autopilot owns the task list).
+
+## 2026-11-28 AP00014 v2 readmission catchup (history)
 
 Commit `c930af6` admitted only AP 00014 v2 to the full lane on master. It stalled 2026-11-15 at `cap_regression` after cycle 3 (`reviews/archive/00014-v2-attempt-1/00014-autopilot-host-execution-v2-review-3.md`, 11 HIGH rows). The prior v2 review files and the rework-2 design moved to `reviews/archive/00014-v2-attempt-1/` (see its MOVED.md) so the fresh cycle 1 runs its full roster. Recovery ran attended on `bugfix/ap00014-v2-recovery` and landed on master as `ac421b8` (R10 push grammar, R13 wrappers, R17 doctor shape) and `aa7814e` (R1/R11 prep evidence, R6 Copilot prompt, R7-R9 Gemini trace checks, R12, R14/R19, R18, R20, dismissed items). `f578bbd` sealed the host delivery receipt and source map; `a9ac129`/`d69c92d` recorded verification and returned the PRD to backlog. Read `reviews/00014-v2-cycle-3-reconciliation.md` (per-finding status) and `reviews/00014-v2-finding-dispositions.md` (cycle 3 table: R2, R3, R5, R15 rejected with owners) before any review.
 
@@ -91,7 +108,15 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 
 ## Active Work
 
-### Batch 202611291426
+### Batch 202611291453 (AP00014 v2 attempt 3, 2026-11-29)
+- [x] 00014-autopilot-host-execution-v2.md (done, 1 cycle; nine cycle-3 repairs plus a converged D1 tail sweep (guards.py R1/R3/R8) verified and completed on `bugfix/ap00014-v2-cap-recovery`; 3 deferred decisions on hook-interception proof, one minted as hold stub 00104)
+
+Observations: attempt 3 planned and ran three verification tasks over the nine already-implemented cycle-3 repairs instead of re-planning the PRD, since Phase 3's work_start_sha stayed pinned to the original 2026-11-15 base so the completion review's diff still covered the whole v2 delivery.
+
+### AP00014 v2 readmission (2026-11-28, batch 202611282319, capped at cycle 3)
+- [ ] 00014-autopilot-host-execution-v2.md (superseded by the attempt-3 entry above)
+
+### Batch 202611291426 (AP00085)
 
 - [x] AP00085 worktree PRD scope (1 cycle, 9/9 tasks)
 

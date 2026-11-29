@@ -501,6 +501,26 @@ def test_implementor_duties_from_contract_resolves_every_known_guard_duty_value(
     assert resolved == tuple(duty.value for duty in roles.GuardDuty)
 
 
+@pytest.mark.parametrize("bundle", [None, "{not json", '{"schema_version": 2}',
+                                    '{"duty_coverage": ["custody_push"]}', "[]"],
+                         ids=["missing", "not-json", "no-coverage", "coverage-not-object", "not-object"])
+def test_an_unreadable_host_bundle_blocks_only_its_implementor_by_name(tmp_path, monkeypatch, bundle):
+    """Cycle-3 R4: a missing or malformed compatibility bundle surfaced as a
+    raw FileNotFoundError or KeyError from the resolver. It must instead
+    block the implementor row on that host with a named blocker, and leave
+    the reviewer rows to resolve as before."""
+    if bundle is not None:
+        (tmp_path / "codex.json").write_text(bundle, encoding="utf-8")
+    monkeypatch.setattr(roles, "COMPATIBILITY_DIR", tmp_path)
+    profile = resolve()
+    rows = by_role(profile)
+    implementor = rows["implementor:openai"]
+    assert implementor.status == "blocked"
+    assert implementor.missing == ("codex:compatibility_bundle_unreadable",)
+    assert profile.status == "blocked"
+    assert rows["alice"].status == "resolved"
+
+
 def test_mutating_implementor_duties_changes_the_resolved_rows():
     mutated_contract = copy.deepcopy(roles.load_hosts_contract())
     mutated_contract["implementor_duties"] = ["custody_push"]
