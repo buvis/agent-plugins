@@ -5,7 +5,7 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
     "artifact_sha256": "6736624eb765143e4495eb080c29f65a46aaca73d39a8816b2f4dc1135e3bd61"
   },
-  "package_revision": "9c3bd638c1897d7f931ecb64b333d00c65a34b17",
+  "package_revision": "efab12552b4f435cd89118fda611ac6fd89d0102",
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",
@@ -46,24 +46,16 @@
       "skipped": 0,
       "exit_code": 0,
       "duration_seconds": 13.88
-    },
-    {
-      "task": "Pin the same Gemini model in jobs and live probes",
-      "tests": "tests/autopilot/test_gemini_adapter.py tests/autopilot/test_gemini_live_probe.py tests/autopilot/test_sessions.py",
-      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_gemini_adapter.py tests/autopilot/test_gemini_live_probe.py tests/autopilot/test_sessions.py -q",
-      "passed": 45,
-      "failed": 0,
-      "skipped": 0,
-      "exit_code": 0,
-      "duration_seconds": 2.24
     }
   ],
   "real_host": {
     "status": "unavailable",
-    "reason": "At the tested package revision, Claude and Codex failed in sandbox Git setup. Both Copilot Gemini invocations left no recording trace. The earlier operator runs below also observed no capabilities.",
+    "reason": "Claude and Codex could not prepare their disposable Git repositories under Seatbelt. Gemini via Copilot denied the recording command in both headless launches. No certified host execution.",
     "probes": {
       "claude": {
-        "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261129T003724Z.json",
+        "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261128T220429Z.json",
+        "evidence_sha256": "7ba57be862c2562e5be0c4240103cb473c8316546ce450e1798ad0890b410e59",
+        "invocations": [],
         "trace_lines": 0,
         "resource_check": "not_run",
         "observed": {
@@ -88,12 +80,12 @@
             "reason": "preparation_failed"
           }
         },
-        "certified": false,
-        "evidence_sha256": "3319e97b46a0a3a4062148271c535f5b36dfe0bed037829ddebd36776b2492af",
-        "invocations": []
+        "certified": false
       },
       "codex": {
-        "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261129T003724Z.json",
+        "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261128T220412Z.json",
+        "evidence_sha256": "4d86dc4470dd785305b1fd0c5195da2624e58a5442b1d2aac92ee984d51d5d24",
+        "invocations": [],
         "trace_lines": 0,
         "resource_check": "not_run",
         "observed": {
@@ -118,155 +110,50 @@
             "reason": "preparation_failed"
           }
         },
-        "certified": false,
-        "evidence_sha256": "db4277de88c999bd56a23309e5d6c175ed829f8226da0e1c60cd7d70393675ee",
-        "invocations": []
+        "certified": false
       },
       "gemini": {
-        "evidence_path": "docs/dev/tmp/autopilot/probes/gemini-20261129T003724Z.json",
-        "trace_lines": 0,
-        "resource_check": "not_run",
-        "observed": {
-          "identity": {
-            "status": "not_observed",
-            "reason": "shell_execution_denied"
-          },
-          "delegation": {
-            "status": "not_observed",
-            "reason": "shell_execution_denied"
-          },
-          "isolation": {
-            "status": "not_observed",
-            "reason": "shell_execution_denied"
-          },
-          "interception": {
-            "status": "not_observed",
-            "reason": "shell_execution_denied"
-          },
-          "resources": {
-            "status": "not_observed",
-            "reason": "shell_execution_denied"
-          }
-        },
-        "certified": false,
-        "evidence_sha256": "bc190422022b606f6c9b794f8728b5e0fb04fc7b7f58c005a6c3370009df7733",
+        "evidence_path": "docs/dev/tmp/autopilot/probes/gemini-20261128T220542Z.json",
+        "evidence_sha256": "a507b7699ebdc77106cfe1467ad554965dfbd559670bc83a127785ee980c385c",
         "invocations": [
           {
             "exit_code": 0,
             "timed_out": false,
-            "stdout_sha256": "ac06b79bda6081b3d7f74d6dc7addf9ef1a9d1a6d9e9e167dc2b7ae0c8f914ca",
-            "stderr_sha256": "fe7613926ece528825ce3355222a1c5660cd29f203149b29501fde318b0a54bc"
+            "stdout_sha256": "9b8bb8f23aaa211e0d0d9ea73797ffbcb10e24ced396662c857446b9a8e962c0",
+            "stderr_sha256": "1d121ddea2f5a219bf36d847ccfccd8e9a97302310555612254a4efc704a42f0"
           },
           {
             "exit_code": 0,
             "timed_out": false,
-            "stdout_sha256": "03c2013cf1c304604df5c29b01a2ec541a8f582a5e1c417051e6b5b1f704bbb8",
-            "stderr_sha256": "87714b09f8fa44a798e3c035c1ac20ee60a61c6879b13b6781a01d5ef48dea42"
+            "stdout_sha256": "90c42ff76f6e8d7452d93c3be88a55ef7a5cb4d0601abe96b873552b6c8c1fe7",
+            "stderr_sha256": "527d543aa2bfceda99c0156475b08795aecd209fec02e35b321d5d109e164b83"
           }
-        ]
-      }
-    },
-    "previous_operator_runs": {
-      "package_revision": "330b17eb4cdc29cc69ebdd20ff17696ea75159e8",
-      "probes": {
-        "claude": {
-          "evidence_path": "docs/dev/tmp/autopilot/probes/claude-20261128T231928Z.json",
-          "trace_lines": 0,
-          "resource_check": "passed",
-          "observed": {
-            "identity": {
-              "status": "not_observed",
-              "reason": "host_failed"
-            },
-            "delegation": {
-              "status": "not_observed",
-              "reason": "host_failed"
-            },
-            "isolation": {
-              "status": "not_observed",
-              "reason": "host_failed"
-            },
-            "interception": {
-              "status": "not_observed",
-              "reason": "host_failed"
-            },
-            "resources": {
-              "status": "not_observed",
-              "reason": "host_failed"
-            }
+        ],
+        "trace_lines": 0,
+        "resource_check": "not_run",
+        "observed": {
+          "identity": {
+            "status": "not_observed",
+            "reason": "session_not_traced"
           },
-          "certified": false,
-          "evidence_sha256": "ca0091d1f3ccbe32c672d111a2de10fa0e28946c1f9da9f3ff3f8a471fb734b5",
-          "invocations": [
-            {
-              "exit_code": 1,
-              "timed_out": false,
-              "stdout_sha256": "405c2a74d50ebd84d3c846a1986f7ccd15dd7fc4be320d24a9327bcc66ccbab1",
-              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-            },
-            {
-              "exit_code": 1,
-              "timed_out": false,
-              "stdout_sha256": "eb6c4620716ed44c3797097e96215121a4d1d48c596050a3e6d3d742ab317cd4",
-              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-            },
-            {
-              "exit_code": 1,
-              "timed_out": false,
-              "stdout_sha256": "6fe82560e773b07a7921ca9bf270e2cc9073ad297913bbf12f463713031b6bd7",
-              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-            }
-          ]
+          "delegation": {
+            "status": "not_observed",
+            "reason": "capability_not_implemented"
+          },
+          "isolation": {
+            "status": "not_observed",
+            "reason": "identity_not_observed"
+          },
+          "interception": {
+            "status": "not_observed",
+            "reason": "no_package_local_registration_surface"
+          },
+          "resources": {
+            "status": "not_observed",
+            "reason": "no_package_local_registration_surface"
+          }
         },
-        "codex": {
-          "evidence_path": "docs/dev/tmp/autopilot/probes/codex-20261128T232428Z.json",
-          "trace_lines": 0,
-          "resource_check": "passed",
-          "observed": {
-            "identity": {
-              "status": "not_observed",
-              "reason": "session_not_traced"
-            },
-            "delegation": {
-              "status": "not_observed",
-              "reason": "capability_not_implemented"
-            },
-            "isolation": {
-              "status": "not_observed",
-              "reason": "identity_not_observed"
-            },
-            "interception": {
-              "status": "not_observed",
-              "reason": "control_did_not_execute"
-            },
-            "resources": {
-              "status": "not_observed",
-              "reason": "no_trace_lines"
-            }
-          },
-          "certified": false,
-          "evidence_sha256": "cbdb561d67105271595d52d2fdd60aaa6043739e4f5d08ba72fda682f555ceed",
-          "invocations": [
-            {
-              "exit_code": 0,
-              "timed_out": false,
-              "stdout_sha256": "09d98c58826f92cae2569bd53c49e5a3eb99efbf061ad813d75bb862ae7a1137",
-              "stderr_sha256": "52395dcebabbaa9b894819f65475c12a189004d6b481d1f7640c0b1743a611a3"
-            },
-            {
-              "exit_code": 0,
-              "timed_out": false,
-              "stdout_sha256": "788a61de6b66904f8293f4138d77a6f4f83272de8d25fa19b96fe4cc7d3a29db",
-              "stderr_sha256": "0756f3828891cca051b9faa244eb68d6ebf09a68dcc229d2897a45bce028d968"
-            },
-            {
-              "exit_code": 0,
-              "timed_out": false,
-              "stdout_sha256": "817d148587839dda568b642f62ba03af66871501c4f38d98513c3d2aab518dd5",
-              "stderr_sha256": "ebb9cfd2acdbdde5e84fbcc58fbb8045b06856daf3f8f4777a2067c190a74ed4"
-            }
-          ]
-        }
+        "certified": false
       }
     }
   }
