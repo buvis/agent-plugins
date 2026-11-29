@@ -315,6 +315,45 @@ class IsGitPushMissedFormsTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertFalse(guards.is_git_push(command), command)
 
+    def test_a_continuation_splitting_a_command_word_itself_is_still_recognized(self) -> None:
+        """A line continuation (trailing backslash + newline) landing INSIDE a
+        word, not only between two already-separated words, must still be
+        collapsed correctly: the continued word must stay one token."""
+        for command in (
+            "git pu\\\nsh",
+            "gi\\\nt push",
+            "git push --for\\\nce origin main",
+        ):
+            with self.subTest(command=command):
+                self.assertTrue(guards.is_git_push(command), command)
+
+    def test_two_real_separate_words_that_merely_resemble_a_split_push_are_not_one(self) -> None:
+        self.assertFalse(guards.is_git_push("git pu sh"), "pu and sh with no continuation")
+
+
+class IsGitPushGrammarSupersetTest(unittest.TestCase):
+    """D7: is_git_push is a conservative superset of the push grammar; each
+    of these forms names a push without `git push` appearing as adjacent
+    tokens in a form the existing grammar already matched."""
+
+    SUPERSET_CASES = (
+        "make push",
+        "make -C sub push",
+        'ssh host "git push"',
+        'bash -l -c "git push"',
+        'bash --norc -c "git push"',
+        'bash -o pipefail -c "git push"',
+        'env -i bash --noprofile -c "git push"',
+        "bash push.sh",
+        "sudo -u bob make push",
+        "nice -n 10 ./deploy push",
+    )
+
+    def test_each_superset_form_is_recognized_as_push_like(self) -> None:
+        for command in self.SUPERSET_CASES:
+            with self.subTest(command=command):
+                self.assertTrue(guards.is_git_push(command), command)
+
 
 if __name__ == "__main__":
     unittest.main()

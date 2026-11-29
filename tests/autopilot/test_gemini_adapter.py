@@ -21,6 +21,7 @@ for _path in (SCRIPTS, TESTS):
         sys.path.insert(0, str(_path))
 
 gemini = importlib.import_module("gemini")
+jobs = importlib.import_module("jobs")
 fakes = importlib.import_module("host_fakes")
 
 
@@ -69,6 +70,32 @@ class BuildJobArgvTest(fakes.ProjectCase):
         self.assertIn("--model", argv)
         model = argv[argv.index("--model") + 1]
         self.assertEqual(model, "gemini-4-neon")
+
+    def test_prompt_includes_the_bind_job_instruction(self) -> None:
+        """A standalone (non-Claude host) job must bind its session to the
+        job request before it reads any input, and the one place that
+        assembles the full gemini prompt (the -p argument) must say so
+        directly, not only in a separate stdin instruction built elsewhere."""
+        request = fakes.build(self.root, job_id="eve-doubt-review", role_id="doubt-reviewer",
+                              host_id="gemini", requester=fakes.native_session("gemini", "gm-3"))
+        argv = gemini.build_job_argv(request)
+        prompt = argv[argv.index("-p") + 1]
+        self.assertIn("--bind-job", prompt)
+
+    def test_inputs_listing_in_the_prompt_matches_the_standalone_instruction(self) -> None:
+        """The inputs a request names must read the same in the gemini -p
+        prompt and in the separately-built standalone launch instruction: an
+        equality check, not a check of how either text is assembled."""
+        request = fakes.build(self.root, host_id="gemini", requester=fakes.native_session("gemini", "gm-4"),
+                              inputs=[fakes.DIFF])
+        argv = gemini.build_job_argv(request)
+        prompt = argv[argv.index("-p") + 1]
+        result = jobs.request_job(request, seam=None, project_root=self.root,
+                                  request_file=self.root / "docs/dev/tmp" / "gemini-job.json")
+        stdin = result["instruction"]["stdin"]
+        listing_line = f"- {fakes.DIFF['kind']}: {fakes.DIFF['path']}"
+        self.assertIn(listing_line, prompt)
+        self.assertIn(listing_line, stdin)
 
 
 if __name__ == "__main__":

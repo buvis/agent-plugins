@@ -451,6 +451,36 @@ def test_implementor_duties_from_contract_rejects_an_unknown_duty_name():
         roles.implementor_duties_from_contract(broken)
 
 
+def test_implementor_role_is_blocked_when_a_required_duty_is_unavailable_on_its_host():
+    """A duty the contract requires (e.g. delegation) must gate resolution the
+    same way a required capability does: an implementor host whose bundle
+    does not cover that duty must not resolve as though it did."""
+    mutated_contract = copy.deepcopy(roles.load_hosts_contract())
+    mutated_contract["implementor_duties"] = ["delegation"]
+    mutated_duties = roles.implementor_duties_from_contract(mutated_contract)
+    assert mutated_duties == ("delegation",)
+    saved = roles.IMPLEMENTOR_DUTIES
+    try:
+        roles.IMPLEMENTOR_DUTIES = mutated_duties
+        # codex (host for implementor:openai in the default codex-gemini
+        # profile) implements identity/isolation/interception, never delegation.
+        profile = resolve(implemented=IMPLEMENTED)
+        implementor = by_role(profile)["implementor:openai"]
+        assert implementor.status == "blocked"
+        assert implementor.missing != ()
+        assert profile.status == "blocked"
+    finally:
+        roles.IMPLEMENTOR_DUTIES = saved
+
+
+def test_implementor_duties_from_contract_resolves_every_known_guard_duty_value():
+    """Every real GuardDuty value must resolve correctly, not just the three
+    names hosts.json happens to list today."""
+    contract = {"implementor_duties": [duty.value for duty in roles.GuardDuty]}
+    resolved = roles.implementor_duties_from_contract(contract)
+    assert resolved == tuple(duty.value for duty in roles.GuardDuty)
+
+
 def test_mutating_implementor_duties_changes_the_resolved_rows():
     mutated_contract = copy.deepcopy(roles.load_hosts_contract())
     mutated_contract["implementor_duties"] = ["custody_push"]

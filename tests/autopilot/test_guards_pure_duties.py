@@ -318,6 +318,28 @@ class DocumentLocationTest(_DutyTestCase):
     def test_command_mode_denies_an_out_of_place_prd_write_example_from_the_finding(self) -> None:
         self.assertDenied({"command": "echo x > docs/dev/project-management/prds/bogus.md"})
 
+    def test_command_mode_allows_naming_a_store_directory_with_no_file_segment(self) -> None:
+        for command in (
+            "ls docs/dev/project-management",
+            "rg foo docs/dev/project-management/reviews",
+            "git add docs/dev/project-management/reviews",
+            "ls docs/dev/project-management/prds/wip",
+            "git log -- docs/dev/project-management/prds",
+        ):
+            with self.subTest(command=command):
+                self.assertAllowed({"command": command})
+
+    def test_command_mode_still_denies_an_actual_disallowed_file_under_the_store(self) -> None:
+        # Same shape as the directory-only commands above, but each names a
+        # real FILE the store does not allow, so a fix that simply stops
+        # denying anything under the store must not pass this.
+        for command in (
+            "cat docs/dev/project-management/scratch/notes.md",
+            "git add docs/dev/project-management/prds/bogus.md",
+        ):
+            with self.subTest(command=command):
+                self.assertDenied({"command": command})
+
 
 class DelegationTest(_DutyTestCase):
     duty = GuardDuty.DELEGATION
