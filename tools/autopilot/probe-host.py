@@ -146,33 +146,39 @@ def _check_no_escaping_symlink(source: Path) -> None:
                 raise ResourceEscape(f"source plugin symlink escapes its tree: {path}")
 
 
-def _generated_hook_command(host_id: str, event: str) -> str:
-    """The exact command build-compatibility.py renders for (host_id, event)."""
+def _generated_hook_commands(host_id: str) -> dict[str, str]:
+    """The exact command build-compatibility.py renders for each event the
+    adapter registers, keyed by event. Loads the builder once per call."""
     spec = importlib.util.spec_from_file_location(
         "build_compatibility", Path(__file__).resolve().parent / "build-compatibility.py")
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
-    return builder._HOOK_COMMAND.format(
-        root=hosts.adapter(host_id).PLUGIN_ROOT_EXPR, host_id=host_id, event=event)
+    module = hosts.adapter(host_id)
+    return {
+        reg.event: builder._HOOK_COMMAND.format(
+            root=module.PLUGIN_ROOT_EXPR, host_id=host_id, event=reg.event)
+        for reg in getattr(module, "HOOK_REGISTRATIONS", ())
+    }
 
 
 def _check_declared_scripts(plugin: Path, host_id: str, hooks: str) -> None:
-    """Each registered command must equal the generated command for its
-    (host_id, event); every path-like token must also resolve inside the
-    copied tree, and the script (the first path-like token) must exist."""
+    """Each event key must be one the adapter registers, and each command
+    must equal the generated command for that event; every path-like token
+    must also resolve inside the copied tree, and the script (the first
+    path-like token) must exist."""
     root = os.path.realpath(plugin)
     expr = hosts.adapter(host_id).PLUGIN_ROOT_EXPR
+    expected = _generated_hook_commands(host_id)
     for event, entries in json.loads(hooks)["hooks"].items():
+        if event not in expected:
+            raise ResourceEscape(f"declared event is not registered by {host_id}: {event!r}")
         for entry in entries:
             for hook in entry["hooks"]:
-                if hook["command"] != _generated_hook_command(host_id, event):
+                if hook["command"] != expected[event]:
                     raise ResourceEscape(f"declared command is not the generated one: {hook['command']}")
-                tokens = shlex.split(hook["command"].replace(expr, str(plugin)))
-                paths = [token for token in tokens if "/" in token]
-                if not paths:
-                    raise ResourceEscape(
-                        f"declared command has no resolvable script token: {hook['command']}"
-                    )
+                # The generated command always holds the script path token.
+                paths = [token for token in shlex.split(hook["command"].replace(expr, str(plugin)))
+                         if "/" in token]
                 script, resolved = paths[0], os.path.realpath(paths[0])
                 if not resolved.startswith(root + os.sep):
                     raise ResourceEscape(f"declared script resolves outside the plugin: {script}")
