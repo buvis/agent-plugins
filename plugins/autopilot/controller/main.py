@@ -40,7 +40,7 @@ def main() -> int:
     operations = scope_command.add_subparsers(dest="operation", required=True, parser_class=Parser)
     for operation in ("show", "add", "remove"):
         command = operations.add_parser(operation, add_help=False, allow_abbrev=False)
-        command.add_argument("--project-root", type=Path, default=Path.cwd())
+        command.add_argument("--project-root", type=Path, default=Path("."))
         if operation != "show":
             command.add_argument("names", nargs="+")
     arguments = parser.parse_args()
