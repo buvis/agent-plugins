@@ -107,6 +107,17 @@ class GeminiLiveProbeTest(GeminiProbeCase):
             self.assertEqual(invocation["argv"][3:5], ["--model", "gemini-4-neon"])
             self.assertEqual((invocation["exit_code"], invocation["timed_out"]), (0, False))
 
+    def test_live_gemini_probe_grants_the_work_dir_instead_of_denying_the_shell_path(self) -> None:
+        """R7: `--allow-all-tools --no-ask-user` alone still gets gemini's
+        shell path denied ('no one to approve shell path'); `--add-dir
+        <work>` is the gemini-run.sh precedent for granting it."""
+        record = self._run("honest")
+        for invocation in record["invocations"]:
+            self.assertIn("--add-dir", invocation["argv"], invocation["argv"])
+            add_dir_index = invocation["argv"].index("--add-dir")
+            granted = invocation["argv"][add_dir_index + 1]
+            self.assertTrue(Path(granted).is_absolute(), granted)
+
 
 if __name__ == "__main__":
     unittest.main()

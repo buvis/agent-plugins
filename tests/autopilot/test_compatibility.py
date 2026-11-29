@@ -719,6 +719,26 @@ class PathContainmentTest(unittest.TestCase):
             self.assertNotEqual(proc.returncode, 0, msg=proc.stdout)
             self.assertTrue((outside_dir / "hooks.json").exists())
 
+    def test_rejecting_the_hooks_asset_leaves_no_partial_write_of_a_sibling_bundle(self) -> None:
+        """claude.json and claude/hooks.json are two planned writes for the
+        same host. A symlinked claude/ must abort the whole build before
+        either write lands - not after claude.json is already on disk, which
+        is the partial-mutation the upfront containment validation fixes."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp_root = Path(td)
+            outside_dir = tmp_root / "outside-host"
+            outside_dir.mkdir()
+
+            compat_dir = _compatibility_dir(tmp_root)
+            compat_dir.mkdir(parents=True)
+            (compat_dir / "claude").symlink_to(outside_dir, target_is_directory=True)
+
+            _write_contract(tmp_root, REAL_CONTRACT)
+            proc = _run_build(tmp_root)
+            self.assertNotEqual(proc.returncode, 0, msg=proc.stdout)
+            self.assertFalse((compat_dir / "claude.json").exists())
+            self.assertFalse((compat_dir / "codex.json").exists())
+
     def test_in_bounds_assets_still_get_planned_and_written(self) -> None:
         """Behavior-preserving regression guard: legitimate registrations
         inside the plugin root still produce their hooks.json asset."""

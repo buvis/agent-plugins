@@ -186,6 +186,29 @@ class GitEnvironmentIsolationTest(unittest.TestCase):
                 self.assertNotIn("GIT_DIR", passed_env)
                 self.assertNotIn("GIT_WORK_TREE", passed_env)
 
+    def test_launch_also_strips_location_selectors_from_the_host_subprocess(self) -> None:
+        """A host process launched by `launch()` runs git commands of its
+        own (e.g. a committing hook). An inherited GIT_DIR/GIT_WORK_TREE
+        would let those reach the caller's own repository regardless of the
+        probe's isolated `cwd` - the same escape `git()` closes, reached
+        through the other subprocess entry point."""
+        with tempfile.TemporaryDirectory() as td:
+            cwd = Path(td)
+            with mock.patch.dict(
+                os.environ,
+                {"GIT_DIR": "/somewhere/else/.git", "GIT_WORK_TREE": "/somewhere/else"},
+            ):
+                with mock.patch.object(self.module.subprocess, "Popen") as popen:
+                    popen.return_value.communicate.return_value = None
+                    popen.return_value.returncode = 0
+                    self.module.launch(
+                        ["true"], cwd, "", 5.0, cwd / "out", cwd,
+                    )
+                    _, kwargs = popen.call_args
+                    passed_env = kwargs["env"]
+                    self.assertNotIn("GIT_DIR", passed_env)
+                    self.assertNotIn("GIT_WORK_TREE", passed_env)
+
 
 class DeclaredScriptFullCommandContainmentTest(unittest.TestCase):
     """Finding 4: every path-like token of a hook command must resolve inside
@@ -220,6 +243,29 @@ class DeclaredScriptFullCommandContainmentTest(unittest.TestCase):
         hooks = self._hooks_bytes("claude", str(outside))
         with self.assertRaises(self.module.ResourceEscape):
             self.module._check_declared_scripts(plugin, "claude", hooks.decode("utf-8"))
+
+    def _hooks_with_raw_command(self, command: str) -> bytes:
+        document = {"hooks": {"PreToolUse": [
+            {"matcher": "Bash", "hooks": [{"type": "command", "command": command}]}
+        ]}}
+        return json.dumps(document).encode("utf-8")
+
+    def test_rejects_a_hook_command_with_no_slash_token_at_all(self) -> None:
+        """Finding 6 (EVE): `if not paths: continue` silently accepted any
+        hook command with zero slash-containing tokens - no executable, no
+        plugin-root check, nothing. Reproduces base=REJECT, head=ACCEPT."""
+        plugin = self.root / "plugin-no-slash"
+        _write_valid_hooks(plugin)
+        cases = (
+            "undeclared-global-binary --hook claude PreToolUse",
+            "python3 autopilot.py --hook claude PreToolUse",
+            "python3 -m some_site_package --hook claude",
+        )
+        for command in cases:
+            with self.subTest(command=command):
+                hooks = self._hooks_with_raw_command(command)
+                with self.assertRaises(self.module.ResourceEscape):
+                    self.module._check_declared_scripts(plugin, "claude", hooks.decode("utf-8"))
 
 
 if __name__ == "__main__":
