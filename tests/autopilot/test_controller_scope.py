@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
 sys.path.insert(0, str(CONTROLLER))
 
-from autopilot_state import scope
+from autopilot_state import lifecycle, scope
 
 
 def git(root: Path, *args: str) -> str:
@@ -324,3 +324,275 @@ def test_scope_file_write_replaces_symlink_and_preserves_target(
     assert not path.is_symlink()
     assert path.read_bytes() == b"00001-first.md\n00002-new.md\n"
     assert scope.read_scope(project) == frozenset({"00001-first.md", "00002-new.md"})
+
+
+PRD_ROOT = Path("docs/dev/project-management/prds")
+
+
+@pytest.fixture
+def linked_project(project: Path, tmp_path: Path) -> Path:
+    git(project, "-c", "user.name=Scope Test", "-c", "user.email=scope@example.test",
+        "commit", "--allow-empty", "-m", "test: initialize selection fixture")
+    linked = tmp_path / "selection lane"
+    git(project, "worktree", "add", "-b", "feature/selection-test", str(linked))
+    return linked
+
+
+def selection_candidates(root: Path, **buckets: dict[str, str | None]) -> None:
+    for bucket in ("wip", "backlog", "done", "hold"):
+        directory = root / PRD_ROOT / bucket
+        directory.mkdir(parents=True, exist_ok=True)
+        for name, command in buckets.get(bucket, {}).items():
+            line = "" if command is None else f"eligibility: {command}\n"
+            (directory / name).write_text(f"---\n{line}---\n# PRD\n", encoding="utf-8")
+
+
+def selection_tree(root: Path) -> dict[str, bytes]:
+    return {str(path.relative_to(root)): path.read_bytes()
+            for path in root.rglob("*")
+            if path.is_file() and ".git" not in path.relative_to(root).parts}
+
+
+@pytest.mark.parametrize("allowed,near_miss", [
+    ("00005-own.md", "00005-own-more.md"),
+    ("00009-other.md", "00001-other.md"),
+])
+def test_scoped_worktree_picks_only_scoped_backlog_prd(
+    linked_project: Path, allowed: str, near_miss: str,
+) -> None:
+    root = linked_project
+    selection_candidates(root, wip={near_miss: None, "00002-unrelated.md": None},
+                         backlog={allowed: None, "00001-backlog.md": None})
+    scope.write_scope(root, [allowed])
+    before = selection_tree(root)
+    assert lifecycle.select_eligible(root) == {
+        "prd": allowed, "source": "backlog", "skipped": [], "scope": [allowed],
+    }
+    assert selection_tree(root) == before
+
+
+def test_scoped_worktree_picks_only_scoped_prd(linked_project: Path) -> None:
+    selection_candidates(linked_project, wip={
+        "00003-unrelated.md": None, "00007-scoped.md": None,
+    })
+    scope.write_scope(linked_project, ["00007-scoped.md"])
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00007-scoped.md", "source": "wip", "skipped": [],
+        "scope": ["00007-scoped.md"],
+    }
+    assert selection_tree(linked_project) == before
+
+
+@pytest.mark.parametrize("bucket", ["wip", "backlog"])
+def test_scope_with_two_prds_runs_lowest_scoped_first_within_queue(
+    linked_project: Path, bucket: str,
+) -> None:
+    selection_candidates(linked_project, **{bucket: {
+        "00009-later.md": None, "00003-first.md": None, "00001-outside.md": None,
+    }})
+    scope.write_scope(linked_project, ["00009-later.md", "00003-first.md"])
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00003-first.md", "source": bucket, "skipped": [],
+        "scope": ["00003-first.md", "00009-later.md"],
+    }
+
+
+def test_scope_with_two_prds_runs_lowest_scoped_first(linked_project: Path) -> None:
+    selection_candidates(linked_project,
+                         wip={"00003-unrelated.md": None, "00007-scoped.md": None},
+                         backlog={"00009-later.md": None})
+    active = ["00007-scoped.md", "00009-later.md"]
+    scope.write_scope(linked_project, reversed(active))
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00007-scoped.md", "source": "wip", "skipped": [], "scope": active,
+    }
+    assert selection_tree(linked_project) == before
+    (linked_project / PRD_ROOT / "wip" / "00007-scoped.md").unlink()
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00009-later.md", "source": "backlog", "skipped": [], "scope": active,
+    }
+    assert selection_tree(linked_project) == before
+
+
+def test_scoped_selection_keeps_wip_first_even_when_backlog_number_is_lower(
+    linked_project: Path,
+) -> None:
+    selection_candidates(linked_project, wip={"00008-wip.md": "touch wip-gate"},
+                         backlog={"00002-backlog.md": "touch backlog-gate"})
+    scope.write_scope(linked_project, ["00002-backlog.md", "00008-wip.md"])
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": "00008-wip.md", "source": "wip", "skipped": [],
+        "scope": ["00002-backlog.md", "00008-wip.md"],
+    }
+    assert selection_tree(linked_project) == before
+
+
+@pytest.mark.parametrize("bucket,expected", [
+    ("wip", "00007-second.md"), ("backlog", "00007-second.md"),
+])
+def test_main_checkout_selection_unchanged(
+    project: Path, bucket: str, expected: str,
+) -> None:
+    selection_candidates(project, **{bucket: {
+        "00009-last.md": None, expected: None,
+    }})
+    before = selection_tree(project)
+    assert lifecycle.select_eligible(project) == {
+        "prd": expected, "source": bucket, "skipped": [], "scope": None,
+    }
+    assert selection_tree(project) == before
+    assert not (project / ".git" / "autopilot-scope").exists()
+
+
+@pytest.mark.parametrize("bucket", ["wip", "backlog"])
+def test_main_checkout_honours_scope(project: Path, bucket: str) -> None:
+    selection_candidates(project, **{bucket: {
+        "00001-outside.md": None, "00006-allowed.md": None,
+    }})
+    scope.write_scope(project, ["00006-allowed.md"])
+    assert lifecycle.select_eligible(project) == {
+        "prd": "00006-allowed.md", "source": bucket,
+        "skipped": [], "scope": ["00006-allowed.md"],
+    }
+
+
+@pytest.mark.parametrize("names", [
+    ["00001-first.md", "00002-second.md"],
+    ["00003-third.md", "00004-fourth.md", "00005-fifth.md"],
+])
+def test_unscoped_worktree_refuses_two_wip(
+    linked_project: Path, names: list[str],
+) -> None:
+    selection_candidates(linked_project, wip=dict.fromkeys(names, "touch wip-gate"),
+                         backlog={"00000-backlog.md": "touch backlog-gate"})
+    (linked_project / ".autopilot").mkdir()
+    state = linked_project / ".autopilot" / "state.json"
+    state.write_bytes(b'{"keep": "existing state"}\n')
+    before = selection_tree(linked_project)
+    with pytest.raises(scope.ScopeRefusal) as caught:
+        lifecycle.select_eligible(linked_project)
+    assert str(caught.value) == (
+        f"worktree {linked_project} has {len(names)} PRDs in wip/ and no autopilot "
+        "scope; run: autopilot scope add <basename>"
+    )
+    assert selection_tree(linked_project) == before
+
+
+@pytest.mark.parametrize("name", ["00005-own.md", "00011-another.md"])
+def test_unscoped_worktree_single_wip_selected(linked_project: Path, name: str) -> None:
+    selection_candidates(linked_project, wip={name: "touch wip-gate"},
+                         backlog={"00001-backlog.md": "touch backlog-gate"})
+    wip = linked_project / PRD_ROOT / "wip"
+    (wip / "notes.md").write_text("# not selectable\n", encoding="utf-8")
+    (wip / "00002-directory.md").mkdir()
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": name, "source": "wip", "skipped": [], "scope": None,
+    }
+    assert selection_tree(linked_project) == before
+
+
+@pytest.mark.parametrize("backlog", [
+    {}, {"00001-first.md": "touch first-gate", "00002-next.md": "touch second-gate"},
+])
+def test_unscoped_worktree_never_pulls_backlog(
+    linked_project: Path, backlog: dict[str, str],
+) -> None:
+    selection_candidates(linked_project, backlog=backlog)
+    before = selection_tree(linked_project)
+    assert lifecycle.select_eligible(linked_project) == {
+        "prd": None, "source": "drained", "skipped": [], "scope": None,
+    }
+    assert selection_tree(linked_project) == before
+
+
+@pytest.mark.parametrize("has_live_entry", [False, True])
+def test_scope_entry_in_done_is_ignored(project: Path, has_live_entry: bool) -> None:
+    selection_candidates(project, done={"00001-done.md": None},
+                         backlog={"00008-live.md": None, "00002-outside.md": None})
+    active = ["00001-done.md", "00099-not-yet-created.md"]
+    if has_live_entry:
+        active.append("00008-live.md")
+    scope.write_scope(project, reversed(active))
+    before = selection_tree(project)
+    assert lifecycle.select_eligible(project) == {
+        "prd": "00008-live.md" if has_live_entry else None,
+        "source": "backlog" if has_live_entry else "drained",
+        "skipped": [], "scope": sorted(active),
+    }
+    assert selection_tree(project) == before
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_empty_scope_file_drains(
+    project: Path, linked_project: Path, linked: bool,
+) -> None:
+    root = linked_project if linked else project
+    selection_candidates(root, wip={"00003-first.md": None, "00004-next.md": None},
+                         backlog={"00001-backlog.md": "touch backlog-gate"})
+    scope.write_scope(root, [])
+    before = selection_tree(root)
+    assert lifecycle.select_eligible(root) == {
+        "prd": None, "source": "drained", "skipped": [], "scope": [],
+    }
+    assert selection_tree(root) == before
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_scoped_selection_filters_before_eligibility_and_runs_scoped_gate_at_root(
+    project: Path, linked_project: Path, tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch, linked: bool,
+) -> None:
+    root = linked_project if linked else project
+    selection_candidates(root, backlog={
+        "00001-target-more.md": "touch outside-gate; exit 1",
+        "00002-rejected.md": "touch rejected-gate; exit 7",
+        "00005-target.md": "test -f ready && touch selected-gate",
+        "00009-later.md": "touch later-gate",
+    })
+    (root / "ready").write_bytes(b"ready\n")
+    active = ["00009-later.md", "00005-target.md", "00002-rejected.md"]
+    scope.write_scope(root, active)
+    monkeypatch.chdir(tmp_path)
+    result = lifecycle.select_eligible(root)
+    assert (result["prd"], result["source"], result["scope"]) == (
+        "00005-target.md", "backlog", sorted(active),
+    )
+    assert [{key: row[key] for key in ("prd", "command", "exit_code", "note")}
+            for row in result["skipped"]] == [{
+        "prd": "00002-rejected.md", "command": "touch rejected-gate; exit 7",
+        "exit_code": 7, "note": "",
+    }]
+    assert all(row["at"].endswith("Z") for row in result["skipped"])
+    assert (root / "rejected-gate").is_file() and (root / "selected-gate").is_file()
+    assert not (root / "outside-gate").exists() and not (root / "later-gate").exists()
+    assert not (tmp_path / "selected-gate").exists()
+    assert not (root / ".autopilot").exists()
+    assert sorted(path.name for path in (root / PRD_ROOT / "backlog").iterdir()) == [
+        "00001-target-more.md", "00002-rejected.md", "00005-target.md", "00009-later.md",
+    ]
+
+
+def test_scoped_selection_invalid_scope_fails_before_eligibility(project: Path) -> None:
+    selection_candidates(project, backlog={"00001-first.md": "touch backlog-gate"})
+    path = scope.scope_path(project)
+    path.write_text("# invalid scope\n../00001-first.md\n", encoding="utf-8")
+    before = selection_tree(project)
+    with pytest.raises(scope.ScopeError) as caught:
+        lifecycle.select_eligible(project)
+    assert str(caught.value) == (
+        f"autopilot scope file {path} line 2 is not a PRD file name: ../00001-first.md"
+    )
+    assert selection_tree(project) == before
+
+
+def test_selection_git_inspection_failure_fails_closed(tmp_path: Path) -> None:
+    selection_candidates(tmp_path, backlog={"00001-first.md": "touch backlog-gate"})
+    before = selection_tree(tmp_path)
+    with pytest.raises(scope.ScopeError):
+        lifecycle.select_eligible(tmp_path)
+    assert selection_tree(tmp_path) == before

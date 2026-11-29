@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -194,15 +195,19 @@ class ManualSessionIntegrationTest(ControllerCLITest):
     def test_drained_vs_ineligible(self) -> None:
         empty = self.base / "empty"
         make_buckets(empty)
+        subprocess.run(["git", "-C", str(empty), "init", "--initial-branch=master"],
+                       check=True, capture_output=True, timeout=30)
         before = tree(empty)
         self.assertEqual(lifecycle.select_eligible(empty),
-                         {"prd": None, "source": "drained", "skipped": []})
+                         {"prd": None, "source": "drained", "skipped": [], "scope": None})
         self.assertTrue(tree(empty) == before, "select_eligible wrote to an empty root")
 
         blocked = self.base / "blocked"
         make_buckets(blocked, backlog={"00003-c.md": prd_text('"exit 1"'),
                                        "00004-d.md": prd_text("exit 7"),
                                        "00005-e.md": prd_text("test -f missing.md")})
+        subprocess.run(["git", "-C", str(blocked), "init", "--initial-branch=master"],
+                       check=True, capture_output=True, timeout=30)
         before = tree(blocked)
         result = lifecycle.select_eligible(blocked)
         self.assertEqual((result["prd"], result["source"]), (None, "drained"))
@@ -213,6 +218,7 @@ class ManualSessionIntegrationTest(ControllerCLITest):
             {"prd": "00005-e.md", "command": "test -f missing.md", "exit_code": 1, "note": ""},
         ])
         self.assertTrue(all(entry["at"].endswith("Z") for entry in result["skipped"]))
+        self.assertIsNone(result["scope"])
         self.assertTrue(tree(blocked) == before, "select_eligible moved or wrote a file")
         self.assertFalse((blocked / ".autopilot").exists())
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -127,6 +128,8 @@ def make_root(tmp_path: Path, *, wip: dict | None = None,
     for bucket, entries in (("wip", wip or {}), ("backlog", backlog or {})):
         for name, text in entries.items():
             (root / files.PRD_ROOT / bucket / name).write_text(text)
+    subprocess.run(["git", "-C", str(root), "init", "--initial-branch=master"],
+                   check=True, capture_output=True, timeout=30)
     return root
 
 
@@ -177,7 +180,8 @@ def rejected(reducer, store: StateStore, operation: str, payload: dict) -> None:
 
 def test_select_eligible_reports_drained_with_no_skips_when_queues_are_empty(tmp_path):
     root = make_root(tmp_path)
-    assert lifecycle.select_eligible(root) == {"prd": None, "source": "drained", "skipped": []}
+    assert lifecycle.select_eligible(root) == {"prd": None, "source": "drained", "skipped": [],
+                                               "scope": None}
 
 
 def test_select_eligible_distinguishes_ineligible_backlog_from_an_empty_one(tmp_path):
@@ -191,6 +195,7 @@ def test_select_eligible_distinguishes_ineligible_backlog_from_an_empty_one(tmp_
         {"prd": "00003-b.md", "command": "test -f missing.md", "exit_code": 1, "note": ""},
     ]
     assert all(entry["at"].endswith("Z") for entry in result["skipped"])
+    assert result["scope"] is None
     assert bucket_of(root, "00002-a.md") == ["backlog"]
 
 
@@ -198,7 +203,7 @@ def test_select_eligible_takes_wip_before_a_lower_backlog_number(tmp_path):
     root = make_root(tmp_path, wip={"00005-w.md": prd_text("exit 1")},
                      backlog={"00001-b.md": prd_text()})
     assert lifecycle.select_eligible(root) == {"prd": "00005-w.md", "source": "wip",
-                                               "skipped": []}
+                                               "skipped": [], "scope": None}
 
 
 def test_select_eligible_runs_checks_from_project_root_and_skips_unmet(tmp_path):
@@ -209,6 +214,7 @@ def test_select_eligible_runs_checks_from_project_root_and_skips_unmet(tmp_path)
     result = lifecycle.select_eligible(root)
     assert (result["prd"], result["source"]) == ("00002-ok.md", "backlog")
     assert [entry["prd"] for entry in result["skipped"]] == ["00001-no.md"]
+    assert result["scope"] is None
     assert bucket_of(root, "00002-ok.md") == ["backlog"]
 
 
