@@ -18,7 +18,9 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(
@@ -189,7 +191,11 @@ def _planned_files(contract: dict, compatibility_dir: Path) -> dict[Path, dict]:
         planned[compatibility_dir / f"{host_id}.json"] = _bundle(host_id, declaration)
         hooks = _hooks_asset(host_id, declaration)
         if hooks is not None:
-            asset_path = plugin_root / declaration["registration"]["asset"]
+            asset = declaration["registration"]["asset"]
+            if asset != f"compatibility/{host_id}/hooks.json":
+                raise ValueError(f"host {host_id!r}: registration asset must be "
+                                 f"compatibility/{host_id}/hooks.json, not {asset!r}")
+            asset_path = plugin_root / asset
             _require_contained(asset_path, plugin_root)
             planned[asset_path] = hooks
     return planned
@@ -247,9 +253,13 @@ def main() -> None:
 
     for path, obj in planned.items():
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path = path.with_suffix(path.suffix + ".tmp")
-        tmp_path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
-        tmp_path.replace(path)
+        # mkstemp creates a fresh file exclusively, so a planted sibling or
+        # symlink can never redirect the write.
+        fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(json.dumps(obj, indent=2) + "\n")
+        os.chmod(tmp_name, 0o644)
+        os.replace(tmp_name, path)
 
 
 if __name__ == "__main__":
