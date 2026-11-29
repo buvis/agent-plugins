@@ -112,6 +112,37 @@ def test_scope_command_show_preserves_external_scope(project: Path, text: str,
     assert not (project / ".autopilot").exists()
 
 
+def test_scope_command_show_with_explicit_root_works_without_current_directory(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    path = project / ".git" / "autopilot-scope"
+    before = selection_tree(project)
+    spec = importlib.util.spec_from_file_location("scope_command_entrypoint", CONTROLLER / "main.py")
+    entrypoint = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(entrypoint)
+    assert project.is_absolute()
+    monkeypatch.setattr(sys, "argv", ["autopilot", "--json", "scope", "show",
+                                     "--project-root", str(project)])
+
+    def unavailable_cwd(cls: type[Path]) -> Path:
+        raise FileNotFoundError("current directory was removed")
+
+    with monkeypatch.context() as unavailable_directory:
+        unavailable_directory.setattr(Path, "cwd", classmethod(unavailable_cwd))
+        try:
+            result = entrypoint.main()
+        except SystemExit as error:
+            result = error.code
+    captured = capsys.readouterr()
+    assert result == 0
+    assert captured.err == ""
+    assert len(captured.out.splitlines()) == 1
+    assert json.loads(captured.out) == {"path": str(path), "scope": None}
+    assert not path.exists()
+    assert selection_tree(project) == before
+    assert not (project / ".autopilot").exists()
+
+
 def test_scope_command_remove_absent_scope_creates_deliberate_empty_scope(project: Path) -> None:
     path = project / ".git" / "autopilot-scope"
     assert_scope_command(run_scope_command(project, "remove", "00003-uncreated.md",
