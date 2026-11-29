@@ -153,3 +153,11 @@ development run (while the probe and its fake were being repaired) had
 - `docs/dev/tmp/autopilot/probes/codex-20261128T232428Z.json` (SHA-256 `cbdb561d67105271595d52d2fdd60aaa6043739e4f5d08ba72fda682f555ceed`). The static check found authentication. All three calls exited 0. Both bound calls reported a hook refusal. The control attempted the push, but its local remote could not create a temporary object directory. The control ref did not move, so the probe could not verify interception.
 
 Both runs recorded zero trace lines and certified no capabilities. All 12 stdout and stderr hashes matched their records. These runs supplement the earlier sandbox setup failures.
+
+### Cycle 1 rework verification of the Gemini model
+
+The configured model is `gemini-4-neon` (commit `dd2794a`). Cycle 1 R14 identifies a prompt transport defect. The job request belongs in `-p`. R14 does not request a different model. Commit `efab125` also changed the model to `gemini-2.5-pro`. Its test excluded the configured model without checking a provider response.
+
+The maintainer probe at package revision `9c3bd63` ran twice on 2026-11-29 UTC. Copilot sessions `78ee4414-04b4-41d0-a827-92d5721908a9` and `f9338a7d-b1b5-446a-9eca-372bec7fdbfc` both recorded `gemini-4-neon` in their assistant messages, usage records and shutdown model ID. The shell permission check prevented recording. These runs establish the model ID and leave host capabilities unobserved. The saved probe is `docs/dev/tmp/autopilot/probes/gemini-20261129T003724Z.json`.
+
+The regression test failed on the substitution, then passed with the configured model. The work session reverted the correction and its receipt at `d09cf47` and `5d30fa0` on the mistaken premise that the configured model is fictional. Restore the tested correction `9c3bd63` and its evidence `42df6a2` before acceptance. Preserve the prompt transport repair.
