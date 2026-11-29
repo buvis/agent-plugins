@@ -163,6 +163,9 @@ def test_scope_command_invalid_names_never_change_scope(
     result = run_scope_command(project, operation, "00005-valid.md", invalid, "00009-last.md")
     assert result.returncode == 2 and result.stdout == ""
     assert result.stderr.strip() and "Traceback" not in result.stderr
+    assert f"invalid PRD file name: {invalid}\n" in result.stderr
+    assert "autopilot scope file" not in result.stderr
+    assert str(path) not in result.stderr
     assert path.read_bytes() == previous if existing else not path.exists()
     assert not (project / ".autopilot").exists()
 
