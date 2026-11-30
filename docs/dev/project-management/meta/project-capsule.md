@@ -1,6 +1,20 @@
 # Project Capsule: buvis agent-plugins
 
-Generated: 2026-11-29
+Generated: 2026-11-30
+
+## 2026-11-30 AP00020 build catchup (read this first; older entries are history)
+
+Batch `202611301243` (fresh mint) runs AP00020 (controller review, lanes, evidence guards) in worktree `~/git/src/worktrees/agent-plugins/feature-00020-autopilot-controller-review` on `feature/00020-autopilot-controller-review`, fast-forwarded at catchup to origin/master `831c602` (picked up `d3bf21a` AP00014 R9/R10 receipt-task tests in `tools/autopilot/helper_map_successor.py`, and intakes 00108-00110). Branch diff vs origin/master is empty apart from the uncommitted backlog->wip PRD move. Full lane, `rework_cap: 3`, `default_model: opus`, design run (no design doc yet). custody_pending 0, catchup-probe skip list empty.
+
+Invariants for this PRD:
+- The suite carries one strict xfail that belongs to AP00020 review acceptance; this PRD must turn it green, not relabel it.
+- Any byte change under `plugins/autopilot/controller/` or the contracts stales `contracts/controller-v1.json`, its README digest, the successor receipt and the source map (the 2026-11-24 red). Re-seal last, never edit historical receipts.
+- All workflow, process and git tests use temp roots, never this batch's own `state.json`.
+- The registry task ports CLI-121..125 per `intake/processed/00094-triage-stub-numbers-on-default-branch/discovery.md`; AP00016 owns the post-loop handoff.
+
+GitHub (2026-11-30): open issues #22 (autoclaude loop resumed onto an interactive session's state after a memory wait; new), #20, #19, #18; open PRs #21 (00104 drift row), #17, #16, #15; no releases. Master `Validate` green on latest runs, one in progress. Related context (topic `autopilot controller review lanes and evidence guards`): repo hits are generic guard functions (`actors.py:448`, `owner.py:200`, `test_interception_push_grammar.py:88`) and `discovery/00011-autopilot-agent-plugins-port.md:96` (inventory matrix, 0.0161); portfolio adds only cellar transcripts. Portfolio `engram status` (exit 1, expected): memory stale=6/dead=0, transcripts stale=8/dead=14307, prd stale=3/dead=117, code stale=19/dead=66. Task restore not run (autopilot owns the task list). Review harvest exit 1 (the usual frontmatter-less legacy files).
+
+Design status (2026-11-30): `designs/00020-autopilot-controller-review-v1-design.md` failed its 3-dispatch review (dispatch 3 left 2 cardinal sins and 16 blockers, listed d3-1..d3-18 in its Review log); the batch is PAUSED at `sub_skill_fail`. Codex read-only sandbox cannot start under Seatbelt here; dispatches 2 and 3 ran with `-y` and the tree was verified unchanged. Key facts for the next attempt: the controller package is unpublished (README:328), AP00016 owns job credentials, the controller reuses `scripts/review_evidence.check_evidence` (codex reproduced all 55 AP00012 fixture outcomes with it), and `dirty_tree._git` has no timeout.
 
 ## AP00085 build handoff history (2026-11-29)
 
