@@ -456,6 +456,40 @@ def test_successor_receipt_supersedes_the_exact_ap00013_receipts() -> None:
     assert (ROOT / AP00013_RECEIPTS).read_bytes() == historical
 
 
+@pytest.mark.parametrize(
+    "change",
+    [{"failed": 7}, {"exit_code": 1}, {"failed": None}, {"exit_code": None}],
+    ids=["failures", "nonzero-exit", "no-failed-count", "no-exit-code"],
+)
+def test_successor_and_host_receipts_refuse_a_task_that_did_not_pass_cleanly(
+    change: dict,
+) -> None:
+    tool = load_tool()
+    historical = {
+        "artifact_id": AP00013_RECEIPTS,
+        "artifact_sha256": digest((ROOT / AP00013_RECEIPTS).read_bytes()),
+    }
+    successor_artifact = {
+        "artifact_id": SUCCESSOR_RECEIPTS,
+        "artifact_sha256": digest((ROOT / SUCCESSOR_RECEIPTS).read_bytes()),
+    }
+    cases = [
+        (tool.validate_successor_receipts, SUCCESSOR_RECEIPTS, historical),
+        (tool.validate_host_receipts, HOST_RECEIPTS, successor_artifact),
+    ]
+    for validate, path, supersedes in cases:
+        receipts = json.loads((ROOT / path).read_bytes())
+        validate(receipts, supersedes)
+        task = receipts["tasks"][0]
+        for key, value in change.items():
+            if value is None:
+                task.pop(key)
+            else:
+                task[key] = value
+        with pytest.raises(ValueError, match="failed|exit_code"):
+            validate(receipts, supersedes)
+
+
 def test_controller_assets_digest_current_bytes_and_cite_the_successor(
     mapping: dict,
 ) -> None:

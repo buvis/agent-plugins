@@ -137,6 +137,10 @@ class PathContainmentTest(unittest.TestCase):
             _write_contract(tmp_root, REAL_CONTRACT)
             proc = _run_build(tmp_root)
             self.assertNotEqual(proc.returncode, 0, msg=proc.stdout)
+            # Review-1 R10: pin the upfront containment refusal itself, not
+            # just any nonzero exit, and the untouched symlink it names.
+            self.assertIn("codex.json escapes the plugin root", proc.stderr)
+            self.assertTrue((compat_dir / "codex.json").is_symlink())
             self.assertFalse((compat_dir / "claude.json").exists())
             self.assertFalse(_hooks_path(tmp_root, "claude").exists())
             self.assertEqual(victim.read_text(encoding="utf-8"), "original")
