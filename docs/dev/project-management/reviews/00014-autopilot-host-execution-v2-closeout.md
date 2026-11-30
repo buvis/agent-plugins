@@ -58,10 +58,20 @@ review and the gate, or carries a recorded disposition and owner.
 ## Still open, durable elsewhere
 
 - Live host certification: AP 00017 (`prds/backlog/00017-…`).
-- Hook activation and installation: no PRD yet (publication/install).
-- Review-1 single-voice Bob R9 (receipt validator ignores `failed` and
-  `exit_code`) and R10 (weak containment test): recorded in the review-1
-  ledger, no owner.
+- Hook activation and installation: intake 00110 (no PRD yet; the user owns
+  publication).
 - Installed autopilot 0.10.0: Codex refuses inlined prompts over
-  1,048,576 chars (Bob falls back to Claude on large diffs);
-  `review-stage` misses pytest `subtests passed` summaries.
+  1,048,576 chars, intake 00108; `review-stage` misses pytest
+  `subtests passed` summaries, intake 00109.
+
+## Closed after acceptance (2026-11-30, branch `bugfix/ap00014-followups`)
+
+- Review-1 Bob R9: the successor and host receipt validators now refuse a
+  task row unless `failed` and `exit_code` are the integer 0
+  (`require_clean_tasks`). The AP 00013 receipt keeps its historical failed
+  row and is not checked this way. Red first: 4 failing cases.
+- Review-1 Bob R10: the test now pins the `codex.json escapes the plugin
+  root` refusal and the untouched symlink. The unchanged test already failed
+  against the pre-containment builder (`bff4bd6^`), so R10's replay came from
+  a base that already had the check; the tightening only narrows which
+  failure counts.
