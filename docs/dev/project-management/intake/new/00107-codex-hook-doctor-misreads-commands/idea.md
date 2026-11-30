@@ -21,6 +21,14 @@ A second gap: `repair` would copy the canonical `enforce_prd_location.py` (it im
 - Before `repair` writes a canonical hook, check that every name it imports from `_common` exists in the target directory's `_common.py`; report `unrepairable` otherwise.
 - Regression cases: the two commands above give no broken row; a repair of `enforce_prd_location.py` against a `_common.py` without `resolve_toplevel` is refused.
 
+## Stopgap to remove when the port is finished
+
+On 2026-11-30 the operator chose a stopgap so the Codex rung works until the doctor is ported and fixed. It is a hack, meant to be removed once this port lands:
+
+- `~/.codex/hooks/moshi_hook.py` and `~/.codex/hooks/herdr_revive.py` are Python launchers that `exec` the real commands. The doctor sees them as Python files and reports `ok`.
+- `~/.codex/hooks.json` calls `python3 '/Users/bob/.codex/hooks/moshi_hook.py'` (PermissionRequest, SessionStart, Stop, UserPromptSubmit) and `python3 '/Users/bob/.codex/hooks/herdr_revive.py'` (SessionStart, SessionEnd).
+- Removal, after the fixed doctor ships and its `check` gives no broken row for the original commands: put back `'/Users/bob/.local/bin/moshi-hook' codex-hook` and `bash -lc 'exec node "$HOME/.config/herdr-app/mods/revive/revive.mjs" hook'` in `hooks.json`, delete both launchers, and commit both in the buvis dotfiles repo. Both launchers carry a `ponytail:` comment that points here.
+
 ## Open questions
 
 - Port the doctor as is and fix it in the port, or redesign the probe? Check PRD 00015 (workflow parity) before you start.
