@@ -24,6 +24,8 @@ OPTIONAL_IDS = {"codex", "gemini", "sonnet-runner", "qwen", "engram", "catchup",
                 "consensus-workflow", "notification"}
 ALL_AVAILABLE = frozenset(OPTIONAL_IDS)
 MODELS = {"alice": "opus", "blake": "sonnet", "bob": "gpt-5.5", "carl": "gemini-3-pro", "eve": "haiku"}
+ROLE_ROUTES = {"alice": "consensus-workflow", "bob": "codex", "carl": "gemini"}
+ROUTE_PROVIDERS = {"codex": "openai", "gemini": "google", "consensus-workflow": "anthropic"}
 UNAVAILABLE = "route_unavailable"
 FAILED = "failed"
 REFUSAL = "refusal_shape"
@@ -80,12 +82,15 @@ def test_runner_result_names_and_failure_markers_match_the_contract():
     (0, "R1: fail\nR2: pass\nCannot verify the migration.", OK),
     (0, "R7: fail\nI cannot verify the schema change.", REFUSAL),
     (0, "R12: fail\nCANNOT VERIFY the migration.", REFUSAL),
+    (0, "the build failed; cannot verify", OK),
+    (0, "R1: fail\nbypass mode\ncannot verify", REFUSAL),
 ], ids=["exit-3", "exit-4", "exit-1-both-markers", "exit-1-authenticate", "exit-2-oauth-expired",
         "exit-137-auth", "exit-124-auth-is-timeout", "exit-124", "exit-1-plain", "exit-1-near-miss-authorize",
         "exit-1-near-miss-oauth", "exit-2-plain", "exit-5", "exit-34", "exit-13", "exit-0-empty",
         "exit-0-text", "exit-0-auth-text", "exit-0-cannot-verify-no-verdict", "exit-0-passing-verdicts",
         "exit-0-mixed-verdicts", "exit-0-all-fail-no-cannot-verify", "exit-0-all-fail-cannot-verify",
-        "exit-0-one-pass-cannot-verify", "exit-0-single-r7-fail", "exit-0-multi-digit-r12-fail"])
+        "exit-0-one-pass-cannot-verify", "exit-0-single-r7-fail", "exit-0-multi-digit-r12-fail",
+        "exit-0-fail-prose-without-verdict", "exit-0-pass-substring-is-not-a-verdict"])
 def test_classify_runner_result_maps_exit_code_and_output(exit_code, output, expected):
     assert integrations.classify_runner_result(exit_code, output) == expected
 
@@ -140,6 +145,36 @@ def test_each_optional_integration_describes_its_source_fallback(integration_id,
     assert rule.strip()
     for word in words:
         assert word in rule.lower(), f"{integration_id} fallback does not mention {word!r}: {rule!r}"
+
+
+def test_optional_integration_fallbacks_are_distinct_and_keep_their_own_key_words():
+    rules = {key: value.lower() for key, value in integrations.OPTIONAL_INTEGRATIONS.items()}
+    assert len(set(rules.values())) == len(rules), "two integrations share one fallback rule"
+    owners = {"no-op": {"notification"}, "task tier": {"qwen"}, "alice": {"consensus-workflow"},
+              "carl": {"gemini"}, "predicate": {"gemini"}}
+    for word, owner in owners.items():
+        assert {key for key, rule in rules.items() if word in rule} == owner, word
+    assert "claude" not in rules["notification"]
+    assert "native" not in rules["notification"]
+
+
+def test_role_integration_names_the_preferred_route_of_each_routed_role():
+    assert integrations.ROLE_INTEGRATION == {"alice": "consensus-workflow", "bob": "codex", "carl": "gemini"}
+
+
+@pytest.mark.parametrize(("role", "native"), list(itertools.product(
+    ("alice", "bob", "carl"), ("anthropic", "openai", "google"))))
+def test_plan_lenses_routes_a_role_only_through_its_preferred_integration(role, native):
+    integration = ROLE_ROUTES[role]
+    rows = by_role(plan(implementor="openai", native=native, available=frozenset({integration})))
+    assert rows[role] == {"role": role, "route": integration, "provider": ROUTE_PROVIDERS[integration],
+                          "model": MODELS[role], "fallback_used": False}
+    for other, lens in rows.items():
+        if other != role:
+            assert (lens["route"], lens["provider"]) == ("native", native), other
+    rows = by_role(plan(implementor="openai", native=native, available=ALL_AVAILABLE - {integration}))
+    assert rows[role] == {"role": role, "route": "native", "provider": native,
+                          "model": MODELS[role], "fallback_used": True}
 
 
 @pytest.mark.parametrize("lane", ["full", "fast-track", "solo"])

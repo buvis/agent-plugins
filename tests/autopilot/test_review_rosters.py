@@ -81,11 +81,40 @@ def test_only_an_openai_implementor_adds_eve_to_the_full_roster(implementor, exp
     assert lens_roles(plan(implementor=implementor, available=frozenset({"codex"}))) == expected
 
 
+EDITED_LANES = {
+    "full": (["bob", "alice"], [{"job_id": "carl", "predicate_id": "gemini_cli_available"}]),
+    "fast-track": (["bob", "eve", "alice"], [{"job_id": "carl", "predicate_id": "gemini_cli_available"},
+                                             {"job_id": "blake", "predicate_id": "implementor_codex_present"}]),
+    "solo": (["blake", "alice"], []),
+}
+
+
+@pytest.mark.parametrize(("lane", "gemini_cli", "implementor"),
+                         list(itertools.product(LANES, (True, False), ("anthropic", "openai"))))
+def test_plan_lenses_follows_the_lane_jobs_in_the_given_policy(lane, gemini_cli, implementor):
+    policy = copy.deepcopy(POLICY)
+    required, conditional = EDITED_LANES[lane]
+    policy["procedure"]["lanes"][lane]["required_reviewer_jobs"] = required
+    policy["procedure"]["lanes"][lane]["conditional_reviewer_jobs"] = conditional
+    facts = roles.ProfileFacts(gemini_cli_available=gemini_cli, doubt_reviewer=None,
+                               implementor_codex_present=implementor == "openai")
+    expected = roles.roster(policy, policy["procedure"]["lanes"][lane], facts)
+    assert expected[:len(required)] == required
+    result = plan(lane, gemini_cli=gemini_cli, implementor=implementor, policy=policy)
+    assert lens_roles(result) == expected
+
+
 def test_anthropic_implementor_without_integrations_reports_a_diversity_gap():
     assert plan(implementor="anthropic")["diversity_gap"] is True
     assert plan(implementor="anthropic", available=frozenset({"codex"}))["diversity_gap"] is False
     assert plan(implementor="openai")["diversity_gap"] is False
     assert plan(implementor="anthropic", gemini_cli=True, available=frozenset({"gemini"}))["diversity_gap"] is False
+    anthropic_only = [frozenset({"notification"}), frozenset({"consensus-workflow"}), frozenset({"gemini"}),
+                      frozenset({"sonnet-runner", "qwen", "engram", "catchup", "consensus-workflow", "notification"})]
+    for available in anthropic_only:
+        assert plan(implementor="anthropic", available=available)["diversity_gap"] is True, available
+    assert plan(implementor="anthropic", native="openai")["diversity_gap"] is False
+    assert plan(implementor="openai", native="openai")["diversity_gap"] is True
 
 
 def test_diversity_gap_follows_the_selected_profile_guard():
@@ -93,10 +122,17 @@ def test_diversity_gap_follows_the_selected_profile_guard():
     unguarded = copy.deepcopy(policy["execution_profiles"]["source-parity"])
     unguarded["implementor_diversity_guard"] = False
     policy["execution_profiles"]["unguarded"] = unguarded
+    policy["execution_profiles"]["parity-copy"] = copy.deepcopy(policy["execution_profiles"]["source-parity"])
     assert plan(policy=policy, profile_id="unguarded")["diversity_gap"] is False
     assert plan(policy=policy, profile_id="source-parity")["diversity_gap"] is True
+    assert plan(policy=policy, profile_id="parity-copy")["diversity_gap"] is True
     assert plan(policy=policy, profile_id="codex-gemini")["diversity_gap"] is True
     assert lens_roles(plan(policy=policy, profile_id="unguarded")) == ["alice", "blake", "bob"]
+    policy["execution_profiles"]["codex-gemini"]["implementor_diversity_guard"] = False
+    policy["execution_profiles"]["parity-copy"]["implementor_diversity_guard"] = False
+    assert plan(policy=policy, profile_id="codex-gemini")["diversity_gap"] is False
+    assert plan(policy=policy, profile_id="parity-copy")["diversity_gap"] is False
+    assert plan(policy=policy, profile_id="source-parity")["diversity_gap"] is True
 
 
 @pytest.mark.parametrize("missing", ["alice", "bob", "eve"])
@@ -156,6 +192,27 @@ def test_escalation_order_comes_from_the_policy_rules():
     rework["escalation_rules"] = list(reversed(rework["escalation_rules"]))
     assert integrations.solo_escalation(policy, {"unnamed_path", "suite_red"}) == {
         "action": "escalate_full", "signals": ["suite_red", "unnamed_path"]}
+
+
+def test_escalation_actions_and_known_signals_come_from_the_policy():
+    policy = copy.deepcopy(POLICY)
+    rules = policy["procedure"]["lanes"]["solo"]["rework_policy"]["escalation_rules"]
+    for rule in rules:
+        if rule["signal"] == "check_failed":
+            rule["action"] = "retry_once"
+    rules.append({"signal": "lint_red", "action": "escalate_full", "anchor": "solo-escalation"})
+    rules[:] = [rule for rule in rules if rule["signal"] != "suite_red"]
+    assert integrations.solo_escalation(policy, {"check_failed"})["action"] != "escalate_full"
+    assert integrations.solo_escalation(policy, {"check_failed", "review_invalid"}) == {
+        "action": "retry_once", "signals": ["review_invalid"]}
+    assert integrations.solo_escalation(policy, {"lint_red"}) == {"action": "escalate_full", "signals": ["lint_red"]}
+    escalated = integrations.solo_escalation(policy, {"lint_red", "security_diff", "check_failed"})
+    assert escalated["action"] == "escalate_full"
+    assert [s for s in escalated["signals"] if s != "check_failed"] == ["security_diff", "lint_red"]
+    with pytest.raises(ValueError):
+        integrations.solo_escalation(policy, {"suite_red"})
+    with pytest.raises(ValueError):
+        integrations.solo_escalation(POLICY, {"lint_red"})
 
 
 @pytest.mark.parametrize("signals", [
