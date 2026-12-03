@@ -32,6 +32,9 @@ EDGE_SHA = "b10e71c1b359f953f028cf9d84b7063e826c5df51e4791c3b7f89aa388ca8a93"
 OWNER_SHA = "d7ded009798a6d0437bda8384b0e8ac02bdd258e17bda0d098611160ab30fa52"
 GATE_SIZE = 742
 GATE_SHA = "2ea4600b2ec6756640e2e23a8d761160afc889c0a3c6af0caa6fac6d0edaec75"
+AP00015_OWNED = frozenset({
+    "plugins/autopilot/contracts/capabilities.json",
+})
 AP00014_OWNED = frozenset({
     "plugins/autopilot/compatibility/claude.json",
     "plugins/autopilot/compatibility/claude/hooks.json",
@@ -224,6 +227,8 @@ class TargetPackageTest(unittest.TestCase):
                 expected_owner = "00018"
             elif row["path"] in AP00014_OWNED:
                 expected_owner = "00014"
+            elif row["path"] in AP00015_OWNED:
+                expected_owner = "00015"
             else:
                 expected_owner = "00013"
             self.assertEqual(row["delivery_prd"], "00012" if index < 21 else expected_owner)
