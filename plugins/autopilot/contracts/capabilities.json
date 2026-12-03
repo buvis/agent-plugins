@@ -252,7 +252,7 @@
       "mutates": [],
       "integrations": [],
       "fallback": null,
-      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+      "refusal": "controller-required: needs the AP controller to read autopilot state; this host runs the local procedure only."
     },
     {
       "id": "run-autopilot.review-batch",

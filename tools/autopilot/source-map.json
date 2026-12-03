@@ -8637,7 +8637,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/contracts/capabilities.json",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "ffd8e80de5d0578dcf618b93e7a8cecd1a9fd91d314744c6f81e7e480511b639",
+      "destination_blob_sha256": "361ee2924f17b42e5553e730e65376477641a320e1d55c0ee57610a2cf24c2ad",
       "adaptation_reason": "Newly authored AP00015 per-command capability map; no pinned source asset or source sections.",
       "disposition": "adapted",
       "section_plan": [],
