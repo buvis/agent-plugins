@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "commands": [
+    {
+      "id": "design-solution.design",
+      "skill": "design-solution",
+      "availability": "local",
+      "inputs": [
+        "prd_path"
+      ],
+      "writes": [
+        "docs/dev/project-management/designs/<prd-stem>-design.md"
+      ],
+      "mutates": [],
+      "integrations": [],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "design-solution.design-rework",
+      "skill": "design-solution",
+      "availability": "local",
+      "inputs": [
+        "prd_path",
+        "review_path"
+      ],
+      "writes": [
+        "docs/dev/project-management/designs/<prd-stem>-design.md"
+      ],
+      "mutates": [],
+      "integrations": [],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "plan-tasks.plan",
+      "skill": "plan-tasks",
+      "availability": "local",
+      "inputs": [
+        "prd_path"
+      ],
+      "writes": [
+        "docs/dev/project-management/plans/<prd-stem>-tasks.md"
+      ],
+      "mutates": [],
+      "integrations": [],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "plan-tasks.persist-tasks",
+      "skill": "plan-tasks",
+      "availability": "controller-required",
+      "inputs": [
+        "prd_path",
+        "plan_path"
+      ],
+      "writes": [],
+      "mutates": [
+        "task_queue",
+        "workflow_state"
+      ],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+    },
+    {
+      "id": "plan-tasks.replan",
+      "skill": "plan-tasks",
+      "availability": "controller-required",
+      "inputs": [
+        "prd_path",
+        "plan_path"
+      ],
+      "writes": [
+        "docs/dev/project-management/plans/<prd-stem>-tasks.md"
+      ],
+      "mutates": [
+        "task_queue",
+        "workflow_state"
+      ],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+    },
+    {
+      "id": "review-plan.review",
+      "skill": "review-plan",
+      "availability": "local",
+      "inputs": [
+        "plan_path"
+      ],
+      "writes": [],
+      "mutates": [],
+      "integrations": [],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "work.task",
+      "skill": "work",
+      "availability": "local",
+      "inputs": [
+        "task_contract"
+      ],
+      "writes": [],
+      "mutates": [],
+      "integrations": [
+        "codex",
+        "gemini",
+        "qwen"
+      ],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "work.queue",
+      "skill": "work",
+      "availability": "controller-required",
+      "inputs": [
+        "prd_path"
+      ],
+      "writes": [],
+      "mutates": [
+        "task_queue",
+        "attempts",
+        "workflow_state"
+      ],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+    },
+    {
+      "id": "work.handoff",
+      "skill": "work",
+      "availability": "controller-required",
+      "inputs": [
+        "prd_path"
+      ],
+      "writes": [],
+      "mutates": [
+        "workflow_state"
+      ],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+    },
+    {
+      "id": "review-work-completion.review",
+      "skill": "review-work-completion",
+      "availability": "local",
+      "inputs": [
+        "prd_path"
+      ],
+      "writes": [
+        "docs/dev/project-management/reviews/<prd-stem>-review.md"
+      ],
+      "mutates": [],
+      "integrations": [],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "review-work-completion.certify",
+      "skill": "review-work-completion",
+      "availability": "controller-required",
+      "inputs": [
+        "prd_path",
+        "review_path"
+      ],
+      "writes": [],
+      "mutates": [
+        "records",
+        "workflow_state",
+        "prd_lifecycle"
+      ],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+    },
+    {
+      "id": "review-blindly.review",
+      "skill": "review-blindly",
+      "availability": "local",
+      "inputs": [
+        "spec_path"
+      ],
+      "writes": [
+        "docs/dev/project-management/reviews/<spec-stem>-blind-review.md"
+      ],
+      "mutates": [],
+      "integrations": [],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "fast-track.card",
+      "skill": "fast-track",
+      "availability": "local",
+      "inputs": [
+        "card_paths"
+      ],
+      "writes": [],
+      "mutates": [],
+      "integrations": [],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "fast-track.record",
+      "skill": "fast-track",
+      "availability": "controller-required",
+      "inputs": [
+        "card_paths"
+      ],
+      "writes": [],
+      "mutates": [
+        "records",
+        "attempts"
+      ],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+    },
+    {
+      "id": "run-autopilot.run",
+      "skill": "run-autopilot",
+      "availability": "controller-required",
+      "inputs": [
+        "prd_path"
+      ],
+      "writes": [],
+      "mutates": [
+        "workflow_state",
+        "prd_lifecycle",
+        "task_queue"
+      ],
+      "integrations": [
+        "catchup",
+        "engram",
+        "notification"
+      ],
+      "fallback": null,
+      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+    },
+    {
+      "id": "run-autopilot.status",
+      "skill": "run-autopilot",
+      "availability": "controller-required",
+      "inputs": [],
+      "writes": [],
+      "mutates": [],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+    },
+    {
+      "id": "run-autopilot.review-batch",
+      "skill": "run-autopilot",
+      "availability": "controller-required",
+      "inputs": [
+        "prd_paths"
+      ],
+      "writes": [],
+      "mutates": [
+        "records"
+      ],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "controller-required: needs the AP controller to change autopilot state; this host runs the local procedure only."
+    },
+    {
+      "id": "run-autopilot.loop",
+      "skill": "run-autopilot",
+      "availability": "ovcaq-required",
+      "inputs": [
+        "prd_paths"
+      ],
+      "writes": [],
+      "mutates": [
+        "schedule"
+      ],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "ovcaq-required: scheduling across sessions or PRDs needs the OVCAQ runtime."
+    },
+    {
+      "id": "run-autopilot.wave",
+      "skill": "run-autopilot",
+      "availability": "ovcaq-required",
+      "inputs": [
+        "prd_paths"
+      ],
+      "writes": [],
+      "mutates": [
+        "schedule"
+      ],
+      "integrations": [],
+      "fallback": null,
+      "refusal": "ovcaq-required: scheduling across sessions or PRDs needs the OVCAQ runtime."
+    },
+    {
+      "id": "use-codex.run",
+      "skill": "use-codex",
+      "availability": "local",
+      "inputs": [
+        "prompt"
+      ],
+      "writes": [],
+      "mutates": [],
+      "integrations": [
+        "codex"
+      ],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "use-codex.hook-doctor",
+      "skill": "use-codex",
+      "availability": "local",
+      "inputs": [],
+      "writes": [],
+      "mutates": [],
+      "integrations": [],
+      "fallback": null,
+      "refusal": null
+    },
+    {
+      "id": "use-sonnet.run",
+      "skill": "use-sonnet",
+      "availability": "unavailable",
+      "inputs": [
+        "prompt"
+      ],
+      "writes": [],
+      "mutates": [],
+      "integrations": [
+        "sonnet-runner"
+      ],
+      "fallback": "native-agent-same-model",
+      "refusal": "unavailable: the external runner is not shipped; run a native agent with the same model."
+    },
+    {
+      "id": "use-gemini.run",
+      "skill": "use-gemini",
+      "availability": "unavailable",
+      "inputs": [
+        "prompt"
+      ],
+      "writes": [],
+      "mutates": [],
+      "integrations": [
+        "gemini"
+      ],
+      "fallback": "native-agent-same-model",
+      "refusal": "unavailable: the external runner is not shipped; run a native agent with the same model."
+    }
+  ]
+}

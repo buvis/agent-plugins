@@ -8632,6 +8632,33 @@
         "artifact_sha256": "e09f0d24e3863ce813c552458e444fe60cc0fe2eb4076f6ae96d85d0c90e19bd",
         "tested_package_revision": "ddd08c831a99ef7751c1192feeb58737e97c3245"
       }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/contracts/capabilities.json",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "ffd8e80de5d0578dcf618b93e7a8cecd1a9fd91d314744c6f81e7e480511b639",
+      "adaptation_reason": "Newly authored AP00015 per-command capability map; no pinned source asset or source sections.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-contracts/capabilities.json",
+          "expected_outcome": "The packaged AP00015 capability map exists at the recorded digest; it certifies no host execution.",
+          "status": "planned"
+        }
+      ],
+      "evidence": {
+        "status": "planned",
+        "artifact_id": null,
+        "artifact_sha256": null,
+        "tested_package_revision": null
+      }
     }
   ],
   "behaviors": [
@@ -285562,6 +285589,19 @@
         {
           "case_id": "authored-plugins/autopilot/controller/autopilot_state/scope.py",
           "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/contracts/capabilities.json",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00015",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/contracts/capabilities.json",
+          "expected_outcome": "The packaged AP00015 capability map exists at the recorded digest."
         }
       ]
     }
