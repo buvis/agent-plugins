@@ -30,7 +30,7 @@ import stat
 from contextlib import ExitStack
 from pathlib import Path
 
-from .store import StateIOError
+from .store import StateIOError, StateLinkCountError, retry_link_count
 
 
 def _inspect_path(
@@ -43,8 +43,10 @@ def _inspect_path(
     except FileNotFoundError:
         return False
     valid_type = stat.S_ISDIR if directory else stat.S_ISREG
-    if not valid_type(before.st_mode) or (not directory and before.st_nlink != 1):
+    if not valid_type(before.st_mode):
         raise StateIOError(f"unsafe controller path: {path}")
+    if not directory and before.st_nlink != 1:
+        raise StateLinkCountError(f"unsafe controller path: {path}")
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
     if directory:
         flags |= os.O_DIRECTORY
@@ -54,15 +56,20 @@ def _inspect_path(
     if (
         not valid_type(opened.st_mode)
         or (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino)
-        or (not directory and opened.st_nlink != 1)
     ):
         raise StateIOError(f"controller path changed while opening: {path}")
+    if not directory and opened.st_nlink != 1:
+        raise StateLinkCountError(f"controller path changed while opening: {path}")
     descriptors[path] = descriptor
     return True
 
 
 def resolve_project_root(root: Path) -> Path:
     """Resolve an existing explicit root and inspect its fixed private paths."""
+    return retry_link_count(lambda: _resolve_project_root_once(root))
+
+
+def _resolve_project_root_once(root: Path) -> Path:
     try:
         project = root.resolve(strict=True)
         with ExitStack() as stack:
@@ -84,9 +91,11 @@ def resolve_project_root(root: Path) -> Path:
                 if (
                     (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino)
                     or stat.S_ISLNK(current.st_mode)
-                    or (stat.S_ISREG(current.st_mode) and current.st_nlink != 1)
                 ):
                     raise StateIOError(f"controller path changed during inspection: {path}")
+                if stat.S_ISREG(current.st_mode) and current.st_nlink != 1:
+                    raise StateLinkCountError(
+                        f"controller path changed during inspection: {path}")
         return project
     except OSError as error:
         raise StateIOError(f"cannot inspect project root {root}: {error}") from error

@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import unittest
 from pathlib import Path
 
@@ -15,6 +16,11 @@ from controller_cli_support import (
     CONTRACT, MAIN, ControllerCLITest, canonical, cli, existing_request,
     fresh_request, private_path, project_id, strict_json, tree,
 )
+
+sys.path.insert(0, str(MAIN.parent))
+
+from autopilot_state import actors, paths  # noqa: E402
+from autopilot_state.store import StateIOError  # noqa: E402
 
 
 class ControllerBootstrapTest(ControllerCLITest):
@@ -412,6 +418,43 @@ class ControllerBootstrapTest(ControllerCLITest):
             self.assertNotIn(b"SENTINEL-UNTRUSTED-ARGUMENT",
                              completed.stdout + completed.stderr)
             self.assertEqual(tree(self.root), {})
+
+
+    def bootstrapped_state(self) -> Path:
+        self.response(self.apply(fresh_request(self.root)), revision=0)
+        return private_path(self.root) / "state.json"
+
+    def test_bootstrap_race_never_reports_recovery_required(self) -> None:
+        """A create-only publish links the temporary name beside state.json for
+        a moment (link count 2) before it unlinks the temporary. A loser of
+        the bootstrap race that inspects the project then must wait, not
+        report recovery_required (seen once in 48 loaded runs and 4 in 200
+        four-process loops, 2026-11-28)."""
+        state = self.bootstrapped_state()
+        extra = state.with_name(".state.json.autopilot-transient.tmp")
+        os.link(state, extra)
+        timer = threading.Timer(0.3, extra.unlink)
+        timer.start()
+        self.addCleanup(timer.join)
+        paths.resolve_project_root(self.root)
+        os.link(state, extra)
+        timer = threading.Timer(0.3, extra.unlink)
+        timer.start()
+        self.addCleanup(timer.join)
+        with actors.PrivateLayout(self.root.resolve()):
+            pass
+
+    def test_persistent_extra_link_to_state_is_still_refused(self) -> None:
+        state = self.bootstrapped_state()
+        os.link(state, state.with_name("state-alias.json"))
+        with self.assertRaises(StateIOError):
+            paths.resolve_project_root(self.root)
+        with self.assertRaises(StateIOError):
+            with actors.PrivateLayout(self.root.resolve()):
+                pass
+        completed = cli(["--json", "snapshot", "--project-root", str(self.root)],
+                        cwd=self.base)
+        self.response(completed, error="recovery_required")
 
 
 if __name__ == "__main__":

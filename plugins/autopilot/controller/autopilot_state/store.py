@@ -34,6 +34,7 @@ import json
 import os
 import stat
 import secrets
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -57,6 +58,27 @@ class StateError(Exception):
 
 class StateIOError(StateError):
     """Raised when state bytes cannot be read or durably published."""
+
+
+class StateLinkCountError(StateIOError):
+    """Raised when a regular state file has a link count other than one.
+
+    The count is briefly two while a create-only publication holds both the
+    temporary and the final name, so readers that do not hold the state lock
+    retry it with `retry_link_count`; a count that stays wrong is refused."""
+
+
+def retry_link_count(action: Callable[[], object], *, attempts: int = 50,
+                     delay: float = 0.02) -> object:
+    """Run a side-effect-free inspection again while it sees a transient
+    link count; re-raise the last `StateLinkCountError` after `attempts`."""
+    for attempt in range(attempts):
+        try:
+            return action()
+        except StateLinkCountError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(delay)
 
 
 class StateResourceLimitError(StateIOError):

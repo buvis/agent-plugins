@@ -12,7 +12,7 @@ import stat
 from pathlib import Path
 
 from . import schema
-from .store import StateIOError, StateStore
+from .store import StateIOError, StateLinkCountError, StateStore, retry_link_count
 
 CREDENTIAL_KEYS = {"actor_id", "project_id", "workflow_id", "role",
                    "lease_epoch", "native_session_id", "secret"}
@@ -54,6 +54,10 @@ class PrivateLayout:
         self.directories: dict[Path, int] = {}
 
     def __enter__(self) -> PrivateLayout:
+        retry_link_count(self._enter_once)
+        return self
+
+    def _enter_once(self) -> PrivateLayout:
         try:
             self.directory(self.root)
             for path in (self.root / ".autopilot", self.private, self.actors):
@@ -170,8 +174,10 @@ class PrivateLayout:
 
     @staticmethod
     def _regular(info: os.stat_result, private: bool) -> None:
-        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        if not stat.S_ISREG(info.st_mode):
             raise StateIOError("unsafe regular file")
+        if info.st_nlink != 1:
+            raise StateLinkCountError("unsafe regular file")
         if private and stat.S_IMODE(info.st_mode) != 0o600:
             raise StateIOError("file is not private")
 
