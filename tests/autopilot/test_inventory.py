@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import fnmatch
 import json
 import re
 from collections import Counter
@@ -38,7 +39,9 @@ OPTIONAL_INTEGRATIONS = {
 }
 REQUIRED_COMMAND_KEYS = {"id", "skill", "availability", "inputs", "writes", "mutates", "integrations", "fallback", "refusal"}
 STATE_PATH = PurePosixPath("docs/dev/project-management/autopilot/state.json")
+FORBIDDEN_WRITE_PROBES = (STATE_PATH.as_posix(), "docs/dev/project-management/prds/wip/x.md")
 COMMAND_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*")
+SKILL_PROCEDURE = re.compile(r"plugins/autopilot/skills/([^/]+)/")
 NATIVE_FALLBACK = "native-agent-same-model"
 
 COMMAND_TABLE = {
@@ -130,19 +133,32 @@ def derived_class(row: dict) -> str | None:
     return None
 
 
-def _entry_matches(entry: object, commands: dict) -> bool:
+def _is_schema_one(value: object) -> bool:
+    return type(value) is int and value == 1
+
+
+def _procedure_skill(row: dict) -> str | None:
+    """Skill directory named by a row's destination_procedure, or None when it names no skill."""
+    procedure = row.get("destination_procedure")
+    match = SKILL_PROCEDURE.match(procedure) if isinstance(procedure, str) else None
+    return match.group(1) if match else None
+
+
+def _entry_matches(entry: object, commands: dict, skill: str | None) -> bool:
     if not isinstance(entry, dict) or set(entry) != {"class", "command"}:
         return False
     command = commands.get(entry["command"]) if isinstance(entry["command"], str) else None
     if entry["class"] not in OWNER_CLASSES or command is None:
         return False
+    if skill is not None and command.get("skill") != skill:
+        return False
     return CLASS_FOR_AVAILABILITY.get(command.get("availability")) == entry["class"]
 
 
 def coverage_problems(mapping: dict, owner_classes: dict, capabilities: dict) -> list[str]:
-    """Return the id of every unowned row, extra key, mismatched class, or local mutating command."""
+    """Return the id of every unowned row, extra key, mismatched class or skill, or local mutating command."""
     commands = {command["id"]: command for command in capabilities["commands"]}
-    problems = [] if owner_classes.get("schema_version") == 1 else ["schema_version"]
+    problems = [] if _is_schema_one(owner_classes.get("schema_version")) else ["schema_version"]
     problems += [command["id"] for command in capabilities["commands"]
                  if command.get("mutates") and command.get("availability") == "local"]
     sections = (("behaviors", "source_behavior_id", "behaviors"),
@@ -156,7 +172,7 @@ def coverage_problems(mapping: dict, owner_classes: dict, capabilities: dict) ->
                     problems.append(row[key])
                 continue
             mine.add(row[key])
-            if not _entry_matches(owned.get(row[key]), commands):
+            if not _entry_matches(owned.get(row[key]), commands, _procedure_skill(row)):
                 problems.append(row[key])
         problems += sorted(set(owned) - mine)
     return problems
@@ -166,15 +182,23 @@ def _is_str_list(value: object) -> bool:
     return isinstance(value, list) and all(isinstance(item, str) for item in value)
 
 
+def _is_unique_str_list(value: object) -> bool:
+    return _is_str_list(value) and len(set(value)) == len(value)
+
+
 def _write_allowed(pattern: str) -> bool:
-    path = PurePosixPath(pattern)
-    return not path.is_absolute() and ".." not in path.parts and path != STATE_PATH and "prds" not in path.parts[:-1]
+    """Reject a pattern that could match state.json or a path under prds/, case-insensitively."""
+    path = PurePosixPath(pattern.casefold())
+    if path.is_absolute() or ".." in path.parts or "prds" in path.parts:
+        return False
+    return not any(fnmatch.fnmatchcase(probe, path.as_posix()) for probe in FORBIDDEN_WRITE_PROBES)
 
 
 def _refusal_matches(availability: str, refusal: object) -> bool:
     if availability == "local":
         return refusal is None
-    return isinstance(refusal, str) and refusal.startswith(f"{availability}: ")
+    prefix = f"{availability}: "
+    return isinstance(refusal, str) and refusal.startswith(prefix) and refusal[len(prefix):].strip() != ""
 
 
 def _fallback_matches(availability: str, fallback: object) -> bool:
@@ -184,7 +208,7 @@ def _fallback_matches(availability: str, fallback: object) -> bool:
 
 
 def _command_follows_rules(command: dict) -> bool:
-    if not REQUIRED_COMMAND_KEYS <= command.keys() or command["availability"] not in AVAILABILITIES:
+    if command.keys() != REQUIRED_COMMAND_KEYS or command["availability"] not in AVAILABILITIES:
         return False
     availability, command_id, skill = command["availability"], command["id"], command["skill"]
     return all((
@@ -192,10 +216,10 @@ def _command_follows_rules(command: dict) -> bool:
         isinstance(command_id, str) and command_id.split(".")[0] == skill,
         skill in SKILLS,
         _is_str_list(command["inputs"]),
-        _is_str_list(command["mutates"]) and set(command["mutates"]) <= MUTATION_TARGETS,
+        _is_unique_str_list(command["mutates"]) and set(command["mutates"]) <= MUTATION_TARGETS,
         not (availability in ("local", "unavailable") and command["mutates"]),
-        _is_str_list(command["writes"]) and all(_write_allowed(pattern) for pattern in command["writes"]),
-        _is_str_list(command["integrations"]) and set(command["integrations"]) <= OPTIONAL_INTEGRATIONS,
+        _is_unique_str_list(command["writes"]) and all(_write_allowed(pattern) for pattern in command["writes"]),
+        _is_unique_str_list(command["integrations"]) and set(command["integrations"]) <= OPTIONAL_INTEGRATIONS,
         _refusal_matches(availability, command["refusal"]),
         _fallback_matches(availability, command["fallback"]),
     ))
@@ -203,7 +227,7 @@ def _command_follows_rules(command: dict) -> bool:
 
 def capability_problems(capabilities: dict) -> list[str]:
     """Return the id of every command that breaks a capabilities.json field rule."""
-    problems = [] if capabilities.get("schema_version") == 1 else ["schema_version"]
+    problems = [] if _is_schema_one(capabilities.get("schema_version")) else ["schema_version"]
     ids = Counter(command.get("id") for command in capabilities["commands"])
     for command in capabilities["commands"]:
         if ids[command.get("id")] != 1 or not _command_follows_rules(command):
@@ -339,6 +363,7 @@ def test_dropped_field_or_acceptance_fails(mutate) -> None:
 
 def test_source_behavior_coverage() -> None:
     mapping, owner_classes, capabilities = load(MAP_PATH), load(OWNER_CLASSES_PATH), load(CAPABILITIES_PATH)
+    assert type(owner_classes["schema_version"]) is int and owner_classes["schema_version"] == 1
     assert len(owner_classes["behaviors"]) == OWNED_BEHAVIOR_COUNT
     assert len(owner_classes["regressions"]) == OWNED_REGRESSION_COUNT
     assert {entry["class"] for section in ("behaviors", "regressions")
@@ -381,6 +406,16 @@ def _local_mutates(owner: dict, caps: dict, mapping: dict) -> list[str]:
     return ["work.task"]
 
 
+def _command_of_another_skill(owner: dict, caps: dict, mapping: dict) -> list[str]:
+    row = next(row for row in mapping["behaviors"]
+               if row["delivery_prd"] == "00015" and _procedure_skill(row) == "fast-track")
+    entry = owner["behaviors"][row["source_behavior_id"]]
+    availability = _command(caps, entry["command"])["availability"]
+    entry["command"] = next(command["id"] for command in caps["commands"]
+                            if command["availability"] == availability and command["skill"] != "fast-track")
+    return [row["source_behavior_id"]]
+
+
 COVERAGE_MUTATIONS = {
     "unowned-behavior": lambda o, c, m: _pop_first(o, c, "behaviors"),
     "unowned-regression": lambda o, c, m: _pop_first(o, c, "regressions"),
@@ -390,6 +425,7 @@ COVERAGE_MUTATIONS = {
     "availability-used-as-class": lambda o, c, m: _set_entry(o, "class", "controller-required"),
     "near-miss-command-id": lambda o, c, m: _set_entry(o, "command", "work.tasks"),
     "non-empty-mutates-local-command": _local_mutates,
+    "command-outside-the-destination-skill": _command_of_another_skill,
 }
 
 
@@ -413,9 +449,11 @@ def _row(key: str, row_id: str, repository: str, prd: str) -> dict:
 def synthetic() -> tuple[dict, dict, dict]:
     behavior, regression = "source_behavior_id", "source_regression_id"
     mapping = {
-        "behaviors": [_row(behavior, "BEH-1", "agent-plugins", "00015"),
+        "behaviors": [{**_row(behavior, "BEH-1", "agent-plugins", "00015"),
+                       "destination_procedure": "plugins/autopilot/skills/work/SKILL.md"},
                       _row(behavior, "BEH-2", "agent-plugins", "00015"),
-                      _row(behavior, "BEH-5", "agent-plugins", "00015"),
+                      {**_row(behavior, "BEH-5", "agent-plugins", "00015"),
+                       "destination_procedure": "plugins/autopilot/README.md"},
                       _row(behavior, "BEH-3", "ovcaq", "00059"),
                       _row(behavior, "BEH-4", "agent-plugins", "00012")],
         "regression_cases": [_row(regression, "a.py::test_one", "agent-plugins", "00015"),
@@ -475,12 +513,29 @@ def test_coverage_reads_the_capabilities_it_is_given() -> None:
     assert coverage_problems(mapping, owner_classes, synthetic()[2]) == ["schema_version"]
 
 
+def test_owned_row_command_belongs_to_the_skill_its_destination_procedure_names() -> None:
+    mapping, owner_classes, capabilities = synthetic()
+    mapping["behaviors"][0]["destination_procedure"] = "plugins/autopilot/skills/review-plan/SKILL.md"
+    assert coverage_problems(mapping, owner_classes, capabilities) == ["BEH-1"]
+    capabilities["commands"].append(_cmd("review-plan.review", "local", []))
+    owner_classes["behaviors"]["BEH-1"]["command"] = "review-plan.review"
+    assert coverage_problems(mapping, owner_classes, capabilities) == []
+
+
+@pytest.mark.parametrize("version", [True, 1.0, "1", 2, None])
+def test_schema_version_must_be_the_integer_one(version: object) -> None:
+    mapping, owner_classes, capabilities = synthetic()
+    owner_classes["schema_version"] = version
+    assert coverage_problems(mapping, owner_classes, capabilities) == ["schema_version"]
+    assert capability_problems({"schema_version": version, "commands": []}) == ["schema_version"]
+
+
 # --- capabilities.json field rules -----------------------------------------
 
 
 def test_capabilities_list_exactly_the_contract_commands() -> None:
     capabilities = load(CAPABILITIES_PATH)
-    assert capabilities["schema_version"] == 1
+    assert type(capabilities["schema_version"]) is int and capabilities["schema_version"] == 1
     commands = capabilities["commands"]
     assert [command["id"] for command in commands].count("plan-tasks.plan") == 1
     assert {command["id"]: (command["availability"], set(command["mutates"])) for command in commands} == COMMAND_TABLE
@@ -512,8 +567,20 @@ REJECTED = [
     ("plan-tasks.plan", "writes", ["./docs/dev/project-management/autopilot/state.json"], "plan-tasks.plan"),
     ("plan-tasks.plan", "writes", ["docs/dev/project-management/prds/wip/<prd-stem>.md"], "plan-tasks.plan"),
     ("plan-tasks.plan", "writes", ["/tmp/plan.md"], "plan-tasks.plan"),
+    ("plan-tasks.plan", "writes", ["**"], "plan-tasks.plan"),
+    ("plan-tasks.plan", "writes", ["docs/dev/project-management/autopilot/*"], "plan-tasks.plan"),
+    ("plan-tasks.plan", "writes", ["docs/dev/project-management/*/wip/*.md"], "plan-tasks.plan"),
+    ("plan-tasks.plan", "writes", ["docs/dev/project-management/prds"], "plan-tasks.plan"),
+    ("plan-tasks.plan", "writes", ["docs/dev/project-management/autopilot/STATE.JSON"], "plan-tasks.plan"),
+    ("plan-tasks.plan", "writes", ["docs/dev/project-management/PRDS/wip/<prd-stem>.md"], "plan-tasks.plan"),
+    ("plan-tasks.plan", "writes", ["docs/dev/project-management/plans/<prd-stem>-tasks.md"] * 2, "plan-tasks.plan"),
+    ("work.queue", "mutates", ["task_queue", "task_queue", "attempts", "workflow_state"], "work.queue"),
     ("use-codex.run", "integrations", ["codex-cli"], "use-codex.run"),
     ("use-codex.run", "integrations", "codex", "use-codex.run"),
+    ("use-codex.run", "integrations", ["codex", "codex"], "use-codex.run"),
+    ("work.task", "also_mutates", ["task_queue"], "work.task"),
+    ("work.queue", "refusal", "controller-required: ", "work.queue"),
+    ("work.queue", "refusal", "controller-required:    ", "work.queue"),
     ("plan-tasks.plan", "refusal", "controller-required: needs the controller", "plan-tasks.plan"),
     ("work.queue", "refusal", None, "work.queue"),
     ("work.queue", "refusal", "ovcaq-required: needs ovcaq", "work.queue"),
