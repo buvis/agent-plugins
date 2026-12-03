@@ -1,6 +1,6 @@
 # autopilot
 
-**Current package: gated foundation, version 0.10.0.** No host execution, host support, certification, or publication is claimed. Every quoted block below is historical documentation from pinned source revision `e960ef1cc43e72bf92593b2f16c7a37c71ea7e48`; its commands and runtime claims are unavailable in this package. Do not execute those examples. Only the two local facade operations documented at the end are current.
+**Current package: gated foundation, version 0.10.0.** No host execution, host support, certification, or publication is claimed. Every quoted block below is historical documentation from pinned source revision `7e17947b948375ac43c2ea6aacf4a2ec3a25d42a`; its commands and runtime claims are unavailable in this package. Do not execute those examples. Only the two local facade operations documented at the end are current.
 
 <!-- Historical source body begins. -->
 > 

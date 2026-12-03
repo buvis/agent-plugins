@@ -35,8 +35,8 @@ from test_helper_provenance import (
 )
 
 MAP = ROOT / "tools/autopilot/source-map.json"
-PIN = "e960ef1cc43e72bf92593b2f16c7a37c71ea7e48"
-INVENTORY_SHA = "f55c98bba2b4b3c94ce588b6c616258186dd0bb2164800b2d34271acc25dfb5d"
+PIN = "7e17947b948375ac43c2ea6aacf4a2ec3a25d42a"
+INVENTORY_SHA = "486a439b8b6805737f1635c917e15093348be827baed24134f3450992fbd52c0"
 # json.dumps(value, sort_keys=True) digests of the pre-generation committed map.
 FROZEN = {
     "behaviors": "8c49f9a1b77d83fa1c9ef4ed711aa1ef9e6fa62b825309ad7e23e9cff30a7763",

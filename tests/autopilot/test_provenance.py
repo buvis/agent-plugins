@@ -20,8 +20,8 @@ from test_contract import ROOT, load
 
 
 TOOLS = ROOT / "tools" / "autopilot"
-PIN = "e960ef1cc43e72bf92593b2f16c7a37c71ea7e48"
-INVENTORY_SHA256 = "f55c98bba2b4b3c94ce588b6c616258186dd0bb2164800b2d34271acc25dfb5d"
+PIN = "7e17947b948375ac43c2ea6aacf4a2ec3a25d42a"
+INVENTORY_SHA256 = "486a439b8b6805737f1635c917e15093348be827baed24134f3450992fbd52c0"
 
 
 class OfflineProvenanceTest(unittest.TestCase):
@@ -36,7 +36,7 @@ class OfflineProvenanceTest(unittest.TestCase):
             "schema_version": 1,
             "source_repository": "https://github.com/buvis/claude-autopilot",
             "commit": PIN,
-            "pinned_at": "2026-10-24",
+            "pinned_at": "2026-12-03",
         })
         for document in (self.inventory, self.mapping):
             self.assertEqual(document["schema_version"], 1)
@@ -51,7 +51,7 @@ class OfflineProvenanceTest(unittest.TestCase):
         groups = ("expanded_inventory_ids", "principal_inventory_ids",
                   "configuration_field_ids", "code_only_ids")
         expected = set()
-        for name, count in zip(groups, (1034, 42, 302, 3)):
+        for name, count in zip(groups, (1036, 42, 303, 3)):
             with self.subTest(group=name):
                 ids = inventory[name]
                 self.assertEqual(len(ids), count)
@@ -70,7 +70,7 @@ class OfflineProvenanceTest(unittest.TestCase):
         mapped = [row["source_behavior_id"] for row in self.mapping["behaviors"]]
         self.assertEqual(set(mapped), expected)
         self.assertEqual(len(mapped), len(expected))
-        for category, count in (("expanded", 1034), ("principal", 42)):
+        for category, count in (("expanded", 1036), ("principal", 42)):
             basis = inventory["inventory_basis"][category]
             self.assertEqual(basis["count"], count)
             self.assertRegex(basis["sha256"], r"^[0-9a-f]{64}$")
@@ -78,7 +78,7 @@ class OfflineProvenanceTest(unittest.TestCase):
 
     def test_all_source_files_assets_and_section_digests_remain_cross_linked(self) -> None:
         files = {row["source_path"]: row for row in self.inventory["source_files"]}
-        self.assertEqual(len(files), 679)
+        self.assertEqual(len(files), 681)
         self.assertEqual(len(files), len(self.inventory["source_files"]))
         for path, row in files.items():
             with self.subTest(source=path):
@@ -173,7 +173,7 @@ class OfflineProvenanceTest(unittest.TestCase):
 
     def test_regressions_keep_exact_identity_source_digests_and_equivalent_target_scenarios(self) -> None:
         sources = {row["source_regression_id"]: row for row in self.inventory["regression_cases"]}
-        self.assertEqual(len(sources), 4950)
+        self.assertEqual(len(sources), 4956)
         self.assertEqual(len(sources), len(self.inventory["regression_cases"]))
         self.assertEqual(set(sources), set(self.inventory["source_regression_ids"]))
         self.assertEqual(len(sources), len(self.inventory["source_regression_ids"]))
