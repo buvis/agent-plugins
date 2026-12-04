@@ -19,8 +19,8 @@ from controller_cli_support import (
 
 sys.path.insert(0, str(MAIN.parent))
 
-from autopilot_state import actors, paths  # noqa: E402
-from autopilot_state.store import StateIOError  # noqa: E402
+from autopilot_state import actors, paths
+from autopilot_state.store import StateIOError
 
 
 class ControllerBootstrapTest(ControllerCLITest):
@@ -449,9 +449,8 @@ class ControllerBootstrapTest(ControllerCLITest):
         os.link(state, state.with_name("state-alias.json"))
         with self.assertRaises(StateIOError):
             paths.resolve_project_root(self.root)
-        with self.assertRaises(StateIOError):
-            with actors.PrivateLayout(self.root.resolve()):
-                pass
+        with self.assertRaises(StateIOError), actors.PrivateLayout(self.root.resolve()):
+            pass
         completed = cli(["--json", "snapshot", "--project-root", str(self.root)],
                         cwd=self.base)
         self.response(completed, error="recovery_required")
