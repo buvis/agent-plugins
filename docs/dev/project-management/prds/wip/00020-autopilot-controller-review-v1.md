@@ -8,7 +8,7 @@ eligibility: ls docs/dev/project-management/prds/done/00019-* docs/dev/project-m
 ---
 # Autopilot controller review, lanes and evidence guards
 
-Source: [three-layer design](../../designs/00011-autopilot-standalone-design.md). Revised 2026-10-25. Split 2026-12-03: the triage-stub registry (CLI-121..125, intake 00094) moved to [PRD 00111](../backlog/00111-autopilot-triage-registry-publication-v1.md) and the semantic wave guards moved to [PRD 00112](../backlog/00112-autopilot-controller-waves-v1.md). Planning only; no publication, live installation, source retirement or hold activation.
+Source: [three-layer design](../../designs/00011-autopilot-standalone-design.md). Revised 2026-10-25. Split 2026-12-03: the triage-stub registry (CLI-121..125, intake 00094) moved to [PRD 00111](../backlog/00111-autopilot-triage-registry-publication-v1.md) and the semantic wave guards moved to [PRD 00112](../backlog/00112-autopilot-controller-waves-v1.md). Split again 2026-12-05 by risk: custody discharge and the deferral drain moved to [PRD 00113](../backlog/00113-autopilot-controller-custody-discharge-v1.md); the cap regression check and AP 00019 legacy adoption moved to [PRD 00114](../backlog/00114-autopilot-controller-review-recovery-v1.md). This PRD keeps the core and fails closed where those PRDs will add judgment. Planning only; no publication, live installation, source retirement or hold activation.
 
 ## Overview
 
@@ -30,6 +30,7 @@ full_roster → every required lens has fresh accepted evidence. Named edge/erro
 - **Inputs**: AP 00012 policy/evidence, AP 00013 helper outputs, job/session facts and source lane fixtures.
 - **Outputs**: Code-selected lanes, required jobs and atomic review/rework/custody acceptance.
 - **Behavior**: Keep full/fast-track/solo routing and escalation in controller code. Preserve all mandatory lenses, blind fresh-session restrictions, R1–R5, cap two unless configured, severe custody and grouped rework. Helpers own semantic classification; controller validates AP 00012 policy against its own current job plan and expected PRD/code/input context. Validate per-reviewer terminal results independently of findings, including clean zero-finding results, exact conditional rosters, rubric coverage, artifact bytes, distinct native sessions and exited jobs. Caller-supplied result/session strings or copied context are not proof. Close persists effects atomically; lower-level handoff/recovery cannot bypass it.
+- Scope after the 2026-12-05 split: severe custody means a `cap_critical` close opens a pending custody record that blocks that PRD's convergence, completion and re-entry; discharging it is PRD 00113. Deferred and unresolved findings are kept durably in workflow state; moving them to the deferred ledger is PRD 00113. A full-lane loop review at the cap with only non-critical findings stalls (`cap_unjudged`) instead of judging regressions; the regression check is PRD 00114. Work entered by an AP 00019 controller is refused for review (fail closed, no live store exists); adoption is PRD 00114.
 
 ### Capability: Evidence
 
@@ -117,8 +118,8 @@ AP 00019 completed; AP 00012 fixtures are sufficient, so implementation does not
 **Goal**: Prove installed behavior and record evidence.
 
 **Tasks**:
-- [ ] Export reviews/custody/verification capabilities and run adversarial public CLI scenarios. (depends on: Phase 1) — Acceptance: forged_job_identity, live_reviewer_rejected and missing_lens_rejected prove typed requests cannot waive policy.
-- [ ] Refresh delivery evidence for final package bytes: the schema and fixture edits change the controller bundle digest, so regenerate `plugins/autopilot/contracts/controller-v1.json`, its README digest, the successor receipt and the source map, without changing historical receipts. In the source map, set `delivery_prd` of CLI-121..125 to `00111` and keep them `planned`; allow `00111` in the `delivery_prd` assertion of tests/autopilot/test_helper_provenance_real.py. (depends on: Phase 2 task 1) — Acceptance: tests/autopilot/test_helper_provenance_real.py and tests/autopilot/test_package.py pass against current bytes; no path exemption or test exclusion is introduced.
+- [ ] Export reviews/verification capabilities (custody stays unavailable until PRD 00113) and run adversarial public CLI scenarios. (depends on: Phase 1) — Acceptance: forged_job_identity, live_reviewer_rejected and missing_lens_rejected prove typed requests cannot waive policy.
+- [ ] Refresh delivery evidence for final package bytes: the schema and fixture edits change the controller bundle digest, so regenerate `plugins/autopilot/contracts/controller-v1.json`, its README digest, the successor receipt and the source map, without changing historical receipts. In the source map, set `delivery_prd` of CLI-121..125 to `00111` and of CLI-119, CLI-120 and CLI-177..184 to `00113`, keep them `planned`, update the `behaviors` digest pin after asserting only those rows changed, and allow `00111` and `00113` in the `delivery_prd` assertion of tests/autopilot/test_helper_provenance_real.py. (depends on: Phase 2 task 1) — Acceptance: tests/autopilot/test_helper_provenance_real.py and tests/autopilot/test_package.py pass against current bytes; no path exemption or test exclusion is introduced.
 
 **Exit Criteria**: Named integration scenarios, `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot -q` and `python3 scripts/validate.py` pass. Record missing real-host capabilities as unavailable.
 

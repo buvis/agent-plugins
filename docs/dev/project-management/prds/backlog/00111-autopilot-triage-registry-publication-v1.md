@@ -4,7 +4,7 @@ model_tier_rationale: Concurrent Git publication, rollback and remote compare-an
 lane: full
 rework_cap: 3
 plan_expansion: allow
-eligibility: ls docs/dev/project-management/prds/done/00020-* # link-ok: lifecycle output
+eligibility: ls docs/dev/project-management/prds/done/00020-* docs/dev/project-management/prds/done/00113-* # link-ok: lifecycle output; 00113 owns custody.record and the deferred ledger drain the registry reads
 ---
 # Autopilot triage-stub registry publication
 
