@@ -198,6 +198,13 @@ def test_design_solution_review_names_the_runner_auth_rule_and_keeps_the_wait_bu
     assert "exits non-zero" not in review, "the old exit-code trigger list is still in section 4"
 
 
+def test_design_solution_wait_names_the_command_that_prints_done_or_waiting():
+    review = section(SKILLS / "design-solution" / "SKILL.md", "### 4.")
+    blocks = re.findall(r"```[^\n]*\n(.*?)```", review, re.S)
+    assert any(re.search(r"(?<!\d)570(?!\d)", block) and "DONE" in block and "WAITING" in block
+               for block in blocks), "no fenced command produces DONE/WAITING within the 570 s budget"
+
+
 def test_design_solution_names_await_reviewer_outputs_only_in_marked_sections():
     named = [(name, number) for name, number, line in unmarked(SKILLS / "design-solution")
              if "await_reviewer_outputs" in line]
