@@ -8715,22 +8715,13 @@
       }
     },
     {
-      "source_asset_id": "skills/use-codex/scripts/codex-run.sh",
+      "source_asset_id": null,
       "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
-      "source_blob_sha256": "2643c61c13c37892ff6af022cdfd00ad585c92599e250f36ae69712929af8c74",
+      "source_blob_sha256": null,
       "destination_blob_sha256": "e0ddde29e0033007088b4526a5f876518d345ee6d905186ef44804b715fb9611",
-      "adaptation_reason": "Ported with the section 9 deltas only: lane marker removed (OVCAQ behavior); Darwin sandbox preflight (exit 3); 1 MiB capped stream captures with a post-run sandbox marker check (exit 4); AUTOPILOT_CODEX_TIMEOUT watchdog (exit 124); AUTOPILOT_NO_MISE skips the mise PATH prepend. Every source flag, exit code and the copilot fallback are kept.",
+      "adaptation_reason": "AP00015 port of source skills/use-codex/scripts/codex-run.sh (blob 2643c61c13c37892ff6af022cdfd00ad585c92599e250f36ae69712929af8c74). Ported with the section 9 deltas only: lane marker removed (OVCAQ behavior); Darwin sandbox preflight (exit 3); 1 MiB capped stream captures with a post-run sandbox marker check (exit 4); AUTOPILOT_CODEX_TIMEOUT watchdog (exit 124); AUTOPILOT_NO_MISE skips the mise PATH prepend. Every source flag, exit code and the copilot fallback are kept.",
       "disposition": "adapted",
-      "planned_disposition": "adapted",
-      "section_plan": [
-        {
-          "source_anchor": "file",
-          "source_sha256": "2643c61c13c37892ff6af022cdfd00ad585c92599e250f36ae69712929af8c74",
-          "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Keep the runner's flags, exit codes and backends; adapt only what the design section 9 names.",
-          "delivery_note": "Ported with the section 9 deltas only: lane marker removed (OVCAQ behavior); Darwin sandbox preflight (exit 3); 1 MiB capped stream captures with a post-run sandbox marker check (exit 4); AUTOPILOT_CODEX_TIMEOUT watchdog (exit 124); AUTOPILOT_NO_MISE skips the mise PATH prepend. Every source flag, exit code and the copilot fallback are kept."
-        }
-      ],
+      "section_plan": [],
       "entry_point_gate": {
         "status": "not-applicable",
         "operation": "none",
@@ -8738,7 +8729,7 @@
       },
       "acceptance_cases": [
         {
-          "case_id": "asset-skills/use-codex/scripts/codex-run.sh",
+          "case_id": "asset-new-skills/use-codex/scripts/codex-run.sh",
           "expected_outcome": "Installed plugins/autopilot/skills/use-codex/scripts/codex-run.sh exists at the recorded digest with the section 9 deltas; it certifies no host execution.",
           "status": "planned"
         }
