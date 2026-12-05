@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "482b5fc5fc6c808d777c5cc2b8b9b435b35021a74ca9979a661db7bb7e9416c9",
+      "destination_blob_sha256": "2c1ba10bdcc5c7cb4d99af8813128febf0d5cd1efa9db3742e18d5b7d70eaca3",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
