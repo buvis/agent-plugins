@@ -251,9 +251,10 @@ the shape:
 **Claude fallback on codex outage.** Classify every codex result with
 `integrations.classify_runner_result` and act on `integrations.next_action` (the
 runner auth rule). The exit code is the number in `{out}.exit` and the output
-text is `{out}`; the integrations module has no CLI, so call it in one Bash call:
+text is `{out}` (a runner that refused before codex started may leave `{out}`
+unwritten: read it as empty); the integrations module has no CLI, so call it in one Bash call:
 ```
-python3 -c 'import sys; sys.path.insert(0, "<absolute path of ../../scripts>"); import integrations as i; print(i.next_action(i.classify_runner_result(<exit code>, open("{out}").read()), <retries left>))'
+python3 -c 'import os, sys; sys.path.insert(0, "<absolute path of ../../scripts>"); import integrations as i; out = "{out}"; text = open(out).read() if os.path.exists(out) else ""; print(i.next_action(i.classify_runner_result(<exit code>, text), <retries left>))'
 ```
 On `route_unavailable` (exit 3, exit 4, or an auth failure on
 any non-zero exit), when the timed wait ceiling trips, or when its output is
