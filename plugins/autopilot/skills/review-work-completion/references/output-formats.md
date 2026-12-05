@@ -274,7 +274,7 @@ Agent states: `available` (ran successfully), `unavailable` (failed after retrie
 
 `codex_thread_id`: the codex session thread id captured on cycle 1 via `codex-run.sh --emit-thread-id` (Bob/Codex reviewer). The next rework cycle reads it and passes `--resume-thread <codex_thread_id>` so Bob resumes his prior session instead of re-reviewing from zero. Omitted when Bob was skipped this cycle or thread-id capture failed — consumers then run Bob fresh.
 
-`consensus_run_id`: the `review-fanout` workflow's `runId` for this cycle's consensus-engine run — the forensic handle for that run. Present whenever the engine ran (`consensus_engine` is `workflow` or `shadow`); omitted otherwise. Deliberately not written to `state.json`: the Workflow tool's `resumeFromRunId` is same-session only, so a stored id would outlive its usefulness.
+`consensus_run_id`: the `review-fanout` workflow's `runId` for this cycle's consensus-engine run — the forensic handle for that run. Present whenever the engine ran (`consensus_engine` is `workflow` or `shadow`); omitted otherwise. Deliberately not written to the controller's run state: the Workflow tool's `resumeFromRunId` is same-session only, so a stored id would outlive its usefulness.
 
 `codex_rung_guard`: a plain body line, not a frontmatter field. Required by `check_review_file.py`. Accepted forms: `codex_rung_guard: not fired`, `codex_rung_guard: fired (N codex-implemented task(s))`, or that fired form suffixed with `; eve unavailable, doubt lens fell back to claude` or `; constraint UNMET` (SKILL.md step 6 documents when each suffix applies). Lives in the body top matter, directly after the `Diff range:` block, before the body sections (shown at its real position below).
 

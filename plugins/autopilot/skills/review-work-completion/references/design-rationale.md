@@ -50,7 +50,7 @@ Multiple files reference output-formats.md rather than inlining formats. This cr
 
 ## Hardcoded Skill Dependency Paths
 
-Paths like `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh` are intentionally hardcoded. This skill operates within a defined ecosystem where these paths are guaranteed. Dynamic resolution would add complexity without benefit.
+Paths like `../use-codex/scripts/codex-run.sh` are intentionally hardcoded. This skill operates within a defined ecosystem where these paths are guaranteed. Dynamic resolution would add complexity without benefit.
 
 ## Separate review-dimensions.md
 
@@ -70,7 +70,7 @@ surface dispatches either.
 ## The keep-alive is a hook, not a sentence (PRD 00213)
 
 The Watcher prose alone did not keep a loop session alive. On the 00211 review
-(opus, `_AUTOPILOT_LOOP=1`) the session dispatched Alice and Blake, started Bob
+(opus, loop mode) the session dispatched Alice and Blake, started Bob
 and Carl in the background, never dispatched the Watcher, and ended its turn
 with "Waiting on Bob and Carl." Both CLI reviewers died with the session, no
 review file was written, and $6.50 and seven minutes were lost before the

@@ -1,6 +1,6 @@
 # Agent Registry Conventions
 
-The reviewer personas live as flat agent files in `${CLAUDE_PLUGIN_ROOT}/agents/`. This
+The reviewer personas live as flat agent files in `../../references/personas/`. This
 file is the convention every registry agent follows. The QA agent pack
 (PRD 00091 / agoge) inherits these conventions rather than redefining them —
 PRD 00109 owns them.
