@@ -396,7 +396,10 @@ def baseline_body(rel: str) -> str:
 
 
 def gated_lines() -> dict[str, set[str]]:
-    return {rel: set(baseline_body(rel).splitlines()) for rel in TASK_FILES}
+    """Gated lines of every work file (task 9's and the task-10 references): a base line kept verbatim is exempt."""
+    rels = TASK_FILES + sorted(path.relative_to(SKILLS).as_posix() for path in (SKILL / "references").glob("*.md")
+                               if path.relative_to(SKILLS).as_posix() not in TASK_FILES)
+    return {rel: set(baseline_body(rel).splitlines()) for rel in rels}
 
 
 def work(tmp_path: Path, name: str, body: str, references: dict[str, str] | None = None) -> Path:
