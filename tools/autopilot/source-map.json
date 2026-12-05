@@ -1659,8 +1659,8 @@
       "source_asset_id": "skills/review-blindly/SKILL.md",
       "destination_path": "plugins/autopilot/skills/review-blindly/SKILL.md",
       "source_blob_sha256": "be813d8bce2d098503b67d777fb86dfd6f0aaf370f3a9476cae52b55ea7516f3",
-      "destination_blob_sha256": "45928c21670f8b673e5aaa0717dea965743974c0c5d58d3123153031a6422037",
-      "adaptation_reason": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly.",
+      "destination_blob_sha256": "4e0ddfc432ae8057c94feeba60179c5ee96c8f21c7e5d12f3d886c5f602c5519",
+      "adaptation_reason": "AP00015 task 11: the old refusal gate replaced by the portable header; the blind reviewer runs as the host's native agent at Sonnet (use-sonnet.run unavailable), staged through reports.stage_blind_inputs into his own blind root (design section 7); unshipped runner and gate commands sit under marked subsections; every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
@@ -1668,71 +1668,71 @@
           "source_anchor": "blind-review",
           "source_sha256": "6a2bf16f6a5477888e1753021f067db96588d232f7c190e1e733a36ead53afa7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The old 742-byte refusal gate is replaced by the portable header (availability contract, `../../scripts/autopilot.py --controller-action` route); the frontmatter `compatibility:` claims no unshipped runner or helper.",
+          "delivery_note": "Adapted in AP00015 task 11."
         },
         {
           "source_anchor": "dependencies",
           "source_sha256": "f5afca535965dfacc3b5aae165965a9d6564eefd65121896f52cf27da3a9ecbe",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh` runner is adapted-out to the host's native agent at Sonnet (`use-sonnet.run` is unavailable); the unshipped `${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/check_review_file.py` gate is adapted-out to reading the file against the shipped `../review-work-completion/references/output-formats.md`; names the packaged `reports.stage_blind_inputs` helper.",
+          "delivery_note": "Adapted in AP00015 task 11."
         },
         {
           "source_anchor": "the-process",
           "source_sha256": "1719289fb37247251844e208aaadeb32d41d24e4faf2bcabd4858f8f6ec3c3a5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "step-1-gather-the-spec-and-rubric",
           "source_sha256": "cb7e4de74fe9d3cb7cb7d29f25100b9652cd67af10fc48491ed2a70ad4b1909d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "step-2-run-the-blind-reviewer-sonnet-direct-foreground-cli",
           "source_sha256": "937c573f11a8180cc0176b1ca5d79fd7a98d128f8b0da238931268798f15b523",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The local run dispatches the reviewer as the host's native agent at Sonnet and records `route: blake native sonnet`; the prompt is staged through `reports.stage_blind_inputs` (`../../scripts/reports.py`) into `docs/dev/tmp/<prd-stem>-blind-<cycle>/` and the review file records `blind_isolation: prompt-and-directory`. The local Step 2b keeps the 2-re-run cap and the fail-loud rule and names the shipped `../run-autopilot/references/unattended-contract.md`. The foreground-CLI rationale, the sonnet-run.sh command and its re-run paragraph move verbatim under a `Requires: use-sonnet.run (unavailable)` subsection (Sonnet CLI runner).",
+          "delivery_note": "Adapted in AP00015 task 11."
         },
         {
           "source_anchor": "step-25-write-and-gate-the-review-file",
           "source_sha256": "d67e4557cd3ea4f57f8d8f4cb0d509988c6da6dcc3392e6e1725c351b2c77dcf",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The local gate reads the file against the review-file shape; the check_review_file.py command and its exit rule move under a `Requires: review-work-completion.certify (controller-required)` subsection (Controller gate command).",
+          "delivery_note": "Adapted in AP00015 task 11."
         },
         {
           "source_anchor": "step-3-act-on-findings",
           "source_sha256": "4987667f3ac5b4d2cb655efefd373acd642cbaa9183f3c9a80abd3bbffe2e82a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "integration",
           "source_sha256": "3a34c2f448bf6ec0ff6a0f52a57cc474a5aac58bd51ca0b7373f2d9f0cfe6050",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "common-mistakes",
           "source_sha256": "c03a009a8a86ee981da97298349e587a72ea9faeabaad892ba411b45cd43a60c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "red-flags",
           "source_sha256": "e7947213b00a155bac8f7bbcda789af809e7eeb1be496dc40a39cdd1d2d08a76",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "345dbd0df8010249a970bd389c24646b6e39d0e7915c6ac56705ab5e24d9c60d",
+      "destination_blob_sha256": "e7aff7630cbc6bf8ae4acbd6be46d765c8c761c3db3985447a5c2b00079fe006",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -275252,7 +275252,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-blindly/references/rubric.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 39
     },
     {
       "source_path": "skills/review-plan/SKILL.md",
@@ -278197,20 +278198,22 @@
       "source_line": 16,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Run the Sonnet reviewer using the supported host CLI adapter.",
       "failure_rule": "Refuse the gated review entry point before helper invocation while this host adapter is unavailable; report the missing capability and stop. No source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/review-blindly/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/review-blindly/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/review-blindly/SKILL.md",
       "source_line": 19,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/check_review_file.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Validate review-file sections, verdict and test-count fields.",
       "failure_rule": "Refuse the gated review entry point before helper invocation while this host adapter is unavailable; report the missing capability and stop. No source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/review-blindly/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/review-blindly/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/review-blindly/SKILL.md",
@@ -278220,7 +278223,8 @@
       "status": "unavailable",
       "capability": "Run the Sonnet reviewer using the supported host CLI adapter.",
       "failure_rule": "Refuse the gated review entry point before helper invocation while this host adapter is unavailable; report the missing capability and stop. No source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/review-blindly/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/review-blindly/SKILL.md",
+      "destination_line": 153
     },
     {
       "source_path": "skills/review-blindly/SKILL.md",
@@ -278230,7 +278234,8 @@
       "status": "unavailable",
       "capability": "Validate review-file sections, verdict and test-count fields.",
       "failure_rule": "Refuse the gated review entry point before helper invocation while this host adapter is unavailable; report the missing capability and stop. No source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/review-blindly/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/review-blindly/SKILL.md",
+      "destination_line": 175
     },
     {
       "source_path": "skills/review-blindly/SKILL.md",
@@ -278239,7 +278244,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/unattended-contract.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 156
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -285598,6 +285604,46 @@
       "status": "resolved",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+    },
+    {
+      "source_path": "skills/review-blindly/SKILL.md",
+      "source_line": null,
+      "destination_line": 18,
+      "reference": "../../scripts/autopilot.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/autopilot.py"
+    },
+    {
+      "source_path": "skills/review-blindly/SKILL.md",
+      "source_line": null,
+      "destination_line": 125,
+      "reference": "../../scripts/reports.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/reports.py"
+    },
+    {
+      "source_path": "skills/review-blindly/SKILL.md",
+      "source_line": null,
+      "destination_line": 35,
+      "reference": "../review-work-completion/references/output-formats.md",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/review-work-completion/references/output-formats.md"
+    },
+    {
+      "source_path": "skills/review-blindly/SKILL.md",
+      "source_line": null,
+      "destination_line": 141,
+      "reference": "../run-autopilot/references/unattended-contract.md",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/run-autopilot/references/unattended-contract.md"
     }
   ],
   "evidence_policy": "Assignments are planned, not certification. Missing assets, unavailable hosts and missing receipts remain incomplete; no source retirement or profile release is authorized by this map.",
