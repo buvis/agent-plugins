@@ -1,18 +1,24 @@
 ---
 name: fast-track
 description: Use when one small, test-specified item should run end to end without the autopilot loop - fresh implementor, five review lenses in one message, one rework, then commit or park. Triggers on "fast-track this card", "run the fast-track lane".
-compatibility: "Requires Bob personal Claude/autoclaude environment or equivalent host adapters for sub-agents, background CLI reviewers, and the dispatch ledger."
+compatibility: "Runs one card lane in a host that can dispatch sub-agents, run background shell commands, git and python3; the dispatch and item ledgers are a controller-required command."
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `fast-track`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
-
-
-> **Paths in this pack.** This pack's root is `${CLAUDE_PLUGIN_ROOT}` - that line
-> is substituted when this skill loads, so what you just read is the real
-> directory. Never hand the literal placeholder to a shell: it expands to the
-> empty string and the path silently becomes `/...`.
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
 # Fast-Track One Card
 
@@ -27,51 +33,109 @@ once, after the last item; leave it off to keep the commits local. Work down the
 sections in order: each one names the next thing to do, and the section that
 stops the item says so.
 
+## Dispatch prompts
+
+Every Task or Agent dispatch below sends this prompt, with the rendered file's
+absolute path in place of the bracket:
+
+Read <absolute path of the rendered file> in full, every line, before you do
+anything else. If one read does not return the whole file, read the next part
+until you have all of it. That file is your complete instructions. Follow it
+exactly.
+
+A dispatch block's `prompt:` line names its rendered file and stands for that
+sentence with the path filled in.
+
+`<prompt renderer>` in the render blocks is the host's prompt renderer,
+`render_prompt.py`; this package does not ship it. Without it, build each
+prompt by hand from the template the block names: replace each `{NAME}`
+placeholder with the value its flag gives, write the result to the `--out`
+path, and check that no `{NAME}` is left. `<card parser>` is the host's
+`card.py`, `<lane planner>` its `fast_track_plan.py` and `<mechanical-facts helper>`
+its `compute_mech_facts.py`; the sections that call them say what a run
+without them does.
+
+A local run keeps no dispatch or item ledger: it opens, closes and counts no
+`fast-track:<kind>` row, and every row step below belongs to the controller
+(§ Ledgers).
+
+### Controller helpers
+
+> Requires: `fast-track.record` (controller-required).
+
+On the controller host the helpers resolve to these commands:
+
+- `<prompt renderer>`: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py`
+- `<card parser>`: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/card.py`
+- `<lane planner>`: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/fast_track_plan.py`
+- `<mechanical-facts helper>`: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/compute_mech_facts.py`
+- the consolidation helper: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/consolidate_findings.py`
+- the gemini runner: `${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh`
+- the persona templates: `${CLAUDE_PLUGIN_ROOT}/agents/<name>.md`
+
 ## Preconditions
 
-- **Loop session.** Check `_AUTOPILOT_LOOP` first: a set value means a
+- **Loop session.** Check the controller's loop flag first (§ Controller loop session): a set value means a
   headless loop session, where `claude -p` kills background Bash about five
   seconds after the turn ends, and two of the five review lenses live in
-  background Bash. When `_AUTOPILOT_LOOP` is set, dispatch the Watcher
+  background Bash. When that flag is set, dispatch the Watcher
   subagent (`general-purpose`) in the SAME message as the roster. When the
   Watcher is skipped, the Stop hook `hooks/guard_stop_on_live_lanes.py`
   (PRD 00213) holds the session open while either background lane is alive
   and names the `-o` files to await. The Watcher's prompt is the exact one
-  `${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/SKILL.md` step 5
-  gives it, quoted here verbatim (its placeholder is this item's two `-o`
-  paths, the codex and the gemini output files):
-
-  > Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py --budget 570 <absolute -o output path of each CLI reviewer dispatched>` as ONE foreground Bash call with the Bash tool's timeout parameter set to 600000. If the last stdout line is `WAITING`, run the same command again — up to 6 times total. Return the script's final output verbatim (`DONE`, or `WAITING` plus the pending files after 6 runs (~57 min)). Do nothing else: no reading the output files, no review commentary.
+  the review-work-completion skill's step 5 gives it, quoted in
+  § Controller loop session (its placeholder is this item's two `-o`
+  paths, the codex and the gemini output files).
 
   The Watcher is scaffolding, not a reviewer: its return is never saved or
   consolidated, and once every lane has reported (or reached its terminal
   failure) `TaskStop` it if it is still running. A `WAITING` return after 6
   runs means a stalled CLI lane; count that lane as failed after its one
   retry, as the Roster says.
-- **A worktree you know.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/cli/__main__.py dirty --state <state.json>`
-  and account for every path it prints (it skips the store, so this session's
-  own store writes need no accounting). A dirty path inside the
+- **A worktree you know.** Run `git status --porcelain` (the controller runs
+  its own check, § Controller loop session)
+  and account for every path it prints. A dirty path inside the
   card's `## Files` stops the item before any dispatch: the lane cannot tell
   that work from the implementor's, and it refuses rather than commit somebody
   else's edit. The lane stages the card's files and leaves every other dirty
   path untouched.
-- **Reviewer CLIs.** `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh`
+- **Reviewer CLIs.** `../use-codex/scripts/codex-run.sh`
   is executable. The gemini lane is optional: drop it when
-  `${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh` or its backend
+  `gemini-run.sh` or its backend
   CLI (`copilot`, or native `gemini`) is absent, and say which in the report.
-- **Staging and telemetry.** Create `docs/dev/tmp/` and `docs/dev/project-management/autopilot/`
-  before the first dispatch: `mkdir -p docs/dev/project-management/autopilot docs/dev/tmp`. Both
-  recorders find `docs/dev/project-management/autopilot` by walking up from the cwd, and with no
-  ancestor holding it they write nothing and exit 0, so a missing directory
-  loses every ledger row of the item. Every path a prompt names is absolute,
+- **Staging.** Create `docs/dev/tmp/`
+  before the first dispatch: `mkdir -p docs/dev/tmp`. Every path a prompt names is absolute,
   because a subagent misresolves a relative `docs/dev/project-management/` path as
   `~/docs/dev/project-management/`.
+
+### Controller loop session
+
+> Requires: `fast-track.record` (controller-required).
+
+The controller's loop flag is `_AUTOPILOT_LOOP`. The Watcher's prompt is the
+exact one `${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/SKILL.md` step 5
+gives it, quoted here verbatim:
+
+> Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py --budget 570 <absolute -o output path of each CLI reviewer dispatched>` as ONE foreground Bash call with the Bash tool's timeout parameter set to 600000. If the last stdout line is `WAITING`, run the same command again — up to 6 times total. Return the script's final output verbatim (`DONE`, or `WAITING` plus the pending files after 6 runs (~57 min)). Do nothing else: no reading the output files, no review commentary.
+
+The controller's worktree check is
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/cli/__main__.py dirty --state <state.json>`;
+it skips the store, so this session's own store writes need no accounting.
+
+It also creates the telemetry directory before the first dispatch:
+`mkdir -p docs/dev/project-management/autopilot docs/dev/tmp`. Both
+recorders find `docs/dev/project-management/autopilot` by walking up from the cwd, and with no
+ancestor holding it they write nothing and exit 0, so a missing directory
+loses every ledger row of the item.
 
 ## Card
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/card.py <card.md>
+<card parser> <card.md>
 ```
+
+Without the card parser, read the card against the format file named below
+yourself: refuse it on the same rules, and hold the same fields.
 
 Exit 0 prints the parsed card as JSON. Hold `item` (the slug every ledger row
 carries), `model` (the tier the implementor runs on), `suite`, `framework` and
@@ -84,7 +148,7 @@ seven `## ` sections (`Goal`, `Tests`, `Files`, `Constraints`, `Docs`, `Gates`,
 with `&&`, `;` or `|`, lists more than 12 files, or runs a goal past 40 lines.
 The last two say the same thing: `card too large for the lane; write a PRD`.
 
-`${CLAUDE_PLUGIN_ROOT}/skills/fast-track/references/spec-card.md` holds the full
+`references/spec-card.md` holds the full
 format: the frontmatter keys, the seven sections, one worked card and the
 refusal table.
 
@@ -111,8 +175,11 @@ on disk, `--carl-available` when the gemini backend resolved in the
 preconditions.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/fast_track_plan.py lanes --tests-present <1 or 0> --workflow-available <1 or 0> --carl-available <1 or 0>
+<lane planner> lanes --tests-present <1 or 0> --workflow-available <1 or 0> --carl-available <1 or 0>
 ```
+
+Without the lane planner, read the three flags the way the next paragraph
+reads the printed kinds.
 
 It prints one `fast-track:<kind>` line per dispatch, in dispatch order. The
 sections below open a row for exactly those kinds and dispatch no other lane:
@@ -127,7 +194,7 @@ files and go to Implement. An empty section means the card's `framework` and
 `sample_test` drive one test-author dispatch.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/skills/work/references/tess-prompt.md \
+<prompt renderer> ../work/references/tess-prompt.md \
   --out docs/dev/tmp/fast-track-<item>-tests.txt \
   --set TASK_SUBJECT=<item> \
   --set-cmd TASK_DESCRIPTION="cat docs/dev/tmp/fast-track-<item>-goal.txt docs/dev/tmp/fast-track-<item>-files.txt" \
@@ -143,22 +210,11 @@ reads the paths the card creates beside the ones that exist today.
 `PUBLIC_INTERFACES` opens only the entries that exist: `cat` on a path the item
 has not written yet exits non-zero and takes the render down with it.
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:tess --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-tests.txt
-```
-
-Both calls print the prompt's byte count; the start call prints the dispatch id
-under it. Hold that id for the `end` call.
-
 ```
 Agent tool:
   subagent_type: general-purpose
   model: <the card's model>
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-tests.txt
-```
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py end <id> --outcome ok
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-tests.txt> per § Dispatch prompts
 ```
 
 Run the card's first `## Gates` line over the new test files before you commit
@@ -175,10 +231,30 @@ git add <the test files>
 git commit -m "test(<scope>): add tests for <item>"
 ```
 
+A local run sends the test-author dispatch with no ledger row; the
+controller's row follows.
+
+### Controller row: tests
+
+> Requires: `fast-track.record` (controller-required).
+
+Before the dispatch the controller opens the row:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:tess --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-tests.txt
+```
+
+Both calls print the prompt's byte count; the start call prints the dispatch id
+under it. Hold that id for the `end` call, which runs when the dispatch returns:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py end <id> --outcome ok
+```
+
 ## Implement
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/ivan.md \
+<prompt renderer> ../../references/personas/ivan.md \
   --out docs/dev/tmp/fast-track-<item>-ivan.txt \
   --set-cmd FAILING_TESTS="cat $(printf '%q ' <the test files>)" \
   --set-cmd ARCHITECTURE_CONTEXT="cat docs/dev/tmp/fast-track-<item>-constraints.txt $(printf '%q ' <absolute path of the repo's AGENTS.md>)" \
@@ -196,19 +272,15 @@ without one hands over its `CLAUDE.md`, and a repo with neither hands over
 tests, that allowlist and that context. It receives no acceptance criteria and
 nothing from your own reading of the fix.
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:ivan --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-ivan.txt
-```
-
 ```
 Agent tool:
   subagent_type: autopilot:ivan
   model: <the card's model>
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-ivan.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-ivan.txt> per § Dispatch prompts
 ```
 
 Close the row, stage the paths from the `FILES_TOUCHED:` footer, and commit.
-Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/cli/__main__.py dirty --state <state.json>`;
+Run `git status --porcelain` (the controller runs its own check, § Controller loop session);
 any path it still prints, beyond the staged `FILES_TOUCHED:` set, is foreign:
 leave it unstaged and name it in the report.
 
@@ -228,6 +300,19 @@ git commit -m "<type>(<scope>): <description>" -- <each path the footer names>
 
 The pathspec after `--` keeps the commit to those paths: every other index
 entry stays where it is, staged and uncommitted.
+
+A local run sends the implementor dispatch with no ledger row; the
+controller's row follows.
+
+### Controller row: implement
+
+> Requires: `fast-track.record` (controller-required).
+
+Before the dispatch the controller opens the row:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:ivan --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-ivan.txt
+```
 
 ## Gates
 
@@ -252,13 +337,13 @@ Five lenses, no session context. Every prompt is rendered from the card, the
 diff and a persona file, so nothing the driver believes about the change reaches
 a reviewer.
 
-`${CLAUDE_PLUGIN_ROOT}/skills/fast-track/references/lane-dispatch.md` expands
+`references/lane-dispatch.md` expands
 every lane into its own copyable command block.
 
 Stage the review inputs first. Run `git diff <base-sha>..HEAD` and save its
 output to `docs/dev/tmp/<item>-fast-track.diff` with the Write tool, then copy
 the `## Agent Output Format` section of
-`${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/references/output-formats.md`
+`../review-work-completion/references/output-formats.md`
 to `docs/dev/tmp/fast-track-output-format.md`.
 
 Build the context file the implementation-aware lanes read. With the Write tool,
@@ -267,12 +352,12 @@ the changed-file list under a `### Changed Files` heading, then compute the
 mechanical facts over those files:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/compute_mech_facts.py <each changed file>
+<mechanical-facts helper> <each changed file>
 ```
 
 It prints per-function line counts from `ast`, lists non-Python and unparseable
 files as skipped, and always exits 0. Append its stdout to the context file with
-the Write tool. A reviewer citing that block cannot get a line count wrong, and
+the Write tool; without the helper the context file carries no mechanical block. A reviewer citing that block cannot get a line count wrong, and
 a finding that contradicts it dies at the table instead of costing a rework.
 
 - **Consensus.** `review-fanout.workflow.js` when that file is on disk,
@@ -291,27 +376,27 @@ Render each prompt from its persona. The implementation-aware lanes (consensus,
 codex, gemini) take one shape:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/<persona>.md \
+<prompt renderer> ../../references/personas/<persona>.md \
   --out docs/dev/tmp/fast-track-<item>-<lane>.txt \
   --set CONTEXT_FILE=<absolute path of the context file> \
   --set DIFF_FILE=<absolute path of the staged diff> \
   --set PACK_FILE="(no pack available this cycle)" \
-  --set-file REVIEW_CHECKLIST=${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/references/review-dimensions.md \
-  --set-file RUBRIC=${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/references/rubric.md \
+  --set-file REVIEW_CHECKLIST=../review-work-completion/references/review-dimensions.md \
+  --set-file RUBRIC=../review-work-completion/references/rubric.md \
   --set-file OUTPUT_FORMAT=docs/dev/tmp/fast-track-output-format.md
 ```
 
-- `agents/alice.md` for the consensus lane, `agents/bob.md` for codex,
-  `agents/carl.md` for gemini.
-- Bob's prompt is `agents/bob.md` plus Eve's doubt sections, composed the way
+- `../../references/personas/alice.md` for the consensus lane, `../../references/personas/bob.md` for codex,
+  `../../references/personas/carl.md` for gemini.
+- Bob's prompt is `bob.md` plus Eve's doubt sections, composed the way
   review-work-completion composes it. With the Write tool, append the
   `## Two lenses` and `## Rubric verdicts` sections of
-  `${CLAUDE_PLUGIN_ROOT}/agents/eve.md` to the `agents/bob.md` render,
+  `../../references/personas/eve.md` to the `bob.md` render,
   `docs/dev/tmp/fast-track-<item>-codex.txt`, and replace `{PACK_FINDINGS}`
   inside them with `(no pack available this cycle)`. Then rebuild that file
   in the inlined shape (`references/lane-dispatch.md` § Bob: codex).
-- `agents/blake.md` takes `--set-file PRD=<absolute path of the staged card>`,
-  `--set-file RUBRIC=${CLAUDE_PLUGIN_ROOT}/skills/review-blindly/references/rubric.md`
+- `../../references/personas/blake.md` takes `--set-file PRD=<absolute path of the staged card>`,
+  `--set-file RUBRIC=../review-blindly/references/rubric.md`
   and the same `--set-file OUTPUT_FORMAT=`; his render call names no diff at all.
   An unfilled placeholder exits 1, so every one of the three is passed. One
   check from the repo root decides his last run input: `test -L docs/dev/project-management`
@@ -321,19 +406,9 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUG
   and so cannot see those files. Two paths and that line, nothing about the
   change: without the block he sweeps a dot-directory with `rg --files` and
   reports real files as missing.
-- `agents/eve.md` takes `--set PACK_FINDINGS="(no pack available this cycle)"`;
+- `eve.md` takes `--set PACK_FINDINGS="(no pack available this cycle)"`;
   append the card, the range `<base-sha>..HEAD` and the changed-file list to the
   rendered file as her run inputs.
-
-Open one row per lane, one Bash call each:
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:fanout --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-consensus.txt
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:blake --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-blake.txt
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:eve --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-eve.txt
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:bob --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-codex.txt
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:carl --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-gemini.txt
-```
 
 Send all five lanes in one message: three Task calls and two background Bash
 calls, dispatched together, so the roster costs one turn and every lens reads
@@ -352,31 +427,31 @@ other lanes (item 00243 started its fallback 14 minutes late).
 ```
 Task tool:
   subagent_type: autopilot:alice
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-consensus.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-consensus.txt> per § Dispatch prompts
 ```
 
 ```
 Task tool:
   subagent_type: autopilot:blake
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-blake.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-blake.txt> per § Dispatch prompts
 ```
 
 ```
 Task tool:
   subagent_type: autopilot:eve
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-eve.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-eve.txt> per § Dispatch prompts
 ```
 
 ```
 Bash tool:
   run_in_background: true
-  command: ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -f <absolute path of fast-track-<item>-codex.txt> -o <absolute path of codex-output-<item>.txt>
+  command: ../use-codex/scripts/codex-run.sh -f <absolute path of fast-track-<item>-codex.txt> -o <absolute path of codex-output-<item>.txt>
 ```
 
 ```
 Bash tool:
   run_in_background: true
-  command: ${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh -f <absolute path of fast-track-<item>-gemini.txt> -o <absolute path of gemini-output-<item>.txt>
+  command: gemini-run.sh -f <absolute path of fast-track-<item>-gemini.txt> -o <absolute path of gemini-output-<item>.txt>
 ```
 
 Codex and gemini run as background Bash, never inside a subagent: a subagent
@@ -384,16 +459,16 @@ cannot hold a background job, and one that shells out to a CLI hangs until the
 whole item stalls.
 
 On the workflow backend the consensus lane is a `Workflow` tool call in that
-same message, with the host-local script:
+same message, called by the workflow's name:
 
 ```
 Workflow tool:
-  scriptPath: <absolute path of ~/.claude/workflows/review-fanout.workflow.js>
+  name: review-fanout
   args: diff, diff_bytes, diff_path, rubric_text, prd_text, changed_files, head_sha, date, cycle, agent_name, personas
 ```
 
 `personas` maps `rita`, `cora`, `grace`, `toby`, `mallory`, `trent` and `victor`
-to the bodies of `${CLAUDE_PLUGIN_ROOT}/agents/<name>.md` with the frontmatter
+to the bodies of `../../references/personas/<name>.md` with the frontmatter
 stripped; a blank body throws `INVALID_ARGS`. A missing workflow file means the
 `autopilot:alice` Task call above, and one line in the report.
 
@@ -403,21 +478,29 @@ row: `--outcome ok`, or `--outcome error --detail "exit <n>"` for a CLI lane
 that exited non-zero. A lens that reported nothing is a missing lens in the
 report, never a pass. One retry per lane, then it counts as failed.
 
-Exit 3 from `codex-run.sh` means codex itself is unavailable, so a re-dispatch
-of the same CLI buys nothing. Hand the rendered codex prompt to a
-`general-purpose` Task subagent instead and save its return as the codex lane's
+Classify each codex result with `integrations.classify_runner_result`
+(`../../scripts/integrations.py`). A codex review that
+`integrations.classify_runner_result` marks `refusal_shape` goes to the one
+retry with the inlined prompt file, never to a Claude substitute.
+
+A `route_unavailable` result (exit 3, exit 4, or an auth failure on a non-zero exit) keeps the
+`general-purpose` substitute at the lens's assigned model and spends no retry,
+because codex itself is unavailable and a re-dispatch of the same CLI buys
+nothing. Hand it the rendered codex prompt and save its return as the codex lane's
 output, with the persona's read-only-shell reading instruction replaced by the
-same instruction against the `Read` tool. That substitution spends no retry; the
-one-retry budget covers every other failure.
+same instruction against the `Read` tool. The one-retry budget covers every
+other failure.
 
 Save each subagent lane's returned text once every lane has reported, to
 `docs/dev/tmp/consensus-output-<item>.txt`,
 `docs/dev/tmp/blind-output-<item>.txt` and
 `docs/dev/tmp/doubt-output-<item>.txt`; the CLI lanes write theirs through
-`-o`. Then consolidate the roster into one table:
+`-o`. Then consolidate the roster into one table with the host's consolidation
+helper (`consolidate_findings.py`; without it, group the findings by file
+yourself and say in the report that the table is model-side):
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/consolidate_findings.py \
+consolidate_findings.py \
   CONSENSUS:$PWD/docs/dev/tmp/consensus-output-<item>.txt \
   BLIND:$PWD/docs/dev/tmp/blind-output-<item>.txt \
   DOUBT:$PWD/docs/dev/tmp/doubt-output-<item>.txt \
@@ -432,6 +515,23 @@ settled-decisions ledger, so there is nothing to dismiss against. On a non-zero
 exit, fix the invocation and retry it once; if that also fails, group the
 findings by file yourself and say in the report that the table is model-side.
 
+A local run sends the roster with no ledger rows; the controller's rows
+follow.
+
+### Controller rows: roster
+
+> Requires: `fast-track.record` (controller-required).
+
+Before the roster goes out, the controller opens one row per lane, one Bash call each:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:fanout --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-consensus.txt
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:blake --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-blake.txt
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:eve --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-eve.txt
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:bob --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-codex.txt
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:carl --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-gemini.txt
+```
+
 ## Verify
 
 Every CRITICAL and HIGH finding earns one adversarial verification before it
@@ -445,21 +545,17 @@ that raised it: `fast-track:fanout` for the consensus workflow,
 which rows earn it:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/fast_track_plan.py verify-targets docs/dev/tmp/fast-track-<item>-raised.json
+<lane planner> verify-targets docs/dev/tmp/fast-track-<item>-raised.json
 ```
 
 It prints those rows as a JSON array, in the order raised: rows the consensus
 workflow raised skip this step, because its own verifier already tested them,
 and a MEDIUM or a LOW neither reworks nor blocks the exit. It exits 2 on a file
-that is anything but that array.
+that is anything but that array. Without the lane planner, pick the same rows
+by that rule yourself.
 
-Those rows are kept, not dropped. Under the loop (the variable `_AUTOPILOT_LOOP`
-is set) run `ledger-rows` over the same file with `--lenses` set to the number
-of lenses that reported, and for each printed object run `autopilot defer`
-`--prd` `<the card's PRD filename>` `--batch` `<state.batch.id>` `--json`
-`'<the object>'`, so the survivors land in the batch deferred ledger beside the
-full lane's deferrals and the batch report's Deferred table and the batch-end
-triage see them. Outside the loop print the objects in the item report instead.
+Those rows are kept, not dropped. Outside the loop print them in the item
+report; under the loop the controller ledgers them (§ Controller rows: verify).
 
 Number the printed rows from 1. For each one, write its
 title to `docs/dev/tmp/fast-track-<item>-finding-<n>-title.txt`, the evidence
@@ -468,7 +564,7 @@ the proof it claimed to `docs/dev/tmp/fast-track-<item>-finding-<n>-proof.txt`
 with the Write tool, then render its prompt:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/victor.md \
+<prompt renderer> ../../references/personas/victor.md \
   --out docs/dev/tmp/fast-track-<item>-verify-<n>.txt \
   --set-file FINDING_TITLE=docs/dev/tmp/fast-track-<item>-finding-<n>-title.txt \
   --set FINDING_SEVERITY=<CRITICAL or HIGH> \
@@ -477,15 +573,11 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUG
   --set-file FINDING_PROOF=docs/dev/tmp/fast-track-<item>-finding-<n>-proof.txt
 ```
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:victor --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-verify-<n>.txt
-```
-
 ```
 Task tool:
   subagent_type: general-purpose
   model: sonnet
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-verify-<n>.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-verify-<n>.txt> per § Dispatch prompts
 ```
 
 Uncertainty refutes; only a shown broken path confirms. Record each refuted
@@ -494,6 +586,27 @@ finding in the report and drop it. What survives is the confirmed set.
 Zero confirmed rows means zero victor, zero rework and zero delta: skip Rework
 and Delta and go straight to Exit. A clean item, one whose roster raised no
 CRITICAL or HIGH, never reaches victor either and spends none of the three rows.
+
+A local run sends each victor dispatch with no ledger row and keeps no
+deferred ledger; the controller's steps follow.
+
+### Controller rows: verify
+
+> Requires: `fast-track.record` (controller-required).
+
+Before each victor dispatch the controller opens its row:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:victor --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-verify-<n>.txt
+```
+
+Under the loop (the variable `_AUTOPILOT_LOOP`
+is set) run `ledger-rows` over the raised file with `--lenses` set to the number
+of lenses that reported, and for each printed object run `autopilot defer`
+`--prd` `<the card's PRD filename>` `--batch` `<state.batch.id>` `--json`
+`'<the object>'`, so the survivors land in the batch deferred ledger beside the
+full lane's deferrals and the batch report's Deferred table and the batch-end
+triage see them.
 
 ## Rework
 
@@ -516,7 +629,7 @@ round one's: the fresh implementor reads the findings with no memory of the
 code they fault, so it argues with nobody.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/ivan.md \
+<prompt renderer> ../../references/personas/ivan.md \
   --out docs/dev/tmp/fast-track-<item>-rework.txt \
   --set-file FAILING_TESTS=docs/dev/tmp/fast-track-<item>-findings.txt \
   --set-cmd ARCHITECTURE_CONTEXT="cat docs/dev/tmp/fast-track-<item>-constraints.txt $(printf '%q ' <absolute path of the repo's AGENTS.md>)" \
@@ -526,15 +639,11 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUG
   --require-parent <each Files entry the card creates>
 ```
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:ivan --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-rework.txt
-```
-
 ```
 Agent tool:
   subagent_type: autopilot:ivan
   model: <the card's model>
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-rework.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-rework.txt> per § Dispatch prompts
 ```
 
 Close the row, stage the paths the `FILES_TOUCHED:` footer names, and commit
@@ -551,6 +660,19 @@ git commit -m "fix(<item>): address confirmed findings" -- <each path the footer
 A confirmed finding still standing after the delta review goes to the exit rule.
 The lane opens no second round.
 
+A local run sends the rework dispatch with no ledger row; the controller's row
+follows.
+
+### Controller row: rework
+
+> Requires: `fast-track.record` (controller-required).
+
+Before the dispatch the controller opens the row:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:ivan --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-rework.txt
+```
+
 ## Delta
 
 The rework commit gets one review, scoped to what changed: a single
@@ -558,7 +680,7 @@ The rework commit gets one review, scoped to what changed: a single
 again. Render her prompt from her persona, as in Roster:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/eve.md \
+<prompt renderer> ../../references/personas/eve.md \
   --out docs/dev/tmp/fast-track-<item>-delta.txt \
   --set PACK_FINDINGS="(no pack available this cycle)"
 ```
@@ -571,19 +693,28 @@ its changed-file list and the card.
 > prior finding listed below, verify it is now resolved in the code, then review
 > the scoped diff for any regression the rework introduced.
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:delta --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-delta.txt
-```
-
 ```
 Task tool:
   subagent_type: autopilot:eve
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-delta.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-delta.txt> per § Dispatch prompts
 ```
 
 Close the row when she returns. Each confirmed finding she reports unresolved
 survives, and any finding she raises on the rework diff joins the surviving
 set. The exit rule reads that set.
+
+A local run sends the delta dispatch with no ledger row; the controller's row
+follows.
+
+### Controller row: delta
+
+> Requires: `fast-track.record` (controller-required).
+
+Before the dispatch the controller opens the row:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:delta --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-delta.txt
+```
 
 ## Exit
 
@@ -593,8 +724,10 @@ still standing after Delta plus any she raised on the rework diff, or `[]` when
 nothing survived. Then run the exit rule over it:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/fast_track_plan.py exit-action docs/dev/tmp/fast-track-<item>-surviving.json
+<lane planner> exit-action docs/dev/tmp/fast-track-<item>-surviving.json
 ```
+
+Without the lane planner, apply the rule below to that file yourself.
 
 It prints `commit` or `branch`: any surviving CRITICAL or HIGH parks the item
 on a branch, and everything else commits.
@@ -631,6 +764,14 @@ the whole repo. With `--push` the lane pushes once, after the last item, and
 only over a green batch suite.
 
 ## Ledgers
+
+A local run keeps no ledger: it records no dispatch row and no item row, and
+its report lists the dispatches it sent per kind in place of the recorded
+counts.
+
+### Controller ledgers
+
+> Requires: `fast-track.record` (controller-required).
 
 Every dispatch opens a row before it goes out and closes it when it returns, so
 the item's cost is measurable per lane:
@@ -701,5 +842,5 @@ Then close with one screen:
   workflow file, a lens that failed its one retry.
 
 An item stopped by a red gate or a surviving CRITICAL says so in the first line.
-A lens that never reported is reported as missing, and the ledger file
+A lens that never reported is reported as missing, and on a controller run the ledger file
 `docs/dev/project-management/autopilot/loop-metrics.jsonl` is where the numbers came from.
