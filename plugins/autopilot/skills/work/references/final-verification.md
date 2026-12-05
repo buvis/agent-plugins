@@ -103,7 +103,7 @@ hits its budget is handled by § Timed-out commands above and reported as
 ## Recorded verification result
 
 The full-suite bullet in § What to run above is itself run through the
-`run_verification` function of the plugin's shipped `verification.py` — never as a bare suite command, and never
+`run_verification` function of the plugin's shipped `../../scripts/verification.py` — never as a bare suite command, and never
 followed by a second, separate invocation just to produce a record; there is
 one full-suite run, not two.
 
