@@ -206,9 +206,12 @@ def main() -> int:
     args = parser.parse_args()
     try:
         if args.command == "relines":
-            entries = {int(source): None if target == "null" else int(target)
-                       for source, _, target in (entry.partition("=") for entry in args.entries)}
-            errors = relines(args.map, args.skill, args.package_root, entries, write=args.write)
+            pairs = [(int(source), None if target == "null" else int(target))
+                     for source, _, target in (entry.partition("=") for entry in args.entries)]
+            keys = [source for source, _ in pairs]
+            errors = [f"--map {key}: source line given more than once" for key in sorted(set(keys))
+                      if keys.count(key) > 1]
+            errors = errors or relines(args.map, args.skill, args.package_root, dict(pairs), write=args.write)
             if errors:
                 parser.exit(2, "".join(f"map_slice: {error}\n" for error in errors))
         elif args.command == "show":

@@ -88,7 +88,7 @@ def marked(package: Path, src: str, line: int) -> bool:
     """True when a section around the line opens with a marker that matches capabilities.json."""
     commands = json.loads((package / "contracts/capabilities.json").read_text())["commands"]
     availability = {command["id"]: command["availability"] for command in commands}
-    markers = next(found for number, _, found in marked_lines(package / src) if number == line)
+    markers = next((found for number, _, found in marked_lines(package / src) if number == line), ())
     return any(availability.get(command) == level != "local" for command, level in markers)
 
 
@@ -416,9 +416,10 @@ def test_relines_rejects_ambiguous_duplicates(tmp_path: Path) -> None:
     (EQUAL_BODY, EQUAL_EDGES, ("10=null",), "10"),
     (EQUAL_BODY, EQUAL_EDGES, ("10=LINE:scripts/y.py",), "10"),
     (EQUAL_BODY, EQUAL_EDGES, ("10=LINE:scripts/x.py",), None),
+    (EQUAL_BODY, EQUAL_EDGES, ("10=LINE:scripts/x.py", "10=LINE:scripts/x.py"), "10"),
 ], ids=["line-without-reference", "line-past-end", "valid-duplicate-map", "more-nulls-than-drop",
         "same-destination-twice", "unknown-source-line", "null-without-dropped-count",
-        "other-reference-line", "valid-equal-map"])
+        "other-reference-line", "valid-equal-map", "repeated-source-key"])
 def test_relines_validates_map_entries(tmp_path: Path, body: str, edges: list[dict],
                                        entries: tuple[str, ...], bad: str | None) -> None:
     pkg, mapping, lines = relines_fixture(tmp_path, body, edges)
