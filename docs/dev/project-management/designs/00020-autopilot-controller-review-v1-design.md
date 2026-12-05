@@ -5,7 +5,11 @@ verification. The triage-stub registry (CLI-121..125) is PRD 00111 and the
 semantic wave guards are PRD 00112. The earlier full-scope design and its
 failed review are kept in `00020-autopilot-controller-review-v1-design-pre-split.md`;
 this design answers every open item there that is still in scope (d3-1..d3-10,
-d3-14..d3-18, and d3-11 for review deferrals).
+d3-14..d3-18, and d3-11 for review deferrals). The first design for the
+split scope failed its review (`00020-autopilot-controller-review-v1-design-split-attempt-1.md`,
+open items d3s-1..d3s-10); this design answers those too. On 2026-12-05 the
+user moved proof of the actual gate run to PRD 00021 (d3s-1): verification
+here is `caller-reported`, like review origin.
 
 ## Architecture fit
 
@@ -52,10 +56,13 @@ What the controller proves itself: lane, roster, facts and context (computed,
 not supplied); PRD bytes, code and tree identity; that every required job
 was planned, claimed under an authenticated actor and exited; per-adapter
 attempt rules; distinct sessions (no builder, owner or earlier-reviewer
-session reused); artifact and log bytes on disk; verification summaries
-recomputed from the log. What stays claimant-reported until AP00016: that a
-reported native session and its output really came from the named
-provider, and what content a reviewer's prompt held beyond the bound refs.
+session reused); artifact and log bytes on disk; verification command
+constancy and exit/summary consistency. What stays claimant-reported until
+AP00016: that a reported native session and its output really came from
+the named provider, and what content a reviewer's prompt held beyond the
+bound refs. What stays caller-reported until PRD 00021 (user decision
+2026-12-05): that the verification command actually ran with the recorded
+exit and output; each verification row says `"proof": "caller-reported"`.
 AP00016 owns that proof ("Bind manually started sessions to
 controller-issued job credentials", `prds/backlog/00016-autopilot-controller-integration-v1.md:39`);
 the pre-split design's dispatch 3 confirmed this split as valid. Every close
@@ -128,7 +135,14 @@ Edited files:
 - `files.py` - `stall` with site `cap_critical` requires custody proof
   (checked in `protocol.run_saga` before the saga starts); `_bookkeeping`
   for kind `defer` removes the matching `batch.review_deferrals` row
-  (Deferral drain below).
+  (Deferral drain below); bounded ledger read and next-document size
+  preflight on every append path; the complete saga's `admit`/`seal` and
+  post-rename check; `batch.last_complete` written by the complete commit
+  step.
+- `plugins/autopilot/controller/main.py` - new operator command
+  `ledger-rotate` (Deferral drain).
+- `schema.py` also accepts optional `batch.last_complete` and the
+  optional `seal` key of a recovery operation descriptor.
 - `plugins/autopilot/contracts/controller/workflow-v1.json`,
   `fixtures-v1.json`, `provenance.json` (the `workflow.reviews.v1`, custody
   and verification rows move from `deferred` to targets);
@@ -194,9 +208,12 @@ def run(argv: list[str], cwd: str, *, deadline: float, stdin: bytes = b"",
         stdout_limit: int = STDOUT_LIMIT,
         memory_limit: int | None = None) -> tuple[int, bytes, bytes]:
     """Refuses stdin above STDIN_LIMIT. Popen(argv, cwd=cwd, stdin=PIPE,
-    stdout=PIPE, stderr=PIPE, start_new_session=True, env={**os.environ,
-    "GIT_OPTIONAL_LOCKS": "0", "GIT_EXTERNAL_DIFF": ""}; no global
-    pathspec mode: fixed store exclusions use `:(exclude,top)` magic and
+    stdout=PIPE, stderr=PIPE, start_new_session=True, env = os.environ
+    minus every inherited `GIT_LITERAL_PATHSPECS`, `GIT_GLOB_PATHSPECS`,
+    `GIT_NOGLOB_PATHSPECS` and `GIT_ICASE_PATHSPECS` (d3s-3: an inherited
+    literal mode silently disables the exclusion magic and empties the
+    solo diff), plus `"GIT_OPTIONAL_LOCKS": "0", "GIT_EXTERNAL_DIFF": ""`;
+    no global pathspec mode: fixed store exclusions use `:(exclude,top)` magic and
     every repository file name passed as a pathspec is written
     `:(literal)<path>`, as dirty_tree.py:272 does), preexec_fn sets RLIMIT_AS and RLIMIT_DATA to
     `memory_limit` when given). One selectors loop writes stdin
@@ -332,12 +349,15 @@ def accepted(workflow: dict, repo_root: str, *, deadline: float) -> str | None:
   `scripts_verification._reusable_shape(artifact, work.gate_argv)` and
   `store_only_between(artifact.head_sha, HEAD)` (`reused: true`). Else
   `not_current_code`.
-- Log binding (dispatch 2): the controller recomputes the summary from the
-  verified log, `scripts_verification._parse_summary(<last 2,000,000 bytes
-  of the log>)` (pure, `verification.py:245`), and requires it to equal
-  `artifact.summary` (both None, or equal dicts) (`summary_not_in_log`).
-  A green row therefore needs a log whose own last PASS/FAIL/SKIP/EXIT line
-  reports `EXIT 0` and no failures.
+- Proof level (d3s-1, d3s-2; user decision 2026-12-05): every row is
+  `"proof": "caller-reported"`. The controller proves the bytes on disk,
+  the command constancy, the code identity and the exit/summary
+  consistency below; it does not prove that the command ran, and it does not
+  re-parse the log (the helper parses only the stdout tail while the log
+  interleaves stdout and stderr, `scripts/verification.py:111-143,245-253`,
+  so a merged-log parse would disagree with the helper on real runs).
+  Proof of the actual run is PRD 00021's controller-run gate (CLI-074),
+  which will write rows with `"proof": "controller-run"`.
 - Outcome (d3-7), first match wins:
   1. `timed_out` -> `"failed"`, `exit_code = 124`; `output_limit_exceeded`
      -> `"failed"`, `exit_code = 125` (the helper writes `exit_code: null`
@@ -354,7 +374,7 @@ def accepted(workflow: dict, repo_root: str, *, deadline: float) -> str | None:
 - Effect: append `{"code_identity": HEAD, "ran_at": artifact.head_sha,
   "reused", "argv", "exit_code", "raw_exit_code", "summary",
   "output_path": log.path, "output_sha256": log.sha256, "outcome",
-  "revision"}`. Lane `"solo"` with outcome `"failed"` in phase `review`
+  "proof": "caller-reported", "revision"}`. Lane `"solo"` with outcome `"failed"` in phase `review`
   also runs `lane.escalate(workflow, "suite_red")`; in phase `build` a red
   row only records (the source fixes red in the build session first,
   `lane-solo.md` step 3), and the review stage then needs a later row.
@@ -421,10 +441,17 @@ Legacy work (d3-3). A `work` without `prd_sha256` (entered by an AP00019
 controller) is adopted on its first `policy.bind`, `verification.record` or
 `review.record_stage`: the controller computes the same keys from the
 current wip bytes and sets `work.adopted = True`. Adoption also binds a
-valid lane in any phase: when `work.lane` is None or below
-`floor(work)`, it sets `work.lane = floor(work)` (raise only, never lower;
-`fast-track` only under the one-card rule, else `full`), `work.lane_reason
-= "adopted"` and `review.cap` by the `policy.bind` rule. This is no weaker
+valid lane in any phase (d3s-7): when `work.lane` is None or
+`lane.valid(work, work.lane)` is False, it sets `work.lane = floor(work)`
+if that is valid, else `"full"`, `work.lane_reason = "adopted"` and
+`review.cap` by the `policy.bind` rule. An AP00019 fast-track binding on a
+PRD that now has zero or two cards is therefore raised to full.
+
+Lane invariant (d3s-7), one predicate used at `policy.bind`, adoption and
+`review.record_stage`: `lane.valid(work, lane) = LANE_ORDER[lane] >=
+LANE_ORDER[floor(work)] and (lane != "fast-track" or
+len(work.code_lane.cards) == 1)`. `record_stage` refuses an invalid bound
+lane (`lane_invalid`). This is no weaker
 than entry capture (both read bytes the caller controls) and needs no hold/
 round trip. A legacy PRD already in phase `done` fails
 `verification.accepted` (no close); `phase.handoff (done,
@@ -503,8 +530,8 @@ observed value.
 - Payload: `{"execution_profile": str, "allowed_inputs": <allowed_inputs
   object of review-evidence-v1 $defs.expected_context>,
   "builder_session_refs": [str]}`.
-- Preconditions: phase `review`; `work.lane` bound and
-  `LANE_ORDER[work.lane] >= LANE_ORDER[floor(work)]` (`lane_unbound`);
+- Preconditions: phase `review`; `work.lane` bound (`lane_unbound`) and
+  `lane.valid(work, work.lane)` (`lane_invalid`);
   PRD identity (`prd_changed`);
   `work.start_commit` set; `observe_tree` clean (`dirty_tree`); no pending
   custody for `work.prd`; `len(review.closes) < 16`; no closed stage for the
@@ -522,7 +549,13 @@ observed value.
   max_attempts(J) <= 256` (the `workflow-v1.json` maxItems), where
   `max_attempts(J) = (reviewer_retry_limit + 1) * |primary adapters ∪
   fallback adapters of J's binding|`; so `after_exit` never needs a row past
-  256. `job.plan` (caller and task-derived) applies the same 256 bound, and
+  256. The reservation is held, not checked once (d3s-10):
+  `review.reserved_jobs(workflow)` = for the open, unclosed stage, the sum
+  over roster jobs J of `max_attempts(J) - len(stage.jobs[J])` (0 with no
+  open stage). Every other job append (`job.plan` with caller specs and
+  task-derived specs) is refused (`jobs_full`) unless `len(workflow.jobs) +
+  new rows + reserved_jobs(workflow) <= 256`; `after_exit` consumes its own
+  reservation. `job.plan` applies this bound, and
   `task.replace` refuses task ids starting with `review-` (task-derived job
   ids reuse task ids, `protocol.py:402`).
 - Solo diff check first: lane `solo` and `lane.diff_signal(repo_root,
@@ -681,8 +714,10 @@ stage, only when `job.record_exit` changed the row:
   finding, meaning the `deferred_finding_ids` findings plus, on a
   `converged (R deferred)` row, every finding of `R` (the high findings the
   cap defers, as the source's cap-overflow records do), with the evidence
-  text cut to 2000 characters, as `{"deferral_id": f"{prd_stem}-s{seq}-
-  {finding_id}", "prd", "close_seq", "finding"}` to
+  text cut to 2000 characters, as `{"deferral_id": f"{prd_stem}-r{revision}-
+  {finding_id}", "prd", "close_seq", "finding"}` (d3s-5: `revision` is the
+  revision this close commits, unique for the life of the workflow, so a
+  re-entered PRD whose `stage_seq` restarted cannot reuse an id) to
   `batch.review_deferrals` (d3-11: batch-level, never reset by a PRD
   transition; a close that would pass 1024 rows is refused with
   `deferrals_full`). Then `rework` ->
@@ -715,14 +750,34 @@ order:
    `deferral_id` equals the record's and whose `{prd, close_seq, finding}`
    equal the request (`deferral_unknown`). Other defer records keep the
    active-PRD rule.
-3. Size preflight: before `_stamp`, the ledger's current size plus the
-   encoded record must stay under the reader's limit, else
-   `PreconditionError("deferred ledger full")` and nothing is stamped.
+3. Ledger capacity, on EVERY append path (d3s-6: stall, park and defer
+   share the ledger, and stall/park rename before they append):
+   `LEDGER_LIMIT = 16 MiB`. `_read_ledger` reads at most `LEDGER_LIMIT + 1`
+   bytes from the opened descriptor and refuses above the limit (today it
+   calls `stream.read()` first, `files.py:392-396`). Before `_stamp` (so
+   before any intent or rename), the saga serializes the exact next ledger
+   document (current items plus the item this request appends) and
+   refuses with `PreconditionError("deferred ledger full")` when it would
+   exceed `LEDGER_LIMIT`; nothing is stamped or moved. A resumed saga
+   re-serializes and the same bound holds, because its item was counted at
+   admission.
 4. Bookkeeping: `_bookkeeping(operation, request)` receives the request
    (today it gets only the operation, `files.py:320`); for a
-   `review_deferral` record it removes the row with that `deferral_id` if
-   present, in the same transaction that commits the saga (a row already
-   gone is not an error: the ledger holds it).
+   `review_deferral` record it removes the row whose `deferral_id`,
+   `prd`, `close_seq` and `finding` all equal the record (d3s-5: exact row
+   only), in the same transaction that commits the saga (a row already gone
+   is not an error: the ledger holds it).
+
+Ledger capacity path for the operator: a new `main.py ledger-rotate`
+command (operator credential, under the state lock, refused while a
+recovery marker is set) renames the full ledger to
+`deferred/<workflow_id>-deferred-<n>.json` (n = next free integer;
+archived files are kept and never written again) and starts an empty
+ledger. Replay proof (`_records_entry`) reads only the live ledger; a saga
+that committed before a rotation and lost its receipt is refused as a
+revision conflict, never re-run, which is the safe direction. The
+deferred ledger's growth per workflow is therefore bounded per file and
+rotation keeps every record.
 
 A crash leaves the finding in the state, in the ledger, or in both, never
 in neither. `prd.complete` is
@@ -740,8 +795,11 @@ active one; it refuses a close, never drops a row.
   `cycle += 1`, `stage = None`, `rework_task_ids = []`.
 - `("review", "converged")`: `verification.accepted(...)` is None; then
   `_converged`.
-- `("done", "review_required")` -> `review`: allowed only when `accepted`
-  returns a rule; removes `"review"` from `completed_phases`; sets
+- `("done", "review_required")` -> `review`: allowed only when
+  `"review" in work.completed_phases` (a `done` reached through review,
+  including the AP00019 converged bypass; a `done` reached by `(build,
+  drained)` never qualifies, so the `tasks_done` guard cannot be skipped,
+  d3s-8) and `accepted` returns a rule; removes `"review"` from `completed_phases`; sets
   `review.generation += 1`, `cycle = 1`, `stage = None`,
   `rework_task_ids = []`; keeps `closes` and `reviewer_sessions`. When
   `len(review.closes) >= 16` the row is refused (`closes_full`) and the
@@ -761,12 +819,29 @@ active one; it refuses a close, never drops a row.
     operation descriptor as a new optional key `"seal"` (`_OPERATION_KEYS`
     gains it; stall, park and defer keep `"seal": null`).
   - Resume path (pending complete marker): before the rename, `admit` runs
-    again and its seal must equal the stored seal; after the rename (the PRD
-    is already in `done/`), the controller checks sha256 of
-    `done/<prd>` (through `read_bounded`) equals `seal.prd_sha256` and
+    again and its seal must equal the stored seal.
+  - Post-rename check, on BOTH the fresh and the resumed path (d3s-4):
+    after the rename has landed and before the commit step
+    (`_bookkeeping`), the controller checks sha256 of `done/<prd>`
+    (through `read_bounded`) equals `seal.prd_sha256` and
     `same_code(seal.head_sha)`. Any mismatch, and any complete marker
     without a seal, raises `RecoveryRequiredError` (operator reconciles; no
     live store has unsealed markers today).
+  - Public resume through `main.py apply` (d3s-4): the complete saga's
+    operation id is the request's `request_id` (the same
+    `operation_id_factory` `run_saga` uses for stall, park and defer,
+    `protocol.py:454-455`). `protocol.proven_replay` admits a stale
+    `prd.complete` request in two cases: a pending complete marker whose op
+    id equals the request_id (resume), or `batch.last_complete == {"op_id":
+    request_id, "prd": ...}` (committed before its receipt). The complete
+    commit step writes `batch.last_complete = {"op_id", "prd"}` in the same
+    transaction that clears `work`, so the PRD name survives the reset.
+    `lifecycle.complete` checks the cached receipt, then these two replay
+    cases, BEFORE `require_recovery_idle` and the active-work check: a
+    resume calls `files.complete_prd` with the marker's PRD and no
+    `expected_revision`; a committed replay returns `{"prd":
+    last_complete.prd}` without running the saga. Each crash boundary is
+    tested through `main.py apply`.
   - `lifecycle.complete` is the only protocol caller (`lifecycle.py:504`);
     the existing tests that call `files.complete_prd` directly pass an
     `admit` built from a real converged close.
@@ -785,7 +860,12 @@ State `workflow["custody"]` (default `[]`): `{"op_id", "prd", "site":
 the row's full finding records into `batch.review_deferrals` (one row
 each, `deferral_id = f"{op_id}-{finding_id}"`, drained to the ledger by
 the Deferral drain below) in the same commit, and keeps only their
-`finding_id`s in the custody row; a discharge that would overflow the
+`finding_id`s in the custody row. Each moved deferral row also carries
+`"custody": {"op_id", "commit_range", "branch", "follow_up", "discharge"}`
+(d3s-9), so the verified stub association and the discharge identity
+reach the ledger with the findings and survive eviction of the custody
+row; `custody.record` is refused once a row is discharged
+(`custody_discharged`), so no association can be attached after the copy; a discharge that would overflow the
 deferrals is refused (`deferrals_full`). A new row past 64 first drops the
 oldest discharged row (its findings are already in the deferrals or the
 ledger); a pending row is never dropped, so only 64 simultaneously
@@ -978,6 +1058,10 @@ less, and keeps one scope per stage.
 
 - Session proof is claimant-reported until AP00016: mitigated by exited
   jobs, adapter binding, forbidden sessions and hashed artifacts.
+- Verification is caller-reported until PRD 00021 runs the gate (user
+  decision 2026-12-05): a caller can supply a green artifact and log for a
+  command that did not run. Mitigated by command constancy, code identity
+  and exit/summary consistency; every row is labelled so.
 - `gemini_cli` is observed in the controller's own environment; a host that
   runs reviewers elsewhere may differ until AP00016 host capabilities.
 - Semantic correctness of findings still needs independent reviewers.
@@ -1016,7 +1100,7 @@ less, and keeps one scope per stage.
 - `test_controller_lane.py`: `solo_escalates` (each signal; renamed file;
   security-ish doc path fires, doc prose does not), bind floor,
   fast-track override with zero cards routes full.
-- Dispatch 2 cases: forged green artifact with a red log refused; solo
+- Earlier review cases: every verification row is `caller-reported`; solo
   diff signal fires through the real runner on a production change and not
   on a store-only change; complete saga crash before and after the rename
   with code changed in between refuses (`RecoveryRequiredError`) and with
@@ -1025,6 +1109,18 @@ less, and keeps one scope per stage.
   stage; exhaustion close with no artifacts; retry capacity at 256;
   `rework_overflow`; `accept` refused; FIFO and symlink-swap artifact paths
   refused; budget error on `prd.complete` returns a JSON response.
+- Split-attempt-1 cases (d3s-3..d3s-10): solo production change escalates
+  with `GIT_LITERAL_PATHSPECS=1` in the parent environment; complete crash
+  at each boundary resumed through `main.py apply`, including a committed
+  completion whose receipt was lost; seal mismatch after a fresh rename
+  refuses before bookkeeping; re-entered PRD with an undrained row gets a
+  distinct deferral id and the drain removes only the exact row; stall
+  refused before rename when the ledger is full, then succeeds after
+  `ledger-rotate`; AP00019 fast-track binding with zero and two cards
+  adopted as full; `build -> drained -> review_required` refused; eviction
+  of a discharged row keeps the stub association in the ledger; a
+  `job.plan` between stage admission and a failed exit cannot take the
+  reserved retry slot.
 - `test_controller_custody.py`: open, record, discharge; operator only;
   revert proven by tree; partial revert refused; message-only revert
   refused; branch-and-revert; range bound; discharge during pause;
@@ -1046,45 +1142,3 @@ less, and keeps one scope per stage.
   bytes.
 
 ## Review log
-
-- Fixed (dispatch 1, blocker 1): review exit facts need `provider`/`adapter`, which `protocol.py:160` and `job_exit_payload` rejected. Both now accept them as optional keys.
-- Fixed (dispatch 1, blocker 2, d3-8): `observe_tree` had the symlink check inverted and missed hidden-flag dirt. It now ports `_store_symlink_hits` and `_hidden_flag_edits`, and `store_only_between` checks symlinks into changed store paths.
-- Fixed (dispatch 1, blocker 3): `batch.review_deferrals` had no drain. The existing `prd.defer` saga now drains rows atomically, and `prd.complete` requires the PRD's rows drained.
-- Fixed (dispatch 1, blocker 4, d3-2): the regression child had unbounded memory. File cells are rendered and bounded by the controller, the child gets RLIMIT_AS/RLIMIT_DATA, and stdin is written under the deadline.
-- Fixed (dispatch 1, blocker 5): `accept` depended only on the operator credential, which the loop also holds. Discharge is refused under a supervised owner lease; the residual risk is assigned to AP00016.
-- Fixed (dispatch 1, blocker 6, d3-7): timed-out or output-capped runs could not be recorded. They now record as failed with exit codes 124/125.
-- Answered (dispatch 1, questions): pending complete saga (no resume path exists, the claim is removed); unbound lane (`lane_unbound`); replaced stage rows (removed); fixture seam (`binding_defects` split out); outcome conflict (exit 0 with failures refused, G-to-row field map defined); deferred highs at the cap (appended to the deferrals).
-- Fixed in passing (dispatch 1, non-blockers 8, 9, 11, 12, 14, 15): show-prefix store roots everywhere; literal pathspecs and `--no-ext-diff --no-textconv`; jobs maxItems refusal; `review-` job namespace reserved; helper loader mechanism; saga-side deadline.
-- Non-blocker (dispatch 1, 7): differences from source outcomes are not all recorded: (a) interactive critical at cap pauses in source, the table gives `cap_critical`; (b) cap rows key on `R` non-empty rather than unresolved CRITICAL/HIGH; (c) fixed: exhausted reviewers close as terminal `reviewer_unavailable` instead of blocking; (d) addressed: solo red in build no longer escalates; (e) fast-track red suite reworks instead of stalling; (f) interactive entry halts on any pending custody in source, here only the same PRD. To be pinned as deviations or fixed by the Phase 0 `review_policy_equivalence` fixtures.
-- Non-blocker (dispatch 1, 10): the caller still picks the first gate command; a typo locks it until reset.
-- Non-blocker (dispatch 1, 13): `lane.route` (policy.route over caller fields) stays advisory and lacks the zero-card rule; `lane.classify` binds.
-dispatch 1 (claude): cardinal-sin 0, blocker 6, non-blocker 9, question 6
-- Dispatch 2 note: codex's read-only sandbox cannot start under the host Seatbelt profile; the dispatch ran with `-y`, and `git status` plus sha256 of the design and PRD were identical before and after.
-- Rejected (dispatch 2, cardinal sin 1 "reviewer authentication deferred"): job-scoped reviewer credentials are AP00016's scope (`prds/backlog/00016-autopilot-controller-integration-v1.md:39`); the pre-split dispatch 3 confirmed this rejection as valid. The decision is now recorded with alternatives (Proof boundary in Architecture fit; Alternatives), and every close carries `proof: "claimant-reported"` so no consumer can present it as host-certified.
-- Rejected in part (dispatch 2, blocker 2 "input content caller-controlled"): the same proof boundary; prompt content is claimant-reported until AP00016. The controller still binds every grant to content-addressed refs (`prd:` path with `prd_sha256`, `diff:<base>..<head>`) and checks received refs equal grants.
-- Fixed (dispatch 2, blocker 3): verification summary is recomputed from the verified log with `_parse_summary` and must equal the artifact's.
-- Fixed (dispatch 2, blocker 4): no global literal-pathspec mode; store exclusions keep `:(exclude,top)` magic and file names use `:(literal)`.
-- Fixed (dispatch 2, blocker 5, d3-8): completion acceptance is sealed in the complete saga (`admit` callback, `seal` in the intent, rechecked on resume before and after the rename).
-- Fixed (dispatch 2, blocker 6, d3-11): drain admission works for inactive PRDs, replay is recognized first, bookkeeping gets the request, ledger size is preflighted.
-- Fixed (dispatch 2, blocker 7, d3-3): `review.generation` opens a fresh round after a revoked acceptance; adoption binds a valid lane and cap in any phase.
-- Fixed (dispatch 2, blocker 8): custody rows are not evicted with findings; discharge moves findings into the deferrals; stubs bind by `custody_op_id`; `accept` is withheld until AP00016.
-- Fixed (dispatch 2, blocker 9): stage admission reserves every legal retry; a rework close over the task bound becomes terminal `rework_overflow`.
-- Fixed (dispatch 2, blocker 10): exhaustion close is decided from controller rows only, before evidence checks.
-- Fixed (dispatch 2, blocker 11, d3-2): descriptor-relative no-follow reads with a per-operation read budget; GitError/BudgetError/HelperError mapped on the saga path too.
-- Fixed (dispatch 2, blocker 12, d3-17): bind refuses fast-track without exactly one card; two cards route full.
-- Non-blocker (dispatch 2, 13): source outcome differences (medium/low sweep, interactive pause on severe at cap, fast-track red stall, branch preservation on `park_required`) to be pinned in Phase 0 fixtures with rationale.
-- Non-blocker (dispatch 2, 14): rollback needs a pre-upgrade PRD bucket and hash inventory archived with the private directory; PRD buckets are tracked in git, so `git log` of `docs/dev/project-management/prds/` is the fallback inventory.
-dispatch 2 (codex): cardinal-sin 1, blocker 11, non-blocker 2, question 0
-- Dispatch 3 note: ran with `-y` under the same Seatbelt limit; sha256 of the design and PRD and `git status` were identical before and after. Dispatch 3 confirmed dispatch-2 items 1 and 2 validly rejected (proof boundary) and item 10 resolved. Every item below is OPEN: the last allowed dispatch found it, so no fix is verified.
-- OPEN blocker (d3s-1): verification still trusts caller-authored artifact and log; parsing the log proves only that two caller files agree. The PRD's "actual command exit/output" needs a trusted runner receipt (the controller runs the gate, or a runner it trusts signs the result). This is a scope question: running the gate is `autopilot verify` (CLI-074, AP00021).
-- OPEN blocker (d3s-2): the helper parses only the stdout tail, while the log interleaves stdout and stderr; recomputing from the merged log can refuse real green runs and lets stderr supply the summary.
-- OPEN blocker (d3s-3): an inherited `GIT_LITERAL_PATHSPECS=1` still disables the `:(exclude,top)` store exclusions; the runner must clear Git pathspec variables.
-- OPEN blocker (d3s-4): the public CLI cannot resume a sealed completion: `proven_replay` excludes `prd.complete`, `lifecycle.complete` refuses while a marker is set, and bookkeeping clears `work`; the seal must also be checked after a fresh rename before bookkeeping.
-- OPEN blocker (d3s-5): deferral ids reuse `stage_seq`, which resets at re-entry, so a re-entered PRD can collide with an undrained row; ids need a workflow-unique close identity and removal must match the exact row.
-- OPEN blocker (d3s-6): the shared deferred ledger can still overflow on `prd.stall`/`prd.park` (rename before append; the reader reads before its limit); every append path needs a size preflight and an operator capacity path.
-- OPEN blocker (d3s-7): legacy adoption keeps an AP00019 fast-track lane with zero or two cards; the one-card lane rule must hold at bind, adoption and stage admission.
-- OPEN blocker (d3s-8): `review_required` admits a `done` reached by `(build, drained)` with unfinished tasks, bypassing the `tasks_done` guard; restrict it to a previously reviewed `done`.
-- OPEN blocker (d3s-9): evicting a discharged custody row drops the verified stub association; persist the follow-up with the transferred findings.
-- OPEN blocker (d3s-10): later `job.plan` calls can spend retry slots reserved at stage admission; every job append must respect outstanding reservations.
-dispatch 3 (codex): cardinal-sin 0, blocker 10, non-blocker 0, question 0
-

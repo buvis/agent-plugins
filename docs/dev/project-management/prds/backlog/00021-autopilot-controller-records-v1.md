@@ -30,6 +30,12 @@ controller_installed_lifecycle → one controller records a complete fresh workf
 - **Outputs**: Committed identity or typed clean/ignored/error result and recoverable intent.
 - **Behavior**: Implement records.commit inside the controller; agents/OVCAQ request it. Exclude state/locks/logs/caches, obey ignore rules without force-add, preserve unrelated staged/unstaged changes and anchor pathspecs. Clean/ignored is no-op. Failure blocks advancement without phase replay; reconcile commit-before-ack crash. Preserve code identity separately from record commit SHA.
 
+#### Feature: Controller-run verification gate
+- **Description**: Prove the actual gate command exit and output (moved from AP 00020 on 2026-12-05).
+- **Inputs**: AP 00020's `verification.record` and bound gate command, CLI-074 `autopilot verify` at pin e960ef1.
+- **Outputs**: Verification rows marked `controller-run` instead of AP 00020's `caller-reported`.
+- **Behavior**: Port CLI-074 so the controller runs the bound gate command under a deadline and output cap at the current code identity, writes the log and artifact itself, and records the row. Review acceptance may then require a `controller-run` row.
+
 ### Capability: Conformance
 
 #### Feature: One extraction artifact

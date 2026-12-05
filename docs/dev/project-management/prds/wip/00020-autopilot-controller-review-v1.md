@@ -37,7 +37,7 @@ full_roster → every required lens has fresh accepted evidence. Named edge/erro
 - **Description**: Validate evidence without running supervisors.
 - **Inputs**: Command/output artifacts and code/tree identities.
 - **Outputs**: Accepted verification, with versioned negative fixtures.
-- **Behavior**: Enforce actual command exit/output and verification reuse rules. Custody/push restrictions require host interception too. Extend protocol schemas/fixtures and advertise capabilities only when their rejecting paths pass.
+- **Behavior**: Enforce verification reuse rules and the consistency of the recorded exit, summary and output bytes with the PRD's bound gate command and code identity. Record every verification as `caller-reported`: the controller does not run the gate in this PRD. Proof of the actual command exit/output (the controller running the gate, CLI-074 `autopilot verify`) belongs to [PRD 00021](../backlog/00021-autopilot-controller-records-v1.md) (decided 2026-12-05). Custody/push restrictions require host interception too. Extend protocol schemas/fixtures and advertise capabilities only when their rejecting paths pass.
 
 ## Structural Decomposition
 
