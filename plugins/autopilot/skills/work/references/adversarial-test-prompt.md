@@ -15,7 +15,7 @@ Dispatch Devon to try to write a **wrong** implementation that passes all of Tes
 | Devon result | Action |
 |----------------|--------|
 | Cannot break tests (tests catch all exploits) | Tests are strong. Proceed to 2.95 (the tests were committed at step 2.85, before Devon ran). |
-| Breaks tests with wrong impl that passes | Send Devon's exploit back to Tess as a numbered weak-point list (see Feedback to Tess below). Commit the strengthened tests as `test(<scope>): strengthen <feature>` (this commit is now `<test_commit_sha>`), record `devon: exploit_fixed` and `devon_exploit: <Devon's one-line weak-point summary>`, `devon_weak_points: <count of Devon's list>` and `devon_in_contract: [<each "N. in-contract: ..." line Tess returned>]` in the task's attempt entry, proceed to 2.95. A weak point Tess neither strengthened nor marked in-contract goes back to Tess in the same strengthen dispatch's one correction retry; the orchestrator never dismisses one itself (V33). |
+| Breaks tests with wrong impl that passes | Send Devon's exploit back to Tess as a numbered weak-point list (see Feedback to Tess below). Commit the strengthened tests as `test(<scope>): strengthen <feature>` (this commit is now `<test_commit_sha>`), record `devon: exploit_fixed` and `devon_exploit: <Devon's one-line weak-point summary>`, `devon_weak_points: <count of Devon's list>` and `devon_in_contract: [<each "N. in-contract: ..." line Tess returned>]` in the task's evidence, proceed to 2.95. A weak point Tess neither strengthened nor marked in-contract goes back to Tess in the same strengthen dispatch's one correction retry; the orchestrator never dismisses one itself (V33). |
 
 ## Prompt Template
 

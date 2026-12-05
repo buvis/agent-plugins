@@ -10,6 +10,22 @@ When a tool can't complete a task (timeout/complexity), split it:
 
 1. Analyze what was accomplished
 2. Create 2-4 smaller tasks covering remaining work
+3. Describe each subtask in the task's evidence: at minimum `name`, plus
+   `description`/`model`/`estimated_tokens` and any other field the original
+   task's metadata warrants. The controller creates the subtasks (§ Subtask
+   creation below).
+4. Give each subtask its sequential dependencies: name the subtasks of this
+   same split that must finish first.
+5. State in the task's evidence whether the original task is blocked or
+   partly done. The controller sets its status (§ Subtask creation below).
+
+#### Subtask creation
+
+> Requires: `work.queue` (controller-required).
+
+The controller does steps 3, 4 and 5 with its queue commands. Step 5 marks
+the original task as blocked or completed (if partially done).
+
 3. Create each subtask with `task-add <task-json-file>` — a JSON payload file
    carrying at minimum `name`, plus `description`/`model`/`estimated_tokens`
    and any other field the original task's metadata warrants. Capture the id
@@ -17,7 +33,6 @@ When a tool can't complete a task (timeout/complexity), split it:
 4. Set sequential dependencies via each subtask's `blocked_by` array (list of
    ints) in its own `task-add` payload, naming the captured ids of subtasks
    created earlier in this same split that must finish first.
-5. Mark original task as blocked or completed (if partially done)
 
 ## Split criteria
 

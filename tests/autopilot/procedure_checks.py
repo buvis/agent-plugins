@@ -233,11 +233,7 @@ HEADING = re.compile(r"(#{1,6})\s")
 # them, so the generic scans do not see them, and test_resource_closure.closure_errors matches their edges by
 # source line, like a file of a gated skill. Task 10 empties the work entries; later multi-task skills
 # (run-autopilot, tasks 13-15) may use it the same way. Read at call time, so a test may patch it.
-PENDING_ADAPTATION = frozenset(f"work/references/{name}.md" for name in (
-    "tess-retry-prompt", "codex-integration", "codex-implementor", "pat-rerun-prompt", "rework-mode", "style-gate",
-    "gemini-integration", "test-author-prompt", "code-quality-examples", "task-splitting", "code-quality-principles",
-    "adversarial-test-prompt", "tess-prompt", "self-deslop-prompt", "simplification-mandate", "qwen-integration",
-    "design-rationale", "red-check"))
+PENDING_ADAPTATION = frozenset()
 
 
 def portable_header(skill: str) -> str:

@@ -5463,45 +5463,45 @@
       "source_asset_id": "skills/work/references/adversarial-test-prompt.md",
       "destination_path": "plugins/autopilot/skills/work/references/adversarial-test-prompt.md",
       "source_blob_sha256": "220ccbc657af61a2ff59b5766c3e3c94d473d941b132bed5dfb1b01067963e60",
-      "destination_blob_sha256": "220ccbc657af61a2ff59b5766c3e3c94d473d941b132bed5dfb1b01067963e60",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "cd68c95559e6a498ab35f0a85ab920f58a5ec5a23a05b3acccc9d7706d7bb191",
+      "adaptation_reason": "AP00015 task 10: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue markers) and section 4 (provider fallback); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "adversarial-test-validator-prompt-devon",
           "source_sha256": "220ccbc657af61a2ff59b5766c3e3c94d473d941b132bed5dfb1b01067963e60",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "procedure",
           "source_sha256": "442a44c4f8f4bb18df43682ff78d8bae4215fac341e2987bd5b5f6461a14a47b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The exploit row records the Devon fields in the task's evidence instead of the attempt entry; the outcome and the strengthen commit are unchanged.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "prompt-template",
           "source_sha256": "7e2fcc93563d44dd03ce3dce02b67a27ab912c45b5b30ffa92ec235771c1201f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "context-selection",
           "source_sha256": "6a78d7b5972e587e2bbcafd3727676a3629551dfa32d37df274f26daaed7ed3c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "feedback-to-tess-when-devon-succeeds",
           "source_sha256": "db3cbf2396d0876948f81006e4fd94555a7e2443ce06a4972c750ed48ee4a91b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -5658,38 +5658,38 @@
       "source_asset_id": "skills/work/references/code-quality-principles.md",
       "destination_path": "plugins/autopilot/skills/work/references/code-quality-principles.md",
       "source_blob_sha256": "5f914b8284a59615d93af824ba3553ff9e7c9809ee398c06066bb0bc28546c14",
-      "destination_blob_sha256": "5f914b8284a59615d93af824ba3553ff9e7c9809ee398c06066bb0bc28546c14",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "744274eb2618d081b10017a767bca6d238c973b811c87bb09ca98a4fab459e0d",
+      "adaptation_reason": "AP00015 task 10: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue markers) and section 4 (provider fallback); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "code-quality-principles",
           "source_sha256": "5f914b8284a59615d93af824ba3553ff9e7c9809ee398c06066bb0bc28546c14",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The `~/.claude/rules/` host path becomes the user's global host rules and the `${CLAUDE_PLUGIN_ROOT}/agents/ivan.md` path becomes the plugin's `agents/ivan.md`; the single-source rule is unchanged.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "prompt-snippet",
           "source_sha256": "ad58cd25cd81098fb3b8169a4a49853513b5fa8fb44620cd219994418d5c81ed",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "code-quality-rules-mandatory",
           "source_sha256": "a7e812ff730001856e85976e1518461a3eb018a5b18aab0aa564d57e7f9ceb36",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "why-these-four",
           "source_sha256": "bd93d199136a4537f318abc8ae25b7bb32dc92010cbb080ce35d7bb91166d508",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -6583,31 +6583,31 @@
       "source_asset_id": "skills/work/references/red-check.md",
       "destination_path": "plugins/autopilot/skills/work/references/red-check.md",
       "source_blob_sha256": "aed6de346f66a98a8a6f8d5c31aed5c9985455d509821e1a31becd7f4c633e9b",
-      "destination_blob_sha256": "aed6de346f66a98a8a6f8d5c31aed5c9985455d509821e1a31becd7f4c633e9b",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "90f2f590d18261fa5b28bfee50e1724130b22a17a6b747a378ba9cc5eda72101",
+      "adaptation_reason": "AP00015 task 10: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue markers) and section 4 (provider fallback); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "red-check-detail-step-295",
           "source_sha256": "aed6de346f66a98a8a6f8d5c31aed5c9985455d509821e1a31becd7f4c633e9b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "new-module-pre-check",
           "source_sha256": "ef13f6815710e1193c32d87c94216daa36b88a30cbe110986df4b32cc38ad83c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "`red_check = \"n/a:new_module\"` is written in the task's evidence instead of the attempt entry; the pre-check rules are unchanged.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "outcomes",
           "source_sha256": "15897069eacddaa697b99d5a2165334b185fa3b51ea4f7c457b87b908fd171b3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The skipped row records `red_check: skipped:<cause>` in the task's evidence instead of the attempt entry; the outcome ladder is unchanged.",
+          "delivery_note": "Adapted in AP00015 task 10."
         }
       ],
       "entry_point_gate": {
@@ -7052,31 +7052,31 @@
       "source_asset_id": "skills/work/references/task-splitting.md",
       "destination_path": "plugins/autopilot/skills/work/references/task-splitting.md",
       "source_blob_sha256": "acc29e543d3bc789d3da94d3ade5510943fdd79c0e687edb0e490d8809b40d31",
-      "destination_blob_sha256": "acc29e543d3bc789d3da94d3ade5510943fdd79c0e687edb0e490d8809b40d31",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "b79e99fcf0935f26db9ecf98e9db72aafdc32efda9096194d1a086398f188f43",
+      "adaptation_reason": "AP00015 task 10: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue markers) and section 4 (provider fallback); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "task-splitting",
           "source_sha256": "acc29e543d3bc789d3da94d3ade5510943fdd79c0e687edb0e490d8809b40d31",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Steps 3 and 4 (`task-add` subtask creation and `blocked_by` dependencies) move verbatim under a `Requires: work.queue (controller-required)` subsection (Subtask creation); the local steps describe each subtask and its dependencies in the task's evidence.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "split-criteria",
           "source_sha256": "7b26ee296c36a26e32b99c6ef51837d23ded11904b9f36c59e72d9aeded98a5b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "parallel-dispatch-for-independent-rework-fixes",
           "source_sha256": "6df4b1625e36fc378ecd5003619348d4fe4fa843ad896b99a019ad9098c8cd63",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "9ea40eefb141f56980ec1b40bb42a99e61e5d9aea8fbbc9aa6ee8073ff398671",
+      "destination_blob_sha256": "345dbd0df8010249a970bd389c24646b6e39d0e7915c6ac56705ab5e24d9c60d",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -276643,7 +276643,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/pat.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 32
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
@@ -284848,7 +284849,8 @@
       "kind": "informational-provenance",
       "status": "informational",
       "reason": "Example sibling test filename for splitting oversized test modules; no existing test resource is required.",
-      "runtime_rule": "Illustrative or historical citation only; must not supply runtime content."
+      "runtime_rule": "Illustrative or historical citation only; must not supply runtime content.",
+      "destination_line": 33
     },
     {
       "source_path": "skills/work/references/tess-prompt.md",
@@ -284857,7 +284859,8 @@
       "kind": "informational-provenance",
       "status": "informational",
       "reason": "Example sibling test filename for splitting oversized test modules; no existing test resource is required.",
-      "runtime_rule": "Illustrative or historical citation only; must not supply runtime content."
+      "runtime_rule": "Illustrative or historical citation only; must not supply runtime content.",
+      "destination_line": 33
     },
     {
       "source_path": "skills/work/references/test-author-prompt.md",
