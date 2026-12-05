@@ -117,8 +117,8 @@ New symbols: `test_bootstrap_race_never_reports_recovery_required`
 **Goal**: Know the raise site and have a failing test.
 
 **Tasks**:
-- [ ] Run the reproduction steps with the raise sites instrumented; record the site (no deps) - Acceptance: the commit message names the file, line and interleaving; `git diff --stat` shows the instrumentation reverted.
-- [ ] Add `test_bootstrap_race_never_reports_recovery_required` to `tests/autopilot/test_controller_bootstrap.py` (depends on: the task above) - Acceptance: `python -m pytest tests/autopilot/test_controller_bootstrap.py -k never_reports_recovery_required -q` fails on the unfixed code.
+- [x] Run the reproduction steps with the raise sites instrumented; record the site (no deps) - Acceptance: the commit message names the file, line and interleaving; `git diff --stat` shows the instrumentation reverted.
+- [x] Add `test_bootstrap_race_never_reports_recovery_required` to `tests/autopilot/test_controller_bootstrap.py` (depends on: the task above) - Acceptance: `python -m pytest tests/autopilot/test_controller_bootstrap.py -k never_reports_recovery_required -q` fails on the unfixed code.
 
 **Exit Criteria**: One red test with a named cause.
 
@@ -126,8 +126,8 @@ New symbols: `test_bootstrap_race_never_reports_recovery_required`
 **Goal**: The losing caller replays.
 
 **Tasks**:
-- [ ] Change the one controller file that holds the site so a loser of the bootstrap race replays the winner's response (depends on: Phase 0) - Acceptance: `python -m pytest tests/autopilot/test_controller_bootstrap.py -k "bootstrap" -q` passes, including `test_concurrent_bootstrap_has_one_workflow_and_replays_same_request` and every existing recovery test in that file.
-- [ ] Run the step 3 stress with the fix (depends on: the task above) - Acceptance: 8 scripts x 25 loops print `bad 0` each. If any prints a `RUN` line, the task is unmet and reported; do not loosen the test.
+- [x] Change the one controller file that holds the site so a loser of the bootstrap race replays the winner's response (depends on: Phase 0) - Acceptance: `python -m pytest tests/autopilot/test_controller_bootstrap.py -k "bootstrap" -q` passes, including `test_concurrent_bootstrap_has_one_workflow_and_replays_same_request` and every existing recovery test in that file.
+- [x] Run the step 3 stress with the fix (depends on: the task above) - Acceptance: 8 scripts x 25 loops print `bad 0` each. If any prints a `RUN` line, the task is unmet and reported; do not loosen the test.
 
 **Exit Criteria**: Race test green, stress clean. The orchestrator runs the full suite once at the end.
 
@@ -142,3 +142,30 @@ New symbols: `test_bootstrap_race_never_reports_recovery_required`
 
 - **Fix hides a real half-written state**: the replay path could accept a crashed bootstrap. Mitigation: the existing recovery tests in `tests/autopilot/test_controller_bootstrap.py` must keep failing closed; the error-case scenario above pins it.
 - **Race rate is low (about 0.5% of loops, 2% of file runs)**: a green stress is weak evidence. Mitigation: the deterministic test is the gate; the stress is a second check.
+
+## Resolution record
+
+Branch `bugfix/bootstrap-recovery-race`. Fix commit `06798f7`; review-01 follow-ups in `7df431e`; delivery pins re-sealed in `791b643`.
+
+### Raise sites and interleaving
+
+None of the candidate sites above fired. The raise was a link-count check in a lock-free inspection. Line numbers are at the follow-up commit.
+
+1. The winner holds `LOCK_EX` on `state.json.lock` in `protocol.apply` and reaches `StateStore._initialize_locked` through `actors.finish_bootstrap`.
+2. Its create-only `StateStore._replace_bytes` runs `os.link(temp, state.json)` (`store.py:487`) and then `os.unlink(temp)` (`store.py:493`). Between the two calls `state.json` has `st_nlink == 2`.
+3. A loser runs `resolve_project_root` and `PrivateLayout.__enter__` without the lock, at the top of `protocol.apply` (`protocol.py:609-610`).
+4. Before the fix the loser saw `st_nlink == 2` at one of these checks and raised `StateIOError`:
+   - `paths._inspect_path`, the `stat` check (`paths.py:49`) or the `fstat` check (`paths.py:62`);
+   - the re-check in `paths._resolve_project_root_once` (`paths.py:97`);
+   - `actors.PrivateLayout._regular` (`actors.py:179`).
+5. `protocol.execute` (`protocol.py:697`) mapped the error to `recovery_required`.
+
+The fix raises `StateLinkCountError` (a `StateIOError` subclass) at those checks, and the two lock-free inspections retry it through `store.retry_link_count` for about one second each. A link count that stays wrong is still refused (`test_persistent_extra_link_to_state_is_still_refused`). The race test is split in two: `test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root` and `..._in_private_layout`. Both match `-k never_reports_recovery_required`.
+
+### Success metric
+
+Measured 2026-12-05 at `7df431e` (macOS arm64, Python 3.15.2). `test_concurrent_bootstrap_has_one_workflow_and_replays_same_request` ran 100 consecutive times while 8 copies of the step 3 script ran in a loop until the last test run ended. Result: 100 passed, 0 failed. The 8 stress loops ran 364 batches of 5 loops (1820 loops, 7280 CLI calls) and printed zero `RUN` lines. An earlier attempt at the same revision ran 8 x 100 loops with `bad 0` each, but that load ended before the last test runs, so it does not count as the metric.
+
+### Scope deviation
+
+The Structural Decomposition lists `protocol.py`, `actors.py`, `owner.py` and `lifecycle.py`, and says to edit only the file that holds the site. The sites are in `paths.py` and `actors.py`, and the shared retry helper and error class are in `store.py`. So the fix edits `store.py`, `paths.py` and `actors.py`, and does not edit `protocol.py`, `owner.py` or `lifecycle.py`. The premise allows another file when the site is elsewhere.
