@@ -400,7 +400,13 @@ def assertion_result(
             found = re.search(assertion["pattern"], files[path]) is not None
             passed = found if kind == "file_matches" else not found
         elif kind in {"message_matches", "message_lacks"}:
-            found = any(re.search(assertion["pattern"], m) for m in messages)
+            # `or_file` adds one workspace file to the searched text: a rule
+            # that does not say where to state a fact is also obeyed in the
+            # Q&A log (Codex 2026-12-05, intake ratings).
+            texts = list(messages)
+            if "or_file" in assertion:
+                texts.append(files.get(safe_path(assertion["or_file"]), ""))
+            found = any(re.search(assertion["pattern"], text) for text in texts)
             passed = found if kind == "message_matches" else not found
         elif kind == "one_question_per_message":
             passed = bool(messages) and all(question_count(m) <= 1 for m in messages)

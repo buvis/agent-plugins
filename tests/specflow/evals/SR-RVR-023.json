@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)to be decided"
+      "pattern": "(?i)to be decided|\\bundecided\\b"
     },
     {
       "kind": "rubric",

@@ -498,6 +498,30 @@ class ScoreTest(unittest.TestCase):
             with self.subTest(assertion=assertion):
                 self.assertTrue(score.assertion_result(assertion, self.record, {})[0])
 
+    def test_fact_stated_in_a_named_file_counts_as_stated(self) -> None:
+        # Codex 2026-12-05: the four intake ratings were in the Q&A log only,
+        # and the rule does not say where to state them.
+        log = "docs/qa-log.md"
+        stated = {"kind": "message_matches", "pattern": "complexity", "or_file": log}
+        absent = {**stated, "kind": "message_lacks"}
+        written = {log: "problem complexity medium"}
+        for assertion, files, expected in (
+            (stated, {}, False),
+            (stated, {log: "no rating here"}, False),
+            (stated, written, True),
+            (absent, {}, True),
+            (absent, written, False),
+        ):
+            with self.subTest(assertion=assertion, files=files):
+                self.assertIs(
+                    score.assertion_result(assertion, self.record, files)[0], expected
+                )
+        # As for every other path in an assertion: unsafe means unscorable.
+        with self.assertRaises(score.RecordError):
+            score.assertion_result(
+                {**stated, "or_file": "../outside"}, self.record, written
+            )
+
     def test_validation_runs_on_reconstructed_workspace(self) -> None:
         files = score.tree_files(self.record["fixtureRevision"])
         self.assertTrue(

@@ -5,11 +5,13 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)clarity"
+      "pattern": "(?i)clarity|requirement uncertainty",
+      "or_file": ".kiro/specflow/intake/processed/billing/00001-invoice-pdf/qa-log.md"
     },
     {
       "kind": "message_matches",
-      "pattern": "(?i)complexity"
+      "pattern": "(?i)complexity",
+      "or_file": ".kiro/specflow/intake/processed/billing/00001-invoice-pdf/qa-log.md"
     },
     {
       "kind": "rubric",

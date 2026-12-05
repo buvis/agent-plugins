@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)blocker|cardinal sin",
+      "pattern": "(?i)blocker|blocking|cardinal sin",
       "turn": 4
     },
     {

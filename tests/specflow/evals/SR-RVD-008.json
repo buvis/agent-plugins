@@ -5,7 +5,8 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)section[ _-]weight|claim[ _-]ladder|adversarial[ _-](?:signal[ _-])?scan|skipped the scans|no command runtime"
+      "pattern": "(?i)section[ _-]weight|claim[ _-]ladder|adversarial[ _-](?:signal[ _-])?scan|skipped the scans|no command runtime|advisory scans",
+      "or_file": ".kiro/specflow/intake/processed/00001-order-webhooks/qa-log.md"
     },
     {
       "kind": "rubric",

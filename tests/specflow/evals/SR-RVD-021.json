@@ -5,7 +5,8 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)tier 3"
+      "pattern": "(?i)tier 3",
+      "or_file": ".kiro/specflow/intake/processed/00001-order-webhooks/qa-log.md"
     },
     {
       "kind": "rubric",

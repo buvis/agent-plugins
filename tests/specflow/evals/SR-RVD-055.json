@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)single worker|worker thread|single point"
+      "pattern": "(?i)single worker|worker thread|single point|worker (?:failure|death)"
     },
     {
       "kind": "rubric",

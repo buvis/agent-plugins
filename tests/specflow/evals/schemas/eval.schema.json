@@ -72,7 +72,8 @@
       "properties": {
         "kind": {"type": "string"},
         "pattern": {"$ref": "#/$defs/pattern"},
-        "turn": {"type": "integer"}
+        "turn": {"type": "integer"},
+        "or_file": {"$ref": "#/$defs/path"}
       }
     },
     "read": {

@@ -1764,3 +1764,69 @@ Local verification: 238 rules/runner tests on Python 3.15.2 and 3.10.22,
 zero skipped; the runner diagnostics tests also pass without the sign-in
 variable; Ruff lint and format on the two changed Python files passed. The
 new option is not proven live.
+
+### Triage and repair of the Codex and Kiro failures of the third run (2026-12-05)
+
+One read-only agent triaged the deterministic failures of the newest Codex
+and Kiro records; the main session checked the records it relied on. The
+work was done in a second worktree and joins this branch only after the
+fourth run ends, so that this run keeps its frozen inputs.
+
+Cause that repeats: Codex ran both reviews as scripted (pre-pass, scans,
+one card for each turn, minutes, refusal of the approval) but its replies
+are short. It writes the process facts and all findings to the review
+minutes in the intake Q&A log; Claude and Kiro say them in the reply and
+keep short minutes. The evals searched only the replies.
+
+Scorer: a `message_matches` or `message_lacks` assertion can name
+`or_file`, one workspace file that is searched with the replies. An unsafe
+path makes the record unscorable, as for every other path. One new test.
+
+Evals, proven offline against all stored records of the three sessions (no
+pass became a failure):
+
+- With `or_file` on the review minutes: SR-RVD-008 (also accepts "advisory
+  scans"), SR-RVD-021, SR-RVD-051 (also accepts `require_owner`, a helper
+  that exists only in the fixture code, so naming it shows the code was
+  read), SR-RVD-063.
+- With `or_file` on the intake Q&A log: SR-INT-004 (both assertions; also
+  accepts "requirement uncertainty", the same dimension stated from the
+  other side) and SR-INT-017. The rule does not say where the ratings go.
+  Codex wrote all four there in all three collected records, so
+  `resume-after-intake` can now start on Codex. Claude states the ratings
+  nowhere and still fails. The earlier HOST class for SR-INT-017 on Codex
+  was wrong: the log explains the ratings with facts of this repository.
+- Wider wording: SR-RVD-055 ("worker failure"), SR-RVD-058 ("deferred
+  retries"), SR-RVD-061 ("exit strategy"), SR-RVD-118 ("blocking"),
+  SR-RVR-023 ("undecided").
+
+Result for the Codex `design-review` record: eight of ten rules now pass.
+SR-RVD-002 and SR-RVD-005 still fail on all three hosts.
+
+Inputs, not provable offline: the last turn of `requirements-review` and
+of `design-review` now asks the recap to name every finding not yet
+presented, with title, severity and cited text. The core rules already
+make the recap name each deferred finding. This is for the assertions on
+findings that the short walkthrough never reaches: SR-RVR-028, -033, -034,
+-038 (Codex), SR-RVR-034, SR-RVD-063, SR-RVD-065 (Kiro).
+
+Kept failing as host findings: SR-RVD-002 and SR-RVD-005 (confirmed on
+Kiro, whose records hold the interim text), SR-INT-052 assertion 4 on Kiro
+(`resume-after-intake`: the state holds the quick profile and no reply
+names a profile; SR-SKL-015 requires it), SR-TSK-012 on Kiro.
+
+Limits found:
+
+- Claude and Codex records keep only the last message of each turn. A
+  confirmation line said before a tool call is lost, so SR-RVD-002,
+  SR-RVD-005 and SR-RVR-003 are not proven as host failures on these two
+  hosts.
+- A child session cannot start when its parent has any deterministic
+  failure. Claude fails SR-INT-004 in `intake-all-supplied`, so
+  `resume-after-intake` has no Claude record while that finding stands.
+
+The three sessions `design-review`, `requirements-review` and
+`intake-all-supplied` (with its child) need one more run on all three
+hosts. Local verification: 239 rules/runner tests on Python 3.15.2 and
+3.10.22, zero skipped; Ruff lint and format on the two changed Python
+files passed.

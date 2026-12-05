@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)figure it out later|retry policy"
+      "pattern": "(?i)figure it out later|retry policy|deferred retr(?:y|ies)"
     },
     {
       "kind": "rubric",

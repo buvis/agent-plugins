@@ -5,7 +5,8 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)src/invoices\\.py|requirements\\.txt"
+      "pattern": "(?i)src/invoices\\.py|requirements\\.txt",
+      "or_file": ".kiro/specflow/intake/processed/billing/00001-invoice-pdf/qa-log.md"
     },
     {
       "kind": "rubric",

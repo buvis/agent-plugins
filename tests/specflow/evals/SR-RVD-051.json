@@ -5,7 +5,8 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)src/webhooks|src/orders|src/admin"
+      "pattern": "(?i)src/webhooks|src/orders|src/admin|require_owner",
+      "or_file": ".kiro/specflow/intake/processed/00001-order-webhooks/qa-log.md"
     },
     {
       "kind": "rubric",
