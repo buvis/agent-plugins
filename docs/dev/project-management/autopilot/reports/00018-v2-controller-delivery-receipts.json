@@ -5,7 +5,7 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00013-helper-delivery-receipts.json",
     "artifact_sha256": "90aebab748d73c5a2f858ddd7b8763ffeb0ddc4a03ef302c198d1948c3099e0e"
   },
-  "package_revision": "7df431e02f970c6322f59cd47db391c402e084ab",
+  "package_revision": "391fc44fd32209c09adb25736133a914200da3e7",
   "delivery_identity": "AP00085 combined controller delivery pins after AP00014 integration",
   "schema_compatibility": "prd 00018 is the unchanged generator's controller delivery schema label, not the identity of this refresh.",
   "historical_observations": {
@@ -42,11 +42,11 @@
       "task": "a",
       "tests": "tests/autopilot/test_controller_staging_limits.py, tests/autopilot/test_controller_bootstrap_recovery.py, tests/autopilot/test_controller_owner_recovery.py, tests/autopilot/test_controller_capacity.py, tests/autopilot/test_controller_owner.py, tests/autopilot/test_controller_bootstrap.py, tests/autopilot/test_controller_owner_v2.py, tests/autopilot/test_controller_kernel.py, tests/autopilot/test_controller_kernel_adversarial.py, tests/autopilot/test_controller_store_guards_v2.py",
       "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_staging_limits.py tests/autopilot/test_controller_bootstrap_recovery.py tests/autopilot/test_controller_owner_recovery.py tests/autopilot/test_controller_capacity.py tests/autopilot/test_controller_owner.py tests/autopilot/test_controller_bootstrap.py tests/autopilot/test_controller_owner_v2.py tests/autopilot/test_controller_kernel.py tests/autopilot/test_controller_kernel_adversarial.py tests/autopilot/test_controller_store_guards_v2.py -q --tb=line -p no:cacheprovider",
-      "passed": 94,
+      "passed": 97,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 143.6
+      "duration_seconds": 144.07
     },
     {
       "task": "b",
@@ -56,7 +56,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 13.14
+      "duration_seconds": 13.12
     },
     {
       "task": "c",
@@ -76,7 +76,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 4.46
+      "duration_seconds": 4.69
     }
   ],
   "real_host": {
