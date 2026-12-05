@@ -118,3 +118,19 @@
 - Deferred LOW (Pat cycle 2): per-task-review.md's local malformed-reply branch points at the marked § Parsed result for its correction text.
 - Deferred LOW (Pat cycle 2): per-task-review.md's runner-failure bullet says "on the attempt record" where its neighbours say "the task's evidence"; "attempt record" is not a queue token.
 - Deferred LOW (Pat cycle 2): the step-share count dropping queue-token lines lets a step mark such a line without losing share; cover_errors still guards the marker.
+
+## 10: work references
+
+- Orchestrator: task 10 ran as pieces 10a (providers), 10b (rationale, deslop, style gate, test author, rework) and 10c (the rest plus emptying PENDING_ADAPTATION); docs/dev/tmp/ivan10_generate.py places every map edge, one PIECES block per piece, plus an optional "preserved" list for unchanged files with edges.
+- Orchestrator: test_procedures_work.gated_lines() now covers every work reference, so a base line kept verbatim is exempt from the line bans; this let the style-gate "do NOT dispatch Ivan" rule be pinned in KEPT_RULES.
+- Orchestrator: a host without Qwen, Gemini or Codex runs the task on Claude at the task's tier (codex-integration's reviewer role as the native agent at the same model) and drops no mandatory review lens.
+- Orchestrator: a host without the style-limit checker takes the exit-2 path (`failed:`, no fixer); without the shape detector or split-hygiene checker it checks by reading; without `prompts/de-sloppify.md` it fills the catalog with `(no catalog on this host)`.
+- Orchestrator: task splitting records subtasks and the original task's state in the task's evidence; `task-add`, `blocked_by` and the status write sit under `work.queue`.
+- Orchestrator: the step-5.6 deslop pass hung with no edits and was killed after two no-progress probes; self_deslop is `timeout`, Pat reviewed the same lines.
+- Ivan: unchanged files with edges (pat-rerun-prompt.md, tess-prompt.md) keep `disposition: preserved`, with destination_line equal to source_line.
+- Ivan: `place_edges` takes an int needle for an explicit line, because test-author-prompt.md line 8 is a substring of line 96.
+- Rejected LOW (Pat cycle 1): `../use-codex/scripts/codex-run.sh` is correct; work/SKILL.md line 9 states every packaged path is relative to the skill folder.
+- Rejected LOW (Pat cycle 1): design-rationale.md row 18 sits in a marked copy of the table header; the controller row must be marked and the split table stays valid.
+- Deferred LOW (Pat cycle 1): unmarked prose in gemini-integration.md, qwen-integration.md and self-deslop-prompt.md still names `state.tasks[i].model`, `state.qwen_preflight` and `state.batch.id`; say "the task's tier" and mark the batch-cache intro.
+- Deferred LOW (Pat cycle 1): qwen-integration.md states the post-exit output guard twice (unmarked reading check and the marked helper section); keep one rule and a pointer.
+- Deferred LOW (Pat cycle 1): the LENS_KEPT and LENS_BAN regexes in test_procedures_work_refs.py are hard to read; comment them or use phrase lists.
