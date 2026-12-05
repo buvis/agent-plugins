@@ -8718,7 +8718,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "e0ddde29e0033007088b4526a5f876518d345ee6d905186ef44804b715fb9611",
+      "destination_blob_sha256": "67cdd4e3ac16a11425e2dd1408684b976e11823687d7fe8e2969c99a304c7a8f",
       "adaptation_reason": "AP00015 port of source skills/use-codex/scripts/codex-run.sh (blob 2643c61c13c37892ff6af022cdfd00ad585c92599e250f36ae69712929af8c74). Ported with the section 9 deltas only: lane marker removed (OVCAQ behavior); Darwin sandbox preflight (exit 3); 1 MiB capped stream captures with a post-run sandbox marker check (exit 4); AUTOPILOT_CODEX_TIMEOUT watchdog (exit 124); AUTOPILOT_NO_MISE skips the mise PATH prepend. Every source flag, exit code and the copilot fallback are kept.",
       "disposition": "adapted",
       "section_plan": [],

@@ -20,8 +20,7 @@ if [ -n "${CODEX_SESSION_ID:-}" ] || [ -n "${COPILOT_CLI:-}" ]; then
 fi
 export AUTOPILOT_DISPATCH_DEPTH=$(( ${AUTOPILOT_DISPATCH_DEPTH:-0} + 1 ))
 
-# Ensure mise-managed tools (like copilot) are on PATH, unless
-# AUTOPILOT_NO_MISE is set.
+# Ensure mise-managed tools (like copilot) are on PATH
 if [ -z "${AUTOPILOT_NO_MISE:-}" ] && command -v mise &>/dev/null; then
     PATH="$(mise env -s bash < /dev/null 2>/dev/null | sed -n "s/^export PATH='\\(.*\\)'/\\1/p"):$PATH"
 fi
