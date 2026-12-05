@@ -1,8 +1,12 @@
 # Project Capsule: buvis agent-plugins
 
-Generated: 2026-11-30
+Generated: 2026-12-03
 
-## 2026-11-30 AP00015 build catchup (read this first; older entries are history)
+## 2026-12-03 AP00015 work-start catchup (read this first)
+
+Full catchup (cache 3 days old). Same batch `202611301243`, same worktree and branch. Design (`designs/00015-autopilot-workflow-parity-v1-design.md`, 978 lines) and the 17-task plan are committed (`be356ac`, `25d4495`); no task started, `work_start_sha` unset. `origin/master` is now three commits past the fork point `03cbea7`: `d3bf21a`, `831c602`, `2664db6` (docs: verification.record task in PRD 00021). None touches files this PRD's tasks list. GitHub (2026-12-03): issues #22, #20, #19, #18 unchanged; PRs #23 (dependabot setup-python 7.1.0, new), #21, #17, #16, #15; no releases. Master `Validate` green (2026-12-01); the dependency branches fail CI (routine, pre-merge). Related context: repo hits AP00016 (0.0164), specflow discovery 00001:310 (0.0161), AP00017 (0.0159), AP00019 done (0.0156), AP00014 v2 done (0.0154) - nothing new. Portfolio stamp (exit 1): memory stale=8/dead=0, transcripts stale=8/dead=17324, prd stale=4/dead=162, code stale=25/dead=99. Index and harvest not re-run this refresh.
+
+## 2026-11-30 AP00015 build catchup (history)
 
 Batch `202611301243` (freshly minted; no prior state.json in this worktree) selects AP00015 (skill procedures and runtime boundaries) on `feature/00015-autopilot-workflow-parity` in worktree `~/git/src/worktrees/agent-plugins/feature-00015-autopilot-workflow-parity`. Fork point `03cbea7`; `origin/master` is two commits ahead (`d3bf21a` AP00014 R9/R10 tests, `831c602` intakes 00108-00110). Branch diff empty apart from the backlog→wip PRD move. Full lane, `rework_cap: 3`, `default_model: opus`, `plan_expansion: allow`; eligibility (00013 and 00014 in `done/`) holds. No design doc yet (`design: run`). custody_pending 0; catchup-probe skip list empty.
 
@@ -124,7 +128,7 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 ## Active Work
 
 ### Batch 202611301243 (AP00015, 2026-11-30)
-- [ ] 00015-autopilot-workflow-parity-v1.md (wip, build: design next)
+- [ ] 00015-autopilot-workflow-parity-v1.md (wip, build: design + 17-task plan done, work starts at task 1)
 
 ### Batch 202611291453 (AP00014 v2 attempt 3, 2026-11-29)
 - [x] 00014-autopilot-host-execution-v2.md (done, 1 cycle; nine cycle-3 repairs plus a converged D1 tail sweep (guards.py R1/R3/R8) verified and completed on `bugfix/ap00014-v2-cap-recovery`; 3 deferred decisions on hook-interception proof, one minted as hold stub 00104)

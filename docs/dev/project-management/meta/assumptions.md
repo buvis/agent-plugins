@@ -1,7 +1,120 @@
-# Assumptions ledger (batch 202611291426, PRD 00085)
+# Assumptions ledger (batch 202611301243, PRD 00015)
 
-## 1: Create worktree scope parsing and filtering
+## 1: Repin source to 7e17947b and land the post-pin drift ledger rows
 
-- Initial Ivan: ScopeRefusal derives from ScopeError; specific refusal is caught before generic file errors.
-- Initial Ivan: Git inspection uses a 30-second timeout.
-- Tess and repair Ivan: none.
+- Initial Ivan: killed after hanging (no transcript progress for 25 min); its ASSUMPTIONS footer was lost. Work on disk was verified by the orchestrator, then whole-file ruff reflow from the stop-time formatter was reverted and only the semantic edits re-applied.
+- Orchestrator: the two drift-ledger behavior rows take the expanded BEH series as BEH-567 (loop_act batch-close headline, ovcaq 00060) and BEH-568 (wave.json dual-layout path check, ovcaq 00061), parent R02.
+- Continuation Ivan: row titles "Backlog blocked when every pick failed eligibility" and "`wave.json` worktree path accepts both layouts" were authored, not copied.
+- Continuation Ivan: each discovery-doc row links its first anchor line (loop_act.py:223, wave.py:425).
+- Continuation Ivan: map rows copy sibling BEH-088 (00060) and BEH-420 (00061) for reason, procedure, profiles and related deliveries.
+- Continuation Ivan: expected_outcome reuses the sibling suffix "Preserve the complete pinned section..." although these are line anchors.
+- Continuation Ivan: shifted inventory_anchor.line by +2 for UTIL rows below the inserted discovery-doc lines (nothing checks it).
+- Continuation Ivan: edited the discovery inventory doc although the task allowlist does not name it (the brief did).
+
+## 2: capabilities.json, owner classes and source_behavior_coverage
+
+- Tess: regression scenario convention is `<repo>-<prd>-regression-<source_path>::<test_identity>`, not the design section 10 formula (14 whole-script rows break it).
+- Tess: "never a path under prds/" means any `prds` path part (case-folded) or a glob matching a sample `prds/wip/` path; globs tied only to backlog/hold/done could still pass.
+- Tess: commands carry exactly the 9 section-2 keys; mutates, writes and integrations are duplicate-free; refusal needs a non-blank reason after the prefix.
+- Tess: an owned behavior's command skill must equal the skill directory in its `destination_procedure` (411 of 417 rows; 6 README rows and all regressions are exempt).
+- Tess: an unavailable command's fallback may be any non-empty string (design allows "the command or native route that replaces it").
+- Ivan: classified rows from id, anchor path and acceptance title only, without reading source sections.
+- Ivan: plan-tasks lifecycle rows BEH-041, BEH-046, UTIL-077 -> persist-tasks; BEH-039 -> replan; umbrella R04, SK-03 stay local plan.
+- Ivan: work.queue takes SK-04, BEH-129/131/133/134/135/144/151/438/439/440/481, OPT-022, OPT-051; work.handoff takes BEH-152, BEH-549, BEH-550, OPT-011; umbrella R06, P06 stay local.
+- Ivan: dispatch-telemetry rows (BEH-544..548) and test_record_dispatch* regressions stay local work.task (ledger treated as an artifact, not lifecycle).
+- Ivan: run-autopilot has no local command; session/relaunch env vars -> loop, review effort/model vars -> review-batch, the rest -> run.
+- Ivan: inputs, writes, integrations and refusal wording in capabilities.json are his choices; the contract fixes only ids, availability and mutates.
+- Ivan: new map asset row uses planned evidence and case id `asset-new-contracts/capabilities.json`; relines skipped (does not exist until task 6; the file has no edges).
+- Orchestrator: test_package.py gains AP00015_OWNED for capabilities.json (design section 13).
+
+## 3: integrations.py with runner classification, lens routing and solo escalation
+
+- Orchestrator: verdict lines are `R<n>: pass` / `R<n>: fail` (review-work-completion/references/output-formats.md:51-53).
+- Orchestrator: ROLE_INTEGRATION = {alice: consensus-workflow, bob: codex, carl: gemini}; a routed lens keeps its integration provider whatever the host; integration-less roles are native with provider native_provider and fallback_used False.
+- Tess: a missing model raises KeyError whose message names the job; a model for a job outside the roster is ignored.
+- Tess: OPTIONAL_INTEGRATIONS word checks are case-insensitive substrings; "no-op", "task tier", "alice", "carl", "predicate" belong to one rule each; the notification rule names neither claude nor native.
+- Tess: with escalate_full, `signals` holds only escalating signals; a non-escalating matched rule with no review_invalid gives "none".
+- Ivan: a verdict is a whole stripped line matching `R\d+: (pass|fail)` exactly; auth markers match case-sensitively.
+- Ivan: diversity_gap needs implementor_diversity_guard true and every lens provider equal to implementor_provider.
+- Orchestrator (Pat LOW, fixed): next_action raises ValueError for an unknown result; a negative retries_left stays unspecified.
+
+## 4: reports.py with local plan, rendered-byte split, replan budget, path bases and blind root
+
+- Orchestrator: render_dispatch joins fixed_text, each `FILE <path>\n<content>` block and context_text with "\n".
+- Orchestrator: local plan = header, blank, not-persisted line, then `## Task <n>: <name>` with `- <field>: <value>` lines (lists as JSON); the not-persisted line is not checked.
+- Orchestrator: stage_blind_inputs validates every named artifact (BLIND_KINDS allow-list) and the blind root location before writing anything.
+- Orchestrator (Pat LOW, fixed): continuation lines of multi-line plan text are indented two spaces so they never start a task or field line.
+- Tess: "Blake's prompt names an artifact" means its absolute path string appears in the prompt; the refusal message names the artifact path.
+- Tess: split_by_prompt_bytes returns [] for no files and asserts (AssertionError) a group over PROMPT_CAP_BYTES when limit is higher.
+- Ivan: no blank line between task sections; one trailing newline; the header must be line 1.
+- Ivan: split is first-fit over existing groups, not last-group only.
+- Ivan: the shared artifact root is the parent of Blake's prompt; copies go to blind_root/<basename>; `files` comes back longest path first.
+- Ivan: resolve_paths("artifact") returns git toplevel / path unresolved; git runs with check=True and no timeout.
+
+## 5: codex-run.sh with the sandbox preflight, capped capture and watchdog
+
+- Orchestrator: the port's asset row has source_asset_id null and names the source in adaptation_reason, because the frozen inventory pins exactly 92 source-id assets; owner rows never carry source ids.
+- Orchestrator: the 32 resource edges whose reference is codex-run.sh are packaged-resource rows pointing at the plugin copy; identity fields unchanged.
+- Orchestrator: the preflight skips on any prompt containing `INLINED BELOW`; the marker check reads the capped stdout and stderr captures and the whole -o file in every mode.
+- Orchestrator (Pat MEDIUM, fixed): after a watchdog timeout the capture jobs are killed rather than waited on, so a codex subprocess holding the fifos cannot delay exit 124.
+- Tess: the preflight condition is about the prompt text; `INLINED BELOW` is a case-sensitive literal; the copilot backend runs no preflight; an invalid timeout's message text is not pinned.
+- Tess: the 1 MiB cap is exactly 1048576 bytes per stream; a marker ending at that byte counts as inside; a nonzero codex exit passes through even with the marker.
+- Tess: the watchdog KILL 10 s after TERM, the cap on the resume path and a successful resume are untested.
+
+## 6: closure and package tests for the header, markers and destination lines; relines
+
+- Orchestrator: test helpers moved verbatim to tests/autopilot/procedure_checks.py to keep test_procedures.py under 800 lines; test node ids unchanged.
+- Orchestrator: an invalid relines --map entry (bad line, extra nulls, shared target, unknown or repeated key) exits 2, names the source line, leaves the map byte-unchanged.
+- Orchestrator: relines --write writes with encode() under the map lock with an atomic replace, and sets status adapted-out on each null line.
+- Orchestrator: fenced code lines are scanned for lifecycle tokens and placeholders; a `#` line inside a fence is not a heading.
+- Orchestrator: a gated SKILL.md keeps the old gate check until task 17; the 7 whole-tree closure defects predate the task.
+- Tess: relines CLI is `--map <file> relines --skill <name> --package-root <root> [--map <src>=<dst|null>] [--write]`; occurrences are substring matches.
+- Tess: a section marker covers its subsections; the first non-blank body line is the marker line; markers may name another skill's id.
+- Tess: HOST_PATH_ALLOWLIST keys are paths relative to plugins/autopilot/skills; a whole skill directory is skipped while its SKILL.md is gated.
+- Tess: the rule that unshipped skills/*/scripts/ helpers appear only in marked sections has no test.
+- Ivan: relines handles only edges with an int source_line; a --map key applies across the skill's groups; a non-int --map value exits 1.
+- Ivan: an edge passes the marker check when any marker in its enclosing section stack is valid.
+
+## 7: design-solution, review-plan, use-codex, use-sonnet and use-gemini
+
+- Orchestrator: in these five skills every marker names a command of the same skill; a marker under an H1 does not count (whole-file marker).
+- Orchestrator: each adapted file keeps every gated heading and >= 70% of its other non-blank lines verbatim; HTML comments never satisfy a required literal.
+- Orchestrator: every file under skills/<s>/ is adapted (edges matched by destination_line) once skills/<s>/SKILL.md is ungated.
+- Orchestrator: a new edge has source_line null and an int destination_line >= 1; test_provenance.py updated to that (design section 13).
+- Orchestrator: design-solution waits for codex with one bounded 570 s poll on `{out}.exit` (the runner's exit code); a missing `{out}` reads as empty output.
+- Orchestrator (open, task 17): entry_point_gate and evidence of adapted asset rows still describe the old refusal gate; the re-seal must set them truthfully.
+- Orchestrator (open): `relines --map` keys are skill-wide source lines and collide across files or edges on one line; adaptation scripts call reline_group directly.
+- Ivan: section_plan keeps one entry per source section; unchanged sections say "Retained".
+- Ivan: cardinal-sins.md, question-examples.md and host-markers.md needed no change and stay preserved.
+- Ivan: two null placements (design-solution:225 codex-run.sh, use-gemini:9 gemini-run.sh) use the file-wide count drop, not relines' per-group count.
+- Ivan: use-codex names its runner once through a CODEX_RUN variable.
+- Tess: "names the fallback" = `native-agent-same-model` plus `route: <role> native <model>`; review-plan's frontmatter is byte-identical.
+
+## 8: plan-tasks
+
+- Orchestrator: tests live in tests/autopilot/test_procedures_plan_tasks.py (test_procedures.py is at the 800-line limit).
+- Orchestrator: step 5.5 keeps its stall rules (`planned > 15`, `expansion > 3.0`, unlisted modules) unmarked as the local plan-expansion recommendation; the controller check-plan run, its exit codes and `--ceiling` sit in a marked `####` subsection.
+- Orchestrator: step 2.5 (replan) uses the Policy reference form so a local run skips it instead of stopping.
+- Tess: `plans/<prd-stem>-tasks.md` must appear as its own token; a longer prefixed path fails the regex, so step 6 names the base directory separately.
+- Tess: any unmarked line naming `replan-context`, `state file` or a `docs/dev/project-management/autopilot` path fails; `45000`/`55000` must be written digit-bounded.
+- Tess: the only helper-scan exemption is the ```json `files` array example.
+- Ivan: a local run takes the design doc path from the caller, then the designs/ glob; `state.design_doc` is no longer read.
+- Ivan: the local plan file goes under `docs/dev/project-management/plans/` (capabilities.json `writes`).
+- Ivan: on a local run an unsplittable task is reported in the step-6 summary, not written to state.
+- Ivan: edges are placed on the new line that still holds the old source line verbatim; 8 edges are adapted-out (list-prds.sh, rules/tools.md, cli/routing.py, cli/policy.py, the ~/.claude transcript path, classify_tier.py x4).
+
+## 9: work
+
+- Orchestrator: task 9 ran as pieces 9b/9c/9d/9a and fix rounds 9f/9g/9h (one implementor could not fit the 189 KB of target files); docs/dev/tmp/ivan9_generate.py places every map edge, one PIECES block per piece, merged by merged_pieces().
+- Orchestrator: the 18 work references outside task 9's files stay in procedure_checks.PENDING_ADAPTATION until task 10.
+- Orchestrator: unshipped helpers (render_prompt.py, sonnet-run.sh, parse_review.py, check_qwen_output.py, check_reflow.py, check_split_hygiene.py, diagnose_task.py, record_dispatch.py) run only in `work.queue` subsections; only the controller loop runs them. The local path builds prompts by hand, runs Pat natively, checks Pat's reply against the reporting contract, counts reflow hunks and reads split test files by hand, and does not route to Qwen.
+- Orchestrator: in SKILL.md steps 2.7, 3 and 5.7 the render fence stays unmarked with `<prompt renderer>` as its first word; marking it would drop step 2.7 below its 60% local share.
+- Orchestrator: the helper scan counts a bare script that is a line's first word, or that prose tells the agent to run within 40 characters, as an unshipped helper; the step-share count drops lifecycle, queue and handoff token lines.
+- Orchestrator: a local run records skips, stalls and causes in the task's evidence and the run report; stall_reason, attempt entries and autonomous_decisions are controller writes.
+- Ivan: a section marked `work.queue` inside the `work.handoff` step 6.5 procedure (step h) is accepted, because step h writes state through statectl.
+- Ivan: the evidence sentence names `../../scripts/verification.py` with a new packaged-resource edge.
+- Deferred LOW (Pat cycle 1): test_procedures_work_runtime.py imports helpers from test_procedures_work.py; move shared checks into procedure_checks.py or a work_checks.py.
+- Deferred LOW (Pat cycle 1): the unmarked-line scans repeat; one predicate helper would remove it.
+- Deferred LOW (Pat cycle 2): per-task-review.md's local malformed-reply branch points at the marked § Parsed result for its correction text.
+- Deferred LOW (Pat cycle 2): per-task-review.md's runner-failure bullet says "on the attempt record" where its neighbours say "the task's evidence"; "attempt record" is not a queue token.
+- Deferred LOW (Pat cycle 2): the step-share count dropping queue-token lines lets a step mark such a line without losing share; cover_errors still guards the marker.
