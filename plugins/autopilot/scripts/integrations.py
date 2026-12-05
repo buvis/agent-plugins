@@ -62,6 +62,8 @@ def next_action(result: str, retries_left: int) -> dict:
         return {"action": "native_same_model", "spends_retry": False}
     if result == RUNNER_OK:
         return {"action": "accept", "spends_retry": False}
+    if result not in (RUNNER_REFUSAL_SHAPE, RUNNER_FAILED):
+        raise ValueError(f"unknown runner result: {result!r}")
     if retries_left == 0:
         return {"action": "lane_failed", "spends_retry": False}
     if result == RUNNER_REFUSAL_SHAPE:

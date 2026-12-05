@@ -111,6 +111,12 @@ def test_next_action_follows_the_retry_table(result, retries_left, expected):
     assert integrations.next_action(result, retries_left) == expected
 
 
+@pytest.mark.parametrize("result", ["bogus", "OK", "fail", ""])
+def test_next_action_rejects_an_unknown_result_instead_of_spending_a_retry(result):
+    with pytest.raises(ValueError, match="unknown runner result"):
+        integrations.next_action(result, 1)
+
+
 def test_exit_one_auth_failure_routes_native_without_retry():
     result = integrations.classify_runner_result(1, "Failed to authenticate: OAuth session expired")
     assert result == "route_unavailable"
