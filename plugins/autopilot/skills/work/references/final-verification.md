@@ -13,10 +13,10 @@ that used to sit here as step 7.0 now runs per task at step 5.65
 Each bullet names its `timeout` class from `references/subagent-dispatch.md` §
 Foreground command budgets — pass the value on the Bash call.
 
-- Full workspace tests (**full suite**, 600000 ms in the foreground; backgrounded, the existing 20 min `Monitor` wait instead) — Rust: `cargo nextest run --workspace` when nextest is installed (probe once with `cargo nextest --version`; on any nextest infra error fall back to `cargo test --workspace` — doc-tests are NOT run by nextest, so add `cargo test --workspace --doc` when the project has doc-tests); otherwise `cargo test --workspace`. Other stacks: `pytest`, `npm test` — add `-n auto` (with `pytest-xdist` installed) when the project's tests are worker-safe; cap the worker count (e.g. `-n auto --maxprocesses 4`, as this repo's own `dev/bin/release-checks` does) when the host's full core count causes fork/process-table exhaustion. Invoke this one through `autopilot verify --gate-command "<command>" [--cycle <state.cycle>]` (§ Recorded verification result below) — it IS the invocation, not a second run after this bullet's own Bash call.
+- Full workspace tests (**full suite**, 600000 ms in the foreground; backgrounded, the existing 20 min `Monitor` wait instead) — Rust: `cargo nextest run --workspace` when nextest is installed (probe once with `cargo nextest --version`; on any nextest infra error fall back to `cargo test --workspace` — doc-tests are NOT run by nextest, so add `cargo test --workspace --doc` when the project has doc-tests); otherwise `cargo test --workspace`. Other stacks: `pytest`, `npm test` — add `-n auto` (with `pytest-xdist` installed) when the project's tests are worker-safe; cap the worker count (e.g. `-n auto --maxprocesses 4`, as this repo's own `dev/bin/release-checks` does) when the host's full core count causes fork/process-table exhaustion. Invoke this one through `run_verification` (§ Recorded verification result below) — it IS the invocation, not a second run after this bullet's own Bash call.
 - Lint (**lint and narrow tests**, 300000 ms) (e.g., `cargo clippy --workspace`, `ruff check`, `eslint .`)
-- Smoke tests if the project defines them (**lint and narrow tests**, 300000 ms) (e.g., `./tests/smoke.sh`)
-- Integration / e2e tests if the project defines them (**full suite**, 600000 ms) (e.g., `./tests/integration.sh`, `cargo test -p <crate>-e2e`)
+- Smoke tests if the project defines them (**lint and narrow tests**, 300000 ms) (e.g., the project's smoke test script)
+- Integration / e2e tests if the project defines them (**full suite**, 600000 ms) (e.g., the project's integration test script, `cargo test -p <crate>-e2e`)
 - Any project-specific "definition of done" checks (**lint and narrow tests**, 300000 ms)
 
 **When the repo documents no verification commands** (no test/lint/build commands in `AGENTS.md`/`CLAUDE.md`/README): do NOT silently skip verification. Detect the stack from its manifest and improvise the standard suite — `Cargo.toml` → `cargo test --workspace` (+ `cargo clippy --workspace`); `pyproject.toml`/`setup.py` → `pytest` (+ `ruff check` if configured); `package.json` → `npm test` (only if a `test` script exists). Run the improvised set, and **state the exact improvised command set in the phase report** (fail loud — an improvised suite must not read as the project's own documented one). If no stack manifest is detectable and nothing runs, record `verification: none (no suite found)` in the phase report and surface it as a gap for the review phase — never report the phase green on an unverified tree.
@@ -39,8 +39,8 @@ attempted at all.
 2. Record it in the phase report: name the command and the budget it blew,
    beside the `verification: none (no suite found)` line this step already uses
    for an unverified tree. The phase report is a step-7 timeout's **whole**
-   record — every task's attempt entry was appended at its own exit (step 6's
-   `task-done`), before this step runs, so there is no live entry to stamp.
+   record — every task's attempt entry was appended at its own exit (step 6),
+   before this step runs, so there is no live entry to stamp.
    Step 5.5's narrow tests, which run while their task is still in flight,
    stamp `verification: "timeout:<command>"` on that task's attempt instead
    (`references/attempt-logging.md` § Best-effort gate stamps).
@@ -103,18 +103,49 @@ hits its budget is handled by § Timed-out commands above and reported as
 ## Recorded verification result
 
 The full-suite bullet in § What to run above is itself run through the
-`autopilot verify` CLI verb — never as a bare suite command, and never
+`run_verification` function of the plugin's shipped `verification.py` — never as a bare suite command, and never
 followed by a second, separate invocation just to produce a record; there is
-one full-suite run, not two. Never hand-write
+one full-suite run, not two.
+
+The verification command runs through `run_verification`, and the real output of that run is the evidence for this step.
+
+The log file itself is written before the dirty check runs, so a project
+whose `docs/dev/tmp/` is not gitignored will see `dirty: true` and no record
+written on an otherwise-clean tree. Ignore `docs/dev/tmp/` first.
+
+- The counts come from the runner's own summary line. A run whose output
+  carries **no parseable counts writes no record at all** — `run_verification`
+  always runs the gate (it never reuses a prior record) and never
+  writes a partial one, and the reader then runs the suite itself rather
+  than guessing.
+- A dirty working tree (anything outside the store, before the run or
+  introduced by it) also writes no record — `run_verification` refuses to
+  certify a tree it cannot itself vouch for.
+- A command that timed out writes no record either — a timeout is "attempted,
+  no verdict," and the verb never invents one. Report the timeout in the phase
+  report (§ Timed-out commands above); do not treat its absence from
+  the record as a gap to fill by hand.
+- **After any fix cycle below**, the full-suite counts belong to a pre-fix HEAD
+  and § Handling failures re-ran only the commands that failed. Re-run
+  `run_verification` once the fix cycle settles so its own sha gate takes over:
+  a record from a pre-fix HEAD is never reused, because `reuse_verdict` rejects
+  any sha that is not an ancestor matching the current HEAD. Never hand-write a
+  "stale" sentinel for this case — the verb's own ancestry check already
+  refuses it.
+
+The printed JSON result carries `dirty_paths`, the list of outside-store paths
+that made a run dirty. Read it to see what to clean or ignore before re-running.
+
+#### Controller verification record
+
+> Requires: `work.queue` (controller-required).
+
+Under the controller, the full-suite run goes through the `autopilot verify` CLI verb. Never hand-write
 `docs/dev/project-management/autopilot/last-verification.json`:
 
 ```
 autopilot verify --gate-command "<full suite command>" [--cycle <state.cycle>]
 ```
-
-The log file itself is written before the dirty check runs, so a project
-whose `docs/dev/tmp/` is not gitignored will see `dirty: true` and no record
-written on an otherwise-clean tree. Ignore `docs/dev/tmp/` first.
 
 `autopilot verify` is the **sole writer** of `last-verification.json` — no
 prose anywhere tells a session to write that file directly. It prints one JSON
@@ -141,26 +172,6 @@ reader:** `review-work-completion` step 6, which copies `gate.tests_line` (the
 `autopilot verify` only when that line is not a counts line. That record is
 what replaces the review's own second run of the same suite.
 
-- The counts come from the runner's own summary line. A run whose output
-  carries **no parseable counts writes no record at all** — `autopilot
-  verify` always runs the gate (it never reuses a prior record) and never
-  writes a partial one, and the reader then runs the suite itself rather
-  than guessing.
-- A dirty working tree (anything outside the store, before the run or
-  introduced by it) also writes no record — `autopilot verify` refuses to
-  certify a tree it cannot itself vouch for.
-- A command that timed out writes no record either — a timeout is "attempted,
-  no verdict," and the verb never invents one. Report the timeout in the phase
-  report (§ Timed-out commands above); do not treat its absence from
-  `last-verification.json` as a gap to fill by hand.
-- **After any fix cycle below**, the full-suite counts belong to a pre-fix HEAD
-  and § Handling failures re-ran only the commands that failed. Re-run
-  `autopilot verify` once the fix cycle settles so its own sha gate takes over:
-  a record from a pre-fix HEAD is never reused, because `reuse_verdict` rejects
-  any sha that is not an ancestor matching the current HEAD. Never hand-write a
-  "stale" sentinel for this case — the verb's own ancestry check already
-  refuses it.
-
 Read the verb's exit code from this table, not as "non-zero = red suite":
 
 ```
@@ -185,13 +196,10 @@ outside the store is never refused on this account alone, tracked or not —
 writing through a tracked file is itself an edit, so a tracked destination
 still blocks the record (exit 3), just not before the gate runs.
 
-The printed JSON result carries `dirty_paths`, the list of outside-store paths
-that made a run dirty. Read it to see what to clean or ignore before re-running.
-
 ## Handling failures at this step
 
 1. Identify which task(s) introduced the regression. The failing test output usually points at a specific module; cross-reference against the task commits.
-2. Re-open the offending task via `task-start <task-id>`.
+2. Re-open the offending task (a `work.queue` controller step).
 3. Dispatch Ivan with the failure output to fix it: re-render `ivan.md` using the **full** retry command shape in `references/gate-failure.md` § Retry render (every placeholder filled, explicit `--out`), with `FAILING_TESTS` filled from the step-7 failure output and `--set RETRY_INSTRUCTION="Fix only the regression identified below. Do not touch unrelated files or refactor adjacent code."`. The code-quality rules block is already permanent in `ivan.md`. Do NOT relax the failing test.
 4. After the fix commits, re-run **only** the previously failing commands from step 7 (not the whole suite again) to confirm the fix.
 5. Mark the task completed and re-sync.

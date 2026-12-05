@@ -16,13 +16,13 @@ Per-rung budgets are declared once in `model-ladder.md` § Per-rung budgets — 
 
 The no-edit detector runs at the dispatch boundary, **not at step 5.5**. Step 5 commits the implementation before the step-5.5 gate, so the porcelain is clean at 5.5 for both a successful codex run and a no-edit run; checking there cannot distinguish them. Capture porcelain for the task's own file slice immediately before the codex dispatch, then capture it again immediately after the helper returns and before step 5's `git add` (both captures are checklist steps in `references/codex-implementor.md` § Codex dispatch); latch the comparison as `codex_no_edit` in the attempt record, and have step 5.5 read only that latched flag — never re-run `git status` here. Scoping both snapshots to the task's own file slice prevents a concurrent user edit elsewhere in the live worktree from masking this arm.
 
-Both snapshots MUST use the same Git context as the `repo_root` invariant. A bare `git status` fails for a bare-repo-backed worktree: measured 2026-07-22, running `git status --porcelain <path>` from `/Users/dev/.claude` exits 128 with `fatal: not a git repository (or any of the parent directories): .git`, because `~/.claude` is tracked by the `~/.buvis` bare repo with work-tree `$HOME` and has no `.git` of its own. Use:
+Both snapshots MUST use the same Git context as the `repo_root` invariant. A bare `git status` fails for a bare-repo-backed worktree: measured 2026-07-22, running `git status --porcelain <path>` from `/Users/dev/.claude` exits 128 with `fatal: not a git repository (or any of the parent directories): .git`, because `/Users/dev/.claude` is tracked by the `/Users/dev/.buvis` bare repo with work-tree `/Users/dev` and has no `.git` of its own. Use:
 
 ```bash
 git --git-dir=<bare-git-dir> --work-tree=<work-tree> status --porcelain -- <file slice>
 ```
 
-For this repo the context is `--git-dir=/Users/dev/.buvis --work-tree=/Users/dev`. If either snapshot exits non-zero, the probe is **INDETERMINATE**, not "no change": do not latch `codex_no_edit`; record the exit code in `codex_no_edit_probe_exit` and continue through the capability path normally. A broken detector must never silently reclassify real codex capability failures as infra. These classification semantics live as a hand-maintained model in `scripts/work_routing.py`, tested in isolation by `scripts/test_work_routing.py` — kept in sync with this prose by review, not by a test that goes red when the prose changes.
+For this repo the context is `--git-dir=/Users/dev/.buvis --work-tree=/Users/dev`. If either snapshot exits non-zero, the probe is **INDETERMINATE**, not "no change": do not latch `codex_no_edit`; record the exit code in `codex_no_edit_probe_exit` and continue through the capability path normally. A broken detector must never silently reclassify real codex capability failures as infra. These classification semantics live as a hand-maintained model in the host's `work_routing.py` helper, tested in isolation by `test_work_routing.py` — kept in sync with this prose by review, not by a test that goes red when the prose changes.
 
 ```
 gate fail #1 at current rung → feedback retry: dispatch Ivan with the failure output, SAME tier
@@ -30,9 +30,9 @@ gate fail #1 at current rung → feedback retry: dispatch Ivan with the failure 
                                 feedback retry: its single gate failure goes straight to DIAGNOSE
                                 below, per the 1-dispatch budget)
 gate fail #2 at current rung → DIAGNOSE:
-  1. Write task.description (from state.tasks[i].description, already in hand from step 1's
-     pending scan) to docs/dev/tmp/diagnose-task-<id>.txt and run:
-       python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/diagnose_task.py <task-file> --repo-root <project-root>
+  1. Write task.description (from the task file or card this run was given, already in
+     hand) to docs/dev/tmp/diagnose-task-<id>.txt and run the host's diagnosis helper:
+       diagnose_task.py <task-file> --repo-root <project-root>
      `<project-root>` = the dir containing docs/dev/project-management/, resolved by walking up from cwd (same anchor
      as _walk_up.py) — NOT state.repo_root, which differs under a bare-repo-backed project.
      verdict "spec_gap" (exit 0) → REPAIR path below, if repair unused this task AND current rung
@@ -107,6 +107,14 @@ ESCALATE (solid_spec, OR spec_gap with repair unavailable/already used, OR any q
   exhaustion path, never to an escalation (`model-ladder.md` § Capability ladders).
 ```
 
+**Deterministic precedence — two separately-scoped orderings** (`model-ladder.md` § Ordering; NOT one linear chain):
+- **Routing-time** (step 3, per task): qwen breaker consult → memory-pressure gate → qwen infra preflight → dispatch.
+- **Failure-classification** (here, or on a lost result per step 4.2): an infra failure (preflight fail, watchdog/lost result) falls back at the SAME tier and never enters diagnosis or touches the breaker; a capability failure (a real test-gate failure, this section) enters diagnosis, where repair precedes escalate.
+
+#### Attempt-entry stamping
+
+> Requires: `work.queue` (controller-required).
+
 **Attribution row ownership** (one entry per rung/dispatch-group — never lump every field onto a single entry; see `references/attempt-logging.md` § Attribution row ownership):
 
 | Field | Row it is stamped on |
@@ -123,10 +131,6 @@ For codex attribution, `attempts[].model` records the task's own tier (for examp
 **Pipeline stamping on escalation.** An in-loop escalation re-dispatches the implementor at the higher rung and re-runs the tier-appropriate post-implementor gates (step 5.7 reviewer for sonnet+, and this step-5.5 gate) — it does NOT re-run Devon (2.9; the tests are already committed). Stamp the escalated-into entry `pipeline:"lean"` (implementor + reviewer), never `"full"` — `"full"` stays reserved for a from-scratch opus task/rework that actually ran Devon.
 
 **qwen capability breaker counter (this gate).** Guarded by `_AUTOPILOT_ESCALATION != "legacy"`, same as the routing consult in step 3. On an `implementor:"qwen"` attempt only: gate pass → reset `qwen_gate_failures_consecutive = 0`; gate fail → stamp that attempt `qwen_gate_failed:true` and increment `qwen_gate_failures_consecutive`; at 2 consecutive → latch `qwen_breaker = {tripped:true, after_task:<this task id>, failed_tasks:[<the two ids>], batch_id:<effective batch id>}` (batch-scope check as in step 3). Keys off the stored `qwen_gate_failed` field, not `outcome` (an escalated-away qwen entry reads `outcome:"escalated"`), keeping the increment jq-expressible. Rework attempts never touch the breaker — rework never routes qwen. A non-qwen task between two qwen failures leaves the counter unchanged (`run-autopilot/references/state-schema.md` `qwen_gate_failures_consecutive`).
-
-**Deterministic precedence — two separately-scoped orderings** (`model-ladder.md` § Ordering; NOT one linear chain):
-- **Routing-time** (step 3, per task): qwen breaker consult → memory-pressure gate → qwen infra preflight → dispatch.
-- **Failure-classification** (here, or on a lost result per step 4.2): an infra failure (preflight fail, watchdog/lost result) falls back at the SAME tier and never enters diagnosis or touches the breaker; a capability failure (a real test-gate failure, this section) enters diagnosis, where repair precedes escalate.
 
 ## Qwen output rejection
 
@@ -153,7 +157,7 @@ paths were exclusively task-owned throughout dispatch. With no concurrent
 writer to those paths and HEAD still at the guard snapshot, re-run:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_qwen_output.py after --snapshot docs/dev/tmp/qwen-<task-id>-snapshot.json --restore-tests
+check_qwen_output.py after --snapshot docs/dev/tmp/qwen-<task-id>-snapshot.json --restore-tests
 ```
 
 Exit 1 with `tests_restored: true` restores only the captured Tess paths in
@@ -178,7 +182,7 @@ step 5.7's confirmed-finding retry and step 7's regression fix.
 
 - **Retry prompts** (feedback retry, repair re-dispatch, or escalation dispatch) re-render `ivan.md` in full. A render fills EVERY placeholder the persona carries or it exits 1 naming the first missing one, so a retry re-passes `ARCHITECTURE_CONTEXT` and `FILE_PATHS` exactly as the step-3 dispatch did — only `FAILING_TESTS` and `RETRY_INSTRUCTION` change:
   ```bash
-  python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/ivan.md \
+  render_prompt.py ../../references/personas/ivan.md \
     --out docs/dev/tmp/dispatch-ivan-<task-id>-retry-<n>.txt \
     --set-file FAILING_TESTS=docs/dev/tmp/ivan-retry-tests-<task-id>-<n>.md \
     --set-file ARCHITECTURE_CONTEXT=<the same source step 3 used> \
@@ -198,7 +202,7 @@ creation permission a split needs. No other dispatch reads that list, and
 `agents/ivan.md` is untouched.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/ivan.md \
+render_prompt.py ../../references/personas/ivan.md \
   --out docs/dev/tmp/dispatch-ivan-<task-id>-style.txt \
   --set-file FAILING_TESTS=docs/dev/tmp/ivan-style-violations-<task-id>.md \
   --set-file ARCHITECTURE_CONTEXT=<the same source step 3 used> \
@@ -225,7 +229,7 @@ Moved verbatim out of SKILL.md step 4.2 (PRD 00119-v2). SKILL.md keeps the
 one-re-dispatch rule; the steps live here.
 
 1. Check the working tree (`git status --short`). A crashed agent may have left partial, uncommitted, **unverified** changes. Note them in the task output; do not commit them blind and do not assume they compile.
-2. Re-dispatch the **same** task at most **once**. Track infrastructure re-dispatches per task — this cap is separate from the test-failure retry cap (step 5.5) and the review-cycle cap (step 5.7). A verbatim re-send keeps the first dispatch's telemetry id: its row is already closed (`timeout` at the kill, `lost` at the empty return), so re-dispatch the same prompt file and close the same id again when it returns (`references/subagent-dispatch.md` § Dispatch telemetry); no `start` call, the prompt was measured once. An Ivan continuation brief is a new prompt rendered through § Retry render — write the brief (the verified-complete surfaces and the reading budget) with the Write tool and pass it as `--set-file RETRY_INSTRUCTION=<that scratch file>`, never as a `--set` word — and that render's flags open its own row; the first id stays closed. A Devon or deslop continuation is hand-built and opens its row with `record_dispatch.py start --kind <the same kind> --task <task-id> --prompt-file <the brief>`; a Tess continuation goes through her retry render.
+2. Re-dispatch the **same** task at most **once**. Track infrastructure re-dispatches per task — this cap is separate from the test-failure retry cap (step 5.5) and the review-cycle cap (step 5.7). A verbatim re-send keeps the first dispatch's telemetry id: its row is already closed (`timeout` at the kill, `lost` at the empty return), so re-dispatch the same prompt file and close the same id again when it returns (`references/subagent-dispatch.md` § Dispatch telemetry); no `start` call, the prompt was measured once. An Ivan continuation brief is a new prompt rendered through § Retry render — write the brief (the verified-complete surfaces and the reading budget) with the Write tool and pass it as `--set-file RETRY_INSTRUCTION=<that scratch file>`, never as a `--set` word — and that render's flags open its own row; the first id stays closed. A Devon or deslop continuation is hand-built and opens its row through the host's dispatch recorder (a start row with the same kind, this task id and the brief as its prompt file); a Tess continuation goes through her retry render.
 3. On the **second** infrastructure failure for the same task: stop. Append an attempt-log entry (`outcome: "aborted"`, `cause: "subagent_infra_failure"`), set `state.stall_reason` to `{"stalled": "subagent_infra_failure", "task": "<id>"}`. Escalate to the user. Do **not** advance to the next task.
 
 ## Step 4 result table
@@ -250,7 +254,7 @@ success row and the pointer; every failure branch is here.
 Moved verbatim out of SKILL.md step 5.5 (PRD 00119-v2). Target the narrowest scope that covers the new tests:
 
 - Rust: run `cargo check -p <crate>` first — a compile failure IS the gate failure (skip the test run, go straight to the retry path with the compiler output); then `cargo test -p <crate> --test <test_file>` or `cargo test -p <crate> <module::test_name>`
-- Python: `pytest path/to/test_file.py::test_name`
+- Python: `pytest <path to the test file>::test_name`
 - JS/TS: `vitest run path/to/test_file` or `jest path/to/test_file`
 
 Every one of these is a **lint and narrow tests** command: pass `timeout: 300000` on the Bash call (`references/subagent-dispatch.md` § Foreground command budgets), and run it alone — never combined with an inspection in the same call. A command that hits the budget re-runs once at 600000 ms; a second timeout stamps `verification: "timeout:<command>"` on the attempt, names the command and its budget in the phase report, and the task proceeds rather than looping on it.
@@ -264,7 +268,7 @@ strengthen round committed `test(<scope>): strengthen <feature>`, that commit is
 `<test_commit_sha>`.
 
 Step 5.7's `BASE_SHA` is **not** derived from it: `BASE_SHA` is `<task_base_sha>`,
-captured by step 2 right after `task-start`. The two coincide whenever step 2.85
+captured by step 2 right after the task starts. The two coincide whenever step 2.85
 committed tests, but `<task_base_sha>` is also defined for the tasks that commit
 none — test-only, docs-only, config-only and micro-lane — where the old
 parent-of-the-test-commit rule had nothing to point at. The ESCALATE reset is
