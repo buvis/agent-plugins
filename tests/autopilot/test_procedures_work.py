@@ -64,7 +64,9 @@ LINE_BANS = tuple((label, *map(re.compile, patterns)) for label, *patterns in (
     ("attempts list", r"(?i)\battempts\b`?\s+(?:list|array)\b"),
     ("task queue", r"(?i)\btask queue\b"), ("counter", r"(?i)\bcounters?\b"),
     ("Write tool on the queue", r"\bWrite tool\b", r"(?i)\b(?:queue|status)\b")))
-RUN_SCRIPT = re.compile(r"\b(?:python3?|bash|sh)\s+([\w.-]+\.(?:py|sh))\b")
+# A script a command line runs, or one prose tells the agent to run (the closure scan's `run|invoke|execute|call`).
+RUN_SCRIPT = re.compile(r"\b(?:python3?|bash|sh)\s+([\w.-]+\.(?:py|sh))\b"
+                        r"|(?i:\b(?:run|invoke|execute|call)(?: the)?)\s+`([\w.-]+\.(?:py|sh))")
 STALE = re.compile(r"\b(?:archived|superseded|do not apply|historical|obsolete|deprecated)\b", re.I)
 WEAK = re.compile(r"\b(?:optional|instead|summary line|may skip|not required)\b", re.I)
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
@@ -355,7 +357,8 @@ def path_errors(line: str, skill_dir: Path, plugin_root: Path) -> list[str]:
     """A host path; a `.py`/`.sh` path (a token with `/`, or a script a command line runs) that is not a file shipped
     in the plugin, named relative to the skill folder. Other bare script names are prose (a heading names one)."""
     errors = ["names a host path"] if HOST.search(line) else []
-    for token in [token for token in FILE_TOKEN.findall(line) if "/" in token] + RUN_SCRIPT.findall(line):
+    run = [command or prose for command, prose in RUN_SCRIPT.findall(line)]
+    for token in [token for token in FILE_TOKEN.findall(line) if "/" in token] + run:
         target = (skill_dir / token).resolve()
         if any(char in token for char in "${}~") or not target.is_file() or plugin_root.resolve() not in target.parents:
             errors.append(f"{token} is not a shipped file")
