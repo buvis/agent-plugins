@@ -119,7 +119,6 @@ so files under `hooks/tests/` are never picked up.
 python3 ../../scripts/autopilot.py --diagnose
 ```
 
-In this package, hook-doctor runs the `--diagnose` command above.
 The source `repair` verb is not ported (intake 00107): it restored
 missing/empty/stale/syntax-broken known hooks from their canonical source and
 removed orphaned zero-byte placeholders (`--dry-run` reported without writing).

@@ -4769,7 +4769,7 @@
       "source_asset_id": "skills/use-codex/SKILL.md",
       "destination_path": "plugins/autopilot/skills/use-codex/SKILL.md",
       "source_blob_sha256": "eb6b977de437a1243454fb41e65a8ec5824bf42e0edcd85054c71367bc0a755b",
-      "destination_blob_sha256": "1950945bf49853d7fc36a2a05f71725b042bb7ab734e70a67cb7dd86064dd9ef",
+      "destination_blob_sha256": "dace659705a29d4bfde1b362d8384595967763f10612cd56ed8ecec96193f3ce",
       "adaptation_reason": "AP00015 task 7: runtime references adapted per design section 3 (portable header, relative packaged paths, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -282280,7 +282280,7 @@
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Test doctor check return values and CLI defaults.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "destination_line": 145
+      "destination_line": 144
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282291,7 +282291,7 @@
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Test doctor check edge cases and documentation synchronization.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "destination_line": 146
+      "destination_line": 145
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282302,7 +282302,7 @@
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Test doctor repair behavior.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "destination_line": 147
+      "destination_line": 146
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282313,7 +282313,7 @@
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Test the complete doctor check, repair, and recheck cycle.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "destination_line": 148
+      "destination_line": 147
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282323,7 +282323,7 @@
       "destination_path": "plugins/autopilot/skills/work/references/codex-implementor.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
-      "destination_line": 140
+      "destination_line": 139
     },
     {
       "source_path": "skills/use-codex/references/dispatch-contract.md",
