@@ -66,7 +66,8 @@ def _inspect_path(
 
 def resolve_project_root(root: Path) -> Path:
     """Resolve an existing explicit root and inspect its fixed private paths."""
-    return retry_link_count(lambda: _resolve_project_root_once(root))
+    lock = root.resolve() / ".autopilot" / "controller" / "state.json.lock"
+    return retry_link_count(lambda: _resolve_project_root_once(root), lock)
 
 
 def _resolve_project_root_once(root: Path) -> Path:

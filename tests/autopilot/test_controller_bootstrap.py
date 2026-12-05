@@ -10,7 +10,9 @@ import os
 import stat
 import subprocess
 import sys
+import tempfile
 import threading
+import time
 import unittest
 from collections.abc import Callable
 from pathlib import Path
@@ -32,8 +34,15 @@ from controller_cli_support import (
 
 sys.path.insert(0, str(MAIN.parent))
 
-from autopilot_state import actors, paths
-from autopilot_state.store import StateIOError, StateLinkCountError, retry_link_count
+# Fix-only names (StateLinkCountError, retry_link_count) are reached through
+# `store` at call time, so this module still collects on the pre-fix code and
+# a fail-first replay shows the race tests red there.
+from autopilot_state import actors, paths, store
+from autopilot_state.store import StateIOError
+
+# Longer than the fixed one-second retry window this replaced, so the race
+# tests prove the wait follows the writer's lock rather than a timer.
+WRITER_HOLD_SECONDS = 1.5
 
 
 class ControllerBootstrapTest(ControllerCLITest):
@@ -437,28 +446,40 @@ class ControllerBootstrapTest(ControllerCLITest):
         self.response(self.apply(fresh_request(self.root)), revision=0)
         return private_path(self.root) / "state.json"
 
-    def link_state_briefly(self) -> Path:
-        """Give state.json a second name for 0.1 s, as a create-only publish does.
+    def hold_lock_while_linked(self) -> tuple[Path, object]:
+        """Act as a winner mid-publish: hold LOCK_EX on state.json.lock and
+        give state.json a second name; return the alias and the lock handle.
 
         Interleaving: the winner holds LOCK_EX on state.json.lock in
         protocol.apply and reaches StateStore._initialize_locked (via
         actors.finish_bootstrap). Its create-only StateStore._replace_bytes
-        does os.link(temp, state.json) (store.py:487) and only then
-        os.unlink(temp) (store.py:493), so st_nlink is 2 in between. A loser
-        runs resolve_project_root and PrivateLayout.__enter__ lock-free at
-        the top of protocol.apply (protocol.py:609-610). Before the fix it saw
-        st_nlink 2 at paths._inspect_path (paths.py:49 stat, paths.py:62
+        does os.link(temp, state.json) (store.py:517) and only then
+        os.unlink(temp) (store.py:523), so st_nlink is 2 in between. A
+        loser runs resolve_project_root and PrivateLayout.__enter__ lock-free
+        at the top of protocol.apply (protocol.py:609-610). Before the fix it
+        saw st_nlink 2 at paths._inspect_path (paths.py:49 stat, paths.py:62
         fstat), at the re-check in paths._resolve_project_root_once
-        (paths.py:97), or at actors.PrivateLayout._regular (actors.py:179),
+        (paths.py:98), or at actors.PrivateLayout._regular (actors.py:179),
         raised StateIOError, and protocol.execute (protocol.py:697) mapped it
         to recovery_required."""
         state = private_path(self.root) / "state.json"
-        extra = state.with_name(".state.json.autopilot-transient.tmp")
-        os.link(state, extra)
-        timer = threading.Timer(0.1, extra.unlink)
+        alias = state.with_name(".state.json.autopilot-transient.tmp")
+        handle = state.with_name("state.json.lock").open("rb")
+        self.addCleanup(handle.close)
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        os.link(state, alias)
+        return alias, handle
+
+    def finish_publish_later(self, alias: Path, handle: object) -> None:
+        """After WRITER_HOLD_SECONDS, unlink the alias and then release the
+        lock, in the order a real publication does."""
+        def finish() -> None:
+            alias.unlink()
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+        timer = threading.Timer(WRITER_HOLD_SECONDS, finish)
         timer.start()
         self.addCleanup(timer.join)
-        return extra
 
     def report_two_links_once(self, name: str,
                               matches: Callable[[tuple, dict], bool]) -> list:
@@ -485,22 +506,50 @@ class ControllerBootstrapTest(ControllerCLITest):
 
     def test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root(
             self) -> None:
-        """A loser's lock-free root inspection waits out the transient link
-        count (see link_state_briefly)."""
+        """A loser's lock-free root inspection waits for the publishing writer
+        (see hold_lock_while_linked), however long it holds the lock."""
         self.bootstrapped_state()
-        extra = self.link_state_briefly()
-        self.assertTrue(extra.exists())
+        alias, handle = self.hold_lock_while_linked()
+        self.finish_publish_later(alias, handle)
         self.assertEqual(paths.resolve_project_root(self.root), self.root.resolve())
+        self.assertFalse(alias.exists())
 
     def test_bootstrap_race_never_reports_recovery_required_in_private_layout(
             self) -> None:
-        """A loser's lock-free private layout check waits out the transient
-        link count (see link_state_briefly)."""
+        """A loser's lock-free private layout check waits for the publishing
+        writer (see hold_lock_while_linked)."""
         self.bootstrapped_state()
-        extra = self.link_state_briefly()
-        self.assertTrue(extra.exists())
+        alias, handle = self.hold_lock_while_linked()
+        self.finish_publish_later(alias, handle)
         with actors.PrivateLayout(self.root.resolve()) as layout:
             self.assertIn(layout.private, layout.directories)
+        self.assertFalse(alias.exists())
+
+    def test_cli_replay_waits_for_a_publishing_writer(self) -> None:
+        """End to end: a second CLI caller of the accepted bootstrap request,
+        started while a writer holds the lock mid-publish, replays the first
+        response instead of answering recovery_required."""
+        request = fresh_request(self.root)
+        original = self.response(self.apply(request), revision=0)
+        path = self.write_request(request)
+        arguments = [sys.executable, str(MAIN), "--json", "apply",
+                     "--project-root", str(self.root), "--request", str(path)]
+        alias, handle = self.hold_lock_while_linked()
+        process = subprocess.Popen(arguments, stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE)
+        try:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                process.communicate(timeout=WRITER_HOLD_SECONDS)
+            alias.unlink()
+            fcntl.flock(handle, fcntl.LOCK_UN)
+            stdout, stderr = process.communicate(timeout=30)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate(timeout=30)
+        replay = self.response(subprocess.CompletedProcess(
+            arguments, process.returncode, stdout, stderr), revision=0)
+        self.assertEqual(replay, original)
 
     def test_transient_link_count_at_open_is_retried(self) -> None:
         """The fstat check after opening state.json (paths.py:62) retries."""
@@ -510,7 +559,7 @@ class ControllerBootstrapTest(ControllerCLITest):
         self.assertEqual(len(injected), 1)
 
     def test_transient_link_count_at_final_recheck_is_retried(self) -> None:
-        """The path re-check after every open (paths.py:97) retries; it is the
+        """The path re-check after every open (paths.py:98) retries; it is the
         only stat of state.json made without dir_fd."""
         self.bootstrapped_state()
         injected = self.report_two_links_once(
@@ -528,32 +577,80 @@ class ControllerBootstrapTest(ControllerCLITest):
         self.assertEqual(tree(self.root), before)
 
     def test_persistent_extra_link_to_state_is_still_refused(self) -> None:
+        """With no writer holding the lock, an extra link is refused at once."""
         state = self.bootstrapped_state()
         os.link(state, state.with_name("state-alias.json"))
+        started = time.monotonic()
         with self.assertRaises(StateIOError):
             paths.resolve_project_root(self.root)
         with self.assertRaises(StateIOError), actors.PrivateLayout(self.root.resolve()):
             pass
+        self.assertLess(time.monotonic() - started, 0.5)
         completed = cli(["--json", "snapshot", "--project-root", str(self.root)],
                         cwd=self.base)
         self.response(completed, error="recovery_required")
 
+    def test_inspection_under_its_own_state_lock_does_not_wait_on_itself(self) -> None:
+        """A caller that holds the store lock is never told a writer holds it."""
+        state = self.bootstrapped_state()
+        os.link(state, state.with_name("state-alias.json"))
+        raised: list = []
+
+        def inspect_under_lock() -> None:
+            with store.StateStore(state)._locked(exclusive=True):
+                try:
+                    paths.resolve_project_root(self.root)
+                except StateIOError as error:
+                    raised.append(error)
+
+        worker = threading.Thread(target=inspect_under_lock, daemon=True)
+        worker.start()
+        worker.join(timeout=5)
+        self.assertFalse(worker.is_alive(), "inspection waited on its own lock")
+        self.assertEqual(len(raised), 1)
+
 
 class RetryLinkCountTest(unittest.TestCase):
-    def test_link_count_that_never_settles_is_reraised_after_all_attempts(self) -> None:
+    def setUp(self) -> None:
+        self.lock = Path(self.enterContext(tempfile.TemporaryDirectory())) / "lock"
+
+    def test_wrong_count_without_a_writer_gets_one_more_run_then_raises(self) -> None:
         calls = []
 
         def action() -> None:
             calls.append(None)
-            raise StateLinkCountError(f"call {len(calls)}")
+            raise store.StateLinkCountError(f"call {len(calls)}")
 
-        with self.assertRaisesRegex(StateLinkCountError, "call 3"):
-            retry_link_count(action, attempts=3, delay=0)
-        self.assertEqual(len(calls), 3)
+        with self.assertRaisesRegex(store.StateLinkCountError, "call 2"):
+            store.retry_link_count(action, self.lock, delay=0)
+        self.assertEqual(len(calls), 2)
 
-    def test_rejects_fewer_than_one_attempt(self) -> None:
-        with self.assertRaises(ValueError):
-            retry_link_count(lambda: 1, attempts=0)
+    def test_retries_while_a_writer_holds_the_lock(self) -> None:
+        self.lock.touch()
+        handle = self.lock.open("rb")
+        self.addCleanup(handle.close)
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        calls = []
+
+        def action() -> str:
+            calls.append(None)
+            if len(calls) < 5:
+                raise store.StateLinkCountError("transient")
+            return "settled"
+
+        self.assertEqual(store.retry_link_count(action, self.lock, delay=0), "settled")
+        self.assertEqual(len(calls), 5)
+
+    def test_shared_holders_are_not_writers(self) -> None:
+        self.lock.touch()
+        handle = self.lock.open("rb")
+        self.addCleanup(handle.close)
+        fcntl.flock(handle, fcntl.LOCK_SH)
+        self.assertFalse(store.writer_holds_lock(self.lock))
+        fcntl.flock(handle, fcntl.LOCK_UN)
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        self.assertTrue(store.writer_holds_lock(self.lock))
+        self.assertFalse(store.writer_holds_lock(self.lock.with_name("absent")))
 
 
 if __name__ == "__main__":

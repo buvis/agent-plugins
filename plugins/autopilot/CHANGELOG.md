@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- **autopilot**: A controller call that starts while another call is publishing the first workflow state no longer answers `recovery_required`. Each of its two lock-free inspections of the project waits up to about one second for the link count of `state.json` to settle. It still refuses a state file whose link count stays above one.
+- **autopilot**: A controller call that starts while another call is publishing the first workflow state no longer answers `recovery_required`. Each of its two lock-free inspections of the project waits for as long as the publishing call holds the state lock, then checks once more. It still refuses, at once, a state file whose link count is wrong while no call holds the lock.
 - **autopilot**: Bash guards no longer treat a commit message, search pattern or test filter that names `push` as a push, even when the quoted text holds `;`, `&&` or `|`. Every command the source push guard calls push-like, such as `make release_push`, `>log make push` or `make git_push`, now counts as a push. The document-location guard allows the extensionless meta keepers `upstream-cursor` and `ecc-cursor`, accepts a store directory operand only when that directory exists, and refuses a redirect write onto a bare `prds/<stage>` path. A Gemini job's `-p` prompt now carries the runnable `--bind-job` command, and its launch instruction no longer repeats the prompt on stdin. `--resolve-roles` blocks an implementor whose host bundle does not intercept a required duty, and names a missing or malformed bundle as `<host>:compatibility_bundle_unreadable` instead of failing with a traceback.
 
 ### Added

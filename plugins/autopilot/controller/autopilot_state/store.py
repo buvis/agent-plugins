@@ -68,18 +68,45 @@ class StateLinkCountError(StateIOError):
     retry it with `retry_link_count`; a count that stays wrong is refused."""
 
 
-def retry_link_count[T](action: Callable[[], T], *, attempts: int = 50,
+# True while this context holds a StateStore lock, so an inspection made under
+# it never waits on its own exclusive lock.
+_STATE_LOCK_HELD: ContextVar[bool] = ContextVar("state_lock_held", default=False)
+
+
+def writer_holds_lock(lock: Path) -> bool:
+    """Probe, without waiting or creating anything, whether another open
+    description holds LOCK_EX on `lock`. A missing or unopenable lock has no
+    writer."""
+    if _STATE_LOCK_HELD.get():
+        return False
+    try:
+        descriptor = os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+    except OSError:
+        return False
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(descriptor)
+    return False
+
+
+def retry_link_count[T](action: Callable[[], T], lock: Path, *,
                         delay: float = 0.02) -> T:
-    """Run a side-effect-free inspection again while it sees a transient
-    link count; re-raise the last `StateLinkCountError` after `attempts`."""
-    if attempts < 1:
-        raise ValueError("attempts must be at least 1")
-    for _ in range(attempts - 1):
+    """Run a side-effect-free inspection again while it sees a wrong link
+    count and a writer holds `lock`.
+
+    Every link-then-unlink publication runs under LOCK_EX on `lock`, and the
+    unlink precedes the release. So once no writer holds the lock, one more
+    run settles it: a count that is still wrong raises."""
+    while True:
         try:
             return action()
         except StateLinkCountError:
+            if not writer_holds_lock(lock):
+                return action()
             time.sleep(delay)
-    return action()
 
 
 class StateResourceLimitError(StateIOError):
@@ -250,19 +277,22 @@ class StateStore:
     @contextmanager
     def _locked(self, *, exclusive: bool) -> Iterator[None]:
         directory = descriptor = -1
-        token = None
+        token = held = None
         try:
             directory = os.open(self._path.parent, os.O_RDONLY | os.O_DIRECTORY)
             token = self._directory_fd.set(directory)
             self._verify_directory()
             descriptor = self._open_lock()
             fcntl.flock(descriptor, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+            held = _STATE_LOCK_HELD.set(True)
             self._verify_directory()
             self._verify_open_artifact(self._lock_path, descriptor, "state lock")
             yield
         except OSError as error:
             raise StateIOError(f"state lock failed {self._lock_path}: {error}") from error
         finally:
+            if held is not None:
+                _STATE_LOCK_HELD.reset(held)
             if descriptor >= 0:
                 try:
                     fcntl.flock(descriptor, fcntl.LOCK_UN)

@@ -54,7 +54,7 @@ class PrivateLayout:
         self.directories: dict[Path, int] = {}
 
     def __enter__(self) -> PrivateLayout:
-        retry_link_count(self._enter_once)
+        retry_link_count(self._enter_once, self.private / "state.json.lock")
         return self
 
     def _enter_once(self) -> None:
