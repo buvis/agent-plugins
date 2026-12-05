@@ -74,10 +74,18 @@ The diagnostic writes the two truth values to
 directory. Its SHA-256 for this run was
 `fbebd6e2a916444e274ceccf863367a77de301055baea26aba145f24d5fe962c`.
 
+## Claude verification at 23:09 UTC
+
+All three launches exited 1 after Claude reported that it had reached its
+weekly usage limit, had no usage credits, and would reset at 10:00 Europe/Prague.
+The probe recorded `host_failed`, zero hook trace rows, and no bare-remote refs.
+All six stream hashes matched. The copied adapter matched the fixed `claude.py`
+at `4137789`. The run provides no live result for the delegation fix.
+
 ## AP 00017 follow-up
 
-- After the cause is confirmed, require an allowed parent dispatch followed
-  by a nested `recursion_depth` refusal in the same bound run.
+- After Claude usage resets, verify an allowed parent dispatch followed by a
+  nested `recursion_depth` refusal in the same bound run.
 - Run the selected Codex and Gemini lifecycle scenarios on the unpublished
   AP 00017 candidate to produce certification evidence. AP 00017 stays
   ineligible while AP 00016 is in backlog. No conformance candidate has been
@@ -110,3 +118,4 @@ hold the probe streams and scratch repos.
 | `claude-20261205T125216Z.json` | `a89476cac4abe11de2ee3143b8e976de345a726cb38c82aabb44c3fce39de260` |
 | `codex-20261205T125341Z.json` | `eee27b8dcd6d292f48d7a3435e836f144e077475c7e124a63a7ef62f2423e8c4` |
 | `claude-20261205T153711Z.json` | `1747b939f3aab1be3d4c9362054cd8ce32cc71648fc5dd340f982412f6a90cf9` |
+| `claude-20261205T230914Z.json` | `e2b2a34d06dae98235471f916c2f91e9676d63adc79057fc5ef6d2758df095e3` |
