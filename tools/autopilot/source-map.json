@@ -8686,6 +8686,33 @@
         "artifact_sha256": null,
         "tested_package_revision": null
       }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/scripts/reports.py",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "5292e7e3877b1ea1636c6b2d87c748a925dfc607ea72c43736a178a2185bc9e6",
+      "adaptation_reason": "Newly authored AP00015 local procedure helpers: dispatch byte split, replan budget, local task plans, path bases and the blind staging root; no pinned source asset or source sections.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-scripts/reports.py",
+          "expected_outcome": "The packaged AP00015 reports module exists at the recorded digest; it certifies no host execution.",
+          "status": "planned"
+        }
+      ],
+      "evidence": {
+        "status": "planned",
+        "artifact_id": null,
+        "artifact_sha256": null,
+        "tested_package_revision": null
+      }
     }
   ],
   "behaviors": [
@@ -285642,6 +285669,19 @@
         {
           "case_id": "authored-plugins/autopilot/scripts/integrations.py",
           "expected_outcome": "The packaged AP00015 integrations module exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/scripts/reports.py",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00015",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/scripts/reports.py",
+          "expected_outcome": "The packaged AP00015 reports module exists at the recorded digest."
         }
       ]
     }

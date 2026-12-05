@@ -13,6 +13,7 @@
 
 ### Added
 
+- **autopilot**: Add `scripts/reports.py`: a local task plan that never touches workflow state and a check that names each task missing its model, tier reason or token estimate; an oversized dispatch splits by its real UTF-8 payload bytes under the 45,000-byte plan limit; repeated replans keep at least 10,000 tokens of content room; packaged, artifact and caller paths resolve the same from any subdirectory; and the blind reviewer's inputs are copied to a separate root that refuses any non-blind artifact before writing.
 - **autopilot**: Add `scripts/integrations.py`: a reviewer runner that fails to log in now runs as the host's native agent on the same model and spends no retry, an unknown runner result is refused instead of spending a retry, a missing optional integration never drops a review lens, and the solo lane escalates to the full review by the policy rules.
 - **autopilot**: Add `contracts/capabilities.json`, which lists each of the 23 skill commands with its availability (local, controller-required, ovcaq-required or unavailable), its inputs, writes and state mutations, and its refusal text or fallback route.
 - **autopilot**: Add `scope show`, `scope add`, and `scope remove` controller commands to inspect and update each checkout's PRD scope without loading workflow state. An explicit project root works when the current directory is unavailable. Scope commands and writes report the exact invalid PRD name before changing the scope file.
