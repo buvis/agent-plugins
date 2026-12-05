@@ -51,7 +51,7 @@ print("bad", bad)
 Hosts and operators that start several Autopilot sessions at once on one project root, and maintainers whose CI runs the suite on loaded machines.
 
 ### Success Metrics
-- `test_bootstrap_race_never_reports_recovery_required` in `tests/autopilot/test_controller_bootstrap.py` fails before the fix and passes after it.
+- `test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root` and `test_bootstrap_race_never_reports_recovery_required_in_private_layout` in `tests/autopilot/test_controller_bootstrap.py` (both match `-k never_reports_recovery_required`) fail before the fix and pass after it.
 - `test_concurrent_bootstrap_has_one_workflow_and_replays_same_request` passes in 100 consecutive runs under the step 3 load (zero `RUN` lines from the script above).
 
 ## Functional Decomposition
@@ -97,8 +97,8 @@ tests/autopilot/test_controller_bootstrap.py
 - **Maps to capability**: Bootstrap concurrency
 - **Responsibility**: Fail on the race without depending on machine load.
 - **Exports**:
-  - `test_bootstrap_race_never_reports_recovery_required` - the race test.
-New symbols: `test_bootstrap_race_never_reports_recovery_required`
+  - `test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root` and `..._in_private_layout` - the race tests (split from one planned test; see the Resolution record).
+New symbols: `test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root`, `test_bootstrap_race_never_reports_recovery_required_in_private_layout`
 
 ## Dependency Graph
 
@@ -117,7 +117,7 @@ New symbols: `test_bootstrap_race_never_reports_recovery_required`
 **Goal**: Know the raise site and have a failing test.
 
 **Tasks**:
-- [x] Run the reproduction steps with the raise sites instrumented; record the site (no deps) - Acceptance: the commit message names the file, line and interleaving; `git diff --stat` shows the instrumentation reverted.
+- [x] Run the reproduction steps with the raise sites instrumented; record the site (no deps) - Acceptance: the commit message names the file, line and interleaving; `git diff --stat` shows the instrumentation reverted. Deviation: the fix commit `06798f7` names the mechanism but not the file and line. The `link_state_briefly` docstring and the Resolution record below carry the sites and the interleaving; the commit was not rewritten.
 - [x] Add `test_bootstrap_race_never_reports_recovery_required` to `tests/autopilot/test_controller_bootstrap.py` (depends on: the task above) - Acceptance: `python -m pytest tests/autopilot/test_controller_bootstrap.py -k never_reports_recovery_required -q` fails on the unfixed code.
 
 **Exit Criteria**: One red test with a named cause.

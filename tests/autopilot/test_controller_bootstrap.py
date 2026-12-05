@@ -1,4 +1,5 @@
-"""Bootstrap, snapshot, parsing and replay through the public controller CLI."""
+"""Bootstrap, snapshot, parsing and replay through the public controller CLI,
+plus in-process tests of the lock-free inspections a concurrent bootstrap races."""
 
 from __future__ import annotations
 
@@ -6,15 +7,27 @@ import concurrent.futures
 import fcntl
 import json
 import os
+import stat
 import subprocess
 import sys
 import threading
 import unittest
+from collections.abc import Callable
 from pathlib import Path
+from unittest import mock
 
 from controller_cli_support import (
-    CONTRACT, MAIN, ControllerCLITest, canonical, cli, existing_request,
-    fresh_request, private_path, project_id, strict_json, tree,
+    CONTRACT,
+    MAIN,
+    ControllerCLITest,
+    canonical,
+    cli,
+    existing_request,
+    fresh_request,
+    private_path,
+    project_id,
+    strict_json,
+    tree,
 )
 
 sys.path.insert(0, str(MAIN.parent))
@@ -424,7 +437,7 @@ class ControllerBootstrapTest(ControllerCLITest):
         self.response(self.apply(fresh_request(self.root)), revision=0)
         return private_path(self.root) / "state.json"
 
-    def link_state_briefly(self) -> None:
+    def link_state_briefly(self) -> Path:
         """Give state.json a second name for 0.1 s, as a create-only publish does.
 
         Interleaving: the winner holds LOCK_EX on state.json.lock in
@@ -445,23 +458,74 @@ class ControllerBootstrapTest(ControllerCLITest):
         timer = threading.Timer(0.1, extra.unlink)
         timer.start()
         self.addCleanup(timer.join)
+        return extra
+
+    def report_two_links_once(self, name: str,
+                              matches: Callable[[tuple, dict], bool]) -> list:
+        """Patch os.<name> so its first matching call on state.json's inode
+        reports st_nlink 2, as a concurrent create-only publish would.
+        Return the list that records the injected call."""
+        inode = (private_path(self.root) / "state.json").stat().st_ino
+        real = getattr(os, name)
+        injected: list = []
+
+        def fake(*args: object, **kwargs: object) -> os.stat_result:
+            info = real(*args, **kwargs)
+            if not injected and info.st_ino == inode and matches(args, kwargs):
+                injected.append(args)
+                values = list(info)
+                values[stat.ST_NLINK] = 2
+                return os.stat_result(values)
+            return info
+
+        patcher = mock.patch.object(os, name, fake)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return injected
 
     def test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root(
             self) -> None:
         """A loser's lock-free root inspection waits out the transient link
         count (see link_state_briefly)."""
         self.bootstrapped_state()
-        self.link_state_briefly()
-        paths.resolve_project_root(self.root)
+        extra = self.link_state_briefly()
+        self.assertTrue(extra.exists())
+        self.assertEqual(paths.resolve_project_root(self.root), self.root.resolve())
 
     def test_bootstrap_race_never_reports_recovery_required_in_private_layout(
             self) -> None:
         """A loser's lock-free private layout check waits out the transient
         link count (see link_state_briefly)."""
         self.bootstrapped_state()
-        self.link_state_briefly()
-        with actors.PrivateLayout(self.root.resolve()):
-            pass
+        extra = self.link_state_briefly()
+        self.assertTrue(extra.exists())
+        with actors.PrivateLayout(self.root.resolve()) as layout:
+            self.assertIn(layout.private, layout.directories)
+
+    def test_transient_link_count_at_open_is_retried(self) -> None:
+        """The fstat check after opening state.json (paths.py:62) retries."""
+        self.bootstrapped_state()
+        injected = self.report_two_links_once("fstat", lambda args, kwargs: True)
+        self.assertEqual(paths.resolve_project_root(self.root), self.root.resolve())
+        self.assertEqual(len(injected), 1)
+
+    def test_transient_link_count_at_final_recheck_is_retried(self) -> None:
+        """The path re-check after every open (paths.py:97) retries; it is the
+        only stat of state.json made without dir_fd."""
+        self.bootstrapped_state()
+        injected = self.report_two_links_once(
+            "stat", lambda args, kwargs: kwargs.get("dir_fd") is None)
+        self.assertEqual(paths.resolve_project_root(self.root), self.root.resolve())
+        self.assertEqual(len(injected), 1)
+
+    def test_state_without_lock_still_requires_recovery(self) -> None:
+        """PRD error case: a state file with no lock and no running winner is
+        not replayed; it answers recovery_required and changes nothing."""
+        state = self.bootstrapped_state()
+        (state.parent / "state.json.lock").unlink()
+        before = tree(self.root)
+        self.response(self.apply(fresh_request(self.root)), error="recovery_required")
+        self.assertEqual(tree(self.root), before)
 
     def test_persistent_extra_link_to_state_is_still_refused(self) -> None:
         state = self.bootstrapped_state()
