@@ -1,0 +1,83 @@
+[
+  {
+    "cycle": 2,
+    "ref": "R5",
+    "disposition": "refuted",
+    "severity": "🟡",
+    "issue": "The post-open check retries a link count of zero, so a retry can accept a replacement after the inspection detected the removal",
+    "file": "plugins/autopilot/controller/autopilot_state/paths.py",
+    "reason": "a retry reruns the whole inspection from a fresh stat and open and applies every check again, so nothing removed is accepted; a zero count after open is what a lock holder's atomic replace produces, and since a7fc867 it is retried only while that holder still holds LOCK_EX; review-02 outcome 2026-12-05"
+  },
+  {
+    "cycle": 2,
+    "ref": "R9",
+    "disposition": "accepted",
+    "severity": "⚪",
+    "issue": "The fix adds StateLinkCountError and retry_link_count to store.py and edits three files, but the PRD says no new public symbols and one edited file",
+    "file": "plugins/autopilot/controller/autopilot_state/store.py",
+    "reason": "the PRD premise allows another file when the race needs it, and the PRD Resolution record reports the scope and symbol deviation; review-02 outcome 2026-12-05"
+  },
+  {
+    "cycle": 3,
+    "ref": "R1",
+    "disposition": "refuted",
+    "severity": "🟡",
+    "issue": "retry_link_count has no deadline; a wedged lock holder with a persistent extra link hangs the lock-free inspection",
+    "file": "plugins/autopilot/controller/autopilot_state/store.py",
+    "reason": "a deadline brings back the fixed window review-02 R3 removed; every locked controller call already blocks on flock with no timeout, so the reader wait has the same contract; review-03 lead assessment 2026-12-05"
+  },
+  {
+    "cycle": 3,
+    "ref": "R4",
+    "disposition": "refuted",
+    "severity": "🟡",
+    "issue": "the lock probe treats contention on any object at the lock pathname as a publisher and does not validate the opened file",
+    "file": "plugins/autopilot/controller/autopilot_state/store.py",
+    "reason": "the lock lives in the user private 0700 directory; contention prolongs the wait only while the inspection keeps raising StateLinkCountError, and every inspection refuses a lock file that is not a regular file with one link (paths.py:87-88) with a StateIOError that is not retried; review-03 lead assessment 2026-12-05"
+  },
+  {
+    "cycle": 3,
+    "ref": "R9",
+    "disposition": "accepted",
+    "severity": "🟡",
+    "issue": "run_metric.py leaves stress workers running when interrupted before stop.touch()",
+    "file": "docs/dev/project-management/reviews/00097-evidence/run_metric.py",
+    "reason": "the evidence scripts are the ones that produced the tracked logs and must stay as run; review-03 lead assessment 2026-12-05"
+  },
+  {
+    "cycle": 3,
+    "ref": "R10",
+    "disposition": "accepted",
+    "severity": "🟡",
+    "issue": "run_metric.py counts pytest exit zero as a pass and ignores worker exit codes and loop counts",
+    "file": "docs/dev/project-management/reviews/00097-evidence/run_metric.py",
+    "reason": "the evidence scripts are the ones that produced the tracked logs and must stay as run; Bob confirmed the logs meet the stricter checks; review-03 lead assessment 2026-12-05"
+  },
+  {
+    "cycle": 3,
+    "ref": "R11",
+    "disposition": "refuted",
+    "severity": "⚪",
+    "issue": "resolve_project_root calls root.resolve() outside the try that maps OSError to StateIOError",
+    "file": "plugins/autopilot/controller/autopilot_state/paths.py",
+    "reason": "Alice ran it on 3.12: a symlink loop raises RuntimeError from both the old strict and the new non-strict call, and non-strict resolve does not raise for a missing path; review-03 lead assessment 2026-12-05"
+  },
+  {
+    "cycle": 3,
+    "ref": "R12",
+    "disposition": "accepted",
+    "severity": "⚪",
+    "issue": "the race test is split into two tests with other names than the spec; the intent-before-lock case is exercised only through the link-count seam",
+    "file": "tests/autopilot/test_controller_bootstrap.py",
+    "reason": "the PRD records the split (review-02 R7) and the seam is the smallest the PRD allows (review-02 R8); review-03 lead assessment 2026-12-05"
+  },
+  {
+    "cycle": 3,
+    "ref": "R13",
+    "disposition": "accepted",
+    "severity": "⚪",
+    "issue": "the Phase 0 fix commit message does not name the raise file, line and interleaving",
+    "file": "N/A",
+    "reason": "the PRD records the deviation and the commit is not rewritten (review-02 R2); review-03 lead assessment 2026-12-05"
+  }
+]
