@@ -16,7 +16,7 @@ Do not dispatch a generic agent that would inherit coordinator effort. Keep
 all persona, test-author, adversary, allowlist and evidence obligations intact.
 The model ladder and human-gated Fable authorization remain authoritative.
 Alice and Blake use their named reviewer definitions at high effort; external
-Claude task reviews run the host's sonnet runner (`sonnet-run.sh`) with `--effort high`. External implementations
+Claude task reviews go through the host's sonnet runner (`sonnet-run.sh`) with `--effort high`; a host without that runner gives Pat to the native `autopilot:pat` agent at the same model and records `route: pat native <model>`. External implementations
 use `--effort medium` for Sonnet, `--effort high` for Opus, and `--effort xhigh`
 only for a human-authorized Fable rescue. Host adapters for other providers
 retain their own explicit role mappings.
@@ -34,32 +34,10 @@ PostToolUse hooks do not fire inside subagents (see `SKILL.md` "CRITICAL: One Ta
 3. If the prompt exceeds 50 000 bytes:
    - Trim by removing the lowest-priority context first (large example files, full architecture docs). Re-measure.
    - If still oversized after one trim pass, abort the task. Wire the abort
-     through the same handoff the runtime context-cap hook uses, so
-     `/autopilot:run-autopilot` Phase 0 of the next session replans the PRD in place
-     (PRD stays in `wip/`; see Phase 0 step 1's replan procedure — parallel
-     to `context_overrun`):
-     1. Append to `state.task_aborts[]`:
-        ```json
-        {"task_id": "<id>", "turn": -1, "total_input_tokens": <prompt-bytes/4>, "cause": "subagent_prompt_overrun"}
-        ```
-     2. Set `state.stall_reason`:
-        ```json
-        {"stalled": "subagent_prompt_overrun", "task": "<id>", "prompt_bytes": <prompt-bytes>}
-        ```
-        In the same state write, set `state.phase` and `state.next_phase`
-        to `"build"`. Planning is a build sub-step, not a valid phase.
-        Keep `stall_reason` set: Phase 0 handles it before task dispatch
-        and follows `references/recovery.md`'s replan procedure. This also
-        routes review-phase rework overruns to the build recovery handler.
-     3. Do not write a signal file. The wrapper reads `state.stall_reason`
-        and `state.next_phase` after the turn ends; a manual invocation
-        uses the same state. Preserve task history and abort evidence for
-        the recovery handler before it clears tasks.
-     4. Append an attempt-log entry per `references/attempt-logging.md`:
-        `outcome: "aborted"`, `cause: "subagent_prompt_overrun"`,
-        `model` from `state.tasks[i].model`,
-        `review_cycle: null` (Phase 3) or current `state.cycle` (rework).
-     5. Report cause `subagent_prompt_overrun` and stop work on this task.
+     through the run report: stop and report the stall, with cause
+     `subagent_prompt_overrun` and the prompt bytes as its evidence. The
+     controller's state writes for this abort are in § Prompt overrun abort
+     below. Stop work on this task.
 4. The abort-instruction line is **baked into the persona files**, so there is nothing to prepend:
    ```
    Abort and report if you read more than 100K of total input. Return the partial result and an abort_reason: context_overrun field.
@@ -67,6 +45,38 @@ PostToolUse hooks do not fire inside subagents (see `SKILL.md` "CRITICAL: One Ta
    `agents/ivan.md` and `references/tess-prompt.md` both carry it verbatim, and a render therefore cannot omit it. Trimming at step 3 removes context, never this line. If you add a new persona to the dispatch set, put the line in the persona file rather than re-introducing a prepend step here — a prepend that some call sites remember and others forget is exactly how Tess lost this guard once.
 
 **Rationale:** soft enforcement — the subagent honors the instruction — but `/autopilot:plan-tasks`'s 150K per-task budget bounds how much context `/autopilot:work` can plausibly hand off anyway. Combined, the 50K dispatch cap, the 100K subagent-internal cap, and the 150K per-task cap keep subagent contexts well under any work-tier model's window (200K for the base tiers; the `claude-fable-5[1m]` default carries 1M).
+
+#### Prompt overrun abort
+
+> Requires: `work.queue` (controller-required).
+
+Wire the abort through the same handoff the runtime context-cap hook uses, so
+`/autopilot:run-autopilot` Phase 0 of the next session replans the PRD in place
+(PRD stays in `wip/`; see Phase 0 step 1's replan procedure — parallel
+to `context_overrun`):
+
+1. Append to `state.task_aborts[]`:
+   ```json
+   {"task_id": "<id>", "turn": -1, "total_input_tokens": <prompt-bytes/4>, "cause": "subagent_prompt_overrun"}
+   ```
+2. Set `state.stall_reason`:
+   ```json
+   {"stalled": "subagent_prompt_overrun", "task": "<id>", "prompt_bytes": <prompt-bytes>}
+   ```
+   In the same state write, set `state.phase` and `state.next_phase`
+   to `"build"`. Planning is a build sub-step, not a valid phase.
+   Keep `stall_reason` set: Phase 0 handles it before task dispatch
+   and follows `references/recovery.md`'s replan procedure. This also
+   routes review-phase rework overruns to the build recovery handler.
+3. Do not write a signal file. The wrapper reads `state.stall_reason`
+   and `state.next_phase` after the turn ends; a manual invocation
+   uses the same state. Preserve task history and abort evidence for
+   the recovery handler before it clears tasks.
+4. Append an attempt-log entry per `references/attempt-logging.md`:
+   `outcome: "aborted"`, `cause: "subagent_prompt_overrun"`,
+   `model` from `state.tasks[i].model`,
+   `review_cycle: null` (Phase 3) or current `state.cycle` (rework).
+5. Report cause `subagent_prompt_overrun` and stop work on this task.
 
 ## Subagent Watchdog
 
@@ -83,7 +93,7 @@ Every Agent dispatch in this skill (Tess, Ivan, Devon, or the code reviewer) mus
    - **Progress on either probe** → the agent is working, not hung. Re-arm the timer (10-15 min) and keep waiting. Hard cap: **45 minutes wall-clock per dispatch**, after which treat it as hung regardless of probes.
    - **No progress on BOTH probes across two consecutive checks** (or the 45-min cap) → `TaskStop` the agent, then close its dispatch row exactly once for this attempt, on what `TaskStop` reports (§ Dispatch telemetry): if it reports the task **already completed**, the "hang" was a late completion notification — treat it as a normal completion, not a failure, and close the row `ok`; otherwise close it `--outcome timeout` and handle it as the **Result lost / hung** row of `SKILL.md`'s Handle result table (step 4) → the infrastructure-failure circuit breaker (step 4.2). Do **not** treat a hung agent as a content **Timeout**: it produced no usable work, so splitting the task (the Timeout remedy) would split nothing.
 4. **After ANY kill, inspect before re-dispatching.** Run `git status` over the authorized surfaces:
-   - **Qwen prerequisite:** verify the helper is gone, then run the host's Qwen output guard, `check_qwen_output.py after --tests-only`, with its captured snapshot per `qwen-integration.md` § Output guards, before any verification below. Exit 1 takes Qwen test-mutation recovery; exit 2 stops acceptance. Only exit 0 permits independent verification or continuation against canonical tests.
+   - **Qwen prerequisite:** a host without the Qwen output guard does not route to Qwen (it uses the Claude implementor at the task's tier), so its kill has no Qwen output to check; the controller's guard is in § Qwen kill guard below.
    - **Work looks complete** → the kill landed at the agent's verification/reporting tail (the common case — measured 2026-07-31: 5 kills in one session, 0 true hangs; 3 had complete work on disk). Verify the work INDEPENDENTLY (run the task's own verify commands yourself); green → accept it as a normal completion. The report footers are lost with the agent, so reconstruct `FILES_TOUCHED:` from the tree and record the missing `ASSUMPTIONS:` footer in the assumptions ledger.
    - **Work is partial** → the step-4.2 re-dispatch must be a CONTINUATION brief that names the completed surfaces (verified by you) so the fresh agent does not redo or clobber them.
 
@@ -106,6 +116,14 @@ A background dispatch does **not** relax the one-task-at-a-time rule: dispatch o
 
 They differ because the work differs — a full Rust test suite legitimately runs longer than a single-task subagent, and a `git status` longer than neither. Do not unify them into one number.
 
+#### Qwen kill guard
+
+> Requires: `work.queue` (controller-required).
+
+After ANY kill of a Qwen dispatch, before step 4's inspection:
+
+- **Qwen prerequisite:** verify the helper is gone, then run the host's Qwen output guard, `check_qwen_output.py after --tests-only`, with its captured snapshot per `qwen-integration.md` § Output guards, before any verification below. Exit 1 takes Qwen test-mutation recovery; exit 2 stops acceptance. Only exit 0 permits independent verification or continuation against canonical tests.
+
 ## Foreground command budgets
 
 The Watchdog above bounds Agent dispatches and helper scripts. It does not bound plain Bash: a foreground `ruff`, `pytest`, `git` or inspection call carries no deadline of this pack's choosing, no no-output probe and no kill path — it inherits the Bash tool's own default (120000 ms) whatever it is doing. That default is not a reliable stop: measured 2026-08-27, a command that combined an inspection read with a Ruff invocation stalled for 17 min 48 s, wrote nothing, and needed a manual interrupt — in a loop whose whole premise is that nobody is watching. The only bound worth relying on is the one the call passes explicitly.
@@ -122,7 +140,7 @@ A command whose class is not documented takes the **inspection** budget. A backg
 
 **When a budget fires.** Re-run the command once at the next larger budget when its class has one (inspection → 300000, lint and narrow tests → 600000). The full suite is already at the tool maximum, so it has no larger budget: its **first** timeout is terminal and is recorded at once, with no re-run.
 
-Record every timeout, whatever the class: name the command and the budget it blew in the phase report. Step 5.5's narrow tests also stamp `verification: "timeout:<command>"` on the task's attempt (`references/attempt-logging.md` § Best-effort gate stamps). Two neighbours record elsewhere, in the field that already owns their outcome: a step-2.95 red-check that times out is a runner that could not execute the tests, so it takes `red_check: "skipped:<cause>"` from that step's own ladder (`references/red-check.md`), never `verification`. And step 7 runs after every attempt entry has been written, so a step-7 timeout has no entry to stamp at all and the phase report is its whole record (`references/final-verification.md` § Timed-out commands). Then proceed: the record is a fail-loud marker, not a block, and a timed-out command is never reported as a passed one.
+Record every timeout, whatever the class: name the command and the budget it blew in the phase report. Step 5.5's narrow tests also stamp `verification: "timeout:<command>"` in the task's evidence (`references/attempt-logging.md` § Best-effort gate stamps). Two neighbours record elsewhere, in the field that already owns their outcome: a step-2.95 red-check that times out is a runner that could not execute the tests, so it takes `red_check: "skipped:<cause>"` from that step's own ladder (`references/red-check.md`), never `verification`. And step 7 runs after every task's evidence has been recorded, so a step-7 timeout has no task record to stamp at all and the phase report is its whole record (`references/final-verification.md` § Timed-out commands). Then proceed: the record is a fail-loud marker, not a block, and a timed-out command is never reported as a passed one.
 
 ## Never combine inspection with verification
 
@@ -135,7 +153,7 @@ Rationale: a combined command has two ways to hang and one exit code, so neither
 Moved verbatim out of `SKILL.md` § CRITICAL: Never Ask the User to Run Commands
 (PRD 00119-v2). Read this when a verification run will not complete.
 
-**When test verification is blocked** (e.g. all cargo processes were backgrounded and the build lock was contended): if the code compiles cleanly and the logic change is correct by inspection, commit and proceed — and record `verification: skipped:<cause>` in the task's attempt entry and the phase report (fail loud; a skipped check must never read as a passed one). The full-suite verification run at the end of the phase will catch regressions. Do not stop and ask the user to run anything.
+**When test verification is blocked** (e.g. all cargo processes were backgrounded and the build lock was contended): if the code compiles cleanly and the logic change is correct by inspection, commit and proceed — and record `verification: skipped:<cause>` in the task's evidence and the phase report (fail loud; a skipped check must never read as a passed one). The full-suite verification run at the end of the phase will catch regressions. Do not stop and ask the user to run anything.
 
 **When cargo commands get backgrounded by the session**: the Bash tool may background long-running commands regardless of the `run_in_background` flag. Wait for background completions via Monitor (up to 20 minutes for full test suites). Never launch a second cargo command while one is still running — they contend on the build lock and jam the shell. If a Monitor times out, read the output file directly; if the file is empty the build lock was still held, wait longer before retrying.
 
@@ -171,10 +189,10 @@ A formatter sweep once rewrote a whole file (58 hunks: trailing commas, line spl
 Run it after building the stage list and before `git add`, over the same paths:
 
 ```bash
-check_reflow.py <path> [<path> ...]
+git diff -U0 HEAD -- <path>
 ```
 
-(`check_reflow.py` is the host's reflow probe.) It counts `@@` lines in `git diff -U0 HEAD -- <path>` per path and prints `<path>\t<hunks>` for each one at or above `--threshold` (default 20; a targeted edit is well under 10). Add `--git-dir`/`--work-tree` in a bare-repo home, the same pair step 5.65's gate already passes.
+Count the `@@` lines of each path: a path with 20 or more hunks is a reflow. Record the outcome in the task's evidence by the row below (the Exit column is the code the controller's probe gives the same outcome):
 
 | Exit | Meaning | Attempt field |
 |---|---|---|
@@ -183,6 +201,18 @@ check_reflow.py <path> [<path> ...]
 | 2 | git could not answer (stderr says why) | `reflow: "failed:<stderr>"` |
 
 Staging and the commit proceed unchanged in all three branches. Hunk-scoping a sweep out of a commit stays a manual call (`git apply --cached`), and exit 2 is deliberately not fatal: a broken probe must not block a task, but it must never be recorded as a clean one either.
+
+#### Reflow probe
+
+> Requires: `work.queue` (controller-required).
+
+The controller runs the host's reflow probe over the same paths instead of the hand count:
+
+```bash
+check_reflow.py <path> [<path> ...]
+```
+
+(`check_reflow.py` is the host's reflow probe.) It counts `@@` lines in `git diff -U0 HEAD -- <path>` per path and prints `<path>\t<hunks>` for each one at or above `--threshold` (default 20; a targeted edit is well under 10). Add `--git-dir`/`--work-tree` in a bare-repo home, the same pair step 5.65's gate already passes. Its exit codes take the rows of the table above.
 
 ## Dispatch telemetry (PRD 00168)
 

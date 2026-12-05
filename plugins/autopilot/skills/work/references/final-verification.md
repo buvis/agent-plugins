@@ -39,8 +39,8 @@ attempted at all.
 2. Record it in the phase report: name the command and the budget it blew,
    beside the `verification: none (no suite found)` line this step already uses
    for an unverified tree. The phase report is a step-7 timeout's **whole**
-   record — every task's attempt entry was appended at its own exit (step 6),
-   before this step runs, so there is no live entry to stamp.
+   record — every task's evidence was recorded at its own exit, before this
+   step runs, so there is no live task record to stamp.
    Step 5.5's narrow tests, which run while their task is still in flight,
    stamp `verification: "timeout:<command>"` on that task's attempt instead
    (`references/attempt-logging.md` § Best-effort gate stamps).
