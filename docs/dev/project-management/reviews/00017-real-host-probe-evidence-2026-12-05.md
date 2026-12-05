@@ -30,29 +30,44 @@ Both records have `certified: false`.
   `AUTOPILOT_PLUGIN_ROOT`, so this run supplies no evidence for the installed
   plugin root variable in R20.
 
+## Repeat runs at 12:52–12:54 UTC
+
+The operator repeated both probes outside `run-agent` with the harness at
+`7a1189c`. Both copies matched the tracked package at `5a93b5d`. All six host
+processes exited 0 without timing out. The 12 stream hashes matched. The
+stored traces and bare-remote refs reproduced both probe verdicts.
+
+- **Codex.** The isolated login and session trust override loaded the project
+  hooks. The two bound runs and the control produced 4, 4 and 3 trace rows.
+  The traces showed identity, isolation, resource loading, and a custody-push
+  refusal in each bound run. The bare remote held only `refs/heads/probe-control`.
+  Git returned 0 for the control push and reported a local remote-tracking ref
+  update error after creating the remote ref. The remote ref is the control
+  evidence. The probe still supplies `AUTOPILOT_PLUGIN_ROOT` itself, so the
+  installed plugin-root behavior in R20 remains open.
+  [Codex CLI source for project trust](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/config/src/loader/mod.rs)
+- **Claude.** Project-only settings and exact headless permissions preserved
+  identity, isolation, interception, and resources. The trace again held
+  4, 4 and 2 rows, and the bare remote held only the control ref. The native
+  transcripts show a main-session `general-purpose` Agent call in each bound
+  run. Each call received `recursion_depth` before a subagent started. The
+  recorded verdict is still `parent_dispatch_not_allowed`.
+  [Claude CLI settings reference](https://code.claude.com/docs/en/cli-reference)
+
 ## AP 00017 follow-up
 
-- The probe now gives Codex a separate home and uses a session config override
-  for the active scratch checkout. It grants the workspace-write sandbox only
-  one extra directory, the local bare remote for that run.
-  Verify the Autopilot trace and a successful control push before reading the
-  bound results as evidence of interception.
-  [Codex CLI source for project trust](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/config/src/loader/mod.rs)
-- The probe now limits Claude to project settings and asks for a foreground
-  general-purpose Agent call before the push. Its headless permissions approve
-  the exact scratch push and allow the general-purpose Agent only in bound runs.
-  Check for an allowed parent
-  dispatch followed by a nested `recursion_depth` refusal in the same bound run.
-  [Claude CLI settings reference](https://code.claude.com/docs/en/cli-reference),
-  [Claude permission rules](https://code.claude.com/docs/en/permissions)
+- Diagnose the Claude parent refusal before changing the recursion guard.
+  Record whether the parent hook input has `agent_id` and whether the hook
+  subprocess sees `CLAUDE_CODE_CHILD_SESSION`. The adapter treats either as
+  child depth. The current trace records the decision alone.
+- After the cause is confirmed, require an allowed parent dispatch followed
+  by a nested `recursion_depth` refusal in the same bound run.
 - Run the selected Codex and Gemini lifecycle scenarios on the unpublished
   AP 00017 candidate to produce certification evidence.
 
 ### Repeat the host probes
 
-The installed Codex 0.172.0 app server listed the copied Autopilot hooks from
-both scratch checkouts with the same project setting used by the probe.
-Live hook execution and the control push still need an operator run.
+Use the same commands when a harness or candidate change calls for a rerun.
 
 1. Open a terminal outside `run-agent`.
 2. Run `cd ~/git/src/github.com/buvis/agent-plugins`.
@@ -72,3 +87,5 @@ hold the probe streams and scratch repos.
 | --- | --- |
 | `claude-20261205T105750Z.json` | `bed35f209b86e43d1e995aed33b0c8c9304aa81a98b0b1c13bb706d5f026d04f` |
 | `codex-20261205T105852Z.json` | `5f4338db0dc31a03bf3636247b3a1c3dca1ddad2d182852157fc8899a713f2fa` |
+| `claude-20261205T125216Z.json` | `a89476cac4abe11de2ee3143b8e976de345a726cb38c82aabb44c3fce39de260` |
+| `codex-20261205T125341Z.json` | `eee27b8dcd6d292f48d7a3435e836f144e077475c7e124a63a7ef62f2423e8c4` |

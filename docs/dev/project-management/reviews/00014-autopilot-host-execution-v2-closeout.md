@@ -63,8 +63,9 @@ review and the gate, or carries a recorded disposition and owner.
   from `2217023`. Check the 00104 row against the repin evidence before
   re-sealing the AP 00015 source map.
 - Live host certification: [AP 00017](../prds/backlog/00017-autopilot-profile-conformance-v1.md).
-  The 2026-12-05 runs outside `run-agent` observed four Claude capabilities
-  and produced no Autopilot trace for Codex. The results and remaining checks
+  The 2026-12-05 repeat runs outside `run-agent` observed identity, isolation,
+  interception, and resources on both hosts. Claude delegation remains open.
+  The results and remaining checks
   are in the [AP 00017 probe evidence](00017-real-host-probe-evidence-2026-12-05.md).
 - Hook activation and installation: [intake 00110](../intake/new/00110-autopilot-hook-activation-and-install-owner/idea.md).
   Both compatibility registrations are inactive. Codex and Claude have
