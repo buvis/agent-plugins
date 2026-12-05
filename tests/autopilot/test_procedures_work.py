@@ -33,7 +33,8 @@ QUEUE_MARK = "> Requires: `work.queue` (controller-required)."
 HANDOFF_MARK = "> Requires: `work.handoff` (controller-required)."
 QUEUE = {QUEUE_MARK, "> Policy reference: `work.queue` (controller-required); not executable here."}
 HANDOFF = {HANDOFF_MARK, "> Policy reference: `work.handoff` (controller-required); not executable here."}
-QUEUE_TOKENS = ("task-start", "task-done", "statectl", "attempts[]", "rework_task_ids", "tasks_completed")
+QUEUE_TOKENS = ("task-start", "task-done", "statectl", "attempts[]", "rework_task_ids", "tasks_completed",
+                "stall_reason", "attempt-log entry", "attempt entry", "autonomous_decisions")
 HANDOFF_TOKENS = ("handoff-requested",)
 PATH_CHARS = r"[\w./${}~-]"
 FILE_TOKEN = re.compile(rf"(?<!{PATH_CHARS}){PATH_CHARS}*[\w-]\.(?:py|sh)\b")
@@ -64,9 +65,10 @@ LINE_BANS = tuple((label, *map(re.compile, patterns)) for label, *patterns in (
     ("attempts list", r"(?i)\battempts\b`?\s+(?:list|array)\b"),
     ("task queue", r"(?i)\btask queue\b"), ("counter", r"(?i)\bcounters?\b"),
     ("Write tool on the queue", r"\bWrite tool\b", r"(?i)\b(?:queue|status)\b")))
-# A script a command line runs, or one prose tells the agent to run (the closure scan's `run|invoke|execute|call`).
-RUN_SCRIPT = re.compile(r"\b(?:python3?|bash|sh)\s+([\w.-]+\.(?:py|sh))\b"
-                        r"|(?i:\b(?:run|invoke|execute|call)(?: the)?)\s+`([\w.-]+\.(?:py|sh))")
+# A script a command line runs (after an interpreter, or as the first word of a line such as a fenced command), or
+# one prose tells the agent to run (`run|invoke|execute|call`, then a few words, then the backticked name).
+RUN_SCRIPT = re.compile(r"\b(?:python3?|bash|sh)\s+([\w.-]+\.(?:py|sh))\b|^\s*([\w.-]+\.(?:py|sh))(?=\s|$)"
+                        r"|(?i:\b(?:run|invoke|execute|call)\b)[^.`]{0,40}?`([\w.-]+\.(?:py|sh))")
 STALE = re.compile(r"\b(?:archived|superseded|do not apply|historical|obsolete|deprecated)\b", re.I)
 WEAK = re.compile(r"\b(?:optional|instead|summary line|may skip|not required)\b", re.I)
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
@@ -357,7 +359,7 @@ def path_errors(line: str, skill_dir: Path, plugin_root: Path) -> list[str]:
     """A host path; a `.py`/`.sh` path (a token with `/`, or a script a command line runs) that is not a file shipped
     in the plugin, named relative to the skill folder. Other bare script names are prose (a heading names one)."""
     errors = ["names a host path"] if HOST.search(line) else []
-    run = [command or prose for command, prose in RUN_SCRIPT.findall(line)]
+    run = ["".join(groups) for groups in RUN_SCRIPT.findall(line)]
     for token in [token for token in FILE_TOKEN.findall(line) if "/" in token] + run:
         target = (skill_dir / token).resolve()
         if any(char in token for char in "${}~") or not target.is_file() or plugin_root.resolve() not in target.parents:
@@ -567,6 +569,10 @@ def test_marker_cover_scan_accepts_only_the_named_marker(tmp_path):
     h1 = work(tmp_path, "h1", f"\n# Work\n\n{QUEUE_MARK}\n\nRun task-start.\n")
     assert len(cover_errors(h1, QUEUE_TOKENS, QUEUE)[1]) == 1
     assert cover_errors(work(tmp_path, "empty", ""), QUEUE_TOKENS, QUEUE) == (0, [])
+    for index, line in enumerate(("Set `state.stall_reason` to x.", "Append an attempt-log entry.",
+                                  "Record it in the task's attempt entry.", "Append to state.autonomous_decisions.")):
+        stall = work(tmp_path, f"stall{index}", f"\n## Abort\n\n{line}\n")
+        assert len(cover_errors(stall, QUEUE_TOKENS, QUEUE)[1]) == 1, line
 
 
 @pytest.mark.parametrize(("tokens", "accepted"), [(QUEUE_TOKENS, QUEUE), (HANDOFF_TOKENS, HANDOFF)],

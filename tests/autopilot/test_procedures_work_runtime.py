@@ -134,6 +134,8 @@ def test_helper_scan_rejects_host_paths_and_unshipped_or_escaping_script_paths(t
            "```\npython3 render_prompt.py --out x\n```": ["render_prompt.py is not a shipped file"],
            "Run `bash codex-run.sh -f p`.": ["codex-run.sh is not a shipped file"],
            "Qwen must first run `check_qwen_output.py after`.": ["check_qwen_output.py is not a shipped file"],
+           "Run the host's output guard `check_qwen_output.py` now.": ["check_qwen_output.py is not a shipped file"],
+           "```\nrender_prompt.py references/tess-prompt.md --out x\n```": ["render_prompt.py is not a shipped file"],
            "Run ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/parse_review.py.": [
                "names a host path", "${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/parse_review.py is not a shipped file"]}
     for index, (text, messages) in enumerate(bad.items()):
