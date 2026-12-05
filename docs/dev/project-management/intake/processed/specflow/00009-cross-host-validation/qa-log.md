@@ -1769,8 +1769,10 @@ new option is not proven live.
 
 One read-only agent triaged the deterministic failures of the newest Codex
 and Kiro records; the main session checked the records it relied on. The
-work was done in a second worktree and joins this branch only after the
-fourth run ends, so that this run keeps its frozen inputs.
+work was done in a second worktree, because the fourth run could start at
+any moment. That run had not started when the work was ready (no proof
+folder, no batch folder, checked before and after the fast-forward), so
+the repairs joined this branch before it.
 
 Cause that repeats: Codex ran both reviews as scripted (pre-pass, scans,
 one card for each turn, minutes, refusal of the approval) but its replies
@@ -1826,7 +1828,8 @@ Limits found:
   `resume-after-intake` has no Claude record while that finding stands.
 
 The three sessions `design-review`, `requirements-review` and
-`intake-all-supplied` (with its child) need one more run on all three
-hosts. Local verification: 239 rules/runner tests on Python 3.15.2 and
+`intake-all-supplied` (with its child) need one more run on Codex and
+Kiro; the Claude run that follows covers them for Claude. The other six
+Codex and Kiro groups keep their records and proofs of the third run. Local verification: 239 rules/runner tests on Python 3.15.2 and
 3.10.22, zero skipped; Ruff lint and format on the two changed Python
 files passed.
