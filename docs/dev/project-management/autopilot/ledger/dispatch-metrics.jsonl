@@ -1817,3 +1817,4 @@
 {"kind":"handoff","site":"done","edge":"resume","at":1795970480,"phase":"done","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1795970583,"phase":"done","prd":"00085-autopilot-worktree-prd-scope-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1796039006,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796483898,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}

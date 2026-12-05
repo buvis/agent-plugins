@@ -579,8 +579,10 @@ observed value.
   `review.cycle > 1`, the last close has outcome `rework` for `cycle - 1`
   and every `rework_task_ids` task is completed; no terminal close
   (`cap_pause`, `cap_unjudged`, `cap_critical`, `park_required`,
-  `reviewer_unavailable`, `rework_overflow`); coordinator (v3-9): when the
-  lane's policy has `fresh_coordinator_review: true`, `owner` must be
+  `reviewer_unavailable`, `rework_overflow`); coordinator (v3-9), evaluated
+  against the EFFECTIVE lane, meaning the lane after the solo diff check
+  below (so a solo PRD that escalates here is checked as `full`): when the
+  effective lane's policy has `fresh_coordinator_review: true`, `owner` must be
   present with a non-null `native_session_id` different from a non-null
   `work.build_coordinator` (`coordinator_not_fresh`, `coordinator_unknown`),
   and the stage binds `stage.coordinator = {"actor_id", "lease_epoch",
@@ -601,9 +603,18 @@ observed value.
   reservation. `job.plan` applies this bound, and
   `task.replace` refuses task ids starting with `review-` (task-derived job
   ids reuse task ids, `protocol.py:402`).
-- Solo diff check first: lane `solo` and `lane.diff_signal(repo_root,
-  work.start_commit)` non-None -> `lane.escalate`, and the stage is built for
-  `full` in the same commit.
+- Solo diff check first (computed before the coordinator precondition
+  above): lane `solo` and `lane.diff_signal(repo_root, work.start_commit)`
+  non-None -> effective lane `full`. When the coordinator precondition then
+  passes for `full`, `lane.escalate` and the `full` stage commit together
+  and `stage.coordinator` is bound. When it fails, the operation commits
+  only `lane.escalate` (an accepted, partial effect, result `{"escalated":
+  true, "staged": false, "refused": "coordinator_not_fresh"}`) and plans no
+  stage, so a fresh owner stages the full review. Test
+  `solo_escalation_needs_fresh_coordinator`: solo PRD, diff with an
+  unnamed path, owner session equal to `work.build_coordinator` -> lane
+  becomes `full`, no stage, and a later stage by the same owner is refused
+  `coordinator_not_fresh`.
 - `work.stage_seq += 1`; `seq = work.stage_seq`.
 - Context (the ten keys `evidence_shapes.context_valid` accepts, all
   computed here): `lane`; `review_pass` = `"delta"` iff `cycle > 1` and the
@@ -635,7 +646,8 @@ observed value.
 - Effect: `review.stage = {"seq", "cycle", "lane", "review_pass",
   "context", "context_sha256", "jobs": {J: [<row ids>]}, "closed": False}`.
 - Result: `{"cycle", "seq", "lane", "review_pass", "context_sha256",
-  "required_jobs": [str], "escalated": bool}`.
+  "required_jobs": [str], "escalated": bool, "staged": true}`; the
+  escalate-only result above carries `"staged": false` and no stage keys.
 
 `review.after_exit(workflow, job_id, policy)` (d3-5), for a row of the open
 stage, only when `job.record_exit` changed the row:
@@ -714,7 +726,15 @@ stage, only when `job.record_exit` changed the row:
      🔴/🟠/🟡/⚪ and a null `file` -> `"N/A"`, and the set of finding-id sets
      of the payload's rework groups must equal the set the helper returns
      (`grouping_mismatch`): each critical finding alone, at most four
-     non-critical groups. Grouping budget (v3-13): the helper's `_cap`
+     non-critical groups. Input bound (before any grouping call): every
+     finding's `file`, `title` and `task_ref` must be at most 512 UTF-8
+     bytes, else the close is refused (`finding_field_too_long`), because
+     `rework_groups.file_key` applies `_LINE_SUFFIX` (`rework_groups.py:24`,
+     loop at `:30-39`) whose leading `\s*\(` backtracks quadratically over
+     a whitespace run, and pure code under the state lock never checks the
+     operation deadline. At 512 bytes one key costs well under a
+     millisecond. Test `long_finding_field_refused`: a `file` of 20,000
+     spaces plus `x` is refused before `file_key` runs. Grouping budget (v3-13): the helper's `_cap`
      scans every pair per merge (`rework_groups.py:54-98`), so the
      controller calls it only when the rework findings have at most 64
      distinct non-critical file keys (`rework_groups.file_key`); with more,
@@ -1165,3 +1185,46 @@ review coordinator is bound at staging and rechecked at close.
   bytes (fifteen source-map rows moved, `behaviors` pin updated).
 
 ## Review log
+
+Fourth attempt (core design after the 2026-12-05 split). The draft was
+written by an earlier session; this run executed the review step on it.
+
+Dispatch 1 (claude). Fixed blockers:
+- d1-1 solo-to-full escalation in `review.record_stage` skipped the full
+  lane's fresh-coordinator rule: precondition now uses the effective lane,
+  escalate-only commit when the owner is not fresh.
+- d1-2 `rework_groups.file_key` is quadratic on long whitespace `file`
+  strings under the state lock: 512-byte input bound before grouping
+  (`finding_field_too_long`).
+
+Dispatch 1 non-blockers (recorded, not fixed):
+- d1-3 source-map rows CLI-066..070 (`autopilot cap-check`) still say
+  `delivery_prd: "00020"` although the regression check moved to PRD
+  00114; decide owner at the reseal task (also check BEH-398 and the
+  deferral-drain rows against 00116).
+- d1-4 `job.plan` can add a builder row after an accepting close
+  (v3-8 half closed); refuse builder rows after an accepting close or
+  recheck sessions in `verification.accepted`.
+- d1-5 lease bump strands claimed builder rows, so `builders_unsettled`
+  can block acceptance forever; check builders settled at
+  `(build, tasks_done)` and record the relaunch-means-stall consequence.
+- d1-6 `execution_profile` is caller-chosen per stage;
+  `implementor_diversity_guard` and `implementor_providers` (AP00012
+  design :363-365, :925) are not consumed.
+- d1-7 git hardening overstated: `.gitattributes` filter drivers run on
+  status/diff; `diff.relative` hides paths; pass `--no-relative`.
+- d1-8 16-close bound arithmetic: worst case is 17-18, not 16
+  (`closes_full` still fails closed).
+- d1-9 red `verification.record` in review drops an open solo stage
+  without adding its sessions to `review.reviewer_sessions`.
+- d1-10 `work.gate_argv` is bound by the first caller record with no
+  rebind; PRD 00021 will run that command.
+
+Dispatch 1 questions:
+- d1-q1 does the `rework_cap <= 8` bind bound cover solo and fast-track,
+  and `lane.escalate`?
+- d1-q2 which rule name do saga-path refusals (`lifecycle.handoff`,
+  `lifecycle.complete`, `lifecycle.py:479-480`, `:506-507`) report?
+- d1-q3 what `native_session_id` does a native-subagent reviewer report?
+
+dispatch 1 (claude): cardinal-sin 0, blocker 2, non-blocker 8, question 3
