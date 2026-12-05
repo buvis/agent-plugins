@@ -310,6 +310,7 @@ def test_local_sections_stay_unmarked_and_name_their_role_or_gate(rel, prefix, n
     # split-hygiene outcome ladder, the split criteria or the step-2.8 quality gate moves under a controller marker.
     assert local_section_errors(SKILLS / rel, prefix, needle) == []
 
+
 @pytest.mark.parametrize("rel", REFERENCES)
 def test_adapted_reference_keeps_its_headings_and_most_base_lines_verbatim_and_unmarked(rel, monkeypatch):
     # Regression guard (holds today: the files equal the task base); fails when an adaptation rewrites or marks
