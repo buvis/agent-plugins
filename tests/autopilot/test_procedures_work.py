@@ -308,13 +308,14 @@ def preservation_errors(old: list[str], path: Path, skill_md: bool, exempt: tupl
 
 def step_share_errors(old: list[str], skill_dir: Path) -> list[str]:
     """Each LOCAL_STEPS step keeps >= 60% of its gated lines verbatim and unmarked in the same step; a line with a
-    host path, a lifecycle token or an unshipped helper path leaves the denominator."""
+    host path, a lifecycle or controller-queue token or an unshipped helper path leaves the denominator."""
     rows, errors = marker_rows(skill_dir / "SKILL.md"), []
+    tokens = LIFECYCLE_TOKENS + QUEUE_TOKENS + HANDOFF_TOKENS
     for prefix in LOCAL_STEPS:
         new = {line for section in sections(rows, prefix) for _, line, markers in section if not markers}
         content = [line for start, end, heading in spans(old) if heading.startswith(prefix)
                    for line in old[start + 1:end] if line.strip() and not HEADING.match(line)
-                   and not any(token in line for token in LIFECYCLE_TOKENS) and not HOST_PATH.search(line)
+                   and not any(token in line for token in tokens) and not HOST_PATH.search(line)
                    and not path_errors(line, skill_dir, skill_dir.parent.parent)]
         if sum(line in new for line in content) < 0.6 * len(content):
             errors.append(f"{prefix.strip()} kept {sum(line in new for line in content)} of {len(content)} lines")
@@ -708,7 +709,8 @@ def test_loop_reference_keeps_its_headings_in_order_and_most_lines_unmarked(rel)
 
 def test_step_share_scan_needs_most_portable_lines_of_each_local_step_in_that_step(tmp_path):
     # Fixture test of the scan.
-    old = ["### 4. Handle", "r1", "r2", "Run statectl x.", "### 4.2. Breaker", "b1", "### 5. Commit", "c1"]
+    old = ["### 4. Handle", "r1", "r2", "Run statectl x.", "### 4.2. Breaker", "b1", "Set `state.stall_reason`.",
+           "### 5. Commit", "c1"]
     good = "\n### 4. Handle\n\nr1\nr2\nRun it.\n\n### 4.2. Breaker\n\nb1\n\n### 5. Commit\n\nc1\n"
     assert step_share_errors(old, work(tmp_path, "good", good)) == []
     bad = {"gutted": (good.replace("r2\n", ""), ["### 4. kept 1 of 2 lines"]),
