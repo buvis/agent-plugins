@@ -14,6 +14,7 @@ import unittest
 
 import pytest
 
+import procedure_checks
 from procedure_checks import marked_lines, portable_header, skill_is_gated
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,9 +94,12 @@ def marked(package: Path, src: str, line: int) -> bool:
 
 
 def closure_errors(package: Path, edges: list[dict]) -> list[str]:
-    # An adapted SKILL.md no longer starts with the old gate; edges of every file of its skill match by destination_line.
+    # An adapted SKILL.md no longer starts with the old gate; edges of every file of its skill match by destination_line,
+    # except a procedure_checks.PENDING_ADAPTATION file, which matches by source_line like a file of a gated skill.
+    pending = procedure_checks.PENDING_ADAPTATION
     adapted = {p.relative_to(package).as_posix() for skill in package.rglob("SKILL.md")
-               if not skill_is_gated(skill.parent) for p in skill.parent.rglob("*") if p.is_file()}
+               if not skill_is_gated(skill.parent) for p in skill.parent.rglob("*")
+               if p.is_file() and p.relative_to(skill.parent.parent).as_posix() not in pending}
     index, errors = {}, []
     for edge in edges:
         src = edge.get("source_path")

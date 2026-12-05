@@ -229,6 +229,15 @@ HOST_PATH = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}|\$\{CLAUDE_SKILL_DIR\}|~/\.cla
 MARKER = re.compile(r"> Requires: `([^`]+)` \(([a-z-]+)\)\."
                     r"|> Policy reference: `([^`]+)` \(([a-z-]+)\); not executable here\.")
 HEADING = re.compile(r"(#{1,6})\s")
+# Files of an ungated skill whose adaptation lands in a later task (skill-relative paths). skill_files() skips
+# them, so the generic scans do not see them, and test_resource_closure.closure_errors matches their edges by
+# source line, like a file of a gated skill. Task 10 empties the work entries; later multi-task skills
+# (run-autopilot, tasks 13-15) may use it the same way. Read at call time, so a test may patch it.
+PENDING_ADAPTATION = frozenset(f"work/references/{name}.md" for name in (
+    "tess-retry-prompt", "codex-integration", "codex-implementor", "pat-rerun-prompt", "rework-mode", "style-gate",
+    "gemini-integration", "test-author-prompt", "code-quality-examples", "task-splitting", "code-quality-principles",
+    "adversarial-test-prompt", "tess-prompt", "self-deslop-prompt", "simplification-mandate", "qwen-integration",
+    "design-rationale", "red-check"))
 
 
 def portable_header(skill: str) -> str:
@@ -277,7 +286,9 @@ def marked_lines(path: Path) -> list[tuple[int, str, list[tuple[str, str]]]]:
 
 
 def skill_files(skill_dir: Path) -> list[tuple[str, Path]]:
-    return [(path.relative_to(skill_dir.parent).as_posix(), path) for path in sorted(skill_dir.rglob("*.md"))]
+    """(skill-relative name, path) of every .md file of the skill except the PENDING_ADAPTATION entries."""
+    return [(name, path) for path in sorted(skill_dir.rglob("*.md"))
+            if (name := path.relative_to(skill_dir.parent).as_posix()) not in PENDING_ADAPTATION]
 
 
 def header_errors(skill_dir: Path) -> list[str]:
