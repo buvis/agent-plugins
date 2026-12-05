@@ -1,20 +1,28 @@
 ---
 name: review-work-completion
 description: Use after all tasks are completed to validate implementation against PRD requirements via multi-agent consensus review; for a spec-only blind lens use review-blindly. Triggers on "review work", "check completed work", "are we done".
-compatibility: "Requires Bob personal Claude/autoclaude environment or equivalent host adapters for sub-agents, state, and review handoffs."
+compatibility: "Runs one review in a host that can dispatch sub-agents and run git and python3; certification is a controller-required command."
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `review-work-completion`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
-
-> **Paths in this pack.** This pack's root is `${CLAUDE_PLUGIN_ROOT}` - that line
-> is substituted when this skill loads, so what you just read is the real
-> directory. Files under `references/` are read at runtime and are **not**
-> substituted: when one shows `${CLAUDE_PLUGIN_ROOT}/...`, swap in the root above
-> before running anything. Never pass the literal placeholder to a shell - it
-> expands to the empty string and the path silently becomes `/...`.
+> **Paths in this pack.** Packaged paths here and in `references/` are relative
+> to this skill's folder. Resolve each one to an absolute path before you run
+> anything or hand it to a subagent or CLI with another working directory.
 
 > Claude reviewer effort: Alice and Blake use their named agent definitions
 > with `effort: high`. If rendering their persona into a generic prompt, dispatch
@@ -41,12 +49,12 @@ degradation rules - see it, this list does not repeat them. What step 1 does
 not name:
 
 - Personal skills: `use-codex` (hard - `scripts/codex-run.sh`, STOP if missing)
-- The agent registry `${CLAUDE_PLUGIN_ROOT}/agents/` (hard - every reviewer prompt is
+- The agent registry `../../references/personas/` (hard - every reviewer prompt is
   assembled from it; conventions and the roster in
   `references/agent-registry.md`). A missing or unparseable roster file is a
   failed reviewer, never a fallback prompt.
 - Files read from other skill dirs:
-  - `${CLAUDE_PLUGIN_ROOT}/skills/review-blindly/references/rubric.md` - inlined into
+  - `../review-blindly/references/rubric.md` - inlined into
     Blake's blind prompt at its `{RUBRIC}` placeholder
 - CLIs: `python3`, `git`
 - Optional (graceful degradation, detailed in step 1): `use-gemini`
@@ -66,19 +74,59 @@ are prompt disciplines carried by the roster, not separate phases:
 
 ### 1. Validate prerequisites
 
+Start only as the first skill of a new session. If this session already ran `work.task`,
+`fast-track.card` or `design-solution` for this PRD, stop and print
+`review-work-completion: start a fresh session for this review`.
+
+**Resolve the inputs.** The handoff is files only: the review-target PRD path, the diff range
+`<base>..HEAD` (the caller passes `--base <sha>`), and the task files or local plan; nothing from the
+work session's conversation is passed. The lane is the explicit `--lane full|fast-track|solo` argument;
+when absent, the PRD frontmatter `lane:` value; when absent, `full`. Hold it as `LANE` for step 3.
+
 Check these exist:
 
-1. `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh` - executable
+1. `../use-codex/scripts/codex-run.sh` - executable
 2. `docs/dev/project-management/prds/wip/` contains at least one `.txt` or `.md` file
 
 (Alice is a native Claude subagent - no CLI prerequisite.)
 
-**Ambiguous-target guard (standalone runs).** This skill reviews **one** PRD's work per run. When NO autopilot state names the PRD — `docs/dev/project-management/autopilot/state.json` is absent or carries no `prd` field (a manual/standalone `/autopilot:review-work-completion`) — AND `docs/dev/project-management/prds/wip/` holds **2+** PRDs, the target is ambiguous. Do NOT merge them into one review:
+**Ambiguous-target guard (standalone runs).** This skill reviews **one** PRD's work per run. When the caller names no PRD path (a manual/standalone `/autopilot:review-work-completion`) AND `docs/dev/project-management/prds/wip/` holds **2+** PRDs, the target is ambiguous. Do NOT merge them into one review:
 
 - **Interactive:** name every wip PRD and ask which to review via `AskUserQuestion`; scope the run to the chosen one (its path is the "review-target PRD" step 3 reads).
 - **Unattended (`CLAUDE_UNATTENDED` set, or otherwise no human to ask):** STOP and report the ambiguity, naming all wip PRDs — never guess which one (`rules/communication.md` unattended rule).
 
 Under autopilot, `state.prd` names the PRD, so this guard does not apply — review that PRD's work. A single wip PRD is unambiguous and passes straight through.
+
+**Carl binary check (only when not batch-skipped):** check the `use-gemini` skill's `gemini-run.sh` runner is executable AND a backend CLI resolves - `copilot` (preferred; pin owned by the helper) OR native `gemini` (`mise which`/`command -v` succeeds for either). If both pass, Carl is active; binary presence alone does not establish model availability. If neither CLI resolves, skip Carl and record `Carl: unavailable (no backend CLI)` in the final review file. Do not run a live probe here; the opt-in operator probe lives in `use-gemini/SKILL.md`. Step 5 classifies dispatch results: exit 4 records `Carl: permanently unavailable` with the stderr reason; a quota or other runtime failure records a one-off failure. Carl on copilot spends Copilot AI credits.
+
+Create if missing: `docs/dev/tmp/`, `docs/dev/project-management/reviews/`
+
+**Path convention:** All `docs/dev/project-management/` paths in this skill are relative to the project root. When passing file paths to subagents or external scripts, always use absolute paths (e.g. `$PWD/docs/dev/tmp/...`) so they resolve correctly regardless of the subagent's working directory.
+
+**Resolve the consensus engine.** Alice's leg runs on one of three engines. Read `consensus_engine` straight from the wip PRD's frontmatter.
+
+| value | Alice's leg |
+|-------|-------------|
+| `legacy` (default — also every absent or invalid value) | Today's single Task subagent. No Workflow call, nothing else changes. |
+| `workflow` | The `review-fanout` workflow **is** Alice's leg (step 5). |
+| `shadow` | Both. Legacy Alice gates the cycle; the workflow runs beside her, non-gating, and its result is recorded as an observation (step 8). |
+
+An invalid value falls back to `legacy` with one logged warning line (same rule as `rework_cap` / `doubt_reviewer`). Hold the resolved value as `CONSENSUS_ENGINE` for steps 5 and 8.
+
+**Resolve the doubt reviewer.** Read `doubt_reviewer` straight from the wip PRD's frontmatter. An invalid value falls back to `codex` with one logged warning line. Hold the resolved value for the later roster and consolidation steps. Eve joins the batch when the resolved value is `fable`.
+
+**If CLI/script check fails, STOP and report:**
+
+```text
+Cannot proceed: {missing prerequisite}
+```
+
+The local run reads no batch record and no task attempts: it goes straight to the Carl binary check,
+and the codex doubt-roster guard below runs only under the controller.
+
+#### Controller batch state
+
+> Requires: `review-work-completion.certify` (controller-required).
 
 **Optional - Carl (Gemini), batch check first:** read
 `state.batch.unavailable_reviewers` before probing any binary. Missing field
@@ -89,37 +137,13 @@ for step 6 and omit Carl from `reviewers:`. This applies to every later cycle
 and PRD in the same batch. On a standalone run with no `state.json`, do not
 create state; fall through to the binary check below.
 
-**Carl binary check (only when not batch-skipped):** check `${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh` is executable AND a backend CLI resolves - `copilot` (preferred; pin owned by the helper) OR native `gemini` (`mise which`/`command -v` succeeds for either). If both pass, Carl is active; binary presence alone does not establish model availability. If neither CLI resolves, skip Carl and record `Carl: unavailable (no backend CLI)` in the final review file. Do not run a live probe here; the opt-in operator probe lives in `use-gemini/SKILL.md`. Step 5 classifies dispatch results: exit 4 records `Carl: permanently unavailable` with the stderr reason; a quota or other runtime failure records a one-off failure. Carl on copilot spends Copilot AI credits.
-
-Create if missing: `docs/dev/tmp/`, `docs/dev/project-management/reviews/`
-
-**Path convention:** All `docs/dev/project-management/` paths in this skill are relative to the project root. When passing file paths to subagents or external scripts, always use absolute paths (e.g. `$PWD/docs/dev/tmp/...`) so they resolve correctly regardless of the subagent's working directory.
-
-**Resolve the consensus engine.** Alice's leg runs on one of three engines. Read `state.consensus_engine` from `docs/dev/project-management/autopilot/state.json` (autopilot parses the PRD frontmatter once, at Phase 0); on a standalone run with no state file, read `consensus_engine` straight from the wip PRD's frontmatter.
-
-| value | Alice's leg |
-|-------|-------------|
-| `legacy` (default — also every absent or invalid value) | Today's single Task subagent. No Workflow call, nothing else changes. |
-| `workflow` | The `review-fanout` workflow **is** Alice's leg (step 5). |
-| `shadow` | Both. Legacy Alice gates the cycle; the workflow runs beside her, non-gating, and its result is recorded as an observation (step 8). |
-
-An invalid value falls back to `legacy` with one logged warning line (same rule as `rework_cap` / `doubt_reviewer`). Hold the resolved value as `CONSENSUS_ENGINE` for steps 5 and 8.
-
-**Resolve the doubt reviewer.** Read `state.doubt_reviewer` from `docs/dev/project-management/autopilot/state.json`; on a standalone run with no state file, read `doubt_reviewer` straight from the wip PRD's frontmatter. An invalid value falls back to `codex` with one logged warning line. Hold the resolved value for the later roster and consolidation steps. Eve joins the batch when the resolved value is `fable`.
-
 **Codex doubt-roster guard.** After resolving `doubt_reviewer`, when `docs/dev/project-management/autopilot/state.json` exists and `any(state.tasks[]?.attempts[]?.implementor == "codex")` is true, force the resolved value to `fable` — the doubt leg must not be codex alone. This adds **Eve** as the fifth lens alongside Bob; Bob/codex still runs, so the guard adds a voice rather than removing one. This override is in-memory only: do NOT write `state.doubt_reviewer` or invoke `statectl` for it. The stored field keeps whatever Phase 0 parsed, and Phase 0 remains its single writer. Count the codex-implemented tasks for step 6's review-file record.
 
 `/autopilot:work` writes `attempts[].implementor` into the same `state.json` via `statectl`, whether invoked directly or under autopilot, so the guard fires on this path too whenever the file exists. The real gap: `state.json` exists only from `/autopilot:run-autopilot`'s Phase 0 (which creates it) until batch end (which deletes or archives it), so a PRD that never ran under autopilot, or whose batch has already closed, leaves the guard with no attempts record to consult.
 
-**If CLI/script check fails, STOP and report:**
-
-```text
-Cannot proceed: {missing prerequisite}
-```
-
 ### 2. Check task status
 
-Read `state.tasks` from `docs/dev/project-management/autopilot/state.json` (walk up from cwd to find the autopilot dir) — it is the canonical, complete task store, so nothing needs hydrating first. The gates below read each entry's `status`; an empty `state.tasks`, or an absent state file (a standalone run has none), is "no tasks exist".
+Read the task files or local plan from the handoff (step 1) — they are the complete task list for this PRD, so nothing needs hydrating first. The gates below read each entry's `status`; an empty list, or no task files at all (a standalone run may have none), is "no tasks exist".
 
 **If no tasks exist:** proceed without task context, noting the absence in the review file.
 
@@ -142,7 +166,7 @@ Read the **review-target PRD** from `docs/dev/project-management/prds/wip/` — 
 
 **Determine review scope (full vs incremental).** List existing review files for this PRD with Bash `ls` (the native `Glob` tool is absent in this build): `docs/dev/project-management/reviews/<prd-name>-review-*.md` (PRD filename without the `.md` extension).
 
-- **No prior review file** → cycle 1, a **full review**. When `state.work_start_sha` is set in `docs/dev/project-management/autopilot/state.json` (running under autopilot), pass `--since <state.work_start_sha>` to `review-stage` — the PRD's whole work range, the same value `COVERAGE_DIFF_RANGE` uses below. Without it, the `gather-context.sh` run inside `review-stage` diffs against the detected base branch, which is empty (and refused with exit 3) for a repo worked on directly on that branch. Without `state.work_start_sha` (an interactive, non-autopilot run), omit `--since`.
+- **No prior review file** → cycle 1, a **full review**. When the caller passed `--base <sha>` (step 1), pass `--since <sha>` to `review-stage` — the PRD's whole work range, the same value `COVERAGE_DIFF_RANGE` uses below. Without it, the `gather-context.sh` run inside `review-stage` diffs against the detected base branch, which is empty (and refused with exit 3) for a repo worked on directly on that branch. Without `--base` (an interactive run with no handoff), omit `--since`.
 - **A prior review file exists** → this is a rework cycle, an **incremental review**. Read the highest-numbered prior file's `head_sha` frontmatter field.
   - `head_sha` present → pass `--since <head_sha>` to `review-stage`. The diff then covers only the rework commits since that cycle, not the whole PRD branch — the prior cycle already reviewed the full diff. Also read that file's consolidated findings; step 4 hands them to the reviewers to verify.
   - `head_sha` absent (file predates this field) → fall back to a full review (omit `--since`).
@@ -150,12 +174,31 @@ Read the **review-target PRD** from `docs/dev/project-management/prds/wip/` — 
 
 Capture the current HEAD now — `git rev-parse HEAD` — and hold it; step 8 stamps it into this cycle's review file as `head_sha`.
 
-Also capture the diff range for the review scope (recorded in the review file; the doubt lens reviews this range). For an **incremental review** the diff range is `<prior-cycle-head-sha>` (the same SHA passed to `review-stage --since`). For a **full review**: when running under autopilot and `state.work_start_sha` is set in `docs/dev/project-management/autopilot/state.json`, use `<work_start_sha>..HEAD` (the PRD's whole work range — this is the scope the doubt lens reviews); otherwise compute it via `git merge-base HEAD origin/HEAD` (fallback: `git merge-base HEAD master`, then `git merge-base HEAD develop`). Store this as `COVERAGE_DIFF_RANGE`.
+Also capture the diff range for the review scope (recorded in the review file; the doubt lens reviews this range). For an **incremental review** the diff range is `<prior-cycle-head-sha>` (the same SHA passed to `review-stage --since`). For a **full review**: when the caller passed `--base <sha>`, use `<base>..HEAD` (the PRD's whole work range — this is the scope the doubt lens reviews); otherwise compute it via `git merge-base HEAD origin/HEAD` (fallback: `git merge-base HEAD master`, then `git merge-base HEAD develop`). Store this as `COVERAGE_DIFF_RANGE`.
+
+**Build the roster.** Build it with `integrations.plan_lenses` (one lens per `roles.roster` job of `LANE`),
+passing step 1's Carl binary check and resolved doubt reviewer. Record, in the review file, one line
+`route: <role> <integration id|native> <model>` per lens; when `diversity_gap` is true write
+`diversity: gap (implementor <provider>, reviewers <provider>)`. When an integration is absent,
+every lens still runs on the native route at the same model. The `--roster` flag below names the
+lenses it returns.
+
+**Reviewer runs.** Classify each reviewer run with `integrations.classify_runner_result` and act on
+`integrations.next_action`. On `route_unavailable` run the same role as the native agent at the same
+model and spend no retry.
+
+**Solo lane escalation.** On the solo lane, once step 6 has consolidated the findings, call
+`integrations.solo_escalation(policy, signals)` with the signals the run observed (`unnamed_path`,
+`security_diff`, `check_failed`, `critical_finding`, `high_unresolved`, `suite_red`, `review_failed`,
+`review_invalid`). On `escalate_full` write the line `escalation: escalate_full (<signal>, ...)` into
+the review file and stop with `solo review escalated: rerun with --lane full`. On `retry_once` run
+Alice's consensus pass once more. Routing stays with the controller: the local run proposes; it never
+switches lanes itself.
 
 **Stage the cycle with one call (PRD 00249).** From the project root, run:
 
 ```bash
-autopilot review-stage --cycle-id {id} --state docs/dev/project-management/autopilot/state.json --gate-command "<project gate command>" --roster <personas> [--since <sha>] [--replay-cmd "<per-file pytest invocation>"] [--settled-ledger <path>] [--prior-findings <path>]
+autopilot review-stage --cycle-id {id} --tasks-json <file> --prd <path> [--design-doc <path>] --gate-command "<project gate command>" --roster <personas> [--since <sha>] [--replay-cmd "<per-file pytest invocation>"] [--settled-ledger <path>] [--prior-findings <path>]
 ```
 
 - `{id}`: one id for the whole cycle (a timestamp or UUID; letters, digits, `.`, `_`, `-` only). Every `docs/dev/tmp/review-*-{id}.*` file, every prompt and every `-o` output path in step 5 shares it.
@@ -165,7 +208,7 @@ autopilot review-stage --cycle-id {id} --state docs/dev/project-management/autop
 - `--replay-cmd`: the project's per-file pytest invocation (`python3 -m pytest`, unless the project runs one test file another way; this pack: `uv run --no-project --with pytest python -m pytest`). Omitting it skips the fail-first replay.
 - `--settled-ledger`, `--prior-findings`: pass the ledger path and the prior-findings path you already loaded straight to this call; `review-stage` builds the ledger/incremental block itself for every consensus/doubt-lens persona that is supposed to see it. Blake's blind-lens prompt deliberately stays history-free: his branch never reads the ledger or the incremental block, by design.
 
-**Standalone runs (no `state.json`).** Drop `--state` and pass what it would have supplied: `--tasks-json <file>` (a JSON array of `state.tasks`-shaped objects — `id`, `name`, `status`, `description`, plus `commit` and `companions` for a folded task — or `[]` when step 2 found no tasks; write it to `docs/dev/tmp/review-tasks-{id}.json` with the Write tool), `--prd <absolute path of the review-target PRD>`, and `--design-doc docs/dev/project-management/designs/<prd-stem>-design.md` when that file exists (`<prd-stem>` = the wip PRD filename minus `.md`). Under `--state`, `review-stage` reads `state.prd`, `state.tasks` and `state.design_doc` itself and refuses those three flags.
+**Task, PRD and design inputs.** The local run passes them as files: `--tasks-json <file>` (a JSON array of `state.tasks`-shaped objects — `id`, `name`, `status`, `description`, plus `commit` and `companions` for a folded task — or `[]` when step 2 found no tasks; write it to `docs/dev/tmp/review-tasks-{id}.json` with the Write tool), `--prd <absolute path of the review-target PRD>`, and `--design-doc docs/dev/project-management/designs/<prd-stem>-design.md` when that file exists (`<prd-stem>` = the wip PRD filename minus `.md`).
 
 **What the call does** (`skills/run-autopilot/cli/review_stage.py`; it runs the existing scripts unchanged):
 
@@ -175,7 +218,6 @@ autopilot review-stage --cycle-id {id} --state docs/dev/project-management/autop
 - Appends to the context file the mechanical-facts block (`compute_mech_facts.py`, PRD 00095: per-function line counts from `ast`, so a reviewer citing it cannot get a line count wrong, and step 6's gate discards any finding that contradicts it), then the two mechanical test checks: `detect_tautological_tests.py` (test functions whose shape cannot fail) and, with `--replay-cmd`, `replay_tests_against_base.py` (changed tests that PASS against the pre-change code, so they do not pin this change). Every `[MECH]` line in those two blocks is a finding step 6 absorbs, and they are Eve's fifth run input (step 4).
 - Builds this cycle's engram context pack at `docs/dev/tmp/engram-pack-{id}.md` and appends its "Findings precedent" section, then the test-gate `Tests:` line.
 - Renders every roster prompt (step 4).
-- With `--state` only: REPLACES `state.review_lenses` with one `"running"` key per active lens (tracon renders these as the review phase's sub-steps; step 6 flips them to `"done"`/`"failed"`), and opens one dispatch row per CLI reviewer on the roster (`record_dispatch.py start --kind bob|carl --task review-{id}`).
 
 **Read its summary.** It prints one JSON line on stdout. Hold these keys:
 
@@ -195,9 +237,23 @@ Pass every staged path to subagents and CLIs as an absolute path (resolve a rela
 **Bare-repo homes (e.g. `~/.buvis`: `git --git-dir=~/.buvis --work-tree=~`) — the fallback path.** `gather-context.sh` assumes a normal checkout, so `review-stage` fails here — do not fight it. Stage the cycle by hand instead; `review-stage` stays primary for normal repos.
 
 1. Generate the diff with `git --git-dir=<bare-dir> --work-tree=<tree> diff <COVERAGE_DIFF_RANGE>` (the range captured above), and write it plus the tasks, PRD and context files to `/tmp/` with the Write tool (tasks one row per task, as above).
-2. Append the mechanical blocks to that context file, passing the changed-file list you built: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/compute_mech_facts.py <changed file>...`, then `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/detect_tautological_tests.py <changed file>...`. Both need only readable paths and always exit 0. The fail-first replay is skipped: there is no worktree to add.
+2. Leave the mechanical blocks out of that context file: their helpers are not in this package (the controller form of this item is below). The fail-first replay is skipped: there is no worktree to add.
 3. Run `git rev-parse --show-toplevel` from the project root with no extra flags. The pack resolves `repo_root` the same way, and here it exits non-zero, so `engram pack` is never attempted: substitute `(no pack available this cycle)` for `{PACK_FILE}` and `{PACK_FINDINGS}` and write `pack: skipped (no git worktree)` in the review file — a skip, not a failure, and no retry.
 4. Render the prompts per step 4's fallback, and under autopilot open the roster and dispatch rows per step 5's fallback.
+
+The local run stages from the files above only: it writes no lens records and opens no dispatch rows.
+
+#### Controller staging
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+The controller passes `--state docs/dev/project-management/autopilot/state.json` in place of `--tasks-json`, `--prd` and `--design-doc`. Under `--state`, `review-stage` reads `state.prd`, `state.tasks` and `state.design_doc` itself and refuses those three flags.
+
+- With `--state` only: REPLACES `state.review_lenses` with one `"running"` key per active lens (tracon renders these as the review phase's sub-steps; step 6 flips them to `"done"`/`"failed"`), and opens one dispatch row per CLI reviewer on the roster (`record_dispatch.py start --kind bob|carl --task review-{id}`).
+
+Bare-repo fallback, item 2 on the controller host:
+
+2. Append the mechanical blocks to that context file, passing the changed-file list you built: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/compute_mech_facts.py <changed file>...`, then `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/detect_tautological_tests.py <changed file>...`. Both need only readable paths and always exit 0. The fail-first replay is skipped: there is no worktree to add.
 
 ### 4. Prepare agent prompts
 
