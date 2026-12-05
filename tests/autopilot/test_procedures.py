@@ -22,6 +22,7 @@ from procedure_checks import (
     portable_header, recorded_argv, render, reports, run_codex_runner, skill_is_gated, stderr_lines,
     write_exe, write_skill,
 )
+from test_procedures_review import RWC, entry_errors
 
 
 # --- local_design_plan_artifacts: render_local_plan / check_local_plan ------------------------
@@ -783,3 +784,9 @@ def test_controller_required_commands_refuse_before_touching_state(tmp_path):
         assert json.loads(lines[0]) == {"schema_version": 1, "ok": False, "error": "controller-required",
                                         "operation": command}
         assert tree() == before, command
+
+
+def test_completion_review_requires_fresh_session_and_lane():
+    # Red until task 11 (design §3): the first step stops a reused work session with the fresh-session message,
+    # and unmarked text orders --lane, the PRD lane: and full, and names the --base <sha> handoff (<base>..HEAD).
+    assert entry_errors(RWC / "SKILL.md") == []
