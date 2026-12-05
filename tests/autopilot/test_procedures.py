@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import importlib
+import json
 import re
 import subprocess
 import sys
@@ -58,25 +59,46 @@ PLAN_TASKS = [
         "plan_expansion": "added by review rework cycle 3",
     },
 ]
-TEXT_FIELDS = ("name", "description", "model", "tier_reason", "rework_of", "plan_expansion")
+FIELD_ORDER = (
+    "description", "files", "blocked_by", "estimated_tokens", "model", "tier_reason", "rework_of", "plan_expansion",
+)
 
 
 def render(stem: str = "00042-ledger", tasks: list[dict] | None = None) -> str:
     return reports.render_local_plan(stem, copy.deepcopy(PLAN_TASKS if tasks is None else tasks))
 
 
+def parse_plan(text: str) -> tuple[list[str], list[dict]]:
+    """Read the pinned layout back: (first three lines, one record per `## Task` section)."""
+    lines = text.splitlines()
+    records: list[dict] = []
+    for line in lines[3:]:
+        if not line.strip():
+            continue
+        heading = re.fullmatch(r"## Task (\d+): (.+)", line)
+        if heading:
+            assert int(heading.group(1)) == len(records) + 1, line
+            records.append({"name": heading.group(2)})
+            continue
+        field = re.fullmatch(r"- ([a-z_]+): (.*)", line)
+        assert field and records, f"line owned by no task: {line!r}"
+        key, value = field.groups()
+        assert key not in records[-1], line
+        if key in ("files", "blocked_by"):
+            records[-1][key] = json.loads(value)
+        elif key == "estimated_tokens":
+            records[-1][key] = int(value)
+        else:
+            records[-1][key] = value
+    return lines[:3], records
+
+
 def test_local_plan_keeps_every_task_field_including_rework_expansion_and_tier():
-    text = render("00015-autopilot-workflow-parity")
-    for task in PLAN_TASKS:
-        for field in TEXT_FIELDS:
-            if field in task:
-                assert task[field] in text, (field, task[field])
-        assert str(task["estimated_tokens"]) in text
-        for path in task["files"]:
-            assert path in text
-    unblocked = copy.deepcopy(PLAN_TASKS)
-    unblocked[1]["blocked_by"] = []
-    assert render("00015-autopilot-workflow-parity", unblocked) != text
+    preamble, records = parse_plan(render("00015-autopilot-workflow-parity"))
+    assert preamble == ["# Local task plan: 00015-autopilot-workflow-parity", "", NOT_PERSISTED]
+    assert records == PLAN_TASKS
+    for record, task in zip(records, PLAN_TASKS):
+        assert list(record) == ["name", *(field for field in FIELD_ORDER if field in task)], record
 
 
 @pytest.mark.parametrize(("stem", "other"), [
@@ -120,6 +142,29 @@ def test_check_local_plan_reports_a_missing_header(replacement):
     assert all(isinstance(problem, str) and problem for problem in problems)
 
 
+def drop_field(text: str, task_number: int, field: str) -> str:
+    kept, section = [], 0
+    for line in text.splitlines():
+        if line.startswith("## Task "):
+            section += 1
+        if not (section == task_number and line.startswith(f"- {field}: ")):
+            kept.append(line)
+    return "\n".join(kept) + "\n"
+
+
+@pytest.mark.parametrize("field", ["model", "tier_reason", "estimated_tokens"])
+@pytest.mark.parametrize("task_number", [2, 3])
+def test_check_local_plan_reports_a_task_missing_a_required_field(task_number, field):
+    text = drop_field(render(), task_number, field)
+    assert text.count(f"- {field}: ") == len(PLAN_TASKS) - 1
+    name = PLAN_TASKS[task_number - 1]["name"]
+    problems = reports.check_local_plan(text)
+    assert any(
+        field in problem and (name in problem or re.search(rf"\btask {task_number}\b", problem, re.I))
+        for problem in problems
+    ), problems
+
+
 @pytest.mark.parametrize(("mention", "flagged"), [
     ("Queue lives in docs/dev/project-management/autopilot/state.json.", True),
     ("Never touch state.json here.", True),
@@ -148,17 +193,9 @@ def test_prompt_and_budget_constants_match_the_design():
 
 def test_render_dispatch_wraps_each_file_in_insertion_order_between_fixed_and_context():
     files = {"/r/src/b.py": "beta 😀", "/r/src/a.py": "alpha €"}
-    payload = reports.render_dispatch("FIXED-ä\n", files, "CONTEXT-ö")
-    assert payload.startswith("FIXED-ä\n")
-    assert payload.endswith("CONTEXT-ö")
-    first = payload.index("FILE /r/src/b.py\nbeta 😀")
-    second = payload.index("FILE /r/src/a.py\nalpha €")
-    assert first < second
-    assert payload.count("FILE ") == 2
-    bare = reports.render_dispatch("FIXED-ä\n", {}, "CONTEXT-ö")
-    assert "FILE " not in bare
-    assert bare.startswith("FIXED-ä\n")
-    assert bare.endswith("CONTEXT-ö")
+    payload = reports.render_dispatch("FIXED-ä", files, "CONTEXT-ö")
+    assert payload == "FIXED-ä\nFILE /r/src/b.py\nbeta 😀\nFILE /r/src/a.py\nalpha €\nCONTEXT-ö"
+    assert reports.render_dispatch("fixed", {}, "context") == "fixed\ncontext"
 
 
 @pytest.mark.parametrize("payload", ["", "ascii only", "é€😀", "FILE /r/x.py\n€"])
@@ -242,8 +279,11 @@ def test_a_file_that_fits_exactly_is_kept_but_one_byte_more_raises_naming_it():
 
 def test_a_single_unfittable_file_raises_naming_that_file():
     files = {"/r/src/big.py": "a", "/r/src/big.py.orig": "é" * 23000, "/r/src/c.py": "c"}
-    with pytest.raises(ValueError, match=re.escape("/r/src/big.py.orig")):
+    with pytest.raises(ValueError, match=re.escape("/r/src/big.py.orig")) as raised:
         reports.split_by_prompt_bytes("F" * 500, files, "C" * 500)
+    rest = str(raised.value).replace("/r/src/big.py.orig", "")
+    assert "/r/src/big.py" not in rest
+    assert "/r/src/c.py" not in rest
 
 
 def test_a_limit_above_the_cap_still_never_returns_a_group_over_the_cap():
@@ -254,12 +294,12 @@ def test_a_limit_above_the_cap_still_never_returns_a_group_over_the_cap():
         reports.split_by_prompt_bytes(fixed, {path: "x" * (52000 - base)}, context, limit=55000)
 
 
-@pytest.mark.parametrize(("count", "budget"), [(1, 75000), (2, 65000), (3, 65000), (6, 65000)])
+@pytest.mark.parametrize(("count", "budget"), [(1, 75000), *((n, 65000) for n in range(2, 64))])
 def test_replan_budget_halves_from_75000_with_a_65000_floor(count, budget):
     assert reports.replan_budget(count) == budget
 
 
-@pytest.mark.parametrize("count", range(1, 7))
+@pytest.mark.parametrize("count", range(1, 64))
 def test_repeated_replans_leave_content_room_above_the_estimator_overhead(count):
     assert reports.replan_budget(count) - 55000 >= 10000
 
@@ -287,16 +327,17 @@ def test_path_bases_from_a_subdirectory(tmp_path, monkeypatch):
     monkeypatch.chdir(elsewhere)
     for name in ("repo-one", "repo-two"):
         repo = git_repo(tmp_path / name)
-        cwd = repo / "sub" / "deeper"
-        cwd.mkdir(parents=True)
-        expected = {
-            ("packaged", "references/recovery.md"): skill.resolve() / "references" / "recovery.md",
-            ("artifact", "docs/dev/tmp/plan.md"): repo.resolve() / "docs" / "dev" / "tmp" / "plan.md",
-            ("caller", "docs/dev/tmp/plan.md"): cwd.resolve() / "docs" / "dev" / "tmp" / "plan.md",
-            ("caller", "notes.md"): cwd.resolve() / "notes.md",
-        }
-        for (kind, rel), want in expected.items():
-            assert Path(reports.resolve_paths(skill, cwd, kind, rel)).resolve() == want, (name, kind, rel)
+        for cwd in (repo, repo / "sub" / "deeper", repo / "a" / "b" / "c"):
+            cwd.mkdir(parents=True, exist_ok=True)
+            expected = {
+                ("packaged", "references/recovery.md"): skill.resolve() / "references" / "recovery.md",
+                ("artifact", "docs/dev/tmp/plan.md"): repo.resolve() / "docs" / "dev" / "tmp" / "plan.md",
+                ("caller", "docs/dev/tmp/plan.md"): cwd.resolve() / "docs" / "dev" / "tmp" / "plan.md",
+                ("caller", "notes.md"): cwd.resolve() / "notes.md",
+            }
+            for (kind, rel), want in expected.items():
+                got = Path(reports.resolve_paths(skill, cwd, kind, rel)).resolve()
+                assert got == want, (name, cwd, kind, rel)
     assert list(elsewhere.iterdir()) == []
 
 

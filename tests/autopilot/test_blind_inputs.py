@@ -150,12 +150,23 @@ BODIES = {
     "review-prd": "rendered prd REVIEW-PRD-BODY-33cc",
     "review-diff": "diff body DIFF-BODY-44dd",
     "review-context": "context body CONTEXT-BODY-55ee",
+    "review-prd-raw": "raw prd REVIEW-PRD-RAW-BODY-66ff",
+    "review-tasks": "task table REVIEW-TASKS-BODY-7700",
+    "review-pack": "pack body REVIEW-PACK-BODY-8811",
+    "prompt": "alice prompt ALICE-PROMPT-BODY-9922",
+    "mystery-notes": "unknown kind MYSTERY-BODY-aa33",
 }
+# Every non-blind kind stage_review stages, plus a kind it never stages.
+NON_BLIND_KINDS = (
+    "review-diff", "review-prd", "review-prd-raw", "review-context", "review-tasks", "review-pack", "prompt",
+    "mystery-notes",
+)
 
 
 def write_artifact(shared: Path, kind: str) -> dict[str, str]:
     suffix = ".diff" if kind == "review-diff" else ".md"
-    path = shared / f"{kind}-s1{suffix}"
+    stem = "alice-prompt" if kind == "prompt" else kind
+    path = shared / f"{stem}-s1{suffix}"
     path.write_text(BODIES[kind], encoding="utf-8")
     return {"kind": kind, "path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
@@ -209,12 +220,14 @@ def test_blind_root_of_a_prompt_naming_no_artifact_holds_only_the_prompt(tmp_pat
     assert helpers.text(result["prompt"]) == helpers.text(staged["prompts"]["blake"])
 
 
-@pytest.mark.parametrize("bad_kind", ["review-diff", "review-prd"])
+@pytest.mark.parametrize("bad_kind", NON_BLIND_KINDS)
 def test_blind_root_refuses_non_blind_artifact(tmp_path, bad_kind):
+    assert bad_kind not in review_stage.BLIND_KINDS
     shared = tmp_path / "docs" / "dev" / "tmp" / "00099-z-review-s1"
     blind = tmp_path / "docs" / "dev" / "tmp" / "00099-z-blind-s1"
     staged = synthetic_staged(shared, ["prd", bad_kind], ["rubric"])
-    bad_name = Path(artifact_path(staged, bad_kind)).name
-    with pytest.raises(ValueError, match=re.escape(bad_name)):
+    bad_row = staged["artifacts"][1]  # named second, after a blind prd that a lazy check copies first
+    assert bad_row["kind"] == bad_kind
+    with pytest.raises(ValueError, match=re.escape(Path(bad_row["path"]).name)):
         reports.stage_blind_inputs(staged, blind)
-    assert not any(BODIES[bad_kind] in helpers.text(p) for p in files_under(blind))
+    assert not blind.exists()
