@@ -11,15 +11,20 @@ Recorded 2026-11-30 from the gems PRD 00158 batch (branch `bugfix/empty-path-set
 
 Each false `missing` row counts as broken, so `check` exits 1, the batch probe forces `verdict: unhealthy`, and every batch skips the Codex rung (measured 2026-11-30: `9 ok, 2 stale, 2 broken`, both broken rows are these two).
 
+The doctor also does not expand environment variables. On 2026-12-01 the dotfiles changed every `hooks.json` command to `python3 "$HOME/.codex/hooks/<name>.py"` (buvis 33dcd71b, ac79944a). Codex runs the command through a shell, so the hooks work. `shlex.split` keeps `$HOME` literal, so the doctor resolves `/Users/bob/.codex/$HOME/.codex/hooks/<name>.py` and reports each one `missing` (measured 2026-12-05: `11 ok, 2 stale, 10 broken`).
+
+The herdr revive installer (`revive.mjs install`, `HOOK_TARGETS.codex`) also adds its own `node ".../revive.mjs" hook` entry again when it does not find it. That entry duplicates `herdr_revive.py` and gives another `missing` row (`~/.codex/hook`).
+
 `_verdict_for` also compiles every target as Python, so taking `tokens[0]` instead would report a binary as `syntax_error`.
 
 A second gap: `repair` would copy the canonical `enforce_prd_location.py` (it imports `resolve_toplevel` and `capture_main`) into a `~/.codex/hooks` whose `_common.py` lacks both names. The `_common` import check runs only in the other direction (siblings against the canonical `_common`), so the repaired hook would fail on import for every Codex edit and Bash call.
 
 ## Proposed change
 
+- Expand `$HOME`, `${HOME}` and `~` (`os.path.expandvars`, `expanduser`) before resolving the target.
 - Resolve the target by command shape: `python`/`python3 <script>` checks the script as Python; a bare executable checks that it exists and is executable, not that it compiles; a `bash -c`/`sh -c` inline script is skipped (or reported `ok` with a note), not `missing`.
 - Before `repair` writes a canonical hook, check that every name it imports from `_common` exists in the target directory's `_common.py`; report `unrepairable` otherwise.
-- Regression cases: the two commands above give no broken row; a repair of `enforce_prd_location.py` against a `_common.py` without `resolve_toplevel` is refused.
+- Regression cases: the two commands above and a `python3 "$HOME/.codex/hooks/x.py"` command give no broken row; a repair of `enforce_prd_location.py` against a `_common.py` without `resolve_toplevel` is refused.
 
 ## Stopgap to remove when the port is finished
 
