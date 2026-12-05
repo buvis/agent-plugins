@@ -14,7 +14,7 @@ import unittest
 
 import pytest
 
-from procedure_checks import portable_header
+from procedure_checks import marked_lines, portable_header, skill_is_gated
 
 ROOT = Path(__file__).resolve().parents[2]
 GATE_SIZE = 742
@@ -84,12 +84,26 @@ def inside(pkg: Path, ref: str) -> Path | None:
     return p if p.resolve().is_relative_to(pkg.resolve()) else None
 
 
+def marked(package: Path, src: str, line: int) -> bool:
+    """True when a section around the line opens with a marker that matches capabilities.json."""
+    commands = json.loads((package / "contracts/capabilities.json").read_text())["commands"]
+    availability = {command["id"]: command["availability"] for command in commands}
+    markers = next(found for number, _, found in marked_lines(package / src) if number == line)
+    return any(availability.get(command) == level != "local" for command, level in markers)
+
+
 def closure_errors(package: Path, edges: list[dict]) -> list[str]:
-    index = {}
+    # An adapted SKILL.md no longer starts with the old gate; its edges match by destination_line.
+    adapted = {p.relative_to(package).as_posix() for p in package.rglob("SKILL.md")
+               if not skill_is_gated(p.parent)}
+    index, errors = {}, []
     for edge in edges:
-        index.setdefault((edge.get("source_path"), edge.get("source_line"),
-                            edge["reference"]), []).append(edge)
-    errors = []
+        src = edge.get("source_path")
+        line = edge.get("destination_line") if src in adapted else edge.get("source_line")
+        if src in adapted and (line is None) != (edge.get("status") == "adapted-out"):
+            errors.append(f"{src}:{edge.get('source_line')}: {edge['reference']}: "
+                          f"destination_line {line} with status {edge.get('status')}")
+        index.setdefault((src, line, edge["reference"]), []).append(edge)
     for src, line, ref in sorted(dependencies(package)):
         tag = f"{src}:{line}: {ref}"
         rows = index.get((src, line, ref), [])
@@ -108,8 +122,12 @@ def closure_errors(package: Path, edges: list[dict]) -> list[str]:
                 errors.append(f"{tag}: missing capability/failure")
             if gate is None or not gate.is_file() or gate.name != "SKILL.md":
                 errors.append(f"{tag}: missing/escaping gate")
-            elif source_text(gate) == gate.read_bytes().decode():
-                errors.append(f"{tag}: bad gate")
+            elif not skill_is_gated(gate.parent):  # gated: transition allowance, task 17 removes it
+                data = gate.read_bytes()
+                if not data[data.index(b"\n---\n", 4) + 5:].startswith(portable_header(gate.parent.name).encode()):
+                    errors.append(f"{tag}: bad gate")
+            if src in adapted and not marked(package, src, line):
+                errors.append(f"{tag}: no matching section marker")
         else:
             errors.append(f"{tag}: script classified {kind}")
         if not edge.get("failure_rule", "").strip() and kind == "packaged-resource":
