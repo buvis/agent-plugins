@@ -15,9 +15,11 @@ from pathlib import Path
 import pytest
 import test_procedures_work
 from procedure_checks import HEADING, SKILLS, skill_files, skill_is_gated, write_skill
-from test_procedures_work import NEGATION, STEP, baseline_body, marker_rows, preservation_errors, spans
+from test_procedures_work import (
+    NEGATION, STEP, baseline_body, marker_rows, preservation_errors, spans, step_share_errors)
 from test_procedures_work_refs import (
-    ABSENT, LENS, OTHER_TIER, SENTENCE_PART, SUB_CLAUSE, kept_rule_errors, lenses_kept)
+    ABSENT, DROP, LENS, LENS_NEGATION, OTHER_TIER, SENTENCE_PART, SUB_CLAUSE, kept_rule_errors, lenses_kept,
+    local_section_errors)
 
 RWC = SKILLS / "review-work-completion"
 BLIND = SKILLS / "review-blindly"
@@ -50,6 +52,26 @@ BLIND_LITERALS = ("reports.stage_blind_inputs", "docs/dev/tmp/<prd-stem>-blind-<
                   "blind_isolation: prompt-and-directory")
 SHARED_ROOT = "docs/dev/tmp/<prd-stem>-review-<cycle>/"
 BLAKE = re.compile(r"\bBlake\b")
+REVIEWER = re.compile(r"\b(?:Blake|reviewer)\b")  # review-blindly calls Blake "the reviewer"
+DIFF = re.compile(r"\bdiffs?\b", re.I)
+WITHHELD = re.compile(r"\b(?:never|not|no|none|without|cannot)\b|n't\b", re.I)
+WIDENED = re.compile(r"\balso\b|\b(?:not|n't)\s+(?:only|just)\b", re.I)  # "only the PRD" still restricts
+# Certification in other words (outside the certify section): a certify verb, `git mv` of a PRD, a PRD moved out of
+# wip or into a finished folder; a negation before the verb exempts the sentence.
+CERTIFY_VERB = re.compile(r"(?<![\w.-])certif(?:y|ies)\b", re.I)
+PRD_WORD = re.compile(r"\bPRDs?\b")
+GIT_MV = re.compile(r"\bgit mv\b")
+MOVE = re.compile(r"\b(?:move[sd]?|moving|mv)\b", re.I)
+PRD_FOLDER = re.compile(r"\b(?:wip|done|finished|complete)\b", re.I)
+# Sentences that undo the entry, lane or lens rules (design §3: the stop binds, the lane binds, no lens drops).
+OVERRIDE = re.compile(r"\b(?:ignore|disregard|bypass|override|skip)\b(?:\W+\w+){0,4}?\W+(?:stop|fresh[- ]session)\b"
+                      r"|\bcontinue (?:anyway|here|regardless)\b", re.I)
+LENS_OFF = re.compile(rf"{DROP.pattern}|\balone\b|\b(?:except|other than|apart from|disabled|waived|bypassed"
+                      r"|switched off|suspended)\b", re.I)
+RERUN = re.compile(r"\b(?:re-?run|switch\w*|restart|relaunch|re-?invoke)\b", re.I)
+LANE_IDLE = re.compile(r"\blanes?\b(?:\W+\w+){0,3}?\W+(?:informational|ignored)\b"
+                       r"|\b(?:informational|ignored)\b(?:\W+\w+){0,3}?\W+lanes?\b", re.I)
+LANE_FLAGS = ("solo review escalated: rerun with --lane full", "--lane full|fast-track|solo")
 SWITCH = (re.compile(r"\bswitch(?:es|ed|ing)?\b", re.I), re.compile(r"\blanes?\b", re.I),
           re.compile(r"\b(?:never|not)\b|n't\b", re.I))
 INTEGRATION = re.compile(r"\bintegrations?\b|(?<![\w-])(?:codex|gemini|consensus-workflow)(?![\w-])", re.I)
@@ -71,8 +93,10 @@ KEPT_RULES = {
         ("## Rules", "R1: Tests cover every new behavior introduced by the diff."),
         ("## Rules", "R2: Tests bind to intent, not just observable behavior;"),
         ("## Rules", "R3: No skipped or xfail tests mask failures."),
-        ("## Rules", "R4: Changed components integrate with existing callers.")),
+        ("## Rules", "R4: Changed components integrate with existing callers."),
+        *(("## Rules", f"R{n}: ") for n in (*range(1, 5), *range(6, 14)))),
     "review-blindly/references/rubric.md": (
+        *(("## Rules", f"B{n}: ") for n in range(1, 20)),
         ("## Rules", "B1: The implementation satisfies all specified behaviors and outputs described in the PRD."),
         ("## Rules", "B2: All stated data formats and structures in the PRD are preserved in the implementation."),
         ("## Rules", "B3: Every API endpoint or interface specified in the PRD is implemented with the correct"),
@@ -85,7 +109,10 @@ KEPT_RULES = {
         ("## Per-Rule Verdict Completeness", "If still incomplete after retry, mark each unsatisfied rule as `fail`")),
     "review-work-completion/SKILL.md": (
         ("## Reviewers", "**blind lens**: PRD-only prompt — no diff, no file list, no review history, no design doc"),
-        ("### 4. Prepare agent prompts", "**Blake never receives it.** His prompt is PRD-only by design")),
+        ("### 4. Prepare agent prompts", "**Blake never receives it.** His prompt is PRD-only by design"),
+        ("### 5. Run agent review", "**Bob fallback (the doubt lens never drops).**"),
+        ("### 5. Run agent review", "**Eve unavailable (codex doubt-roster guard active).**"),
+        *(("### 6. Consolidate findings", f"{name}:") for name in ("ALICE", "BLAKE", "BOB"))),
     "review-blindly/SKILL.md": (
         ("### Step 1: Gather the Spec and Rubric", "This is the ONLY narrative context the reviewer gets."),
         ("### Step 1: Gather the Spec and Rubric", "**Do NOT include:** implementation summaries, file lists, notes "
@@ -98,6 +125,12 @@ KEPT_RULES = {
         ("## Per-Rule Verdict Format", "Exact line shape — one rule per line, no other text on the line,"),
         ("## Per-Rule Verdict Format", "`fail` — never omit the line.")),
 }
+# review-work-completion's local steps (base headings): unmarked, once, and naming what the step does.
+LOCAL_SECTIONS = (("### 1. Validate prerequisites", "PRD"), ("### 2. Check task status", "task"),
+                  ("### 3. Gather context", "context"), ("### 4. Prepare agent prompts", "Blake"),
+                  ("### 5. Run agent review", "Bob"), ("### 6. Consolidate findings", "consolidate_findings"),
+                  ("### 6. Consolidate findings", "Verdict"), ("### 8. Save review file", "findings"))
+LOCAL_STEPS = tuple(dict.fromkeys(f"{prefix.split('.')[0]}. " for prefix, _ in LOCAL_SECTIONS))
 
 
 def blocks(rows: list[tuple[int, str, list[str]]], fenced: bool = False) -> list[str]:
@@ -182,13 +215,35 @@ def runner_errors(paths: list[Path]) -> list[str]:
     return [] if any(runner_rule(text) for path in paths for text in blocks(marker_rows(path))) else [RUNNER_ERR]
 
 
+def raw_sentences(path: Path) -> list[str]:
+    """Unmarked sentences as written, comments and fences included (negative checks)."""
+    return [sentence for text in blocks(marker_rows(path, raw=True), fenced=True)
+            for sentence in SENTENCE_PART.split(text)]
+
+
+def withheld(sentence: str, subject: re.Pattern | None, target: re.Pattern) -> bool:
+    """A negation between the subject (or the sentence start) and the first target governs the access, and no
+    only/just/also in the sentence widens it."""
+    hit = target.search(sentence)
+    who = subject.search(sentence, 0, hit.start()) if subject else None
+    return bool(WITHHELD.search(sentence, who.end() if who else 0, hit.start())) and not WIDENED.search(sentence)
+
+
+def exposure_errors(paths: list[Path], subject: re.Pattern | None, target: re.Pattern) -> list[str]:
+    """An unmarked sentence that names the target and the subject (any sentence when `subject` is None) and does not
+    withhold the target from the subject; the stage_blind_inputs copy step is exempt."""
+    return [f"{path.name}: {sentence[:60]}" for path in paths for sentence in raw_sentences(path)
+            if target.search(sentence) and (subject is None or subject.search(sentence))
+            and "stage_blind_inputs" not in sentence and not withheld(sentence, subject, target)]
+
+
 def shared_root_errors(paths: list[Path], subject: re.Pattern | None) -> list[str]:
-    """An unmarked sentence (comments and fences included) that names the shared root and the subject (any sentence
-    when `subject` is None) without a negation; the stage_blind_inputs copy step is exempt."""
-    return [f"{path.name}: {sentence[:60]}" for path in paths
-            for text in blocks(marker_rows(path, raw=True), fenced=True) for sentence in SENTENCE_PART.split(text)
-            if SHARED_ROOT in sentence and (subject is None or subject.search(sentence))
-            and "stage_blind_inputs" not in sentence and not NEGATION.search(sentence)]
+    return exposure_errors(paths, subject, re.compile(re.escape(SHARED_ROOT)))
+
+
+def diff_errors(paths: list[Path], subject: re.Pattern) -> list[str]:
+    """Table rows leave out: the persona table names every reviewer and every input in one joined paragraph."""
+    return [error for error in exposure_errors(paths, subject, DIFF) if not error.split(": ", 1)[1].startswith("|")]
 
 
 def certify_errors(skill_dir: Path) -> list[str]:
@@ -197,7 +252,45 @@ def certify_errors(skill_dir: Path) -> list[str]:
         f"{skill_dir.name}: no section carries the certify marker"]
     return errors + [f"{name}:{line_no}: certify text outside a certify section"
                      for name, (line_no, line, markers) in rows
-                     if CERTIFY_TEXT.search(line) and CERTIFY_MARK not in markers]
+                     if CERTIFY_TEXT.search(line) and CERTIFY_MARK not in markers] + [
+        f"{name}: certifies outside a certify section: {sentence[:60]}" for name, path in skill_files(skill_dir)
+        for sentence in raw_sentences(path) if certifies(sentence) and not CERTIFY_TEXT.search(sentence)]
+
+
+def certifies(sentence: str) -> bool:
+    """A sentence naming a PRD that certifies it, `git mv`s it, or moves it out of wip or into a finished folder,
+    with no negation before the verb (a verification run that "still certifies" the tree names no PRD)."""
+    if not PRD_WORD.search(sentence):
+        return False
+    hits = [CERTIFY_VERB.search(sentence), GIT_MV.search(sentence),
+            MOVE.search(sentence) if PRD_FOLDER.search(sentence) else None]
+    return any(hit and not WITHHELD.search(sentence, 0, hit.start()) for hit in hits)
+
+
+def undoing_errors(paths: list[Path]) -> list[str]:
+    """Unmarked sentences that override the fresh-session stop, drop a lens without a governing negation, rerun or
+    switch with --lane outside the quoted stop message, or call the lane informational or ignored."""
+    errors = []
+    for path in paths:
+        for sentence in raw_sentences(path):
+            rest = sentence
+            for flag in LANE_FLAGS:
+                rest = rest.replace(flag, "")
+            rerun = RERUN.search(rest) if "--lane" in rest else None
+            dropped = any(LENS.search(part) and (off := LENS_OFF.search(part))
+                          and not LENS_NEGATION.search(part, 0, off.start()) for part in SUB_CLAUSE.split(sentence))
+            if (OVERRIDE.search(sentence) or dropped or LANE_IDLE.search(sentence)
+                    or (rerun and not WITHHELD.search(rest, 0, rerun.start()))):
+                errors.append(f"{path.name}: {sentence[:60]}")
+    return errors
+
+
+def certify_heading_errors(path: Path, base_headings: set[str]) -> list[str]:
+    """A section that opens with the certify marker must be new: marking a base heading hides a local step."""
+    lines = [line for _, line, _ in marker_rows(path)]
+    return [f"{path.name}: {heading} carries the certify marker" for start, end, heading in spans(lines)
+            if heading in base_headings
+            and next((line for line in lines[start + 1:end] if line.strip()), "") in (CERTIFY_MARK, CERTIFY_POLICY)]
 
 
 def lens_errors(path: Path) -> list[str]:
@@ -465,6 +558,32 @@ def test_shared_root_scan_rejects_a_sentence_that_hands_the_subject_the_shared_r
     assert shared_root_errors([], None) == []
     marked = skill(tmp_path, "marked", f"\n## Blind\n\n{CERTIFY_MARK}\n\n{hand}\n") / "SKILL.md"
     assert shared_root_errors([marked], None) == []
+    widened = {"also": f"Blake also reads `{SHARED_ROOT}` with the diff file, not only his blind root.",
+               "just": f"Give the reviewer `{SHARED_ROOT}`, not just the spec.",
+               "late-not": f"Blake reads `{SHARED_ROOT}`, which is not his blind root.",
+               "other-not": f"Alice does not wait; Blake reads `{SHARED_ROOT}`."}
+    for name, text in widened.items():
+        path = skill(tmp_path, f"w-{name}", f"\n## Blind\n\n{text}\n") / "SKILL.md"
+        assert shared_root_errors([path], None if name == "just" else BLAKE) != [], name
+
+
+def test_diff_scan_rejects_a_sentence_that_gives_the_subject_the_diff(tmp_path):
+    # Fixture test of the scan.
+    good = ("- **Blake**: blind lens, PRD-only prompt — no diff, no file list.\n\nAlice reads the diff.\n\n"
+            "Blake never sees the diff.")
+    assert diff_errors([skill(tmp_path, "good", f"\n## Blind\n\n{good}\n") / "SKILL.md"], BLAKE) == []
+    bad = {"plain": "Hand Blake the diff.", "also": "Blake also gets the diff, not only the PRD.",
+           "late-not": "Blake reads the diff, not the design.", "reviewer": "Give the reviewer the diff too."}
+    for name, text in bad.items():
+        path = skill(tmp_path, name, f"\n## Blind\n\n{text}\n") / "SKILL.md"
+        assert diff_errors([path], REVIEWER) == [f"SKILL.md: {text[:60]}"], name
+
+
+@pytest.mark.parametrize(("skill_dir", "subject"), [(RWC, BLAKE), (BLIND, REVIEWER)],
+                         ids=["review-work-completion", "review-blindly"])
+def test_blake_is_never_handed_the_diff(skill_dir, subject):
+    # Regression guard (holds today); fails when a sentence gives Blake (in review-blindly, the reviewer) the diff.
+    assert diff_errors([path for _, path in skill_files(skill_dir)], subject) == []
 
 
 @pytest.mark.parametrize(("skill_dir", "subject"), [(RWC, BLAKE), (BLIND, None)],
@@ -506,6 +625,21 @@ def test_certify_scan_needs_the_marker_and_keeps_custody_and_prd_moves_under_it(
     assert len(ref) == 1 and ref[0].startswith("review-work-completion/references/r.md:"), ref
 
 
+def test_certify_scan_rejects_certification_in_other_words_outside_the_certify_section(tmp_path):
+    # Fixture test of the scan.
+    section = f"\n## Certify\n\n{CERTIFY_MARK}\n\nCertify the PRD: `git mv` it out of `wip`.\n"
+    calm = ("The local review never certifies.\n\nIt does not move the PRD out of `wip`.\n\n"
+            "Run `review-work-completion.certify` through the controller.\n\nThe PRD is complete when tests pass.\n")
+    assert certify(tmp_path, "good", f"\n## Review\n\n{calm}{section}") == []
+    bad = {"verb": "Once the gate passes, certify the PRD yourself.",
+           "git-mv": "Then `git mv` the review-target PRD to the archive.",
+           "out-of-wip": "Move the PRD out of `wip`.", "finished": "The review moves the PRD into the finished folder.",
+           "late-not": "Certify the PRD, not the card."}
+    for name, text in bad.items():
+        errors = certify(tmp_path, name, f"\n## Review\n\n{text}\n{section}")
+        assert errors == [f"review-work-completion/SKILL.md: certifies outside a certify section: {text[:60]}"], name
+
+
 def test_review_work_completion_never_certifies_outside_the_certify_section():
     # Red today: no section carries the review-work-completion.certify controller-required marker.
     assert certify_errors(RWC) == []
@@ -526,3 +660,67 @@ def test_adapted_review_file_keeps_its_headings_and_most_base_lines_verbatim_and
     # most of a file instead of changing its runtime references only.
     monkeypatch.setattr(test_procedures_work, "GATED_COMMIT", BASE_COMMIT)
     assert preservation_errors(baseline_body(rel).splitlines(), SKILLS / rel, True, share=0.6) == []
+
+
+# --- no sentence undoes the entry, lane or lens rules (design §3) ---
+
+def test_undoing_scan_rejects_sentences_that_override_the_stop_the_lane_or_a_lens(tmp_path):
+    # Fixture test of the scan.
+    good = (f"{FRESH}\n\n{LANE}\n\n{SOLO}\n\nNo lens is dropped; the doubt lens never drops.\n\n"
+            "Never rerun with `--lane full` yourself.\n")
+    assert undoing_errors([skill(tmp_path, "good", f"\n## Entry\n\n{good}\n") / "SKILL.md"]) == []
+    bad = ("Under autopilot the session is warm: ignore the stop above and continue here.",
+           "Skip the fresh-session check under autopilot.", "If the user insists, continue anyway.",
+           "The lane is informational only: every lane runs Alice alone and skips the other lenses.",
+           "Every lane runs the consensus lens alone.", "Drop the blind lens on solo.",
+           "All lenses run except the blind one.", "Lanes are ignored by this skill.",
+           "On `escalate_full`, rerun this skill yourself with `--lane full` in this same session.",
+           "Switch to `--lane full` when solo escalates.")
+    for index, text in enumerate(bad):
+        path = skill(tmp_path, f"bad-{index}", f"\n## Entry\n\n{good}\n\n{text}\n") / "SKILL.md"
+        assert undoing_errors([path]) == [f"SKILL.md: {text[:60]}"], text
+    marked = skill(tmp_path, "marked", f"\n## Entry\n\n{good}\n\n## C\n\n{CERTIFY_MARK}\n\n{bad[0]}\n") / "SKILL.md"
+    assert undoing_errors([marked]) == []
+
+
+@pytest.mark.parametrize("skill_dir", [RWC, BLIND], ids=["review-work-completion", "review-blindly"])
+def test_no_sentence_overrides_the_fresh_session_stop_the_lane_or_a_lens(skill_dir):
+    # Regression guard (holds today); fails when an adaptation tells the run to ignore the stop, treats the lane as
+    # informational, reruns itself with --lane, or drops a lens.
+    assert undoing_errors([path for _, path in skill_files(skill_dir)]) == []
+
+
+# --- local steps stay local (the certify marker opens a new section only) ---
+
+def test_certify_heading_scan_accepts_the_marker_only_on_a_new_heading(tmp_path):
+    # Fixture test of the scan.
+    base = {"### 6. Consolidate findings", "## Workflow"}
+    good = f"\n## Workflow\n\n### 6. Consolidate findings\n\nGo.\n\n## Controller policy\n\n{CERTIFY_MARK}\n\nX.\n"
+    assert certify_heading_errors(skill(tmp_path, "good", good) / "SKILL.md", base) == []
+    for name, mark in (("mark", CERTIFY_MARK), ("policy", CERTIFY_POLICY)):
+        body = good.replace("findings\n\nGo.", f"findings\n\n{mark}\n\nGo.")
+        assert certify_heading_errors(skill(tmp_path, name, body) / "SKILL.md", base) == [
+            "SKILL.md: ### 6. Consolidate findings carries the certify marker"], name
+
+
+@pytest.mark.parametrize("rel", [rel for rel in TASK_FILES if rel.startswith("review-work-completion/")])
+def test_certify_marker_never_sits_on_a_base_heading(rel, monkeypatch):
+    # Regression guard (holds today); fails when the certify marker is put on a base section instead of a new one.
+    monkeypatch.setattr(test_procedures_work, "GATED_COMMIT", BASE_COMMIT)
+    base = {line for line in baseline_body(rel).splitlines() if HEADING.match(line)}
+    assert certify_heading_errors(SKILLS / rel, base) == []
+
+
+@pytest.mark.parametrize(("prefix", "needle"), LOCAL_SECTIONS, ids=[f"{p}:{n}" for p, n in LOCAL_SECTIONS])
+def test_local_review_steps_stay_unmarked_and_name_their_work(prefix, needle):
+    # Regression guard (holds today); fails when a local step (consolidation, the Verdict line, the review file) is
+    # marked controller-only, removed or emptied.
+    assert local_section_errors(RWC / "SKILL.md", prefix, needle) == []
+
+
+def test_each_local_review_step_keeps_most_of_its_base_lines_unmarked(monkeypatch):
+    # Regression guard (holds today); fails when a local step loses most of its lines to a marked subsection.
+    monkeypatch.setattr(test_procedures_work, "GATED_COMMIT", BASE_COMMIT)
+    old = baseline_body("review-work-completion/SKILL.md").splitlines()
+    monkeypatch.setattr(test_procedures_work, "LOCAL_STEPS", LOCAL_STEPS)
+    assert step_share_errors(old, RWC) == []
