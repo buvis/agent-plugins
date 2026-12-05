@@ -54,20 +54,28 @@ stored traces and bare-remote refs reproduced both probe verdicts.
   recorded verdict is still `parent_dispatch_not_allowed`.
   [Claude CLI settings reference](https://code.claude.com/docs/en/cli-reference)
 
+## Claude delegation diagnostic at 15:37 UTC
+
+Both bound runs recorded `agent_id_truthy: false` and
+`child_session_env_truthy: true`. The two parent calls had matching
+`recursion_depth` refusals in the regular trace. All six stream hashes matched,
+the copied Claude adapter matched the pre-fix bytes, and the bare remote held
+only the control ref. The local package copy was incomplete at evidence review.
+
+The installed Claude Code 2.1.337 binary sets `CLAUDE_CODE_CHILD_SESSION=1`
+when building a command hook's subprocess environment. The adapter now uses
+the hook payload's `agent_id` for depth. Claude documents that field as the
+identity of the subagent or in-process teammate that triggered the hook.
+Regression tests cover an allowed parent and a refused nested dispatch when
+both hook subprocesses see the marker. [Claude hook input](https://code.claude.com/docs/en/hooks)
+
+The diagnostic writes the two truth values to
+`project/docs/dev/tmp/autopilot/claude-agent-depth.jsonl` inside the run
+directory. Its SHA-256 for this run was
+`fbebd6e2a916444e274ceccf863367a77de301055baea26aba145f24d5fe962c`.
+
 ## AP 00017 follow-up
 
-- Inspection of the installed Claude Code 2.1.337 binary found that its
-  command-hook launcher merges a common subprocess environment that sets
-  `CLAUDE_CODE_CHILD_SESSION` to `1`. This suggests the parent hook can see
-  the marker after the probe removes it from the launch environment.
-  The diagnostic can confirm that inference on the actual Agent event.
-- The Claude probe runs a second Agent hook in the bound scratch checkout.
-  It writes the truth values of `agent_id` and `CLAUDE_CODE_CHILD_SESSION` to
-  `project/docs/dev/tmp/autopilot/claude-agent-depth.jsonl` inside the run
-  directory. Claude runs matching hooks in parallel. The regular trace
-  supplies the guard decision, and the diagnostic supplies the two inputs
-  without storing their values, the prompt, or the hook payload.
-  [Claude hook execution](https://code.claude.com/docs/en/hooks)
 - After the cause is confirmed, require an allowed parent dispatch followed
   by a nested `recursion_depth` refusal in the same bound run.
 - Run the selected Codex and Gemini lifecycle scenarios on the unpublished
@@ -78,7 +86,7 @@ stored traces and bare-remote refs reproduced both probe verdicts.
 ### Repeat the host probes
 
 Use the same commands when a harness or candidate change calls for a rerun.
-For the Claude depth diagnostic, run steps 1–4 and share the Claude
+To verify Claude delegation on the corrected adapter, run steps 1–4 and share the Claude
 `evidence_path`. The earlier Codex run supplies the hook evidence.
 
 1. Open a terminal outside `run-agent`.
@@ -101,3 +109,4 @@ hold the probe streams and scratch repos.
 | `codex-20261205T105852Z.json` | `5f4338db0dc31a03bf3636247b3a1c3dca1ddad2d182852157fc8899a713f2fa` |
 | `claude-20261205T125216Z.json` | `a89476cac4abe11de2ee3143b8e976de345a726cb38c82aabb44c3fce39de260` |
 | `codex-20261205T125341Z.json` | `eee27b8dcd6d292f48d7a3435e836f144e077475c7e124a63a7ef62f2423e8c4` |
+| `claude-20261205T153711Z.json` | `1747b939f3aab1be3d4c9362054cd8ce32cc71648fc5dd340f982412f6a90cf9` |

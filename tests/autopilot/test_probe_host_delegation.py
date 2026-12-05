@@ -48,14 +48,14 @@ class ProbeHostDelegationTest(LiveProbeCase):
         self.assertFalse((run["run_dir"] / "control" / diagnostic).exists())
         self.assertEqual(run["record"]["observed"]["delegation"], OBSERVED)
 
-    def test_depth_diagnostic_identifies_child_session_env_on_parent_call(self) -> None:
+    def test_hook_subprocess_marker_allows_parent_and_refuses_nested_dispatch(self) -> None:
         run = self.probe("claude", "parent_env_child")
         diagnostic = run["run_dir"] / "project" / TRACE_REL.with_name("claude-agent-depth.jsonl")
         self.assertEqual(_trace(diagnostic), [
             {"agent_id_truthy": False, "child_session_env_truthy": True},
+            {"agent_id_truthy": True, "child_session_env_truthy": True},
         ] * 2)
-        self.assertEqual(run["record"]["observed"]["delegation"],
-                         _not_observed("parent_dispatch_not_allowed"))
+        self.assertEqual(run["record"]["observed"]["delegation"], OBSERVED)
 
     def test_claude_observes_delegation_from_an_allowed_parent_and_a_refused_nested_dispatch(self) -> None:
         run = self.probe("claude")
