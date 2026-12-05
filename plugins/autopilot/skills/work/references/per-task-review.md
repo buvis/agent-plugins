@@ -13,7 +13,7 @@ A `haiku`-tier task commits after per-task test verification (step 5.5) with **n
 ## Test-only diffs
 
 Before anything below, SKILL.md step 5.7 applies `test_only_gate` (from
-`skills/work/scripts/work_routing.py`) to
+the host's `work_routing.py` helper) to
 `git diff --name-only <task_base_sha>..HEAD`. When every changed path is test or
 fixture code and the task is **not** in rework mode, the whole step is skipped:
 no render, no dispatch, `review: "skipped:test-only"` on the attempt record and
@@ -42,7 +42,7 @@ Pat has.
 Dispatch via the sonnet runner (helper-script dispatch — the **Subagent Watchdog** applies), after SKILL.md step 5.7's render call has written the prompt file:
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh -t "" -S "<pat_session_id>" -f docs/dev/tmp/review-task-<id>-prompt.md -o docs/dev/tmp/review-task-<id>.md
+sonnet-run.sh -t "" -S "<pat_session_id>" -f docs/dev/tmp/review-task-<id>-prompt.md -o docs/dev/tmp/review-task-<id>.md
 ```
 
 Run it as a plain foreground Bash call (the Bash tool's `timeout`, 600000 ms,
@@ -85,7 +85,7 @@ For cycle `<n>` (2 or 3):
 2. Render the re-run prompt:
 
    ```bash
-   python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/skills/work/references/pat-rerun-prompt.md \
+   render_prompt.py references/pat-rerun-prompt.md \
      --out docs/dev/tmp/review-task-<id>-rerun-<n>.md \
      --set-file PRIOR_FINDINGS=docs/dev/tmp/review-task-<id>-prior-<n>.txt \
      --set-cmd DELTA_DIFF="git diff <last_reviewed_sha>..HEAD" \
@@ -95,7 +95,7 @@ For cycle `<n>` (2 or 3):
 3. Dispatch it with `-R` where the first dispatch had `-S`, same output file:
 
    ```bash
-   bash ${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh -t "" -R "<pat_session_id>" -f docs/dev/tmp/review-task-<id>-rerun-<n>.md -o docs/dev/tmp/review-task-<id>.md
+   sonnet-run.sh -t "" -R "<pat_session_id>" -f docs/dev/tmp/review-task-<id>-rerun-<n>.md -o docs/dev/tmp/review-task-<id>.md
    ```
 
 4. Advance `<last_reviewed_sha>` to the HEAD this dispatch just read, so cycle
@@ -132,12 +132,14 @@ one: a second failure takes that row's `review: failed:<cause>` path.
 
 ## Result handling
 
-**Validate the reply first.** Every read of the output file, including each
-re-run inside the ladder below, goes through the parser:
-
+**Validate the reply first.** Every read of the output file, including each re-run inside the ladder below, goes through the parser (§ Reply parser):
+#### Reply parser
+> Requires: `work.queue` (controller-required).
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/parse_review.py docs/dev/tmp/review-task-<id>.md
 ```
+
+#### Parsed result
 
 - **Exit 0** — the JSON on stdout (`no_findings`, `findings`, `closures`) is what
   the ladder below reads. Do not re-parse the raw text by hand.
@@ -171,7 +173,10 @@ Then handle the parsed result:
 - **`CLOSURE | resolved|unresolved | ...` verdicts** (rework tasks only — the persona emits one per finding when the task description carries a `### Findings (verbatim)` block, per PRD 00095). A `resolved` verdict needs nothing. **Treat every `unresolved` verdict as a HIGH finding** and run it through the same loop as the row below: verify it against the code first, then dispatch Ivan with the confirmed gap. This exists because "the diff looks fine" and "the reported defect is gone" are different questions, and the review that answered only the first let a task ship with `_run_status` still swallowing `FileNotFoundError` while its review read "fixed inline". Step 5.5 already covers findings that produced a test; these verdicts are what closes the ones that did not.
 - **CRITICAL or HIGH findings** — treat like a failed verification: verify each finding against the code first and discard wrong ones (the reviewer can be wrong), then re-render `ivan.md` using the full retry command shape in `references/gate-failure.md` § Retry render, writing the confirmed findings to the `FAILING_TESTS` scratch file and passing `--set RETRY_INSTRUCTION="Apply ONLY the specific fixes listed below. Do not refactor surrounding code or address unrelated issues you notice."`. The code-quality rules block is already permanent in `ivan.md` — do not re-include it. Re-commit (step 5), re-verify (step 5.5), re-review through § Delta re-runs. Max 3 review cycles, then proceed with warning.
 - **MEDIUM outside this task's files, LOW only, or `NO FINDINGS`** - note them in the task output, proceed to step 6.
-- **Runner unavailable, exit nonzero, or output file missing/empty** — retry ONCE. On the second failure: record `review: failed:<cause>` in the task's attempt entry and the phase report (fail loud), then proceed to step 6 — the reviewer lane never blocks the batch; the PRD-level review lenses catch what it missed.
+- **Runner failure** (a failed runner call, or an output file missing or empty) — classify the result with `integrations.classify_runner_result` and act on `integrations.next_action`.
+  On `route_unavailable` (exit 3, exit 4, or an authentication failure at any exit status), run Pat as the native `autopilot:pat` agent at the same model and record `route: pat native <model>` on the attempt record and in the phase report; this spends no retry.
+  That route never records `review: failed:<cause>`. When the host cannot run that model, record the lens as `failed: model_unavailable`: the review is incomplete, and there is no silent downgrade.
+  Any other failure retries ONCE. On the second failure: record `review: failed:<cause>` in the task's attempt entry and the phase report (fail loud), then proceed to step 6 — the reviewer lane never blocks the batch; the PRD-level review lenses catch what it missed.
 
 The MEDIUM-inside-this-task's-files row stays in `SKILL.md` step 5.7: it is the
 one branch a passing review still has to stamp on the attempt record.

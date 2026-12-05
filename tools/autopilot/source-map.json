@@ -6348,66 +6348,66 @@
       "source_asset_id": "skills/work/references/per-task-review.md",
       "destination_path": "plugins/autopilot/skills/work/references/per-task-review.md",
       "source_blob_sha256": "7d532acc306e3f27702898fff1348cb50f5e264184a540f9deca77052891bd7f",
-      "destination_blob_sha256": "7d532acc306e3f27702898fff1348cb50f5e264184a540f9deca77052891bd7f",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "cb849db70afb65c10b7147263bc735b016d746c1ffead015be1709f270794202",
+      "adaptation_reason": "AP00015 task 9: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue / work.handoff markers); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "per-task-review-mechanics-step-57",
           "source_sha256": "7d532acc306e3f27702898fff1348cb50f5e264184a540f9deca77052891bd7f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "why-the-lane-is-tier-gated",
           "source_sha256": "2cb58600f1c1103bc505045d66bd15d511c4ce200569772ffa0462817dfcfdfb",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "test-only-diffs",
           "source_sha256": "3f195fae5c85b49ca53f062fbc598b3b40cf3f4bb1392c5f828300a90634cea3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `skills/work/scripts/work_routing.py` path is adapted-out as the host's `work_routing.py` helper.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "recorded-verification",
           "source_sha256": "6642ccc2c8e7926c63e74ec99cd3bb80e26ea8e96222dd7445763918b072468d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "dispatch",
           "source_sha256": "050a19f4f658b92f7b7c1cc98c32ab31989b2b792937f594d2b775066c2a3724",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh` command is adapted-out to the host's `sonnet-run.sh` with the same flags.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "delta-re-runs",
           "source_sha256": "27fe6fb36ce3e2399129376a9a6ebf073cde294c13503f6bd2c776ae479ec5a2",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py` and `${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh` commands are adapted-out to the host's `render_prompt.py references/pat-rerun-prompt.md` and `sonnet-run.sh` calls.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "resume-failure",
           "source_sha256": "b0354853573360ee8c2eec0d92c2e1458cfcf70d5a368473647f682e8e758341",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "result-handling",
           "source_sha256": "400e65942c488c43b113abf94638e6b1d53620b0bdc4d42f597085cc397d4853",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The `Runner unavailable, exit nonzero` row is replaced by the design section 5 runner auth rule (integrations.classify_runner_result / next_action; route_unavailable runs the native autopilot:pat agent at the same model, records `route: pat native <model>`, spends no retry; failed: model_unavailable when the host cannot run that model; other failures keep the retry-once rule). The parser call moved verbatim into a `Reply parser` subsection marked `Requires: work.queue (controller-required)`; the exit ladder follows under `Parsed result`.",
+          "delivery_note": "Adapted in AP00015 task 9."
         }
       ],
       "entry_point_gate": {
@@ -6866,8 +6866,8 @@
       "source_asset_id": "skills/work/references/subagent-dispatch.md",
       "destination_path": "plugins/autopilot/skills/work/references/subagent-dispatch.md",
       "source_blob_sha256": "beacf2c1737571cdd5bcd85d52d098592d3587cebecd8b558722905fa29d59fb",
-      "destination_blob_sha256": "6ad1f81d6c3bcec83b92ec43c3be82db8751cfb209018dcdb5cf14225bb3c858",
-      "adaptation_reason": "Oversize handler steps 2-3 adapted: the pinned text names a phase the state schema rejects.",
+      "destination_blob_sha256": "707911a34f872b31926392b594f3beacfa79ab9a54faffe88feddc221851513f",
+      "adaptation_reason": "Oversize handler steps 2-3 adapted: the pinned text names a phase the state schema rejects. AP00015 task 9: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue / work.handoff markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
@@ -6875,106 +6875,106 @@
           "source_anchor": "subagent-dispatch",
           "source_sha256": "beacf2c1737571cdd5bcd85d52d098592d3587cebecd8b558722905fa29d59fb",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "role-effort",
           "source_sha256": "bc8b8897337e34dc240001bdbff4c614602bd695ca8e3c1036b1d1639a6ef4bd",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The external review runner is named as the host's sonnet runner (`sonnet-run.sh`) with `--effort high`; the effort rule is unchanged.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "subagent-dispatch-budget",
           "source_sha256": "c99c0a5a3e8fcece9d0696fbd6fc54685a6f99ded53c07cc12ae41a0fec0d718",
-          "action": "adapt-oversize-handler-steps-2-3",
-          "reason": "the pinned text names a phase the state schema rejects",
-          "delivery_note": "Steps 2-3 of the oversize handler set phase and next_phase to build and drop the signal-file write; the rest of the section is unchanged."
+          "action": "retain-semantics-adapt-runtime-references",
+          "reason": "Steps 2-3 of the oversize handler set phase and next_phase to build and drop the signal-file write (the pinned text names a phase the state schema rejects). The unshipped `scripts/render_prompt.py` path is adapted-out as the host's prompt renderer (`render_prompt.py`).",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "subagent-watchdog",
           "source_sha256": "5de514eb25b031aecf851e3ad0f78b2fbf71b6d215b4fa3d119228410f50512f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The Qwen prerequisite names `check_qwen_output.py` as the host's Qwen output guard; its exit rules are unchanged.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "foreground-command-budgets",
           "source_sha256": "55a14355dab77b1669af4666ba345d4cc12eb3c71a9870facb1e80a29bf10466",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "never-combine-inspection-with-verification",
           "source_sha256": "cfa05cca751f43a03764b826d73f3f72dce04cc44e8061f03d448672a1a3085a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "blocked-verification-and-backgrounded-commands",
           "source_sha256": "0863bf5b30614e57d271e6548034254c9edb5d00dcaba7841ddba81b1db98a1c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "passing-values-to-render_promptpy",
           "source_sha256": "4c9959de8ac25109c7d38822e64c8ebb321b6a32e87af7a62a914577060bfc1c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "mechanism-and-tier-moved-from-skillmd-prd-00119-v2",
           "source_sha256": "d613ca1fbd7e0a0d03ce81dd2917132f4ce9160cac65c7cf00f382dd6e5c163c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "reflow-tripwire-step-5-prd-00148",
           "source_sha256": "1d266b79008ddf05bf0164dc417a06fa522d9945c4bb5d7ba725fb3f455c7b92",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `<plugin root>/skills/work/scripts/check_reflow.py` command is adapted-out to the host's reflow probe `check_reflow.py`; the `${CLAUDE_PLUGIN_ROOT}` substitution note is dropped. Exit table and staging rule unchanged.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "dispatch-telemetry-prd-00168",
           "source_sha256": "27e5f60bc2ff70edf2ae72999a6ddd4a394ad0c19030539c3edb27123ea78332",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The section is controller text (the dispatch ledger under the autopilot state tree) and is marked `Requires: work.queue (controller-required)`; the unshipped `scripts/record_dispatch.py` path is adapted-out to the bare writer name `record_dispatch.py`.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "row-catalogue",
           "source_sha256": "693b52280e12665784bbe7afb6afdf4edbdf66dcd2b280da21a8d1aca6aa2e48",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained verbatim under the `Requires: work.queue (controller-required)` marker of its parent section.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "the-start-row-two-flags-on-every-render",
           "source_sha256": "6e0a3203d6f59072dcf15750cd2732da5008d2792d85504066f83c1528eb511a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Under the parent `Requires: work.queue (controller-required)` marker. The unshipped `<plugin root>/skills/work/scripts/record_dispatch.py` start command is adapted-out to `record_dispatch.py start`; the `${CLAUDE_PLUGIN_ROOT}` substitution note is dropped.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "the-end-row-one-call-when-the-dispatch-returns",
           "source_sha256": "59eba1c363d09bb51c7b445fd37d12c708a16ff11eba91049434c3c978761167",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Under the parent `Requires: work.queue (controller-required)` marker. The unshipped `<plugin root>/skills/work/scripts/record_dispatch.py` end command is adapted-out to `record_dispatch.py end`.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "handoff-rows",
           "source_sha256": "2cad7b47bc41bf49beeb610ce05b78e7bb63d14a482594b4c6ec246b973c15b3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Session-boundary rows; marked `Requires: work.handoff (controller-required)` under the parent `Requires: work.queue (controller-required)` marker.",
+          "delivery_note": "Adapted in AP00015 task 9."
         }
       ],
       "entry_point_gate": {
@@ -276602,7 +276602,8 @@
       "reference": "references/design-rationale.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 11
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
@@ -276612,7 +276613,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/attempt-logging.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 121
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
@@ -276620,7 +276622,8 @@
       "reference": "references/gate-failure.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 174
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -276722,10 +276725,11 @@
       "source_line": 32,
       "reference": "scripts/render_prompt.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Render persona dispatch prompts and byte counts; trim and remeasure over the 50000-byte bound.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -276733,7 +276737,8 @@
       "reference": "references/attempt-logging.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 58
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -276742,7 +276747,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/ivan.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 67
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -276750,7 +276756,8 @@
       "reference": "references/tess-prompt.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 67
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -276760,7 +276767,8 @@
       "status": "available",
       "destination_path": "plugins/autopilot/skills/work/references/red-check.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 125
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -276770,17 +276778,19 @@
       "status": "available",
       "destination_path": "plugins/autopilot/skills/work/references/final-verification.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 125
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
       "source_line": 191,
       "reference": "scripts/record_dispatch.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Append mirrored dispatch and handoff telemetry best-effort.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -276790,7 +276800,8 @@
       "status": "available",
       "destination_path": "plugins/autopilot/skills/work/references/test-author-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 211
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -276800,7 +276811,8 @@
       "status": "available",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 211
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -276810,7 +276822,8 @@
       "status": "available",
       "destination_path": "plugins/autopilot/skills/work/references/per-task-review.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 211
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -276820,7 +276833,8 @@
       "status": "available",
       "destination_path": "plugins/autopilot/skills/work/references/codex-implementor.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 225
     },
     {
       "source_path": "skills/work/references/task-boundary-handoff.md",
@@ -284007,20 +284021,22 @@
       "source_line": 16,
       "reference": "skills/work/scripts/work_routing.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Evaluate test_only_gate for the complete task diff before deciding whether per-task review is skipped.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
       "source_line": 45,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Run Pat review with a recorded Sonnet session; resume by session id and redispatch full diff on failed or empty resume.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
@@ -284030,27 +284046,30 @@
       "status": "unavailable",
       "capability": "Render complete dispatch personas with required placeholders; reject missing fields or empty command output.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 74
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
       "source_line": 88,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Render complete dispatch personas with required placeholders; reject missing fields or empty command output.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
       "source_line": 98,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Run Pat review with a recorded Sonnet session; resume by session id and redispatch full diff on failed or empty resume.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
@@ -284060,7 +284079,8 @@
       "status": "unavailable",
       "capability": "Parse Pat review output and enforce its reporting contract before the review severity ladder.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 104
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
@@ -284070,7 +284090,8 @@
       "status": "unavailable",
       "capability": "Parse Pat review output and enforce its reporting contract before the review severity ladder.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 139
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284337,7 +284358,8 @@
       "status": "unavailable",
       "capability": "Dispatch authorized Claude task reviews at high effort with the prescribed watchdog.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 19
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284347,7 +284369,8 @@
       "status": "unavailable",
       "capability": "Render persona dispatch prompts and byte counts; trim and remeasure over the 50000-byte bound.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 32
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284357,7 +284380,8 @@
       "status": "unavailable",
       "capability": "Render persona dispatch prompts and byte counts; trim and remeasure over the 50000-byte bound.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 33
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284367,7 +284391,8 @@
       "status": "unavailable",
       "capability": "Guard Qwen output and canonical-test mutations.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 86
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284377,7 +284402,8 @@
       "status": "unavailable",
       "capability": "Dispatch local Qwen with helper-script deadlines.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 96
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284387,7 +284413,8 @@
       "status": "unavailable",
       "capability": "Render persona templates with budget and telemetry.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 142
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284397,17 +284424,19 @@
       "status": "unavailable",
       "capability": "Render persona templates with budget and telemetry.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 144
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
       "source_line": 176,
       "reference": "<plugin root>/skills/work/scripts/check_reflow.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Report changed-file hunk counts at the reflow threshold.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284417,7 +284446,8 @@
       "status": "unavailable",
       "capability": "Render persona templates with budget and telemetry.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 191
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284427,7 +284457,8 @@
       "status": "unavailable",
       "capability": "Append mirrored dispatch and handoff telemetry best-effort.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 199
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284437,7 +284468,8 @@
       "status": "unavailable",
       "capability": "Append mirrored dispatch and handoff telemetry best-effort.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 200
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284447,7 +284479,8 @@
       "status": "unavailable",
       "capability": "Append mirrored dispatch and handoff telemetry best-effort.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 201
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284457,27 +284490,30 @@
       "status": "unavailable",
       "capability": "Render persona templates with budget and telemetry.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 211
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
       "source_line": 222,
       "reference": "<plugin root>/skills/work/scripts/record_dispatch.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Append mirrored dispatch and handoff telemetry best-effort.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
       "source_line": 234,
       "reference": "<plugin root>/skills/work/scripts/record_dispatch.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Append mirrored dispatch and handoff telemetry best-effort.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284487,7 +284523,8 @@
       "status": "unavailable",
       "capability": "Append mirrored dispatch and handoff telemetry best-effort.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 251
     },
     {
       "source_path": "skills/work/references/subagent-dispatch.md",
@@ -284497,7 +284534,8 @@
       "status": "available",
       "destination_path": "plugins/autopilot/skills/work/references/qwen-integration.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 86
     },
     {
       "source_path": "skills/work/references/task-boundary-handoff.md",

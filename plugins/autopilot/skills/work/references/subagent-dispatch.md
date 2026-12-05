@@ -16,7 +16,7 @@ Do not dispatch a generic agent that would inherit coordinator effort. Keep
 all persona, test-author, adversary, allowlist and evidence obligations intact.
 The model ladder and human-gated Fable authorization remain authoritative.
 Alice and Blake use their named reviewer definitions at high effort; external
-Claude task reviews use `sonnet-run.sh --effort high`. External implementations
+Claude task reviews run the host's sonnet runner (`sonnet-run.sh`) with `--effort high`. External implementations
 use `--effort medium` for Sonnet, `--effort high` for Opus, and `--effort xhigh`
 only for a human-authorized Fable rescue. Host adapters for other providers
 retain their own explicit role mappings.
@@ -29,7 +29,7 @@ PostToolUse hooks do not fire inside subagents (see `SKILL.md` "CRITICAL: One Ta
 
 **Procedure before every Agent dispatch:**
 
-1. Render the prompt from its persona with `scripts/render_prompt.py`, per the call shape `SKILL.md` gives for that dispatch (Tess 2.7, Ivan 3 / 5.5 / 7, Pat 5.7). The orchestrator does **not** assemble the prompt string itself: the persona files carry every fixed block, and `SKILL.md` § Passing values to render_prompt.py decides which flag each value takes.
+1. Render the prompt from its persona with the host's prompt renderer (`render_prompt.py`), per the call shape `SKILL.md` gives for that dispatch (Tess 2.7, Ivan 3 / 5.5 / 7, Pat 5.7). The orchestrator does **not** assemble the prompt string itself: the persona files carry every fixed block, and `SKILL.md` § Passing values to render_prompt.py decides which flag each value takes.
 2. Measure: the byte count `render_prompt.py` prints on stdout **is** the measurement. There is no separate `wc -c` step and no scratch copy to measure — the render already wrote the file to its `--out` path (`docs/dev/tmp/dispatch-<persona>-<task-id>.txt`, a per-task filename, since a fixed name collides when independent rework tasks dispatch in parallel).
 3. If the prompt exceeds 50 000 bytes:
    - Trim by removing the lowest-priority context first (large example files, full architecture docs). Re-measure.
@@ -83,7 +83,7 @@ Every Agent dispatch in this skill (Tess, Ivan, Devon, or the code reviewer) mus
    - **Progress on either probe** → the agent is working, not hung. Re-arm the timer (10-15 min) and keep waiting. Hard cap: **45 minutes wall-clock per dispatch**, after which treat it as hung regardless of probes.
    - **No progress on BOTH probes across two consecutive checks** (or the 45-min cap) → `TaskStop` the agent, then close its dispatch row exactly once for this attempt, on what `TaskStop` reports (§ Dispatch telemetry): if it reports the task **already completed**, the "hang" was a late completion notification — treat it as a normal completion, not a failure, and close the row `ok`; otherwise close it `--outcome timeout` and handle it as the **Result lost / hung** row of `SKILL.md`'s Handle result table (step 4) → the infrastructure-failure circuit breaker (step 4.2). Do **not** treat a hung agent as a content **Timeout**: it produced no usable work, so splitting the task (the Timeout remedy) would split nothing.
 4. **After ANY kill, inspect before re-dispatching.** Run `git status` over the authorized surfaces:
-   - **Qwen prerequisite:** verify the helper is gone, then run `check_qwen_output.py after --tests-only` with its captured snapshot per `qwen-integration.md` § Output guards, before any verification below. Exit 1 takes Qwen test-mutation recovery; exit 2 stops acceptance. Only exit 0 permits independent verification or continuation against canonical tests.
+   - **Qwen prerequisite:** verify the helper is gone, then run the host's Qwen output guard, `check_qwen_output.py after --tests-only`, with its captured snapshot per `qwen-integration.md` § Output guards, before any verification below. Exit 1 takes Qwen test-mutation recovery; exit 2 stops acceptance. Only exit 0 permits independent verification or continuation against canonical tests.
    - **Work looks complete** → the kill landed at the agent's verification/reporting tail (the common case — measured 2026-07-31: 5 kills in one session, 0 true hangs; 3 had complete work on disk). Verify the work INDEPENDENTLY (run the task's own verify commands yourself); green → accept it as a normal completion. The report footers are lost with the agent, so reconstruct `FILES_TOUCHED:` from the tree and record the missing `ASSUMPTIONS:` footer in the assumptions ledger.
    - **Work is partial** → the step-4.2 re-dispatch must be a CONTINUATION brief that names the completed surfaces (verified by you) so the fresh agent does not redo or clobber them.
 
@@ -171,10 +171,10 @@ A formatter sweep once rewrote a whole file (58 hunks: trailing commas, line spl
 Run it after building the stage list and before `git add`, over the same paths:
 
 ```bash
-python3 <plugin root>/skills/work/scripts/check_reflow.py <path> [<path> ...]
+check_reflow.py <path> [<path> ...]
 ```
 
-(`<plugin root>` is the value `SKILL.md` resolves for `${CLAUDE_PLUGIN_ROOT}`; a placeholder written in this file would reach the shell empty.) It counts `@@` lines in `git diff -U0 HEAD -- <path>` per path and prints `<path>\t<hunks>` for each one at or above `--threshold` (default 20; a targeted edit is well under 10). Add `--git-dir`/`--work-tree` in a bare-repo home, the same pair step 5.65's gate already passes.
+(`check_reflow.py` is the host's reflow probe.) It counts `@@` lines in `git diff -U0 HEAD -- <path>` per path and prints `<path>\t<hunks>` for each one at or above `--threshold` (default 20; a targeted edit is well under 10). Add `--git-dir`/`--work-tree` in a bare-repo home, the same pair step 5.65's gate already passes.
 
 | Exit | Meaning | Attempt field |
 |---|---|---|
@@ -186,7 +186,9 @@ Staging and the commit proceed unchanged in all three branches. Hunk-scoping a s
 
 ## Dispatch telemetry (PRD 00168)
 
-Nothing above says when anything happened: the attempt record carries no timestamp, and `loop-metrics.jsonl` is one row per session. Measured 2026-08-27, a PRD's review and rework commits spanned 15.3 hours with a 6-hour and a 3.6-hour gap, and no artifact could say whether that was model work, a quota wait, a hung tool or a session handoff. So every dispatch in this skill writes two rows and every session handoff writes one at each end, to `docs/dev/project-management/autopilot/dispatch-metrics.jsonl`, mirrored line for line into `docs/dev/project-management/autopilot/ledger/dispatch-metrics.jsonl`. Both are tracked work-management artifacts; the ledger mirror remains the canonical durable copy. `scripts/record_dispatch.py` is the writer; `render_prompt.py` imports it for the start row.
+> Requires: `work.queue` (controller-required).
+
+Nothing above says when anything happened: the attempt record carries no timestamp, and `loop-metrics.jsonl` is one row per session. Measured 2026-08-27, a PRD's review and rework commits spanned 15.3 hours with a 6-hour and a 3.6-hour gap, and no artifact could say whether that was model work, a quota wait, a hung tool or a session handoff. So every dispatch in this skill writes two rows and every session handoff writes one at each end, to `docs/dev/project-management/autopilot/dispatch-metrics.jsonl`, mirrored line for line into `docs/dev/project-management/autopilot/ledger/dispatch-metrics.jsonl`. Both are tracked work-management artifacts; the ledger mirror remains the canonical durable copy. `record_dispatch.py` is the writer; `render_prompt.py` imports it for the start row.
 
 **A telemetry failure is never a dispatch failure.** An unresolvable autopilot dir, an unwritable file or an id with no start row all exit 0 (a failed write says so on stderr, once; a mirror append that fails after the working-copy append succeeded leaves that row in the working copy only, and the stderr line is its whole record), and no gate, result table or phase transition reads these rows. Never retry a telemetry call, never stamp anything on the attempt record for it, and never let it change a dispatch's outcome.
 
@@ -217,19 +219,17 @@ Every `render_prompt.py` call in this skill — Tess (step 2.7, and her retry in
 A dispatch that has no render — Devon (step 2.9) and the self-deslop pass (step 5.6) fill their templates by hand and write them under `docs/dev/tmp/` — opens its row with the call that measures the prompt for the Subagent Dispatch Budget, so it costs nothing extra: `start --prompt-file` prints the file's byte count and then the id, the same two lines a flagged render prints, and it **is** the measurement for a hand-built prompt (no separate `wc -c`). An unreadable prompt file exits 2 with no row, the one non-zero telemetry exit: a prompt that cannot be read cannot be dispatched either.
 
 ```bash
-python3 <plugin root>/skills/work/scripts/record_dispatch.py start --kind <devon|deslop> --task <task-id> --prompt-file <the written prompt>
+record_dispatch.py start --kind <devon|deslop> --task <task-id> --prompt-file <the written prompt>
 ```
 
 **A verbatim re-dispatch keeps its id.** Step 4.2's one infrastructure re-dispatch and the codex → Claude fallback (`references/codex-implementor.md` § Codex dispatch) re-send an already-rendered, already-measured prompt file, so they open no new row and pay no extra call. The first attempt's row is already closed by then — `timeout` at the kill, `lost` at the empty return — so do not close it again: re-dispatch, and when that returns close the **same id** once more. An id can therefore carry more than one end row; the last one is the terminal outcome, and its `elapsed_s` spans every attempt, which is what the task actually cost. A **continuation brief** (§ Subagent Watchdog step 4, partial work on disk) is not a re-send. An Ivan continuation is rendered through `references/gate-failure.md` § Retry render — the brief (the verified-complete surfaces and the reading budget) is written with the Write tool and passed as `--set-file RETRY_INSTRUCTION=<that scratch file>` in place of that block's `--set RETRY_INSTRUCTION=`, because it carries task prose — and the render's two flags open its own row; the first id stays closed, and no `start` call is made. A Tess continuation goes through her retry render's flags the same way; a Devon or deslop continuation is hand-built like its first prompt and opens its row with `start --kind <the same kind> --task <task-id> --prompt-file <the brief>`; a Pat retry (`references/per-task-review.md`'s runner-failure row) re-sends the same prompt file and keeps its id.
-
-(`<plugin root>` is the value `SKILL.md` resolves for `${CLAUDE_PLUGIN_ROOT}`, as in § Reflow tripwire.)
 
 ### The end row: one call when the dispatch returns
 
 When the dispatch returns — the Agent's completion notification arrives, a `TaskStop` killed it, or a helper script's `TaskOutput` wait came back or timed out for the second time — close the row with one call, before acting on the result:
 
 ```bash
-python3 <plugin root>/skills/work/scripts/record_dispatch.py end <id> --outcome <ok|timeout|killed|error|lost> [--detail "<one line>"]
+record_dispatch.py end <id> --outcome <ok|timeout|killed|error|lost> [--detail "<one line>"]
 ```
 
 `--outcome` maps onto `references/gate-failure.md` § Step 4 result table and the Subagent Watchdog above:
@@ -245,5 +245,7 @@ python3 <plugin root>/skills/work/scripts/record_dispatch.py end <id> --outcome 
 `--detail` is optional free text (the abort cause, the failing check's name); it never replaces the attempt record's own `cause`.
 
 ### Handoff rows
+
+> Requires: `work.handoff` (controller-required).
 
 `record_dispatch.py handoff --site <build|review|done> --edge <leave|resume> --phase <state.phase> --prd <state.prd>` is written at both ends of every session handoff: a `leave` row right before the STOP that ends the handing-off session — `/autopilot:work` step 6.5's task-boundary handoff, and each `autopilot phase-done` site in `run-autopilot/references/phase-build.md`, `phase-review.md` and `phase-done.md` — and a `resume` row at the start of the session that picks the work up, in the same three files. `site` is the gate that writes the row; `phase` is `state.phase` at the moment of writing, so a `leave` row written after `phase-done` already names the phase the next session runs. A session the hard-cap rotation ends, or one resumed through an abort handler — a replan after a Work-phase abort, a cap-pause resume — is not a site in that table: no `leave` row is written, and the next `resume` row (build Phase 0 step 9 after a rotation or a replan, review Phase 4 after a cap-pause resume) has no partner and is read on its own. Best-effort like every other row: it never blocks a phase transition.
