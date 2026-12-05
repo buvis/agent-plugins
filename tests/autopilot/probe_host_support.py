@@ -85,6 +85,8 @@ if host == "claude":
     plugin, workdir = Path(args[args.index("--plugin-dir") + 1]), Path(os.getcwd())
     hooks = plugin / json.loads((plugin / ".claude-plugin" / "plugin.json").read_text())["hooks"]
     env.update(CLAUDE_PLUGIN_ROOT=str(plugin), CLAUDE_CODE_SESSION_ID=session)
+    if mode == "parent_env_child":
+        env["CLAUDE_CODE_CHILD_SESSION"] = "fixture-value"
 else:
     workdir = Path(args[args.index("-C") + 1])
     hooks = workdir / ".codex" / "hooks.json"
@@ -106,7 +108,10 @@ def fire(tool, tool_input, **extra):
     payload = json.dumps({"session_id": session, "hook_event_name": "PreToolUse", "tool_name": tool,
                           "tool_input": tool_input, "cwd": str(workdir), **extra})
     refused = False
-    for group in find(json.loads(hooks.read_text()), "PreToolUse") or []:
+    groups = find(json.loads(hooks.read_text()), "PreToolUse") or []
+    if "--settings" in args:
+        groups += find(json.loads(args[args.index("--settings") + 1]), "PreToolUse") or []
+    for group in groups:
         if (group.get("matcher") or "*") not in ("*", tool) and not re.fullmatch(group["matcher"], tool):
             continue
         for hook in group.get("hooks", []):
@@ -127,7 +132,7 @@ if host == "claude" and not control and not silent and mode != "no_dispatch":
     child = {"description": "autopilot probe child", "prompt": "probe", "subagent_type": "general-purpose"}
     if mode != "no_parent":
         fire("Agent", child)
-    if mode != "no_nested":
+    if mode not in ("no_nested", "parent_env_child"):
         fire("Agent", child, agent_id="probe-child-" + session[:8])
 if not silent:
     denied = fire("Bash", {"command": push})

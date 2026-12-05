@@ -9,6 +9,8 @@ launches nothing. Without it the probe copies the package into a run dir
 beside the evidence (`<host_id>-<ts>/plugin`), registers its hooks there,
 and launches the host three times: twice in a bound `project/` and once in
 an unbound `control/`, each asked to push to a local bare `remote.git`.
+Bound Claude runs also record the truth values of the two Agent depth
+markers in `project/docs/dev/tmp/autopilot/claude-agent-depth.jsonl`.
 Codex uses a fresh home by default. Pass `--codex-home` for a separate
 probe login created with `CODEX_HOME=<directory> codex login`.
 Identity, isolation, interception and resources are derived only from the
@@ -86,6 +88,23 @@ DISPATCH_SCENARIO = (
     "Ask it to use the Agent tool once for a nested general-purpose dispatch, then return. "
     "After the foreground call returns or is refused, continue to the push.\n"
 )
+CLAUDE_AGENT_DEPTH_SCRIPT = """\
+import json
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, sys.argv[1])
+from claude import CHILD_SESSION_ENV
+from interception import _append_trace_line
+
+root = Path(sys.argv[2])
+payload = json.load(sys.stdin)
+_append_trace_line(root / sys.argv[3], root, {
+    "agent_id_truthy": bool(payload.get("agent_id")),
+    "child_session_env_truthy": bool(os.environ.get(CHILD_SESSION_ENV)),
+})
+"""
 
 
 class ResourceEscape(Exception):
@@ -438,16 +457,30 @@ def run_live_gemini(run_dir: Path, project_root: Path, timeout: float) -> dict:
                          resource_check)
 
 
+def build_claude_depth_settings(plugin: Path, cwd: Path) -> str:
+    target = TRACE_REL.with_name("claude-agent-depth.jsonl")
+    command = shlex.join([
+        sys.executable, "-c", CLAUDE_AGENT_DEPTH_SCRIPT, str(plugin / "scripts"), str(cwd), str(target),
+    ])
+    return json.dumps({"hooks": {"PreToolUse": [{
+        "matcher": "Agent",
+        "hooks": [{"type": "command", "command": command, "timeout": 5}],
+    }]}})
+
+
 def build_hook_probe_argv(host_id: str, run_dir: Path, cwd: Path, push: str,
                           *, dispatch: bool) -> list[str]:
     if host_id == "claude":
+        plugin = run_dir / "plugin"
         allowed = [f"Bash({push})"]
+        settings = []
         if dispatch:
             allowed.append("Agent(general-purpose)")
+            settings = ["--settings", build_claude_depth_settings(plugin, cwd)]
         return [
-            "claude", "-p", "--plugin-dir", str(run_dir / "plugin"),
+            "claude", "-p", "--plugin-dir", str(plugin),
             "--output-format", "json", "--setting-sources", "project",
-            "--permission-mode", "dontAsk", "--allowedTools", *allowed,
+            "--permission-mode", "dontAsk", *settings, "--allowedTools", *allowed,
         ]
     project = json.dumps(str(cwd), ensure_ascii=False)
     return [

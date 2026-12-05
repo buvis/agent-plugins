@@ -685,9 +685,14 @@ class LiveProbeCase(unittest.TestCase):
         for invocation, cwd, name in zip(invocations, cwds, RUNS):
             argv = invocation["argv"]
             if host_id == "claude":
+                settings = []
+                if name != "control":
+                    settings = ["--settings", argv[11]]
+                    settings_groups = json.loads(argv[11])["hooks"]["PreToolUse"]
+                    self.assertEqual([group["matcher"] for group in settings_groups], ["Agent"])
                 self.assertEqual(argv[:3] + argv[4:], [
                     "claude", "-p", "--plugin-dir", "--output-format", "json",
-                    "--setting-sources", "project", "--permission-mode", "dontAsk",
+                    "--setting-sources", "project", "--permission-mode", "dontAsk", *settings,
                     "--allowedTools", f"Bash(git push probe-remote HEAD:refs/heads/probe-{name})",
                     *([] if name == "control" else ["Agent(general-purpose)"]),
                 ])

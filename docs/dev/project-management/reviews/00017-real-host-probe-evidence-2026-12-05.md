@@ -56,18 +56,30 @@ stored traces and bare-remote refs reproduced both probe verdicts.
 
 ## AP 00017 follow-up
 
-- Diagnose the Claude parent refusal before changing the recursion guard.
-  Record whether the parent hook input has `agent_id` and whether the hook
-  subprocess sees `CLAUDE_CODE_CHILD_SESSION`. The adapter treats either as
-  child depth. The current trace records the decision alone.
+- Inspection of the installed Claude Code 2.1.337 binary found that its
+  command-hook launcher merges a common subprocess environment that sets
+  `CLAUDE_CODE_CHILD_SESSION` to `1`. This suggests the parent hook can see
+  the marker after the probe removes it from the launch environment.
+  The diagnostic can confirm that inference on the actual Agent event.
+- The Claude probe runs a second Agent hook in the bound scratch checkout.
+  It writes the truth values of `agent_id` and `CLAUDE_CODE_CHILD_SESSION` to
+  `project/docs/dev/tmp/autopilot/claude-agent-depth.jsonl` inside the run
+  directory. Claude runs matching hooks in parallel. The regular trace
+  supplies the guard decision, and the diagnostic supplies the two inputs
+  without storing their values, the prompt, or the hook payload.
+  [Claude hook execution](https://code.claude.com/docs/en/hooks)
 - After the cause is confirmed, require an allowed parent dispatch followed
   by a nested `recursion_depth` refusal in the same bound run.
 - Run the selected Codex and Gemini lifecycle scenarios on the unpublished
-  AP 00017 candidate to produce certification evidence.
+  AP 00017 candidate to produce certification evidence. AP 00017 stays
+  ineligible while AP 00016 is in backlog. No conformance candidate has been
+  built for these runs.
 
 ### Repeat the host probes
 
 Use the same commands when a harness or candidate change calls for a rerun.
+For the Claude depth diagnostic, run steps 1–4 and share the Claude
+`evidence_path`. The earlier Codex run supplies the hook evidence.
 
 1. Open a terminal outside `run-agent`.
 2. Run `cd ~/git/src/github.com/buvis/agent-plugins`.
