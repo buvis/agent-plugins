@@ -6,6 +6,8 @@ decides WHETHER codex dispatches; this file owns HOW — the batch health probe,
 the dispatch checklist, and the hook-gate notice. Read it in full before the
 first codex probe or dispatch of a batch.
 
+Without `codex`, the task runs on Claude at the task's tier, and no mandatory review lens is dropped.
+
 ## Codex rung interception
 
 Moved verbatim out of SKILL.md step 3 (PRD 00119-v2). SKILL.md keeps the
@@ -58,45 +60,18 @@ Mismatch or field absent → re-probe and overwrite the slice. Match → reuse t
 cached verdict, never re-probe.
 
 **Doctor-first.** Once the batch-scope check above says a re-probe is needed,
-run the hook doctor before the live probe — a foreground Bash local file scan,
-no dispatch:
-
-```
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py check
-```
-
-Exit 1 (a broken target exists): write `codex_probe.verdict: "unhealthy"`,
-`detail: "hook_doctor: <the first broken TSV line>"`, `hook_doctor: "<the
-doctor's own summary line>"`, and `backend` as resolved by `command -v
-codex` — then skip the live probe below entirely (no codex dispatch this
-batch, infra semantics, no escalation stamp).
-
-Exit 2 (the doctor itself could not run): on this path the doctor emits no
-per-target TSV line and no summary line — only a single `error: <reason>`
-line to stderr. Write `codex_probe.verdict: "unhealthy"`,
-`detail: "hook_doctor: <the doctor's stderr error line>"`,
-`hook_doctor: "doctor error: <config path>"`, and `backend` as resolved by
-`command -v codex` — then skip the live probe below entirely (no codex
-dispatch this batch, infra semantics, no escalation stamp). The causes: the
-config is missing, unreadable, not JSON, or has no `hooks` object; an event
-entry is malformed; a command does not tokenize; the plugin manifest has no
-`aegis@buvis-plugins` entry; a target I/O call failed. The stderr line names
-which.
-
-Exit 0 or 3: run the live probe unchanged below, and add
-`hook_doctor: "ok"` (exit 0) or `hook_doctor: "stale: <basenames>"` (exit 3,
-the stale/no_canonical targets' basenames) to the slice — a stale hook copy
-does not gate the rung by itself; the live probe below still decides
-`"healthy"`/`"unhealthy"`. **A batch never runs `repair`:** the unattended
-write fence denies writes under `~/.codex`, and `repair` is the operator's
-explicit command, never something a batch invokes on its own.
+check the host's codex hook configuration by reading it before the live probe:
+every hook command must name a target that exists. A broken target makes the
+verdict `"unhealthy"` and skips the live probe (no codex dispatch this batch,
+infra semantics, no escalation stamp). Record the check with the verdict. The
+controller does this check with the host's hook doctor (§ Hook doctor below).
 
 **The probe must EXERCISE TOOL USE, not just completion.** Dispatch it exactly
 like a real implementor run:
 
 ```
 Bash (run_in_background: true):
-  ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -a \
+  ../use-codex/scripts/codex-run.sh -a \
     -f <abs tmp prompt file> -o <abs tmp out file>
 then: TaskOutput(task_id, block=true, timeout=300000)
 ```
@@ -154,7 +129,7 @@ premise. Record the resolved backend (`command -v codex`) in
 
 **No exit-4 clause.** `codex-run.sh` has no exit 4 and writes no
 `codex-review-last.jsonl` — both belong to
-`run-autopilot/scripts/codex_review_run.py`, a wrapper the implementor path
+`codex_review_run.py` (a run-autopilot script), a wrapper the implementor path
 does not use. The real empty-output signal for this helper is its own "codex
 exited 0 but wrote no output" warning, already covered by the non-empty `-o`
 condition.
@@ -162,6 +137,44 @@ condition.
 **On `"unhealthy"`** — every codex interception is skipped for the rest of the
 batch; affected tasks take the Claude implementor the table already named, with
 **no** escalation stamp (infra semantics).
+
+#### Hook doctor
+
+> Requires: `work.queue` (controller-required).
+
+Once the batch-scope check above says a re-probe is needed, the controller
+runs the hook doctor before the live probe — a foreground Bash local file scan,
+no dispatch:
+
+```
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py check
+```
+
+Exit 1 (a broken target exists): write `codex_probe.verdict: "unhealthy"`,
+`detail: "hook_doctor: <the first broken TSV line>"`, `hook_doctor: "<the
+doctor's own summary line>"`, and `backend` as resolved by `command -v
+codex` — then skip the live probe above entirely (no codex dispatch this
+batch, infra semantics, no escalation stamp).
+
+Exit 2 (the doctor itself could not run): on this path the doctor emits no
+per-target TSV line and no summary line — only a single `error: <reason>`
+line to stderr. Write `codex_probe.verdict: "unhealthy"`,
+`detail: "hook_doctor: <the doctor's stderr error line>"`,
+`hook_doctor: "doctor error: <config path>"`, and `backend` as resolved by
+`command -v codex` — then skip the live probe above entirely (no codex
+dispatch this batch, infra semantics, no escalation stamp). The causes: the
+config is missing, unreadable, not JSON, or has no `hooks` object; an event
+entry is malformed; a command does not tokenize; the plugin manifest has no
+`aegis@buvis-plugins` entry; a target I/O call failed. The stderr line names
+which.
+
+Exit 0 or 3: run the live probe above unchanged, and add
+`hook_doctor: "ok"` (exit 0) or `hook_doctor: "stale: <basenames>"` (exit 3,
+the stale/no_canonical targets' basenames) to the slice — a stale hook copy
+does not gate the rung by itself; the live probe above still decides
+`"healthy"`/`"unhealthy"`. **A batch never runs `repair`:** the unattended
+write fence denies writes under `~/.codex`, and `repair` is the operator's
+explicit command, never something a batch invokes on its own.
 
 ## Codex dispatch
 
@@ -191,13 +204,9 @@ the departures there, not here:
   change": do not latch `codex_no_edit`; record the exit code in
   `codex_no_edit_probe_exit` instead and continue through the capability path
   normally;
-- close the dispatch row when `TaskOutput` returns —
-  `record_dispatch.py end <id> --outcome ok`, `error` on a non-zero exit,
-  `lost` when the `-o` file is missing or empty, `timeout` after the second
-  deadline (`references/subagent-dispatch.md` § Dispatch telemetry). The
-  Claude fallback that re-sends that file keeps the id and closes it again
-  when it returns; a continuation brief re-rendered through gate-failure.md
-  § Retry render opens its own row through the render's flags;
+- when `TaskOutput` returns, record the dispatch outcome in the task's
+  evidence: `ok`, `error` when the helper fails, `lost` when the `-o` file is
+  missing or empty, `timeout` after the second deadline (§ Dispatch row below);
 - completion judged by the `-o` file plus the step-5.5 test gate — **never by
   exit code alone**;
 - **edit-enabled sandbox: `-a` (`--sandbox workspace-write`), never `-y`.**
@@ -218,6 +227,18 @@ the departures there, not here:
 - **Hook-coverage delta**: this dispatch runs under a weaker `Bash`-hook set
   than a Claude implementor — see `model-ladder.md` § Codex rung ("Hook
   coverage").
+
+#### Dispatch row
+
+> Requires: `work.queue` (controller-required).
+
+The controller closes the dispatch row when `TaskOutput` returns —
+  `record_dispatch.py end <id> --outcome ok`, `error` on a non-zero exit,
+  `lost` when the `-o` file is missing or empty, `timeout` after the second
+  deadline (`references/subagent-dispatch.md` § Dispatch telemetry). The
+  Claude fallback that re-sends that file keeps the id and closes it again
+  when it returns; a continuation brief re-rendered through gate-failure.md
+  § Retry render opens its own row through the render's flags.
 
 ## Hook interaction
 

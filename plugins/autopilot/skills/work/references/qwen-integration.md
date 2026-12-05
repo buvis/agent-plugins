@@ -1,6 +1,6 @@
 # Qwen Integration
 
-How to invoke local qwen for task implementation via the `~/.agents/skills/use-qwen/scripts/qwen-run.sh` helper, which wraps the `pi` agent against a llama.cpp-served model. Always pass the prompt with `-f <file>`. The qualified Qwen3.8 model is `unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL`. An autopilot dispatch runs under `--approved-only`; preflight selects a live approved id and the dispatch must pass that same id with `-m`, so it does not rely on the external helper's default. Inference is local and free — no API cost, no token billing.
+How to invoke local qwen for task implementation via the host's `use-qwen` helper (`qwen-run.sh`), which wraps the `pi` agent against a llama.cpp-served model. Always pass the prompt with `-f <file>`. The qualified Qwen3.8 model is `unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_XL`. An autopilot dispatch runs under `--approved-only`; preflight selects a live approved id and the dispatch must pass that same id with `-m`, so it does not rely on the external helper's default. Inference is local and free — no API cost, no token billing.
 
 Qwen is a speculative one-shot implementor. The last valid qualification is
 Qwen3.8's 6/6 single-file round; autonomous trust remains `single-file-only`.
@@ -17,6 +17,8 @@ fences; `work` reconciles stale planner flags against the concrete `FILE_PATHS`
 before selection. Empty write sets fail closed to Claude. Healthy preflight
 alone does not grant task eligibility.
 
+Without `qwen`, the task runs on Claude at the task's tier, and no mandatory review lens is dropped.
+
 ## Preflight
 
 A four-check probe MUST run before any qwen dispatch. The probe takes one of two terminal verdicts: **healthy** (proceed to dispatch) or **failed** with the specific failing check named. Checks short-circuit in order — the first failure is the verdict.
@@ -25,12 +27,12 @@ The four checks, in order:
 
 1. **`pi` resolvable on PATH.** `command -v pi` exits 0. On failure: `preflight_outcome = "pi_missing"`.
 2. **llama.cpp `/v1/models` endpoint reachable.** An HTTP GET against the configured base URL's `/v1/models` returns a 2xx response within **2 seconds** (a healthy local llamacpp responds in tens of ms; 2s is conservative slack for a busy laptop). Read the base URL from `~/.pi/agent/models.json` at JSON path `.providers.llamacpp.baseUrl`. On any failure (connection refused, timeout ≥ 2s, non-2xx, missing config): `preflight_outcome = "endpoint_unreachable"`.
-3. **An APPROVED model id is live on the endpoint.** Parse the `/v1/models` JSON response (`data[].id` — a server can list SEVERAL ids, so check every entry, never just the first). At least one listed id must appear in the approved registry (`~/.agents/skills/use-qwen/scripts/approved-models.txt`); that approved id is the one check 4 probes and the dispatch runs. On absence: `preflight_outcome = "model_id_missing"`. **The registry, not the config, is the authority here.** This is exactly the gate `qwen-run.sh --approved-only` applies at dispatch, and the preflight MUST apply it too: a preflight that verdicts `healthy` on an unapproved-but-live engine sends `/autopilot:work` into a dispatch the script then refuses — which consumes the one-shot qwen attempt (see "Helper exits non-zero") on a task qwen never actually ran, and logs `preflight_outcome: "healthy"` for an attempt that never happened. The Fallback rule below is the intended path instead.
+3. **An APPROVED model id is live on the endpoint.** Parse the `/v1/models` JSON response (`data[].id` — a server can list SEVERAL ids, so check every entry, never just the first). At least one listed id must appear in the approved registry (`~/.agents/skills/use-qwen/scripts/approved-models.txt`); that approved id is the one check 4 probes and the dispatch runs. On absence: `preflight_outcome = "model_id_missing"`. **The registry, not the config, is the authority here.** This is exactly the gate `qwen-run.sh` applies at dispatch under `--approved-only`, and the preflight MUST apply it too: a preflight that verdicts `healthy` on an unapproved-but-live engine sends `/autopilot:work` into a dispatch the script then refuses — which consumes the one-shot qwen attempt (see "Helper exits non-zero") on a task qwen never actually ran, and logs `preflight_outcome: "healthy"` for an attempt that never happened. The Fallback rule below is the intended path instead.
 4. **Real 1-token completion succeeds.** Checks 2-3 only enumerate configured models — LlamaBarn (and any on-demand server) lists the model straight from config and spawns the inference worker *lazily, on the first completion*. They pass even when the worker cannot start, so this is the only check that exercises the spawn. POST to `${baseUrl}/chat/completions` with body `{"model": <the approved id selected by check 3>, "messages": [{"role": "user", "content": "ping"}], "max_tokens": 1, "stream": false}`, timeout **120 seconds**. A 2xx response → the check passes (verdict `healthy`). Any non-2xx (e.g. `500 "failed to spawn server instance"`), connection error, or timeout → `preflight_outcome = "completion_failed"`. The 120s ceiling covers a cold model load (the ~18.5 GB GGUF takes tens of seconds the first time); the probe doubles as a warm-up, so the model is resident when the real dispatch follows — the load is not wasted. A backend that cannot emit one token in 120s would blow the task watchdog anyway: treat it as failed and fall back.
 
 **Inputs**: PATH, the llama.cpp server endpoint and its `/chat/completions` route (from `~/.pi/agent/models.json`'s `baseUrl`), the ids the endpoint actually reports at `/v1/models`, and the approved-model registry (`~/.agents/skills/use-qwen/scripts/approved-models.txt`).
 
-**The one-command probe**: `qwen-run.sh --preflight --approved-only` performs checks 1-4 exactly as written and exits 0 only on `healthy`. Prefer it over a hand-rolled probe — running the same script the dispatch runs is what keeps the preflight verdict and the dispatch decision from ever disagreeing.
+**Probe route**: a host without the `use-qwen` helper has no qwen dispatch to probe, so its task runs on Claude at the task's tier; a host with the helper runs the one-command probe (§ Preflight probe helper below).
 
 **Outputs**: Health verdict — `"healthy"`, or one of `"pi_missing"` / `"endpoint_unreachable"` / `"model_id_missing"` / `"completion_failed"`.
 
@@ -40,7 +42,13 @@ The preflight is **batch-scoped**, not per task: its verdict is cached in `state
 
 The probe is skipped entirely when the qwen capability breaker (row 3) or the memory-pressure gate (row 4) reroutes a qwen-eligible task to Claude before it would run. That attempt records `preflight_outcome: null`, because the probe never ran. The preflight does NOT run on Claude or Gemini dispatches.
 
-**Script enforcement (PRD 00019)**: `qwen-run.sh` enforces the same deciding signal internally — every dispatch re-runs the 1-token completion probe after provider/model resolution and exits 1 with the failing outcome named on stderr (`completion_failed` / `endpoint_unreachable` / `model_id_missing` / `pi_missing`) BEFORE any `pi` spawn; its `/v1/models` probe is only the provider auto-detect fast pre-check. `qwen-run.sh --preflight --approved-only` runs the probe standalone (all four checks; the model id it completes against is the approved id the endpoint reports, not a config cross-check) and exits 0 only on a successful completion. Regression-tested by `~/.agents/skills/use-qwen/scripts/test_qwen_run.sh` (models-200/completion-500 → refuse, no dispatch). Every autopilot surface passes `--approved-only`, so an autonomous dispatch can never reach a model id outside the registry — that guarantee lives at the call sites, not in anything the script infers on its own.
+**Script enforcement (PRD 00019)**: `qwen-run.sh` enforces the same deciding signal internally — every dispatch re-runs the 1-token completion probe after provider/model resolution and exits 1 with the failing outcome named on stderr (`completion_failed` / `endpoint_unreachable` / `model_id_missing` / `pi_missing`) BEFORE any `pi` spawn; its `/v1/models` probe is only the provider auto-detect fast pre-check. Under `--preflight --approved-only`, `qwen-run.sh` runs the probe standalone (all four checks; the model id it completes against is the approved id the endpoint reports, not a config cross-check) and exits 0 only on a successful completion. Regression-tested by the `use-qwen` helper's `test_qwen_run.sh` (models-200/completion-500 → refuse, no dispatch). Every autopilot surface passes `--approved-only`, so an autonomous dispatch can never reach a model id outside the registry — that guarantee lives at the call sites, not in anything the script infers on its own.
+
+#### Preflight probe helper
+
+> Requires: `work.queue` (controller-required).
+
+**The one-command probe**: `qwen-run.sh --preflight --approved-only` performs checks 1-4 exactly as written and exits 0 only on `healthy`. Prefer it over a hand-rolled probe — running the same script the dispatch runs is what keeps the preflight verdict and the dispatch decision from ever disagreeing.
 
 ## Batch-scoped preflight
 
@@ -57,11 +65,19 @@ live here. **Read this section before the first qwen dispatch of a batch.**
 **Qwen infra preflight — batch-scoped.** When (and only when) the routing table picks qwen, consult `state.qwen_preflight` instead of probing per task — the same lazy-reset batch-scope idiom `codex_probe` already uses (`references/codex-implementor.md` § Codex batch health probe):
 
 1. **Batch-scope check, before any read or write:** compute the effective batch id `(state.batch.id // "no-batch")` and compare it to `qwen_preflight.batch_id`.
-2. **Mismatch or field absent** → run the four-check probe defined in § Preflight above once (`qwen-run.sh --preflight --approved-only`), write the verdict via `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py <state.json> set qwen_preflight '{"batch_id": <effective id>, "verdict": <the verdict>, "detail": <the failing checks detail string, or null on healthy>, "checked_at": <ISO 8601>}'`, then proceed using that verdict.
+2. **Mismatch or field absent** → run the four-check probe defined in § Preflight above once (§ Preflight's one-command probe, on a host with the `qwen-run.sh` helper), keep the verdict as the batch's `qwen_preflight` (`batch_id`, `verdict`, `detail`, `checked_at`; § Preflight cache writes below), then proceed using that verdict.
 3. **Match** → reuse the cached verdict, skip the probe entirely.
-4. `"healthy"` → proceed with the qwen dispatch; any other verdict (`"pi_missing"` / `"endpoint_unreachable"` / `"model_id_missing"` / `"completion_failed"`) → fall back to Claude at the task's original tier, byte-for-byte identical to a normal Claude dispatch apart from the recorded `preflight_outcome`. Record the outcome for the attempt-log entry; the dispatch decision determines `implementor`. Preflight does NOT run on Claude or Gemini dispatches.
-5. **Re-probe trigger — scoped to backend-health signals, not task-outcome signals.** A qwen-routed task's step-5.5 gate failing on its own is NOT a re-probe trigger: ordinary task-difficulty failures on a healthy backend are expected and already handled by the one-shot-to-Sonnet escalation (§ One-shot attempt budget below) — treating every such failure as a health signal would degrade the cache toward "probe before every task." Only two signals invalidate the cache: (a) the Subagent Watchdog judges the qwen dispatch itself hung/lost, or (b) the qwen helper script's own exit reports an infra-shaped failure at dispatch time (`"pi_missing"` / `"endpoint_unreachable"` / `"model_id_missing"` / `"completion_failed"`), surfaced when `qwen-run.sh` (not the preflight probe) fails at the real dispatch despite a cached `"healthy"` verdict. On either trigger, run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py <state.json> del qwen_preflight` immediately — the next qwen-eligible task's batch-scope check then sees "absent" and re-probes via the mismatch-or-absent path above. The field may already be absent (an earlier trigger this batch deleted it and no qwen-eligible task has re-probed since); treat a "key not found" exit from that call as success, not as an error to escalate.
+4. `"healthy"` → proceed with the qwen dispatch; any other verdict (`"pi_missing"` / `"endpoint_unreachable"` / `"model_id_missing"` / `"completion_failed"`) → fall back to Claude at the task's original tier, byte-for-byte identical to a normal Claude dispatch apart from the recorded `preflight_outcome`. Record the outcome in the task's evidence; the dispatch decision determines `implementor`. Preflight does NOT run on Claude or Gemini dispatches.
+5. **Re-probe trigger — scoped to backend-health signals, not task-outcome signals.** A qwen-routed task's step-5.5 gate failing on its own is NOT a re-probe trigger: ordinary task-difficulty failures on a healthy backend are expected and already handled by the one-shot-to-Sonnet escalation (§ One-shot attempt budget below) — treating every such failure as a health signal would degrade the cache toward "probe before every task." Only two signals invalidate the cache: (a) the Subagent Watchdog judges the qwen dispatch itself hung/lost, or (b) the qwen helper script's own exit reports an infra-shaped failure at dispatch time (`"pi_missing"` / `"endpoint_unreachable"` / `"model_id_missing"` / `"completion_failed"`), surfaced when `qwen-run.sh` (not the preflight probe) fails at the real dispatch despite a cached `"healthy"` verdict. On either trigger, drop the cached verdict immediately (§ Preflight cache writes below) — the next qwen-eligible task's batch-scope check then sees "absent" and re-probes via the mismatch-or-absent path above.
 6. The per-task memory-pressure gate (routing row 4) is untouched — it stays a per-task host-memory check, independent of this cache.
+
+#### Preflight cache writes
+
+> Requires: `work.queue` (controller-required).
+
+On item 2's mismatch-or-absent path the controller writes the verdict via `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py <state.json> set qwen_preflight '{"batch_id": <effective id>, "verdict": <the verdict>, "detail": <the failing checks detail string, or null on healthy>, "checked_at": <ISO 8601>}'`. It records the item 4 outcome for the attempt-log entry.
+
+On either item 5 trigger, run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py <state.json> del qwen_preflight` immediately. The field may already be absent (an earlier trigger this batch deleted it and no qwen-eligible task has re-probed since); treat a "key not found" exit from that call as success, not as an error to escalate.
 
 ## One-shot attempt budget — and why it always escalates to Sonnet
 
@@ -76,19 +92,12 @@ The normal max-2 step-5.5 retry budget then applies to the Sonnet re-dispatches 
 
 ## Output guards
 
-`scripts/work_routing.py` is the pure decision model of step 3: pass Ivan's
-scratch file text as `route(..., file_paths=...)`; missing input fails closed.
-The caller supplies `task.is_test_only` in its effective copy from the step-2.7
-task classification, using `test_only_diff` on paths relative to the Git work
-tree. Never classify absolute path ancestors as part of the task's write set.
-The executable output guard calls its `qwen_attempt_outcome` classifier.
-
 Before dispatch, write the exact Tess-owned test paths to
-`docs/dev/tmp/qwen-<task-id>-tests.txt` (one absolute path per line), and run:
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_qwen_output.py before --repo-root <git-work-tree> --test-commit <test_commit_sha> --files-file docs/dev/tmp/ivan-<task-id>-files.txt --tests-file docs/dev/tmp/qwen-<task-id>-tests.txt --snapshot docs/dev/tmp/qwen-<task-id>-snapshot.json
-```
+`docs/dev/tmp/qwen-<task-id>-tests.txt` (one absolute path per line). Check by
+reading that the named implementation file has no uncommitted change and that
+every listed test matches `<test_commit_sha>` in index and worktree
+(`git status --porcelain` and `git diff <test_commit_sha> -- <test paths>`),
+and record that check in the task's evidence.
 
 For a bare-backed project, also pass `--git-dir <bare-git-dir>`; the root is
 the Git work tree, not necessarily the project directory. For docs/config
@@ -98,6 +107,42 @@ implementation slice and tests matching the canonical commit in both index
 and worktree. Preparation failure skips Qwen for Claude at tier without
 consuming an attempt. Foreign dirty paths are allowed and remain untouched.
 Qwen may edit only its named implementation file; it must not stage or commit.
+
+Immediately after Qwen exits 0, **before staging, committing, or step 5.5**,
+repeat that check by reading: the diff must change the named implementation
+file, and every Tess-owned path must still match `<test_commit_sha>`. Record
+the result in the task's evidence. A changed test is `qwen_test_mutation`,
+which takes precedence over `qwen_no_edit` (no implementation change). Consume
+the attempt and follow `gate-failure.md` § Qwen output rejection.
+
+After any non-success result, including nonzero exit or a watchdog stop, first
+verify the helper is gone, then repeat the test-path check. A mutation still
+takes the same rejection/restoration path; a clean check resumes the original
+failure handler (`next: "handle_failure"`) and never classifies an
+unsuccessful process as a no-edit success. The guard must
+run before every fallback so Sonnet never inherits an altered oracle.
+
+#### Routing model
+
+> Requires: `work.queue` (controller-required).
+
+`scripts/work_routing.py` is the pure decision model of step 3: pass Ivan's
+scratch file text as `route(..., file_paths=...)`; missing input fails closed.
+The caller supplies `task.is_test_only` in its effective copy from the step-2.7
+task classification, using `test_only_diff` on paths relative to the Git work
+tree. Never classify absolute path ancestors as part of the task's write set.
+The executable output guard calls its `qwen_attempt_outcome` classifier.
+
+#### Output guard helper
+
+> Requires: `work.queue` (controller-required).
+
+The controller runs the host's output guard in place of the reading checks
+above. Before dispatch:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_qwen_output.py before --repo-root <git-work-tree> --test-commit <test_commit_sha> --files-file docs/dev/tmp/ivan-<task-id>-files.txt --tests-file docs/dev/tmp/qwen-<task-id>-tests.txt --snapshot docs/dev/tmp/qwen-<task-id>-snapshot.json
+```
 
 Immediately after Qwen exits 0, **before staging, committing, or step 5.5**, run:
 

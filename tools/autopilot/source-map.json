@@ -5716,45 +5716,45 @@
       "source_asset_id": "skills/work/references/codex-implementor.md",
       "destination_path": "plugins/autopilot/skills/work/references/codex-implementor.md",
       "source_blob_sha256": "22dd25ac8118d571804e7fc5c42bc227593f539d13ea3ed82045b051a853d58a",
-      "destination_blob_sha256": "22dd25ac8118d571804e7fc5c42bc227593f539d13ea3ed82045b051a853d58a",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "2f72d146206f14e7c694694976ee64415486958d0e5c8cf7ac30b4c024d1aa09",
+      "adaptation_reason": "AP00015 task 10: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue markers) and section 4 (provider fallback); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "codex-implementor-mechanics",
           "source_sha256": "22dd25ac8118d571804e7fc5c42bc227593f539d13ea3ed82045b051a853d58a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "A provider-fallback paragraph states that without codex the task runs on Claude at the task's tier, and every mandatory review lens still runs.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "codex-rung-interception",
           "source_sha256": "fa52467f44096a812932b54e1faadcfa20a9eb27f6315f864dc4512536461144",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "codex-batch-health-probe",
           "source_sha256": "317a8c10227068707bb0cac0ae98f6fa83d0f485d69a9bea4a4bee3d7469a063",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py` command and its exit rules move verbatim under a `Requires: work.queue (controller-required)` subsection (Hook doctor); the local step checks the hook configuration by reading. The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh` probe path is adapted-out to the shipped `../use-codex/scripts/codex-run.sh`; the unshipped `run-autopilot/scripts/codex_review_run.py` path is adapted-out to the bare name `codex_review_run.py`.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "codex-dispatch",
           "source_sha256": "6550ed9c1e8e7119690b1ffb3fe32a1fe9728e6c9dbd20dc9fcdfddee087f237",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The `record_dispatch.py end` dispatch-row close moves verbatim under a `Requires: work.queue (controller-required)` subsection (Dispatch row); the local bullet records the dispatch outcome in the task's evidence.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "hook-interaction",
           "source_sha256": "09ba686113b56af99bd51e38a00fb23b8a08203ca7d5b3b2021bf4b993c2b2b1",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -5781,66 +5781,66 @@
       "source_asset_id": "skills/work/references/codex-integration.md",
       "destination_path": "plugins/autopilot/skills/work/references/codex-integration.md",
       "source_blob_sha256": "bb8e75293188829a6b1f5331a29a671f07f9ab866bb7a72c50cf856af5fb6500",
-      "destination_blob_sha256": "bb8e75293188829a6b1f5331a29a671f07f9ab866bb7a72c50cf856af5fb6500",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "2b2994f719745ee31d3968969bd31f14875e331480c09d8b7973139453f708b8",
+      "adaptation_reason": "AP00015 task 10: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue markers) and section 4 (provider fallback); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "codex-integration",
           "source_sha256": "bb8e75293188829a6b1f5331a29a671f07f9ab866bb7a72c50cf856af5fb6500",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "A provider-fallback paragraph states that without codex the implementor task runs on Claude at the task's tier and the reviewer role runs as the native agent at the same model, and every mandatory review lens still runs.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "where-codex-is-invoked-today",
           "source_sha256": "cd3d86145c9b8df2db1a4bee879edcd2e7bc58018f78dfc8f76bc1517dc3e691",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh` path is adapted-out to the `use-codex` runner `codex-run.sh`.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "invocation",
           "source_sha256": "f17c4542dbb60baa0aedc526a30b965d27cc14fb80b72c3d257cd24218cd5302",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh` review-call path is adapted-out to the shipped `../use-codex/scripts/codex-run.sh` (relative to the work skill folder).",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "prompt-template-note",
           "source_sha256": "f3cc0faa4cebadad943471bc60109641e9ec300bcdddfc78e9b5382ad07d0eb5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "common-issues",
           "source_sha256": "d168a252f1c7313ea5a2e6e53f8953d0fc7f8fe71a12c9bc62d4633aadbc0356",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "timeout",
           "source_sha256": "89e742b573823da44bc99ed5b5567722a61739a18b47193ae7b907d2c589a476",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "context-exceeded",
           "source_sha256": "0d8530d53d6b7fffbc61f02820055f8114f8a3181c2e56c82a7832b1a2863030",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "wrong-approach",
           "source_sha256": "bcd1f279f461520105120b5bcc536a54e016032246f1386734a5ef558d504c91",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -6190,94 +6190,94 @@
       "source_asset_id": "skills/work/references/gemini-integration.md",
       "destination_path": "plugins/autopilot/skills/work/references/gemini-integration.md",
       "source_blob_sha256": "ca1398a7bf96ec4eab1f63f11fd3ae4257ea0ca294135b410abea12e5c8ea58d",
-      "destination_blob_sha256": "ca1398a7bf96ec4eab1f63f11fd3ae4257ea0ca294135b410abea12e5c8ea58d",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "4f6becb9a1b15343070475c85118793e9e95119fd832068cc44555f6bbdc6388",
+      "adaptation_reason": "AP00015 task 10: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue markers) and section 4 (provider fallback); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "gemini-integration",
           "source_sha256": "ca1398a7bf96ec4eab1f63f11fd3ae4257ea0ca294135b410abea12e5c8ea58d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh` path is adapted-out to the host's `use-gemini` helper (`gemini-run.sh`). A provider-fallback paragraph states that without gemini the task runs on Claude at the task's tier, and every mandatory review lens still runs.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "prompt-template",
           "source_sha256": "5dedd4a1557b0295c0d63c5b079347ce3a18d7df883a49d23b740dd0f9295b07",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "permission-modes",
           "source_sha256": "d175ac2a61c133e0b5a83995daf4146b548f536b71ae55c611b1b052d09986f5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "execution-modes",
           "source_sha256": "8714fb33dd2d706d270bd8de6fa6a5079b3bbc5565ccd7008c904889019eaaa7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "tdd-implementation-mode-ivan",
           "source_sha256": "59c7771c4bd2a97f0d1733c1b42b3e3495e3fafb2a2b396aed430e43d65ab9fe",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "common-issues",
           "source_sha256": "18d1fd8e08c39e1f3b8883f5e2d1b3aa3a6dcb46989befab42f0d3ac53e5dfa3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "session-needs-context",
           "source_sha256": "2031ee15cd194d0887dbe81463bffa1cde7ee08b465872262bd22d0b8ab96f21",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "tool-approval-interrupts",
           "source_sha256": "426b563503a5109e98a0efbd8330dc6da98f351f53fd94ae624245afed7af5d0",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "wrong-approach",
           "source_sha256": "d16cb6bdb5a9fe37030665120fff101ac1060abefd187dbb6239725fe12ce702",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "resume-needed",
           "source_sha256": "7217ef20c256b2e03cb4f0177cb438af4d14d3e9b1419a1331b127cb594ec85b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "design-authority-visual-tasks",
           "source_sha256": "5a8cf6854c1049f7c080d1e451d3cd3919cc613513fab8d6a93e8ead911cc785",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "availability-moved-from-skillmd-step-3-prd-00119-v2",
           "source_sha256": "542d2d11f83b5fe9f6b151181b722835f5532256d555edea0833ff631ebb5d37",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh` availability check is adapted-out to the host's `gemini-run.sh` helper; the Claude fallback is unchanged.",
+          "delivery_note": "Adapted in AP00015 task 10."
         }
       ],
       "entry_point_gate": {
@@ -6434,129 +6434,129 @@
       "source_asset_id": "skills/work/references/qwen-integration.md",
       "destination_path": "plugins/autopilot/skills/work/references/qwen-integration.md",
       "source_blob_sha256": "40d1283c66e2626e1efd6e7c703d90c287400a83d1944a6172d7291f0153eda7",
-      "destination_blob_sha256": "40d1283c66e2626e1efd6e7c703d90c287400a83d1944a6172d7291f0153eda7",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "d991d2487cb294d0f538057aa3219b92902cb23b116ec225fa13de4a46aea1b8",
+      "adaptation_reason": "AP00015 task 10: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue markers) and section 4 (provider fallback); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "qwen-integration",
           "source_sha256": "40d1283c66e2626e1efd6e7c703d90c287400a83d1944a6172d7291f0153eda7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `~/.agents/skills/use-qwen/scripts/qwen-run.sh` path is adapted-out to the host's `use-qwen` helper (`qwen-run.sh`). A provider-fallback paragraph states that without qwen the task runs on Claude at the task's tier, and every mandatory review lens still runs.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "preflight",
           "source_sha256": "14360969ed23535e23b279484b4c3a2ffd8ca3f8ce453d7efa95570e8e5d8286",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `~/.agents/skills/use-qwen/scripts/test_qwen_run.sh` regression-test path is adapted-out to the `use-qwen` helper's `test_qwen_run.sh`. The one-command `qwen-run.sh` probe moves verbatim under a `Requires: work.queue (controller-required)` subsection (Preflight probe helper); the local probe route sends a host without the helper to Claude at the task's tier. The check-3 and script-enforcement sentences name `qwen-run.sh` and its flags as prose. The four checks, the fallback rule and the failed-probe budget rule are unchanged.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "batch-scoped-preflight",
           "source_sha256": "c2986b3b923c2138d953edab083a67666ec3dba67925e58180ef1142b3bbaaf3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The `${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py` cache set and delete commands and the attempt-log entry move verbatim under a `Requires: work.queue (controller-required)` subsection (Preflight cache writes); the local steps keep the verdict for the batch and record the outcome in the task's evidence. Item 2 points at \u00a7 Preflight's one-command probe instead of repeating the `qwen-run.sh` command.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "one-shot-attempt-budget--and-why-it-always-escalates-to-sonnet",
           "source_sha256": "b5d5d5de6372c18c62da8275f746f9c67f9c938a5419d98e470e3c40bf4c0e7d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "output-guards",
           "source_sha256": "392411add683a8163efc059aed062d022a0e600529a22f1ffb744f58f2f4f833",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The `scripts/work_routing.py` routing model and the `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_qwen_output.py` before/after commands with their exit rules move verbatim under `Requires: work.queue (controller-required)` subsections (Routing model, Output guard helper); the local steps check the implementation file and the Tess-owned tests by reading git status and diff and record the check in the task's evidence.",
+          "delivery_note": "Adapted in AP00015 task 10."
         },
         {
           "source_anchor": "prompt-template",
           "source_sha256": "5dedd4a1557b0295c0d63c5b079347ce3a18d7df883a49d23b740dd0f9295b07",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "permission-modes",
           "source_sha256": "9c96f90704b89ebbe2c417202934714892f3ffaf0bf391fa2c48fd05e1710486",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "execution-modes",
           "source_sha256": "e109541be47b2911a4d9c2a80b8b5236038e4d3126a60962f4e6937c817f2884",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "tdd-implementation-mode-ivan",
           "source_sha256": "59c7771c4bd2a97f0d1733c1b42b3e3495e3fafb2a2b396aed430e43d65ab9fe",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "common-issues",
           "source_sha256": "76c89521053d6d15569120ce6ac1de1d075c5b19dd1807b5d9a833fa0c835d27",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "under-coverage-on-multi-file-tasks",
           "source_sha256": "6c31d5aa293baca22970370db8169372bff4a51182b0cae25e964f00a94624d7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "over-claims-completeness",
           "source_sha256": "efbac1339769463abb3ca2dcd526a8ad6303bb2a1976ae5c37857b8077bba728",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "slow-dispatch",
           "source_sha256": "301da17887aeca72e289d6ca5a5eab23a9aaec9e78196aa522d3f02c88a4cc03",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "wrong-model-loaded",
           "source_sha256": "d6d2c6f5611b834b8f3b911228dadbc5163b69e3f89c3bd84f36e912aa34455b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "backend-lists-the-model-but-cant-serve-it",
           "source_sha256": "92f49be78dd8b071bafacf4e7e41bfa6f7da5f5c1cc6865339c2c3b1b38cbb5b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "helper-exits-non-zero",
           "source_sha256": "0f92fe4885f38b9258ac5c7e6e61df1823e446219d4922048dbe4ee54c9f4140",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "scope-moved-from-skillmd-step-3-prd-00119-v2",
           "source_sha256": "48a06903bcbc1caab22216acb54d5848298505e6fbc1ac2dd7c39233656881e6",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -276477,7 +276477,8 @@
       "reference": "references/subagent-dispatch.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 238
     },
     {
       "source_path": "skills/work/references/codex-integration.md",
@@ -276485,7 +276486,8 @@
       "reference": "references/subagent-dispatch.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 25
     },
     {
       "source_path": "skills/work/references/codex-integration.md",
@@ -276494,7 +276496,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/bob.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 31
     },
     {
       "source_path": "skills/work/references/design-rationale.md",
@@ -276677,7 +276680,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/attempt-logging.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 39
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -276687,7 +276691,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 63
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -276696,7 +276701,8 @@
       "kind": "informational-provenance",
       "status": "not-applicable",
       "reason": "Analogy to the Codex batch-cache idiom; the complete Qwen cache procedure is specified locally.",
-      "runtime_rule": "Informational citation only; must not supply runtime content."
+      "runtime_rule": "Informational citation only; must not supply runtime content.",
+      "destination_line": 65
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -276706,7 +276712,8 @@
       "status": "unavailable",
       "capability": "Route Qwen and classify attempt outcomes from implementation paths; missing input fails closed.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 129
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -276716,7 +276723,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/subagent-dispatch.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 270
     },
     {
       "source_path": "skills/work/references/rework-mode.md",
@@ -283728,16 +283736,18 @@
       "status": "unavailable",
       "capability": "Scan Codex hook targets before the live probe and report unhealthy exit 1 or doctor-error exit 2 with source-prescribed probe handling.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 150
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
       "source_line": 99,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
@@ -283746,7 +283756,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": 122
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
@@ -283755,16 +283766,18 @@
       "kind": "packaged-resource",
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": 130
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
       "source_line": 157,
       "reference": "run-autopilot/scripts/codex_review_run.py",
       "kind": "informational-provenance",
-      "status": "informational",
+      "status": "adapted-out",
       "reason": "Explicitly excluded review wrapper; the implementor does not use its exit-4 or output-log behavior.",
-      "runtime_rule": "Citation only; must never supply runtime content."
+      "runtime_rule": "Citation only; must never supply runtime content.",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
@@ -283773,7 +283786,8 @@
       "kind": "informational-provenance",
       "status": "informational",
       "reason": "Output log explicitly not written by the implementor helper; not an input dependency.",
-      "runtime_rule": "Citation only; must never supply runtime content."
+      "runtime_rule": "Citation only; must never supply runtime content.",
+      "destination_line": 131
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
@@ -283783,7 +283797,8 @@
       "status": "unavailable",
       "capability": "Supply the authoritative Codex implementor contract for exit-code trust, retry behavior, and the -a grant.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 181
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
@@ -283793,25 +283808,28 @@
       "status": "unavailable",
       "capability": "Close dispatch telemetry with ok, error, lost, or timeout according to output and deadline outcomes.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 236
     },
     {
       "source_path": "skills/work/references/codex-integration.md",
       "source_line": 7,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/codex-integration.md",
       "source_line": 20,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/codex-integration.md",
@@ -283821,7 +283839,8 @@
       "status": "available",
       "destination_path": "plugins/autopilot/skills/review-work-completion/SKILL.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 9
     },
     {
       "source_path": "skills/work/references/codex-integration.md",
@@ -283831,7 +283850,8 @@
       "status": "available",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-invocation.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 9
     },
     {
       "source_path": "skills/work/references/codex-integration.md",
@@ -283841,7 +283861,8 @@
       "status": "unavailable",
       "capability": "Supply the Codex helper flag reference and backend-selection contract required for reviewer invocation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 15
     },
     {
       "source_path": "skills/work/references/dashboard-state-sync.md",
@@ -284134,10 +284155,11 @@
       "source_line": 3,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Invoke, resume, and probe Gemini task implementation; record failures and redispatch to Claude at the task tier.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/gemini-integration.md",
@@ -284147,7 +284169,8 @@
       "status": "unavailable",
       "capability": "Invoke, resume, and probe Gemini task implementation; record failures and redispatch to Claude at the task tier.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 45
     },
     {
       "source_path": "skills/work/references/gemini-integration.md",
@@ -284157,17 +284180,19 @@
       "status": "unavailable",
       "capability": "Invoke, resume, and probe Gemini task implementation; record failures and redispatch to Claude at the task tier.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 117
     },
     {
       "source_path": "skills/work/references/gemini-integration.md",
       "source_line": 138,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Invoke, resume, and probe Gemini task implementation; record failures and redispatch to Claude at the task tier.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/per-task-review.md",
@@ -284251,10 +284276,11 @@
       "source_line": 3,
       "reference": "~/.agents/skills/use-qwen/scripts/qwen-run.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Run local Qwen through pi with a live approved model id and file-based task prompt.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284264,7 +284290,8 @@
       "status": "unavailable",
       "capability": "Probe and dispatch approved Qwen models with tier fallback and one-shot escalation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 30
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284274,7 +284301,8 @@
       "status": "unavailable",
       "capability": "Probe and dispatch approved Qwen models with tier fallback and one-shot escalation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 51
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284284,7 +284312,8 @@
       "status": "unavailable",
       "capability": "Probe and dispatch approved Qwen models with tier fallback and one-shot escalation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 41
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284294,16 +284323,18 @@
       "status": "unavailable",
       "capability": "Probe and dispatch approved Qwen models with tier fallback and one-shot escalation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 45
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
       "source_line": 43,
       "reference": "~/.agents/skills/use-qwen/scripts/test_qwen_run.sh",
       "kind": "informational-provenance",
-      "status": "not-applicable",
+      "status": "adapted-out",
       "reason": "Citation to upstream regression coverage for preflight refusal; no runtime invocation.",
-      "runtime_rule": "Informational citation only; must not supply runtime content."
+      "runtime_rule": "Informational citation only; must not supply runtime content.",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284313,7 +284344,8 @@
       "status": "unavailable",
       "capability": "Persist and invalidate batch Qwen preflight verdicts; missing cache keys on deletion succeed.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 78
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284323,7 +284355,8 @@
       "status": "unavailable",
       "capability": "Probe and dispatch approved Qwen models with tier fallback and one-shot escalation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 68
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284333,7 +284366,8 @@
       "status": "unavailable",
       "capability": "Persist and invalidate batch Qwen preflight verdicts; missing cache keys on deletion succeed.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 80
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284343,7 +284377,8 @@
       "status": "unavailable",
       "capability": "Probe and dispatch approved Qwen models with tier fallback and one-shot escalation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 71
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284353,7 +284388,8 @@
       "status": "unavailable",
       "capability": "Guard Qwen implementation ownership and test integrity; exit 2 blocks acceptance and mutation precedes no-edit.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 144
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284363,7 +284399,8 @@
       "status": "unavailable",
       "capability": "Guard Qwen implementation ownership and test integrity; exit 2 blocks acceptance and mutation precedes no-edit.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 150
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284373,7 +284410,8 @@
       "status": "unavailable",
       "capability": "Probe and dispatch approved Qwen models with tier fallback and one-shot escalation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 207
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284383,7 +284421,8 @@
       "status": "unavailable",
       "capability": "Probe and dispatch approved Qwen models with tier fallback and one-shot escalation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 270
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284392,7 +284431,8 @@
       "kind": "informational-provenance",
       "status": "not-applicable",
       "reason": "Historical 2026-06-19 failure example; the invocation is not a runtime instruction.",
-      "runtime_rule": "Informational citation only; must not supply runtime content."
+      "runtime_rule": "Informational citation only; must not supply runtime content.",
+      "destination_line": 280
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284402,7 +284442,8 @@
       "status": "unavailable",
       "capability": "Probe and dispatch approved Qwen models with tier fallback and one-shot escalation.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 286
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284412,7 +284453,8 @@
       "status": "unavailable",
       "capability": "Supply approved Qwen models; missing live approved model triggers original-tier fallback.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 30
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284422,7 +284464,8 @@
       "status": "unavailable",
       "capability": "Supply llama.cpp base URL; missing config triggers endpoint_unreachable and original-tier fallback.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 33
     },
     {
       "source_path": "skills/work/references/qwen-integration.md",
@@ -284432,7 +284475,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
+      "destination_line": 158
     },
     {
       "source_path": "skills/work/references/self-deslop-prompt.md",
@@ -285214,6 +285258,26 @@
       "status": "resolved",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md"
+    },
+    {
+      "source_path": "skills/work/references/codex-implementor.md",
+      "source_line": null,
+      "destination_line": 74,
+      "reference": "../use-codex/scripts/codex-run.sh",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+    },
+    {
+      "source_path": "skills/work/references/codex-integration.md",
+      "source_line": null,
+      "destination_line": 22,
+      "reference": "../use-codex/scripts/codex-run.sh",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     }
   ],
   "evidence_policy": "Assignments are planned, not certification. Missing assets, unavailable hosts and missing receipts remain incomplete; no source retirement or profile release is authorized by this map.",
