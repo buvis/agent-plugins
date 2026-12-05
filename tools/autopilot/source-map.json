@@ -1318,7 +1318,7 @@
       "source_asset_id": "skills/plan-tasks/SKILL.md",
       "destination_path": "plugins/autopilot/skills/plan-tasks/SKILL.md",
       "source_blob_sha256": "7cd841e5284e7bf71a173b34040e7f1a139cd46537e5f686c54493136e82cb77",
-      "destination_blob_sha256": "069ba5a647a91ed8a33fde0c552c2be50937e83822cea835f69f05ad9874ab2a",
+      "destination_blob_sha256": "b20d7fc911c7073b7ba3a32fa2abf61051b9be36be6d223cacde9204da9d3d4e",
       "adaptation_reason": "AP00015 task 8: runtime references adapted per design section 3 (portable header, local plan render, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",

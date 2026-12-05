@@ -276,7 +276,7 @@ The bytes/4 heuristic is accurate within ±20% for source code, less accurate fo
 
 ### 4.7. Assign per-task model tier
 
-For each task, the classifier rules below decide the model tier; apply them by hand (they are all written out in this step). Record the result as top-level `model: "haiku"|"sonnet"|"opus"` and `tier_reason` keys, so `/autopilot:work` dispatches each subagent at the right tier (PRD 00025) and every reader of the plan can see why that tier was chosen (PRD 00160).
+For each task, the classifier rules below decide the model tier; apply them by hand. Record the result as top-level `model: "haiku"|"sonnet"|"opus"` and `tier_reason` keys, so `/autopilot:work` dispatches each subagent at the right tier (PRD 00025) and every reader of the plan can see why that tier was chosen (PRD 00160).
 
 **Inputs, per task:** that task's file slice, its title plus description, its estimated lines-changed (rough: pull from the task plan or estimate from the file slice), and the two facts below. Neither the PRD body nor `estimated_tokens` is an input any more, because size and vocabulary stopped deciding tiers with PRD 00160.
 
