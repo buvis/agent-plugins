@@ -15,6 +15,7 @@ import tarfile
 import tempfile
 import unittest
 
+from procedure_checks import portable_header
 from test_resource_closure import closure_errors
 
 import yaml
@@ -339,9 +340,15 @@ class TargetPackageTest(unittest.TestCase):
             with self.subTest(skill=row["destination_path"]):
                 data = (self.target / row["destination_path"]).read_bytes()
                 frontmatter_end = data.index(b"\n---\n", 4) + len(b"\n---\n")
-                self.assertEqual(digest(data[frontmatter_end:frontmatter_end + GATE_SIZE]), GATE_SHA)
-                restored = data[:frontmatter_end] + data[frontmatter_end + GATE_SIZE:]
-                self.assertEqual(digest(restored), row["source_blob_sha256"])
+                if digest(data[frontmatter_end:frontmatter_end + GATE_SIZE]) == GATE_SHA:
+                    # Transition allowance for a skill not adapted yet; task 17 removes it.
+                    restored = data[:frontmatter_end] + data[frontmatter_end + GATE_SIZE:]
+                    self.assertEqual(digest(restored), row["source_blob_sha256"])
+                    continue
+                skill = Path(row["destination_path"]).parent.name
+                self.assertTrue(data[frontmatter_end:].decode().startswith(portable_header(skill)))
+                self.assertEqual(row["disposition"], "adapted")
+                self.assertTrue(row.get("section_plan"))
 
     def test_readme_retains_every_source_heading_with_completed_adaptation_receipts(self) -> None:
         source = next(a for a in self.inventory["assets"] if a["source_asset_id"] == "README.md")

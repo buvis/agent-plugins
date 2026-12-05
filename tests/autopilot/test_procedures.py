@@ -6,7 +6,6 @@ rendered-byte split and budget, and path bases."""
 from __future__ import annotations
 
 import copy
-import importlib
 import json
 import re
 import subprocess
@@ -14,83 +13,18 @@ import sys
 from pathlib import Path
 
 import pytest
-
-ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / "plugins" / "autopilot" / "scripts"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-
-reports = importlib.import_module("reports")
-
-
-# --- local_design_plan_artifacts: render_local_plan / check_local_plan ------------------------
-
-NOT_PERSISTED = "Not persisted: run plan-tasks.persist-tasks with the controller to queue these tasks."
-PLAN_TASKS = [
-    {
-        "name": "Add ledger parser",
-        "description": "Parse ledger rows into typed records.",
-        "files": ["plugins/autopilot/scripts/ledger.py", "tests/autopilot/test_ledger.py"],
-        "blocked_by": [],
-        "estimated_tokens": 41234,
-        "model": "opus",
-        "tier_reason": "cross-module state machine needs the top tier",
-        "rework_of": "F3 ledger split from review cycle 2",
-        "plan_expansion": "split out of task 2 after replan 1",
-    },
-    {
-        "name": "Document ledger CLI",
-        "description": "Write the ledger usage section.",
-        "files": ["plugins/autopilot/README.md"],
-        "blocked_by": [1],
-        "estimated_tokens": 9876,
-        "model": "sonnet",
-        "tier_reason": "single-file prose edit fits the middle tier",
-    },
-    {
-        "name": "Harden ledger errors",
-        "description": "Raise on malformed ledger rows.",
-        "files": ["plugins/autopilot/scripts/ledger_errors.py"],
-        "blocked_by": [1],
-        "estimated_tokens": 15500,
-        "model": "haiku",
-        "tier_reason": "narrow guard with a fixture-driven test",
-        "rework_of": "R10 swallowed parse error",
-        "plan_expansion": "added by review rework cycle 3",
-    },
-]
-FIELD_ORDER = (
-    "description", "files", "blocked_by", "estimated_tokens", "model", "tier_reason", "rework_of", "plan_expansion",
+from procedure_checks import (
+    CAPABILITIES, CAPTURE_CAP, EURO_CONTEXT, EURO_FILES, EURO_FIXED, FIELD_ORDER, LIFECYCLE_TOKENS,
+    MARKER_BODIES, NOT_PERSISTED, OLD_GATE_SIZE, PLAN_TASKS, POLICY_LOOP, PREFLIGHT_ARGV, REQUIRES_QUEUE,
+    SANDBOX_ERROR, SANDBOX_MARKER, SCRIPTS, SKILL_NAMES, SKILLS, THREAD_BODY, TIMEOUT_ERROR,
+    adapted_skill_dir, availability_contract_errors, codex_env, codex_mode_args, drop_field, git_repo,
+    header_errors, lifecycle_errors, marker_errors, parse_plan, payload_bytes, placeholder_errors,
+    portable_header, recorded_argv, render, reports, run_codex_runner, skill_is_gated, stderr_lines,
+    write_exe, write_skill,
 )
 
 
-def render(stem: str = "00042-ledger", tasks: list[dict] | None = None) -> str:
-    return reports.render_local_plan(stem, copy.deepcopy(PLAN_TASKS if tasks is None else tasks))
-
-
-def parse_plan(text: str) -> tuple[list[str], list[dict]]:
-    """Read the pinned layout back: (first three lines, one record per `## Task` section)."""
-    lines = text.splitlines()
-    records: list[dict] = []
-    for line in lines[3:]:
-        if not line.strip():
-            continue
-        heading = re.fullmatch(r"## Task (\d+): (.+)", line)
-        if heading:
-            assert int(heading.group(1)) == len(records) + 1, line
-            records.append({"name": heading.group(2)})
-            continue
-        field = re.fullmatch(r"- ([a-z_]+): (.*)", line)
-        assert field and records, f"line owned by no task: {line!r}"
-        key, value = field.groups()
-        assert key not in records[-1], line
-        if key in ("files", "blocked_by"):
-            records[-1][key] = json.loads(value)
-        elif key == "estimated_tokens":
-            records[-1][key] = int(value)
-        else:
-            records[-1][key] = value
-    return lines[:3], records
+# --- local_design_plan_artifacts: render_local_plan / check_local_plan ------------------------
 
 
 def test_local_plan_keeps_every_task_field_including_rework_expansion_and_tier():
@@ -140,16 +74,6 @@ def test_check_local_plan_reports_a_missing_header(replacement):
     problems = reports.check_local_plan(text)
     assert problems != []
     assert all(isinstance(problem, str) and problem for problem in problems)
-
-
-def drop_field(text: str, task_number: int, field: str) -> str:
-    kept, section = [], 0
-    for line in text.splitlines():
-        if line.startswith("## Task "):
-            section += 1
-        if not (section == task_number and line.startswith(f"- {field}: ")):
-            kept.append(line)
-    return "\n".join(kept) + "\n"
 
 
 @pytest.mark.parametrize("field", ["model", "tier_reason", "estimated_tokens"])
@@ -211,14 +135,6 @@ def test_render_dispatch_wraps_each_file_in_insertion_order_between_fixed_and_co
 @pytest.mark.parametrize("payload", ["", "ascii only", "é€😀", "FILE /r/x.py\n€"])
 def test_rendered_bytes_counts_utf8_bytes_not_characters(payload):
     assert reports.rendered_bytes(payload) == len(payload.encode("utf-8"))
-
-
-def payload_bytes(fixed: str, files: dict[str, str], context: str, group: list[str]) -> int:
-    return reports.rendered_bytes(reports.render_dispatch(fixed, {p: files[p] for p in group}, context))
-
-
-EURO_FILES = {f"/r/tests/autopilot/test_part_{i}.py": "€" * 6000 for i in range(4)}
-EURO_FIXED, EURO_CONTEXT = "F" * 2000, "C" * 1000
 
 
 def test_oversized_dispatch_splits_by_embedded_utf8_bytes_under_the_plan_limit():
@@ -323,12 +239,6 @@ def test_replan_budget_rejects_a_count_below_one(count):
 # --- path bases -------------------------------------------------------------------------------
 
 
-def git_repo(path: Path) -> Path:
-    path.mkdir(parents=True)
-    subprocess.run(["git", "init", "-q", str(path)], check=True, capture_output=True, timeout=60)
-    return path
-
-
 def test_path_bases_from_a_subdirectory(tmp_path, monkeypatch):
     skill = tmp_path / "plugin" / "skills" / "plan-tasks"
     skill.mkdir(parents=True)
@@ -359,81 +269,6 @@ def test_resolve_paths_rejects_an_unknown_kind(tmp_path, kind):
 
 
 # --- codex runner (fast_track_dispatch_defects part 3) ---
-
-CODEX_RUN = ROOT / "plugins" / "autopilot" / "skills" / "use-codex" / "scripts" / "codex-run.sh"
-SANDBOX_MARKER = "sandbox_apply: Operation not permitted"
-SANDBOX_ERROR = (
-    "ERROR: codex sandbox cannot start inside the parent Seatbelt sandbox (sandbox_apply: Operation not permitted)"
-)
-TIMEOUT_ERROR = "ERROR: codex exceeded AUTOPILOT_CODEX_TIMEOUT"
-PREFLIGHT_ARGV = ["-p", "(version 1)(allow default)", "/usr/bin/true"]
-CAPTURE_CAP = 1048576
-CODEX_PREAMBLE = """#!/bin/bash
-printf '%s\\0' "$@" > "@LOG@/codex.argv"
-cat > "@LOG@/codex.stdin"
-printf '%s' "$AUTOPILOT_DISPATCH_DEPTH" > "@LOG@/codex.depth"
-LAST=""
-PREV=""
-for ARG in "$@"; do
-    if [ "$PREV" = "--output-last-message" ]; then LAST="$ARG"; fi
-    PREV="$ARG"
-done
-"""
-THREAD_BODY = """if [ -n "$LAST" ]; then
-    printf '%s' "review text R1" > "$LAST"
-    echo '{"type":"thread.started","thread_id":"thread-42"}'
-fi
-"""
-
-
-def write_exe(path: Path, text: str) -> None:
-    path.write_text(text)
-    path.chmod(0o755)
-
-
-def codex_env(tmp_path: Path, body: str = "", rc: int = 0, uname: str = "Darwin", sandbox_rc: int = 0,
-              codex: bool = True, copilot: bool = False) -> tuple[dict, Path]:
-    """Fakes first on a minimal PATH, so no real codex, copilot, uname or sandbox-exec can run."""
-    fake, logs, tmp, home = (tmp_path / name for name in ("fake-bin", "logs", "tmp", "home"))
-    for directory in (fake, logs, tmp, home):
-        directory.mkdir()
-    write_exe(fake / "uname", f"#!/bin/bash\necho {uname}\n")
-    sandbox = tmp_path / "fake-sandbox-exec"
-    write_exe(sandbox, f"#!/bin/bash\nprintf '%s\\0' \"$@\" >> \"{logs}/sandbox.argv\"\nexit {sandbox_rc}\n")
-    if codex:
-        write_exe(fake / "codex", (CODEX_PREAMBLE + body + f"\nexit {rc}\n").replace("@LOG@", str(logs)))
-    if copilot:
-        write_exe(fake / "copilot", f"#!/bin/bash\nprintf '%s\\0' \"$@\" > \"{logs}/copilot.argv\"\necho copilot-ran\n")
-    env = {
-        "PATH": f"{fake}:/usr/bin:/bin", "HOME": str(home), "TMPDIR": str(tmp),
-        "AUTOPILOT_NO_MISE": "1", "AUTOPILOT_SANDBOX_EXEC": str(sandbox),
-    }
-    return env, logs
-
-
-def run_codex_runner(tmp_path: Path, env: dict, args=(), prompt: str | None = "Review the staged diff.\n",
-                     extra: dict | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess:
-    command = ["bash", str(CODEX_RUN), *args]
-    if prompt is not None:
-        prompt_file = tmp_path / "prompt.md"
-        prompt_file.write_bytes(prompt.encode())
-        command += ["-f", str(prompt_file)]
-    return subprocess.run(command, env={**env, **(extra or {})}, cwd=cwd or tmp_path, capture_output=True,
-                          stdin=subprocess.DEVNULL, timeout=30)
-
-
-def recorded_argv(logs: Path, name: str) -> list[str] | None:
-    path = logs / f"{name}.argv"
-    return path.read_text().split("\0")[:-1] if path.exists() else None
-
-
-def stderr_lines(result: subprocess.CompletedProcess) -> list[str]:
-    return result.stderr.decode(errors="replace").splitlines()
-
-
-def codex_mode_args(mode: str, tmp_path: Path) -> list[str]:
-    out = ["-o", str(tmp_path / "out.txt")]
-    return {"plain": [], "plain-o": out, "thread": [*out, "--emit-thread-id", str(tmp_path / "thread-id.txt")]}[mode]
 
 
 @pytest.mark.parametrize("mode", ["plain", "plain-o", "allow-tools", "thread"])
@@ -476,14 +311,6 @@ def test_codex_preflight_is_skipped_for_yolo_inlined_prompt_or_non_darwin(tmp_pa
     assert ("--dangerously-bypass-approvals-and-sandbox" in recorded_argv(logs, "codex")) is (args == ["-y"])
     assert b"skipped-preflight-output" in result.stdout
     assert SANDBOX_ERROR not in stderr_lines(result)
-
-
-MARKER_BODIES = {
-    "stdout": f'echo "codex: {SANDBOX_MARKER}"\n',
-    "stderr": f'echo "codex: {SANDBOX_MARKER}" >&2\n',
-    "json-stdout": f"echo '{{\"type\":\"error\",\"message\":\"{SANDBOX_MARKER}\"}}'\n",
-    "last-message": f'printf "%s" "{SANDBOX_MARKER}" > "$LAST"\n',
-}
 
 
 @pytest.mark.parametrize(("mode", "where"), [
@@ -767,3 +594,181 @@ def test_codex_mise_path_prepend_runs_only_without_autopilot_no_mise(tmp_path, n
     assert (logs / "mise.calls").exists() is not no_mise
     assert (b"mise-codex" in result.stdout) is not no_mise
     assert (recorded_argv(logs, "codex") is not None) is no_mise
+
+
+# --- skill header, markers, placeholders and controller entry ---------------------------------
+
+
+@pytest.mark.parametrize("skill", SKILL_NAMES)
+def test_every_skill_has_the_portable_header(skill):
+    assert header_errors(adapted_skill_dir(skill)) == []
+
+
+@pytest.mark.parametrize("skill", SKILL_NAMES)
+def test_lifecycle_text_sits_only_in_marked_sections(skill):
+    assert lifecycle_errors(adapted_skill_dir(skill)) == []
+
+
+@pytest.mark.parametrize("skill", SKILL_NAMES)
+def test_no_host_placeholders_outside_marked_sections(skill):
+    assert placeholder_errors(adapted_skill_dir(skill)) == []
+
+
+@pytest.mark.parametrize("skill", SKILL_NAMES)
+def test_controller_entry_markers_match_capabilities_in_each_skill(skill):
+    assert marker_errors(adapted_skill_dir(skill), CAPABILITIES) == []
+
+
+def test_portable_header_check_accepts_the_exact_header_and_rejects_near_misses(tmp_path):
+    work = write_skill(tmp_path / "a", "work", "\n## Steps\n\nRun it.\n")
+    fast_track = write_skill(tmp_path / "b", "fast-track", "")
+    assert header_errors(work) == [] and header_errors(fast_track) == []
+    assert not skill_is_gated(work)
+    header = portable_header("work")
+    assert "(skill `work`)" in header and "<skill>" not in header
+    near_misses = {
+        "one-byte": header.replace("three bases", "three basis"),
+        "missing-bullet": header.replace("- `ovcaq-required`: print the command's `refusal` string and stop.\n", ""),
+        "other-skill": portable_header("fast-track"),
+        "leading-blank-line": "\n" + header,
+        "absent": "## Steps\n",
+    }
+    for case, text in near_misses.items():
+        assert text != header, case
+        (work / "SKILL.md").write_text("---\nname: work\n---\n" + text + "\n## Steps\n")
+        assert header_errors(work) == ["work/SKILL.md: body does not start with the portable header"], case
+    (work / "SKILL.md").write_text(header + "\n## Steps\n")
+    assert header_errors(work), "a header without frontmatter is not right after the frontmatter"
+
+
+def test_old_gate_skill_is_reported_as_gated_and_fails_the_header_check(tmp_path):
+    gated = [name for name in SKILL_NAMES if skill_is_gated(SKILLS / name)]
+    if not gated:
+        pytest.skip("no skill still starts with the old gate; task 17 removes this allowance")
+    data = (SKILLS / gated[0] / "SKILL.md").read_bytes()
+    end = data.index(b"\n---\n", 4) + len(b"\n---\n")
+    skill_dir = tmp_path / "work"
+    skill_dir.mkdir()
+    (skill_dir / "SKILL.md").write_bytes(b"---\nname: work\n---\n" + data[end:end + OLD_GATE_SIZE] + b"\n## Steps\n")
+    assert skill_is_gated(skill_dir)
+    assert header_errors(skill_dir)
+
+
+def test_lifecycle_scan_accepts_tokens_under_either_marker_form(tmp_path):
+    body = ("\n## Queue\n\n" + REQUIRES_QUEUE + "\nRun `statectl task-add`.\n\n### Detail\n\nThen task-done.\n"
+            "\n## Loop\n\n" + POLICY_LOOP + "\n```bash\n# _AUTOPILOT_LOOP is set by autoclaude\n"
+            "export _AUTOPILOT_LOOP=1\n```\n\n## Plain\n\nNo lifecycle words: state-json, taskadd, phase done.\n")
+    skill_dir = write_skill(tmp_path, "work", body, {"notes.md": "# Notes\n\n" + POLICY_LOOP + "\nstate.json\n"})
+    assert lifecycle_errors(skill_dir) == []
+
+
+@pytest.mark.parametrize("body, references, where", [
+    ("\n## Plain\n\nWrite state.json here.\n", {}, "work/SKILL.md:"),
+    ("\n## Queue\n\nIntro first.\n\n" + REQUIRES_QUEUE + "\nstatectl\n", {}, "work/SKILL.md:"),
+    ("\n## Queue\n\n" + REQUIRES_QUEUE + "\nok\n\n## Next\n\nrecord-store\n", {}, "work/SKILL.md:"),
+    ("\n## Queue\n\n> Requires: `work.queue` (controller-required)\n\ntask-start\n", {}, "work/SKILL.md:"),
+    ("\n## Plain\n\nNothing.\n", {"notes.md": "# Notes\n\nphase-done\n"}, "work/references/notes.md:"),
+], ids=["unmarked", "marker-not-first", "sibling-section", "marker-without-period", "reference-file"])
+def test_lifecycle_scan_rejects_tokens_outside_marked_sections(tmp_path, body, references, where):
+    errors = lifecycle_errors(write_skill(tmp_path, "work", body, references))
+    assert len(errors) == 1 and errors[0].startswith(where), errors
+
+
+@pytest.mark.parametrize("token", LIFECYCLE_TOKENS)
+def test_every_lifecycle_token_needs_a_marker(tmp_path, token):
+    assert lifecycle_errors(write_skill(tmp_path, "work", f"\n## Plain\n\nUse {token} now.\n"))
+
+
+def test_placeholder_scan_allows_marked_sections_and_the_allowlisted_probe_only(tmp_path):
+    probe = "~/.claude/workflows/review-fanout.workflow.js"
+    body = (f"\n## Probe\n\nCheck `{probe}`.\n\n## Host\n\n" + REQUIRES_QUEUE
+            + "\nRun ${CLAUDE_PLUGIN_ROOT}/x.py in ${CLAUDE_SKILL_DIR} with ~/.claude/settings.json.\n"
+            "\n## Other\n\nNotes live in ~/.claudex/notes.\n")
+    skill_dir = write_skill(tmp_path, "fast-track", body, {"lane-dispatch.md": f"# Lane\n\nSee {probe}.\n"})
+    assert placeholder_errors(skill_dir) == []
+
+
+@pytest.mark.parametrize("skill, text, reference, found", [
+    ("work", "Run ${CLAUDE_PLUGIN_ROOT}/scripts/x.py.", None, "${CLAUDE_PLUGIN_ROOT}"),
+    ("work", "Open ${CLAUDE_SKILL_DIR}/a.md.", None, "${CLAUDE_SKILL_DIR}"),
+    ("work", "Edit ~/.claude/settings.json now.", None, "~/.claude/settings.json"),
+    ("work", "Check ~/.claude/workflows/review-fanout.workflow.js.", None,
+     "~/.claude/workflows/review-fanout.workflow.js"),
+    ("fast-track", "Nothing here.", "See ~/.claude/workflows/review-fanout.workflow.js.",
+     "~/.claude/workflows/review-fanout.workflow.js"),
+    ("fast-track", "Check ~/.claude/workflows/review-fanout.workflow.js.bak today.", None,
+     "~/.claude/workflows/review-fanout.workflow.js.bak"),
+], ids=["plugin-root", "skill-dir", "home-claude", "probe-in-other-skill", "probe-in-other-file", "probe-near-miss"])
+def test_placeholder_scan_rejects_host_paths_outside_marked_sections(tmp_path, skill, text, reference, found):
+    references = {"other.md": f"# Other\n\n{reference}\n"} if reference else {}
+    errors = placeholder_errors(write_skill(tmp_path, skill, f"\n## Plain\n\n{text}\n", references))
+    assert len(errors) == 1 and errors[0].endswith(f": {found} outside a marked section"), errors
+    assert errors[0].startswith(f"{skill}/references/other.md:" if reference else f"{skill}/SKILL.md:")
+
+
+def test_marker_check_accepts_markers_that_match_the_contract(tmp_path):
+    work = write_skill(tmp_path / "a", "work", "\n## Queue\n\n" + REQUIRES_QUEUE + "\nstatectl\n"
+                       "\n## Handoff\n\n> Policy reference: `work.handoff` (controller-required); not executable here.\n"
+                       "\n## Loop\n\n" + POLICY_LOOP)
+    fast_track = write_skill(tmp_path / "b", "fast-track", "\n## Record\n\n"
+                             "> Requires: `fast-track.record` (controller-required).\n")
+    review_plan = write_skill(tmp_path / "c", "review-plan", "\n## Review\n\nNo markers needed.\n")
+    assert marker_errors(work, CAPABILITIES) == []
+    assert marker_errors(fast_track, CAPABILITIES) == []
+    assert marker_errors(review_plan, CAPABILITIES) == []
+
+
+@pytest.mark.parametrize("skill, extra, expected", [
+    ("work", "> Requires: `work.queues` (controller-required).", "marker `work.queues` (controller-required)"),
+    ("work", "> Requires: `work.queue` (ovcaq-required).", "marker `work.queue` (ovcaq-required)"),
+    ("work", "> Requires: `work.task` (local).", "marker `work.task` (local)"),
+    ("work", "> Policy reference: `run-autopilot.loop` (controller-required); not executable here.",
+     "marker `run-autopilot.loop` (controller-required)"),
+    ("use-sonnet", "Plain text.", "use-sonnet: no section marker names use-sonnet.run"),
+], ids=["unknown-id", "wrong-availability", "local-id", "ovcaq-as-controller", "missing-own-id"])
+def test_marker_check_rejects_markers_that_disagree_with_the_contract(tmp_path, skill, extra, expected):
+    own = {"work": "\n## Queue\n\n" + REQUIRES_QUEUE
+           + "\n## Handoff\n\n> Requires: `work.handoff` (controller-required).\n"}.get(skill, "")
+    errors = marker_errors(write_skill(tmp_path, skill, own + f"\n## Extra\n\n{extra}\n"), CAPABILITIES)
+    assert len(errors) == 1 and expected in errors[0], errors
+    if skill == "work":
+        no_handoff = write_skill(tmp_path / "x", "work", "\n## Queue\n\n" + REQUIRES_QUEUE)
+        assert marker_errors(no_handoff, CAPABILITIES) == ["work: no section marker names work.handoff"]
+
+
+def test_ovcaq_refusals_and_unavailable_fallbacks_follow_the_contract():
+    ovcaq = [command for command in CAPABILITIES if command["availability"] == "ovcaq-required"]
+    unavailable = [command for command in CAPABILITIES if command["availability"] == "unavailable"]
+    assert ovcaq and unavailable
+    assert availability_contract_errors(CAPABILITIES) == []
+    assert availability_contract_errors([]) == []
+    loop, sonnet = copy.deepcopy(ovcaq[0]), copy.deepcopy(unavailable[0])
+    for refusal in ("controller-required: needs the AP controller.", "ovcaq-required:no space", None):
+        assert availability_contract_errors([sonnet, {**loop, "refusal": refusal}]) == [
+            f"{loop['id']}: refusal must start with 'ovcaq-required: '"]
+    assert availability_contract_errors([loop, {**sonnet, "fallback": None}]) == [
+        f"{sonnet['id']}: unavailable command has no fallback"]
+
+
+def test_controller_required_commands_refuse_before_touching_state(tmp_path):
+    commands = [command["id"] for command in CAPABILITIES if command["availability"] == "controller-required"]
+    assert len(commands) > 1
+    project = tmp_path / "project"
+    state = project / "docs" / "dev" / "project-management" / "autopilot" / "state.json"
+    state.parent.mkdir(parents=True)
+    state.write_bytes(b'{"phase": "work", "next_phase": "review", "tasks": [1, 2]}\n')
+
+    def tree() -> dict:
+        return {path.relative_to(tmp_path): path.read_bytes() if path.is_file() else None
+                for path in tmp_path.rglob("*")}
+
+    before = tree()
+    for command in commands:
+        result = subprocess.run([sys.executable, str(SCRIPTS / "autopilot.py"), "--controller-action", command],
+                                cwd=project, capture_output=True, text=True, timeout=30)
+        assert result.returncode == 3, (command, result.stderr)
+        lines = result.stdout.splitlines()
+        assert len(lines) == 1, (command, result.stdout)
+        assert json.loads(lines[0]) == {"schema_version": 1, "ok": False, "error": "controller-required",
+                                        "operation": command}
+        assert tree() == before, command
