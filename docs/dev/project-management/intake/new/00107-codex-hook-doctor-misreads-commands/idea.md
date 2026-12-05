@@ -32,6 +32,7 @@ On 2026-11-30 the operator chose a stopgap so the Codex rung works until the doc
 
 - `~/.codex/hooks/moshi_hook.py` and `~/.codex/hooks/herdr_revive.py` are Python launchers that `exec` the real commands. The doctor sees them as Python files and reports `ok`.
 - `~/.codex/hooks.json` calls `python3 '/Users/bob/.codex/hooks/moshi_hook.py'` (PermissionRequest, SessionStart, Stop, UserPromptSubmit) and `python3 '/Users/bob/.codex/hooks/herdr_revive.py'` (SessionStart, SessionEnd).
+- On 2026-12-05 the operator chose a second stopgap for the `$HOME` paths: a one-line patch of the installed cache, `~/.claude/plugins/cache/buvis-plugins/autopilot/0.10.0/skills/use-codex/scripts/codex_hook_doctor.py` `_resolve_target`, now expands `$HOME` and `~` (`ponytail:` comment). A plugin update drops it. After an update, the check shows the `$HOME` rows as `missing` again until the port lands.
 - Removal, after the fixed doctor ships and its `check` gives no broken row for the original commands: put back `'/Users/bob/.local/bin/moshi-hook' codex-hook` and `bash -lc 'exec node "$HOME/.config/herdr-app/mods/revive/revive.mjs" hook'` in `hooks.json`, delete both launchers, and commit both in the buvis dotfiles repo. Both launchers carry a `ponytail:` comment that points here.
 
 ## Open questions
