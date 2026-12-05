@@ -5189,7 +5189,7 @@
       "source_asset_id": "skills/work/SKILL.md",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
       "source_blob_sha256": "2779a455ce2e920e1a84e3297c04e6fe6b44393d26a75baec525b5d20435e7fc",
-      "destination_blob_sha256": "509294742f3f6192d6e879d1d1bfb2ff524fcceab3bb8576063109ae0baa497d",
+      "destination_blob_sha256": "48809ef6f41c6ea9d7344cba0f2cfd47e00963ec29eb6478d6bcf45eb64c8f90",
       "adaptation_reason": "The unavailable gate is replaced by the portable header; work.task runs the one task the caller gives (new step 0), and the queue loop, claim, completion write, attempt logging, state sync and handoff are controller text under work.queue / work.handoff markers. AP00015 task 9: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue / work.handoff markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -5212,8 +5212,8 @@
           "source_anchor": "critical-never-ask-the-user-to-run-commands",
           "source_sha256": "c6c2daf8576e280e1cce51004e592371096d02030117cdb91f6038af1fd2c0a0",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
-          "delivery_note": "Retained verbatim."
+          "reason": "`verification: skipped:<cause>` is recorded in the task's evidence and the phase report; the rule is unchanged.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "critical-one-task-at-a-time",
@@ -5317,7 +5317,7 @@
           "source_anchor": "27-write-tests-first-tess---test-author",
           "source_sha256": "d5e0d9d9f9a25e7a8a21f95a00244f803b4c03e6342fb56903d0a0c74c7f768a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py` command and the `${CLAUDE_PLUGIN_ROOT}/skills/work/references/tess-prompt.md` template path are adapted-out to the host's `render_prompt.py references/tess-prompt.md`.",
+          "reason": "A host without a prompt renderer builds the Tess prompt from the template by hand (each `{NAME}` placeholder, scratch file, 50 000-byte budget). The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py` command and the `${CLAUDE_PLUGIN_ROOT}/skills/work/references/tess-prompt.md` template path are adapted-out to a `<prompt renderer> references/tess-prompt.md` fence line; the flags are unchanged.",
           "delivery_note": "Adapted in AP00015 task 9."
         },
         {
@@ -5338,36 +5338,36 @@
           "source_anchor": "29-adversarial-validation-devon---devils-advocate",
           "source_sha256": "9a4117c1399422190bb6f4ffdf46f0f110317b8bb58571e9d8189aac369e4da6",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "The local text measures Devon's hand-filled prompt; the `record_dispatch.py start` row moved verbatim into a `Devon dispatch row` subsection marked `Requires: work.queue (controller-required)`.",
+          "reason": "The prose gate records `devon: skipped:prose` in the task's evidence. The local text measures Devon's hand-filled prompt; the `record_dispatch.py start` row moved verbatim into a `Devon dispatch row` subsection marked `Requires: work.queue (controller-required)`.",
           "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "295-red-check--watch-the-tests-fail",
           "source_sha256": "d467938e9a053d2d7802a3453527dcccebef69294ae163f432350596c20738e3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
-          "delivery_note": "Retained verbatim."
+          "reason": "`red_check = \"n/a:new_module\"` is written to the task's evidence.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "3-implement-against-tests-ivan---implementor",
           "source_sha256": "e7affae2271dda73c733724b443ffc1970bcef29887075ff45754c99c3e22fd9",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py` command and the `${CLAUDE_PLUGIN_ROOT}/agents/ivan.md` persona path are adapted-out to the host's `render_prompt.py` and the packaged `../../references/personas/ivan.md`; the unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_memory_pressure.py` and `scripts/check_memory_pressure.py` are adapted-out to the host's memory probe. The between-PRD tier reset moved into an `Escalated tier reset between PRDs` subsection marked `Requires: work.queue (controller-required)`.",
+          "reason": "A host without a prompt renderer builds the Ivan prompt from the persona template by hand. The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py` command and the `${CLAUDE_PLUGIN_ROOT}/agents/ivan.md` persona path are adapted-out to a `<prompt renderer>` fence line and the packaged `../../references/personas/ivan.md`; the unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_memory_pressure.py` and `scripts/check_memory_pressure.py` are adapted-out to the host's memory probe. A host without the Qwen output guard does not route to Qwen; the `check_qwen_output.py before` preparation moved verbatim into a `Qwen output guard preparation` subsection marked `Requires: work.queue (controller-required)`. The between-PRD tier reset moved into an `Escalated tier reset between PRDs` subsection marked `Requires: work.queue (controller-required)`.",
           "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "4-handle-result",
           "source_sha256": "d4c04bc785dcd2b5b5fee5eb7f2b8da49cd558817da105c275e6a2149b075d76",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "The `check_qwen_output.py after` command is named as the host's Qwen output guard in `after` mode; its exit rules are unchanged.",
+          "reason": "A Qwen result passes the Qwen output guard before staging; a host without the guard never routes to Qwen. The `check_qwen_output.py after` guard text (exit rules unchanged) moved into a `Qwen output guard` subsection marked `Requires: work.queue (controller-required)`; the Step 4 result table pointer stays local.",
           "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "42-infrastructure-failure-circuit-breaker",
           "source_sha256": "00946e6f9fbaa4bf9e690dfc6ce9d1c95acac76ff4e5e829d0cc3ac8d0bf0deb",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
-          "delivery_note": "Retained verbatim."
+          "reason": "The second-failure stop reports the stall with its cause in the task's evidence; the attempt entry and `state.stall_reason` write moved into an `Infrastructure stall record` subsection marked `Requires: work.queue (controller-required)`.",
+          "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "45-debug-on-error",
@@ -5380,7 +5380,7 @@
           "source_anchor": "5-commit-changes",
           "source_sha256": "6b44531c5bc4d935cb891f00fdf120069f718219f12bfebc37a58cedcca833e0",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_reflow.py` command is adapted-out to the host's reflow probe `check_reflow.py`; the store-write exemption moved into a `Store writes are not foreign` subsection marked `Requires: work.queue (controller-required)`.",
+          "reason": "The local step counts the `@@` lines of `git diff -U0 HEAD -- <path>` by hand and records the reflow in the task's evidence; the unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_reflow.py` command is adapted-out to the host's reflow probe `check_reflow.py` in a `Reflow probe` subsection marked `Requires: work.queue (controller-required)`. A rejected commit records its cause in the task's evidence; the attempt-log entry append moved into a `Commit-rejected record` subsection marked `Requires: work.queue (controller-required)`. The store-write exemption moved into a `Store writes are not foreign` subsection marked `Requires: work.queue (controller-required)`.",
           "delivery_note": "Adapted in AP00015 task 9."
         },
         {
@@ -5401,14 +5401,14 @@
           "source_anchor": "565-per-task-style-limits",
           "source_sha256": "d1f00fdb354fbda7a56ed21e48d158ab0cb59f16d0104a6a5e3fbb59951865fe",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_split_hygiene.py` path is adapted-out to the host's split-hygiene check `check_split_hygiene.py`.",
+          "reason": "The local step checks split hygiene by reading each test file for module-level bindings no test reads and records `split_hygiene` in the task's evidence; the unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_split_hygiene.py` path is adapted-out to the host's split-hygiene check `check_split_hygiene.py` in a `Split-hygiene helper` subsection marked `Requires: work.queue (controller-required)`.",
           "delivery_note": "Adapted in AP00015 task 9."
         },
         {
           "source_anchor": "57-per-task-code-review",
           "source_sha256": "658f4bf5ea6849e4aa346664d6b418409f50769ccd615a91175c69587afd8b42",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/work_routing.py` and `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py` commands, the `${CLAUDE_PLUGIN_ROOT}/agents/pat.md` persona path and the `${CLAUDE_PLUGIN_ROOT}/skills/work/references/simplification-mandate.md` path are adapted-out to the host's `work_routing.py` and `render_prompt.py`, the packaged `../../references/personas/pat.md` and `references/simplification-mandate.md`.",
+          "reason": "A host without a prompt renderer builds the Pat prompt from the persona template by hand. The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/work_routing.py` and `${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py` commands, the `${CLAUDE_PLUGIN_ROOT}/agents/pat.md` persona path and the `${CLAUDE_PLUGIN_ROOT}/skills/work/references/simplification-mandate.md` path are adapted-out to the host's `work_routing.py`, a `<prompt renderer>` fence line, the packaged `../../references/personas/pat.md` and `references/simplification-mandate.md`.",
           "delivery_note": "Adapted in AP00015 task 9."
         },
         {
@@ -5436,7 +5436,7 @@
           "source_anchor": "reference-files",
           "source_sha256": "4e198674be5b1569107a13ec9c9b69f7d9956a18c0795c580b19105742aeb67d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "The attempt-logging, rework-mode and handoff rows name no state field or marker file.",
+          "reason": "The attempt-logging, rework-mode and handoff rows name no state field or marker file; the attempt-logging row names the controller's attempt record schema.",
           "delivery_note": "Adapted in AP00015 task 9."
         }
       ],
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "deb2b15f1daafac5a323ea0d7529f58eed95a0bb7443041ad98f8d5bd3f55804",
+      "destination_blob_sha256": "9ea40eefb141f56980ec1b40bb42a99e61e5d9aea8fbbc9aa6ee8073ff398671",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -276265,7 +276265,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/test-author-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 285
+      "destination_line": 287
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276275,7 +276275,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/adversarial-test-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 319
+      "destination_line": 321
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276285,7 +276285,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/red-check.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 331
+      "destination_line": 333
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276295,7 +276295,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gemini-integration.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 367
+      "destination_line": 371
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276318,7 +276318,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/qwen-integration.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 371
+      "destination_line": 375
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276328,7 +276328,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/codex-implementor.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 375
+      "destination_line": 379
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276338,7 +276338,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/self-deslop-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 462
+      "destination_line": 496
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276348,7 +276348,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/style-gate.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 489
+      "destination_line": 523
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276358,7 +276358,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/per-task-review.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 503
+      "destination_line": 543
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276368,7 +276368,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/task-boundary-handoff.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 543
+      "destination_line": 584
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276378,7 +276378,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/final-verification.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 549
+      "destination_line": 590
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276388,7 +276388,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/tess-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 564
+      "destination_line": 605
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276398,7 +276398,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/tess-retry-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 565
+      "destination_line": 606
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276408,7 +276408,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/task-splitting.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 574
+      "destination_line": 615
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -276418,7 +276418,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/simplification-mandate.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 584
+      "destination_line": 625
     },
     {
       "source_path": "skills/work/references/attempt-logging.md",
@@ -282881,7 +282881,7 @@
       "capability": "Render persona prompts with budget and path preflight.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 270
+      "destination_line": 272
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -282913,7 +282913,7 @@
       "status": "unavailable",
       "classification_reason": "Filename suffix identifying prose-pin tests, not an executable helper.",
       "runtime_rule": "Use only as a filename classification; never supply runtime content from this suffix.",
-      "destination_line": 315
+      "destination_line": 317
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -282924,7 +282924,7 @@
       "capability": "Measure prompt budgets and record dispatch start, end, and outcomes.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 325
+      "destination_line": 327
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -282935,7 +282935,7 @@
       "capability": "Render persona prompts with budget and path preflight.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 343
+      "destination_line": 347
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -282977,7 +282977,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/test-author-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 291
+      "destination_line": 293
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -282987,7 +282987,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/subagent-dispatch.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 355
+      "destination_line": 359
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -282997,7 +282997,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/tess-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 285
+      "destination_line": 287
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283007,7 +283007,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/tess-retry-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 291
+      "destination_line": 293
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283080,7 +283080,7 @@
       "capability": "Supply the implementor persona prompt and its baked-in dispatch instructions.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 355
+      "destination_line": 359
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283091,7 +283091,7 @@
       "capability": "Read each existing project test-harness contract into test-author context; omit absent contracts.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 283
+      "destination_line": 285
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283112,7 +283112,7 @@
       "capability": "Verify Qwen dispatch baselines, canonical tests, and output acceptance before fallback or commit.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 377
+      "destination_line": 401
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283123,7 +283123,7 @@
       "capability": "Verify Qwen dispatch baselines, canonical tests, and output acceptance before fallback or commit.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 401
+      "destination_line": 417
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283131,7 +283131,7 @@
       "reference": "run-autopilot/cli/records.py",
       "kind": "informational-provenance",
       "runtime_rule": "Explanatory citation identifies PER_PRD_RESET_FIELDS; this paragraph does not invoke or load the code. Never use this citation to supply runtime content.",
-      "destination_line": 397
+      "destination_line": 407
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283153,7 +283153,7 @@
       "capability": "Enforce conventional commit messages and return rejection diagnostics for the single repair retry.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 434
+      "destination_line": 456
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283204,7 +283204,7 @@
       "capability": "Measure deslop dispatch prompts and record dispatch start/end telemetry.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 483
+      "destination_line": 517
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283237,7 +283237,7 @@
       "capability": "Validate the review output contract and enforce the single correction retry before accepting review results.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 517
+      "destination_line": 558
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283248,7 +283248,7 @@
       "capability": "Dispatch tool-less Pat reviews with session resume, delta re-runs, and runner-failure handling.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 517
+      "destination_line": 558
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283259,7 +283259,7 @@
       "capability": "Atomically complete a task, append its attempt, and derive the completed-task count under one lock.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 530
+      "destination_line": 571
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283270,7 +283270,7 @@
       "capability": "Read the handoff-requested marker and validate phase ownership before task-boundary handoff.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 543
+      "destination_line": 584
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283281,7 +283281,7 @@
       "capability": "Render Tess dispatch templates with complete required substitutions and reject missing placeholders.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 564
+      "destination_line": 605
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283292,7 +283292,7 @@
       "capability": "Render Tess dispatch templates with complete required substitutions and reject missing placeholders.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 565
+      "destination_line": 606
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283302,7 +283302,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/qwen-integration.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 377
+      "destination_line": 401
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283312,7 +283312,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/model-ladder.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 381
+      "destination_line": 385
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283322,7 +283322,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/qwen-integration.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 383
+      "destination_line": 387
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283332,7 +283332,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gemini-integration.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 389
+      "destination_line": 393
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283342,7 +283342,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/subagent-dispatch.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 389
+      "destination_line": 393
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283352,7 +283352,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/codex-implementor.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 391
+      "destination_line": 395
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283362,7 +283362,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/qwen-integration.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 401
+      "destination_line": 417
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283372,7 +283372,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 401
+      "destination_line": 417
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283382,7 +283382,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 407
+      "destination_line": 423
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283392,7 +283392,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/subagent-dispatch.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 419
+      "destination_line": 441
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283402,7 +283402,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 434
+      "destination_line": 456
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283412,7 +283412,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 446
+      "destination_line": 480
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283422,7 +283422,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/ivan.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 448
+      "destination_line": 482
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283432,7 +283432,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 448
+      "destination_line": 482
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283442,7 +283442,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/model-ladder.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 452
+      "destination_line": 486
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283452,7 +283452,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 454
+      "destination_line": 488
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283462,7 +283462,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 456
+      "destination_line": 490
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283472,7 +283472,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/self-deslop-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 473
+      "destination_line": 507
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283512,7 +283512,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/per-task-review.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 517
+      "destination_line": 558
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283522,7 +283522,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/attempt-logging.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 533
+      "destination_line": 574
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283532,7 +283532,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/test-author-prompt.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 563
+      "destination_line": 604
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283543,7 +283543,7 @@
       "capability": "Supply project changelog policy and declared exceptions before feature or fix commits.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 432
+      "destination_line": 454
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283554,7 +283554,7 @@
       "capability": "Supply commit-format policy and rejection-repair requirements for the host commit guard.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 434
+      "destination_line": 456
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -283565,7 +283565,7 @@
       "capability": "Diagnose a failed dispatch before error reporting; continue only when debugging resolves the issue.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md",
-      "destination_line": 411
+      "destination_line": 433
     },
     {
       "source_path": "skills/work/references/attempt-logging.md",
@@ -285148,7 +285148,7 @@
     {
       "source_path": "skills/work/SKILL.md",
       "source_line": null,
-      "destination_line": 272,
+      "destination_line": 274,
       "reference": "references/tess-prompt.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285158,7 +285158,7 @@
     {
       "source_path": "skills/work/SKILL.md",
       "source_line": null,
-      "destination_line": 345,
+      "destination_line": 349,
       "reference": "../../references/personas/ivan.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285168,7 +285168,7 @@
     {
       "source_path": "skills/work/SKILL.md",
       "source_line": null,
-      "destination_line": 506,
+      "destination_line": 546,
       "reference": "../../references/personas/pat.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285178,7 +285178,7 @@
     {
       "source_path": "skills/work/SKILL.md",
       "source_line": null,
-      "destination_line": 512,
+      "destination_line": 552,
       "reference": "references/simplification-mandate.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285188,7 +285188,7 @@
     {
       "source_path": "skills/work/SKILL.md",
       "source_line": null,
-      "destination_line": 549,
+      "destination_line": 590,
       "reference": "../../scripts/verification.py",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285204,6 +285204,16 @@
       "status": "resolved",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "destination_path": "plugins/autopilot/scripts/verification.py"
+    },
+    {
+      "source_path": "skills/work/SKILL.md",
+      "source_line": null,
+      "destination_line": 411,
+      "reference": "references/gate-failure.md",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/work/references/gate-failure.md"
     }
   ],
   "evidence_policy": "Assignments are planned, not certification. Missing assets, unavailable hosts and missing receipts remain incomplete; no source retirement or profile release is authorized by this map.",

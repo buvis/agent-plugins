@@ -59,7 +59,7 @@ This skill runs inside an **automated autopilot loop**. The user is not watching
 1. A genuinely irreversible action that requires explicit confirmation (e.g. force-pushing a shared branch).
 2. More than two consecutive failed attempts at the same automated step with no remaining fallback.
 
-**A blocked or backgrounded verification is never a reason to ask.** Record `verification: skipped:<cause>` in the attempt entry and the phase report (fail loud) and proceed; **read `references/subagent-dispatch.md` § Blocked verification the first time a verification will not complete** — it carries the build-lock and Monitor rules.
+**A blocked or backgrounded verification is never a reason to ask.** Record `verification: skipped:<cause>` in the task's evidence and the phase report (fail loud) and proceed; **read `references/subagent-dispatch.md` § Blocked verification the first time a verification will not complete** — it carries the build-lock and Monitor rules.
 
 ## CRITICAL: One Task at a Time
 
@@ -267,9 +267,11 @@ Dispatch a separate agent to write tests from requirements only. This agent must
 
 **Skip for:** test-only, docs-only, or config-only tasks. Skipping Tess here does not skip step 2.9 or 2.95: when this task's Contract names test files an earlier task of this plan committed, those files are this task's tests for both steps.
 
+A host without a prompt renderer builds the prompt from the `tess-prompt.md` template by hand: replace each `{NAME}` placeholder with the value its flag below names, write it to a scratch file (`docs/dev/tmp/dispatch-tess-<task-id>.txt`), and measure its bytes against the 50 000-byte budget; that count **is** the Subagent Dispatch Budget measurement.
+
 Render: one Bash call. **Task-authored prose never crosses the shell** — write it to a scratch file with the Write tool and pass `--set-file`; see § Passing values to render_prompt.py. Every interpolated path is `shlex.quote()`-d (or bash's `printf '%q '`) before it lands inside a `--set-cmd` value:
 ```bash
-render_prompt.py references/tess-prompt.md \
+<prompt renderer> references/tess-prompt.md \
   --out docs/dev/tmp/dispatch-tess-<task-id>.txt \
   --set-file TASK_SUBJECT=docs/dev/tmp/tess-<task-id>-subject.txt \
   --set-file TASK_DESCRIPTION=<scratch file: task description plus the exact file paths and symbol names to test> \
@@ -312,7 +314,7 @@ Tests are committed separately before implementation, making the TDD boundary au
 
 The step-2.8 test quality gate is **unchanged** and runs for every tier — only this Agent dispatch is conditional. A Devon dispatch obeys the **Per-task model dispatch** rule (passes `model: opus`, or `model: fable` on a rescued task). Escalation interplay is automatic: when the review gate escalates a review-flagged task to `opus`, the rework attempt regains Devon with no extra mechanism. (Why tier-gated: `references/design-rationale.md` § tier-gated pipeline.)
 
-**Prose gate — Devon skips prose-pin tasks.** When every test file Tess created or changed for this task is a prose pin (its basename ends in `_prose.py`), skip Devon, record `devon: skipped:prose` in the task's attempt entry, and proceed to step 2.95. A substring pin cannot see negation, inversion or past-tense narration, so a Devon dispatch on such a task never breaks the tests (four of four on 2026-09-14/15, about 55 minutes of Opus time with no kept strengthening).
+**Prose gate — Devon skips prose-pin tasks.** When every test file Tess created or changed for this task is a prose pin (its basename ends in `_prose.py`), skip Devon, record `devon: skipped:prose` in the task's evidence, and proceed to step 2.95. A substring pin cannot see negation, inversion or past-tense narration, so a Devon dispatch on such a task never breaks the tests (four of four on 2026-09-14/15, about 55 minutes of Opus time with no kept strengthening).
 
 **Earlier-task tests.** When step 2.7 skipped Tess because an earlier task of this plan committed this task's tests, Devon still runs at `opus` and `fable` against those files: his test-runner command names them, and an exploit routes to Tess's one strengthen dispatch exactly as for tests written in this task. A plan that splits tests from implementation must not lose the adversarial round the implementation tier bought.
 
@@ -328,7 +330,7 @@ Devon's prompt is filled by hand, so measure it and open his row in one call —
 
 Run the newly committed tests once, before any Ivan dispatch, at the narrowest scope (the same commands step 5.5 uses). Red is the point: a failure proves the tests bind behavior that does not exist yet (rules/testing.md fail-first). Implicitly skipped when step 2.7 was skipped and no earlier task of this plan committed this task's tests (nothing to run).
 
-**Read `references/red-check.md` before the first red-check of a batch** — it resolves the target module from the task's `Contract` section and carries the outcome ladder (expected red -> step 3; accidentally green -> back to Tess; cannot run -> `red_check: skipped:<cause>`, fail loud). One verdict stays here: when an **imported** Contract-named target path does not exist on disk yet, skip the invocation entirely and write `red_check = "n/a:new_module"` to the attempt entry.
+**Read `references/red-check.md` before the first red-check of a batch** — it resolves the target module from the task's `Contract` section and carries the outcome ladder (expected red -> step 3; accidentally green -> back to Tess; cannot run -> `red_check: skipped:<cause>`, fail loud). One verdict stays here: when an **imported** Contract-named target path does not exist on disk yet, skip the invocation entirely and write `red_check = "n/a:new_module"` to the task's evidence.
 
 ### 3. Implement against tests (Ivan - implementor)
 
@@ -340,9 +342,11 @@ Ivan's job: make the failing tests pass. Tests ARE the spec.
 
 **Test-only, docs-only and config-only tasks (Tess skipped at 2.7):** there are no failing tests, so write the task's `Verify:` line and its `Acceptance criteria` bullets to `docs/dev/tmp/ivan-<task-id>-checks.txt` and pass that as `--set-file FAILING_TESTS=` instead of the `--set-cmd` below; `FILE_PATHS` is the test, doc or config files the task touches (Ivan may edit test files his allowlist names). Step 2.95 is skipped and the attempt records `red_check` as `n/a:test-only-task`, `n/a:docs-only-task` or `n/a:config-only-task`. Pat's step-5.7 review runs for a test-only task only in rework mode — outside it, step 5.7's own test-only gate skips him and stamps `review: "skipped:test-only"`; the docs-only and config-only skip there is unchanged.
 
+A host without a prompt renderer builds the prompt from the `ivan.md` persona template by hand: replace each `{NAME}` placeholder with the value its flag below names, write it to a scratch file (`docs/dev/tmp/dispatch-ivan-<task-id>.txt`), and measure its bytes against the 50 000-byte budget; that count **is** the Subagent Dispatch Budget measurement.
+
 Render: one Bash call. **Task-authored prose never crosses the shell** — write it to a scratch file with the Write tool and pass `--set-file`; see § Passing values to render_prompt.py. Every interpolated path is `shlex.quote()`-d (or bash's `printf '%q '`) before it lands inside a `--set-cmd` value:
 ```bash
-render_prompt.py ../../references/personas/ivan.md \
+<prompt renderer> ../../references/personas/ivan.md \
   --out docs/dev/tmp/dispatch-ivan-<task-id>.txt \
   --set-cmd FAILING_TESTS="cat $(printf '%q ' <test_file_1> [test_file_2 ...])" \
   --set-file ARCHITECTURE_CONTEXT=<a single existing file, e.g. AGENTS.md, when one file covers it> \
@@ -374,7 +378,7 @@ Apply the rows in this order — the first match wins (in practice `qwen_eligibl
 
 **Codex rung interception.** After the table above yields its verdict, dispatch **codex** instead of the Claude implementor the table named when all six fences hold (verdict is "Claude at the task's tier"/"ORIGINAL tier", `codex_eligible(task)`, `_WORK_CODEX_RUNG != "off"`, `_AUTOPILOT_ESCALATION != "legacy"`, a `"healthy"` batch probe, and a terminal attempt that was not itself codex). **Read `references/codex-implementor.md` § Codex rung interception before the first codex dispatch of a batch** — it states each fence exactly and why fence 4 is not optional.
 
-**Before a Qwen dispatch**, read `references/qwen-integration.md` § Output guards and run its `check_qwen_output.py before` command. It requires a clean implementation slice and canonical Tess tests, and captures this dispatch's baseline. A failed preparation skips Qwen and uses Claude at tier without spending a Qwen attempt; retain the guard diagnostic in the task output and preserve the actual preflight verdict; do not let pre-existing task edits masquerade as Qwen output.
+**Before a Qwen dispatch**, the Qwen output guard prepares it (§ Qwen output guard preparation, below). A host without the Qwen output guard does not route to Qwen: it uses the Claude implementor at the task's tier.
 
 **`fable` overrides this table outright.** A task carrying `state.tasks[i].model: "fable"` — set only by the Fable rescue gate (`run-autopilot/references/recovery.md` § Rework escalation exhausted) — never routes to qwen and never to Gemini: dispatch a Claude Agent at `model: "fable"`, whatever the rows above would pick. `fable` is never a session model and is never selected autonomously, so the human rescue gate is the only way in (`run-autopilot/references/model-ladder.md` § Fable rescue).
 
@@ -390,6 +394,12 @@ A helper that does not resolve, or fails at runtime, falls back to Claude at the
 
 **Codex implementor mechanics.** The HOW of the codex rung — batch health probe, dispatch checklist, TOOL-GATE NOTICE — lives in `references/codex-implementor.md`; **read it in full before the first codex probe or dispatch of a batch**. Two invariants worth repeating at the call site: never `-y` (the `-a` grant covers this rung only), and on any codex timeout `TaskStop` + verify-gone BEFORE dispatching the Claude fallback.
 
+#### Qwen output guard preparation
+
+> Requires: `work.queue` (controller-required).
+
+**Before a Qwen dispatch**, read `references/qwen-integration.md` § Output guards and run its `check_qwen_output.py before` command. It requires a clean implementation slice and canonical Tess tests, and captures this dispatch's baseline. A failed preparation skips Qwen and uses Claude at tier without spending a Qwen attempt; retain the guard diagnostic in the task output and preserve the actual preflight verdict; do not let pre-existing task edits masquerade as Qwen output.
+
 #### Escalated tier reset between PRDs
 
 > Requires: `work.queue` (controller-required).
@@ -398,13 +408,25 @@ Nothing escalation-related survives into the next PRD either: `autopilot reset-p
 
 ### 4. Handle result
 
-A **Success** from Qwen must first run the host's Qwen output guard `check_qwen_output.py` in `after` mode per `references/qwen-integration.md` § Output guards, **before staging, committing, or running step 5.5**. Only exit 0 continues to step 5; exit 1 enters `references/gate-failure.md` § Qwen output rejection; exit 2 stops acceptance until the guard/canonical tests can be verified. After a non-success Qwen result (including timeout/lost result), first stop the helper and verify it is gone, then run the same guard with `--tests-only` before any fallback or partial-output acceptance; exit 1 takes mutation recovery, exit 2 stops, exit 0 resumes the original failure handler without a no-edit classification. Other successful implementors continue to step 5. For timeout, context exceeded, error, lost/hung result, or a codex dispatch that timed out or wrote nothing: **read `references/gate-failure.md` § Step 4 result table before acting on it.**
+A Qwen result first passes the Qwen output guard (§ Qwen output guard, below) **before staging, committing, or running step 5.5**; a host without that guard never routes to Qwen (step 3). Other successful implementors continue to step 5. For timeout, context exceeded, error, lost/hung result, or a codex dispatch that timed out or wrote nothing: **read `references/gate-failure.md` § Step 4 result table before acting on it.**
+
+#### Qwen output guard
+
+> Requires: `work.queue` (controller-required).
+
+A **Success** from Qwen must first run the host's Qwen output guard `check_qwen_output.py` in `after` mode per `references/qwen-integration.md` § Output guards, **before staging, committing, or running step 5.5**. Only exit 0 continues to step 5; exit 1 enters `references/gate-failure.md` § Qwen output rejection; exit 2 stops acceptance until the guard/canonical tests can be verified. After a non-success Qwen result (including timeout/lost result), first stop the helper and verify it is gone, then run the same guard with `--tests-only` before any fallback or partial-output acceptance; exit 1 takes mutation recovery, exit 2 stops, exit 0 resumes the original failure handler without a no-edit classification.
 
 ### 4.2. Infrastructure-failure circuit breaker
 
 A lost/empty Agent result or a watchdog-killed hang is an infrastructure failure, not a content failure. Do **not** silently re-dispatch in a loop — two back-to-back infrastructure failures on the same task once caused a multi-hour stall (`references/design-rationale.md` § circuit breaker).
 
-Re-dispatch the **same** task at most **once** — that cap is separate from the test-failure retry cap (step 5.5) and the review-cycle cap (step 5.7). **Read `references/gate-failure.md` § Infrastructure-failure circuit breaker before re-dispatching**: it carries the working-tree check and the second-failure stop (attempt entry `cause: "subagent_infra_failure"`, `state.stall_reason`, escalate, never advance).
+Re-dispatch the **same** task at most **once** — that cap is separate from the test-failure retry cap (step 5.5) and the review-cycle cap (step 5.7). **Read `references/gate-failure.md` § Infrastructure-failure circuit breaker before re-dispatching**: it carries the working-tree check and the second-failure stop (report the stall with cause `subagent_infra_failure` in the task's evidence, escalate, never advance).
+
+#### Infrastructure stall record
+
+> Requires: `work.queue` (controller-required).
+
+On the second failure the controller also writes the attempt entry `cause: "subagent_infra_failure"` and `state.stall_reason`.
 
 ### 4.5. Debug on error
 
@@ -416,7 +438,7 @@ Stage exactly this task's files, then commit in a separate Bash call. **Never `g
 
 1. Build the stage list: the paths from Ivan's `FILES_TOUCHED:` footer (see **Assumptions footer**), plus any build-generated files this task's changes legitimately produced (lockfiles, snapshots, generated bindings) — identified from `git status --porcelain` output, never guessed.
 2. Fallback when the footer is absent or `none` while the tree is dirty (legacy retry prompts, malformed report): stage the intersection of dirty paths with the exact files the plan task names; treat every other dirty path as foreign.
-3. Run the host's reflow probe `check_reflow.py` over that stage list: exit 1 → stamp `reflow: "<path>:<hunks>"` (`;`-joined for several) on the attempt and name the files in the phase report; exit 2 → `reflow: "failed:<stderr>"`; exit 0 → no field. Staging and the commit proceed unchanged in every branch — see `references/subagent-dispatch.md` § Reflow tripwire.
+3. Check that stage list for a reflow by reading: count the `@@` lines of `git diff -U0 HEAD -- <path>` for each path; 20 or more hunks is a reflow. A reflow → record `reflow: "<path>:<hunks>"` (`;`-joined for several) in the task's evidence and name the files in the phase report; git cannot answer → `reflow: "failed:<stderr>"`; no reflow → no field. Staging and the commit proceed unchanged in every branch — see `references/subagent-dispatch.md` § Reflow tripwire.
 
 ```bash
 git add <path> [<path> ...]
@@ -431,7 +453,19 @@ Never chain these with `&&` in a single Bash call. Commit message rules: convent
 
 Before committing a `feat`/`fix` (or breaking) change, verify CHANGELOG.md is staged in the same commit per rules/changelog.md — repos with a declared no-changelog exception (e.g. the buvis home repo) skip this check.
 
-**If a commit (or its `git add`) is rejected** — `aegis`'s `validate_commit_msg.py` blocks a non-conventional message (boilerplate trailer, HEREDOC, bad format — `rules/development-workflow.md`), or warden denies the `git add`/`git commit` command: read the deny reason from the blocked tool result (aegis names the format violation; warden's reason usually names the preferred command form), fix the message or the command accordingly, and **retry the commit ONCE**. Still rejected after the one repair → ESCALATE: append an attempt-log entry (`outcome: "aborted"`, `cause: "commit_rejected"`), then report to the user (interactive) or take the loop-mode stall path (`run-autopilot/references/recovery.md`, `site: "sub_skill_fail"`, `detail` = the deny reason) — never leave the task's work uncommitted-and-unrecorded, and never reach for `--no-verify` to bypass the hook. This branch applies to every commit this skill makes (step 2.85 tests and the step-2.9 strengthen commit, step 5 implementation, the step-5.5/5.7 re-commits, the step-5.6 deslop commit).
+**If a commit (or its `git add`) is rejected** — `aegis`'s `validate_commit_msg.py` blocks a non-conventional message (boilerplate trailer, HEREDOC, bad format — `rules/development-workflow.md`), or warden denies the `git add`/`git commit` command: read the deny reason from the blocked tool result (aegis names the format violation; warden's reason usually names the preferred command form), fix the message or the command accordingly, and **retry the commit ONCE**. Still rejected after the one repair → ESCALATE: record `outcome: "aborted"`, `cause: "commit_rejected"` in the task's evidence, then report to the user (interactive) or take the loop-mode stall path (`run-autopilot/references/recovery.md`, `site: "sub_skill_fail"`, `detail` = the deny reason) — never leave the task's work uncommitted-and-unrecorded, and never reach for `--no-verify` to bypass the hook. This branch applies to every commit this skill makes (step 2.85 tests and the step-2.9 strengthen commit, step 5 implementation, the step-5.5/5.7 re-commits, the step-5.6 deslop commit).
+
+#### Reflow probe
+
+> Requires: `work.queue` (controller-required).
+
+The controller runs the host's reflow probe `check_reflow.py` over that stage list instead of the hand count: exit 1 → stamp `reflow: "<path>:<hunks>"` (`;`-joined for several) on the attempt and name the files in the phase report; exit 2 → `reflow: "failed:<stderr>"`; exit 0 → no field.
+
+#### Commit-rejected record
+
+> Requires: `work.queue` (controller-required).
+
+On that ESCALATE the controller appends an attempt-log entry (`outcome: "aborted"`, `cause: "commit_rejected"`) before the report or the stall path.
 
 #### Store writes are not foreign
 
@@ -486,7 +520,13 @@ On a first attempt `tasks[i].attempts` is still empty at this point (step 6 is w
 
 ### 5.65. Per-task style limits
 
-**Tier gate — haiku skips.** `state.tasks[i].model == "haiku"`: skip this step and record `style_gate: skipped:tier`. Every other tier runs the gate, `fable` included. **Read `references/style-gate.md` before the first step-5.65 run of a batch** — it carries the diff construction (base `<task_base_sha>` from step 2: the committed range plus a `--no-index` block per untracked `.py` file), the invocation, the outcome ladder (exit 0 clean; exit 1 one fix dispatch, commit, re-run, then `fixed:<sha>` or `failed:<violations>`; exit 2 `failed:<stderr>` with no dispatch) and the sibling-directory allowlist that lets a split create the modules it needs. A task whose diff holds no `.py` file — docs-only, config-only — records `style_gate: clean` without running the script. Hold the value in-session and write it as the `style_gate` field of the attempt record step 6 builds, the same rule `self_deslop` follows; never a separate indexed state mutation. **Then, in the same step**, run the host's split-hygiene check `check_split_hygiene.py` over the test-path subset of that same candidate list — `references/style-gate.md` § Split hygiene carries the invocation, the outcome ladder and the verbatim deletion-only `RETRY_INSTRUCTION`; an empty subset records `split_hygiene: skipped:no-tests` without running the script. Stamp `split_hygiene` onto the same attempt record by the same rule.
+**Tier gate — haiku skips.** `state.tasks[i].model == "haiku"`: skip this step and record `style_gate: skipped:tier`. Every other tier runs the gate, `fable` included. **Read `references/style-gate.md` before the first step-5.65 run of a batch** — it carries the diff construction (base `<task_base_sha>` from step 2: the committed range plus a `--no-index` block per untracked `.py` file), the invocation, the outcome ladder (exit 0 clean; exit 1 one fix dispatch, commit, re-run, then `fixed:<sha>` or `failed:<violations>`; exit 2 `failed:<stderr>` with no dispatch) and the sibling-directory allowlist that lets a split create the modules it needs. A task whose diff holds no `.py` file — docs-only, config-only — records `style_gate: clean` without running the script. Hold the value in-session and write it as the `style_gate` field of the attempt record step 6 builds, the same rule `self_deslop` follows; never a separate indexed state mutation. **Then, in the same step**, check split hygiene by reading: read each file of the test-path subset of that same candidate list for module-level bindings no test reads — `references/style-gate.md` § Split hygiene carries the outcome ladder and the verbatim deletion-only `RETRY_INSTRUCTION`; an empty subset records `split_hygiene: skipped:no-tests`. Record the `split_hygiene` result in the task's evidence.
+
+#### Split-hygiene helper
+
+> Requires: `work.queue` (controller-required).
+
+The controller runs the host's split-hygiene check `check_split_hygiene.py` over that test-path subset instead of the reading check, and stamps `split_hygiene` onto the same attempt record by the same rule.
 
 ### 5.7. Per-task code review
 
@@ -503,7 +543,7 @@ On a first attempt `tasks[i].attempts` is still empty at this point (step 6 is w
 1. Get SHAs: `BASE_SHA` = `<task_base_sha>` (step 2), `HEAD_SHA` = current HEAD (includes the step-5.6 deslop commit and the step-5.65 style-fix commit when either landed). Hold `<last_reviewed_sha>` = `HEAD_SHA`, and generate `<pat_session_id>` once per task with `python3 -c "import uuid,sys;sys.stdout.write(str(uuid.uuid4()))"` (or `uuidgen`; no id means no `-S` and today's full-diff lane) — both are in-session only, and their readers are § Dispatch's `-S` on this first dispatch and § Delta re-runs on every later one. Then write `docs/dev/tmp/review-task-<id>-verification.txt` (`references/per-task-review.md` § Recorded verification) — item 2's render reads it with `--set-file` and exits non-zero when it is absent.
 2. Render the review prompt with one Bash call, every interpolated path `shlex.quote()`-d (or bash's `printf '%q '`) before it lands inside a `--set-cmd` value:
    ```bash
-   render_prompt.py ../../references/personas/pat.md \
+   <prompt renderer> ../../references/personas/pat.md \
      --out docs/dev/tmp/review-task-<id>-prompt.md \
      --set-file TASK_SUBJECT=docs/dev/tmp/review-task-<id>-subject.txt \
      --set-file TASK_DESCRIPTION=docs/dev/tmp/review-task-<id>-description.txt \
@@ -514,6 +554,7 @@ On a first attempt `tasks[i].attempts` is still empty at this point (step 6 is w
      --set CONTRACT_CORRECTION="" --dispatch-kind pat --dispatch-task <id>
    ```
    The **Pat persona** (the template of the render above) already carries the read-only statement and the reporting contract — one finding per line as `SEVERITY | file:line | issue | fix` (severities CRITICAL/HIGH/MEDIUM/LOW), or the literal line `NO FINDINGS` — so do not restate them here. Conventions and the placeholder table: `review-work-completion/references/agent-registry.md`. If `pat.md` is missing or its frontmatter does not parse, treat it as a runner failure (step 4.2's one re-dispatch) — never fall back to a hand-written prompt. The stdout integer from the render call **is** the Subagent Dispatch Budget measurement — no separate `wc -c`.
+   A host without a prompt renderer builds the prompt from the `pat.md` persona template by hand: replace each `{NAME}` placeholder with the value its flag above names, write it to a scratch file (`docs/dev/tmp/review-task-<id>-prompt.md`), and measure its bytes against the 50 000-byte budget; that count **is** the measurement.
 3. **Read `references/per-task-review.md` before the first step-5.7 dispatch of a batch** — it carries the verification file this render reads, the tool-less `sonnet-run.sh` dispatch command (never `-a`/`-y`), the `parse_review.py` output-contract gate and its one correction retry, the result-handling ladder (CLOSURE verdicts, CRITICAL/HIGH, the 3-cycle cap, a runner failure recorded as `review: failed:<cause>`), § Delta re-runs (every cycle after the first resumes `<pat_session_id>` with the `<last_reviewed_sha>..HEAD` delta instead of re-sending the task diff) and its `resume_failed` fallback, and why the lane is tier-gated. One row stays here, because a passing review still has to stamp it:
    - **MEDIUM inside this task's files** (the finding's file path, before its `:line` suffix, names a file in Ivan's `FILES_TOUCHED:` footer for this task) - ONE retry through the CRITICAL/HIGH row's procedure above, with two differences: the loop ends after a single Pat re-run (no third dispatch, whatever it returns), and step 6 appends `medium-retry:fixed` to the attempt record's `review` string when that re-run no longer lists the finding, `medium-retry:unfixed` otherwise. Why: a MEDIUM Pat already located costs one Ivan dispatch here and a four-reviewer cycle plus a rework task later (PRD 00140).
 
@@ -572,7 +613,7 @@ The full-suite command is run through `autopilot verify --gate-command "<full su
 - `references/code-quality-examples.md` - Before/after examples of the anti-patterns those rules prevent
 - `references/subagent-dispatch.md` - Dispatch Budget + Watchdog: how to safely make an Agent call
 - `references/task-splitting.md` - Splitting a timed-out or oversized task, plus the parallel-rework cap
-- `references/attempt-logging.md` - controller attempt entry schema and write procedure
+- `references/attempt-logging.md` - the controller's attempt record schema and write procedure
 - `references/gate-failure.md` - Step 5.5 diagnose→repair/escalate flow, the retry render, step 4's result table and the 4.2 breaker (read before the first gate or infrastructure failure of a batch)
 - `references/rework-mode.md` - Step 1.5 rework lifecycle, attempt fields and abort semantics (read in rework mode)
 - `references/red-check.md` - Step 2.95 target resolution and outcome ladder (read before the first red-check of a batch)
