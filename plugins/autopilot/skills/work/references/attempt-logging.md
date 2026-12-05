@@ -1,5 +1,9 @@
 # Attempt Logging
 
+## Attempt entries
+
+> Requires: `work.queue` (controller-required).
+
 At every task exit — success in `SKILL.md` step 6, abort in step 4 (timeout / context exceeded / error after debug), or via the Subagent Dispatch Budget overrun path — append one entry to `state.tasks[i].attempts[]`. Under in-loop escalation (PRD 00065) a task can run at more than one rung: each rung that dispatched writes its own entry, at exit or when the task escalates away from it — see Cardinality below.
 
 ```json
@@ -106,14 +110,20 @@ Cross-reference: `run-autopilot/references/state-schema.md` `tasks[].attempts` r
 
 ## Dispatch-provenance fields (moved from SKILL.md, PRD 00119-v2)
 
+> Requires: `work.queue` (controller-required).
+
 - **`implementor`** — `"claude"`, `"gemini"`, `"qwen"`, `"codex"`, or `"orchestrator"`, reflecting what actually dispatched, NOT what the step-3 routing table initially picked (a qwen pick that fell back to Claude on preflight failure records `"claude"`). `"orchestrator"` is the one value meaning nothing dispatched: the micro lane (`references/rework-mode.md`) edited in-session. A micro-lane attempt that overran and fell through to a real dispatch records that dispatcher instead, with `micro_lane: "overrun"` alongside.
 - **`preflight_outcome`** — from the step-3 preflight probe. Always written explicitly — never omit the key. Qwen-eligible attempts record one of `"healthy"`, `"pi_missing"`, `"endpoint_unreachable"`, `"model_id_missing"`, `"completion_failed"`; non-qwen-eligible attempts record the literal JSON `null`. A pressure-gated attempt (row 4 fired, the probe never ran) also records the literal JSON `null` — the same carve-out already granted to a breaker-skipped attempt (row 3).
 - **`qwen_excluded_reason`** — `"memory_pressure"` (row 4 fired, `check_memory_pressure.py` exited 1) or `"memory_probe_failed"` (row 4 fired, exited 2); or `"files"` when runtime write-set reconciliation excludes Qwen; key omitted when neither exclusion fires. Attempt-scoped RUNTIME field — distinct from the plan-time `state.tasks[i].qwen_excluded_reason` (`"ui"`/`"tier"`/`"files"`/`"contract"`) that `/autopilot:plan-tasks` writes; `/autopilot:work` never rewrites planner metadata. Absent on every attempt written before PRD 00075 — readers treat absence as "no runtime exclusion", never an error.
 
 ## task-done semantics (moved from SKILL.md step 6, PRD 00119-v2)
 
+> Requires: `work.queue` (controller-required).
+
 `task-done` sets `tasks[i].status = "completed"`, appends the record to `tasks[i].attempts`, and **recomputes `tasks_completed` from the task array** — all three inside one locked atomic write. Do NOT set `status`, append the attempt, or set `tasks_completed` separately; the count is derived and is not passed in. The task is resolved by matching `tasks[].id`, so the `tasks[N]` index form is not used here (rework appends `[D{cycle}]` follow-ups, after which array position stops matching id).
 
 ## Assumption ledger (moved from SKILL.md § Assumptions footer, PRD 00119-v2)
+
+> Requires: `work.queue` (controller-required).
 
 Collect the returned lines: step 6 appends non-`none` entries to `docs/dev/project-management/meta/assumptions.md` under a `## <task-id>: <task subject>` heading (Write/Edit tool, never shell redirects). On the first completed task of a full-plan pass, replace the file instead of appending - the ledger is per-plan. Step 7's phase report includes the ledger so the user and the review phase can examine what the implementors guessed in a 30-second read.
