@@ -323,8 +323,6 @@ Per persona (the table `review-stage` applies):
 
 **Bare-repo fallback (step 3's carve-out).** With no `review-stage` run, run the same fail-closed preflight yourself, then render each active persona by hand per the table above: take its file from the agent registry above, strip the frontmatter, and replace each placeholder with its value file's text, the paths pointing at the `/tmp` inputs. For Bob, the persona file is a `/tmp` copy of `agents/bob.md` with the two `agents/eve.md` sections appended; Eve's run inputs and Blake's Filesystem notes go after the render. A placeholder left unfilled fails that reviewer. Then make the same two appends (settled decisions, incremental addendum) by hand: with no `review-stage` run there are no flags, so on this path they remain hand edits.
 
-The local run renders by hand as above; the controller renders with its host helper below.
-
 #### Controller prompt rendering
 
 > Requires: `review-work-completion.certify` (controller-required).
@@ -408,8 +406,6 @@ Read these before proceeding:
 
 - `references/agent-invocation.md` - invocation commands for each agent
 - `references/retry-policy.md` - retry and format compliance rules
-
-The local run needs nothing more for the dispatch; the controller adds the rows, the Watcher and the latch below.
 
 #### Controller dispatch rows
 
