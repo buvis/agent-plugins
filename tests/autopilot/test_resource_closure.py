@@ -233,6 +233,19 @@ def test_adapted_file_edges_match_by_destination_line(tmp_path: Path) -> None:
         assert closure_errors(pkg, broken), broken
 
 
+def test_reference_file_of_an_adapted_skill_matches_by_destination_line(tmp_path: Path) -> None:
+    pkg, lines = adapted_package(tmp_path, "")
+    reference = pkg / "skills/e/references/r.md"
+    reference.parent.mkdir()
+    reference.write_text("# R\n\nIntro.\n\nRun `python3 ../../scripts/autopilot.py --diagnose`.\n")
+    edge = {"source_path": "skills/e/references/r.md", "source_line": 2, "destination_line": 5,
+            "reference": HEADER_REF, "kind": "packaged-resource", "status": "resolved",
+            "destination_path": "plugins/p/scripts/autopilot.py", "failure_rule": "stop"}
+    assert closure_errors(pkg, [header_edge(lines), edge]) == []
+    by_source_line = {key: value for key, value in edge.items() if key != "destination_line"} | {"source_line": 5}
+    assert closure_errors(pkg, [header_edge(lines), by_source_line])
+
+
 def test_unadapted_file_edges_keep_source_line_after_gate_strip(tmp_path: Path) -> None:
     gated = [path for path in sorted((ROOT / "plugins/autopilot/skills").glob("*/SKILL.md"))
              if (data := path.read_bytes())
