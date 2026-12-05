@@ -8713,6 +8713,42 @@
         "artifact_sha256": null,
         "tested_package_revision": null
       }
+    },
+    {
+      "source_asset_id": "skills/use-codex/scripts/codex-run.sh",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "source_blob_sha256": "2643c61c13c37892ff6af022cdfd00ad585c92599e250f36ae69712929af8c74",
+      "destination_blob_sha256": "e0ddde29e0033007088b4526a5f876518d345ee6d905186ef44804b715fb9611",
+      "adaptation_reason": "Ported with the section 9 deltas only: lane marker removed (OVCAQ behavior); Darwin sandbox preflight (exit 3); 1 MiB capped stream captures with a post-run sandbox marker check (exit 4); AUTOPILOT_CODEX_TIMEOUT watchdog (exit 124); AUTOPILOT_NO_MISE skips the mise PATH prepend. Every source flag, exit code and the copilot fallback are kept.",
+      "disposition": "adapted",
+      "planned_disposition": "adapted",
+      "section_plan": [
+        {
+          "source_anchor": "file",
+          "source_sha256": "2643c61c13c37892ff6af022cdfd00ad585c92599e250f36ae69712929af8c74",
+          "action": "retain-semantics-adapt-runtime-references",
+          "reason": "Keep the runner's flags, exit codes and backends; adapt only what the design section 9 names.",
+          "delivery_note": "Ported with the section 9 deltas only: lane marker removed (OVCAQ behavior); Darwin sandbox preflight (exit 3); 1 MiB capped stream captures with a post-run sandbox marker check (exit 4); AUTOPILOT_CODEX_TIMEOUT watchdog (exit 124); AUTOPILOT_NO_MISE skips the mise PATH prepend. Every source flag, exit code and the copilot fallback are kept."
+        }
+      ],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-skills/use-codex/scripts/codex-run.sh",
+          "expected_outcome": "Installed plugins/autopilot/skills/use-codex/scripts/codex-run.sh exists at the recorded digest with the section 9 deltas; it certifies no host execution.",
+          "status": "planned"
+        }
+      ],
+      "evidence": {
+        "status": "planned",
+        "artifact_id": null,
+        "artifact_sha256": null,
+        "tested_package_revision": null
+      }
     }
   ],
   "behaviors": [
@@ -275082,11 +275118,10 @@
       "source_path": "skills/design-solution/SKILL.md",
       "source_line": 28,
       "reference": "scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Host adapter for scripts/codex-run.sh",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/design-solution/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -275244,11 +275279,10 @@
       "source_path": "skills/review-work-completion/SKILL.md",
       "source_line": 38,
       "reference": "scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Run the Codex reviewer using the supported host CLI adapter.",
-      "failure_rule": "Refuse the gated review entry point before helper invocation while this host adapter is unavailable; report the missing capability and stop. No source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -277046,11 +277080,10 @@
       "source_path": "skills/design-solution/SKILL.md",
       "source_line": 210,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/design-solution/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/design-solution/SKILL.md",
@@ -277066,11 +277099,10 @@
       "source_path": "skills/design-solution/SKILL.md",
       "source_line": 225,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Host adapter for codex-run.sh",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/design-solution/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277106,11 +277138,10 @@
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": 53,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277235,11 +277266,10 @@
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": 282,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Host adapter for codex-run.sh",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277315,11 +277345,10 @@
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": 368,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277335,11 +277364,10 @@
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": 401,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Host adapter for codex-run.sh",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277612,11 +277640,10 @@
       "source_path": "skills/fast-track/references/lane-dispatch.md",
       "source_line": 192,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch the Codex review lane and capture its output.",
-      "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
@@ -278092,11 +278119,10 @@
       "source_path": "skills/review-work-completion/SKILL.md",
       "source_line": 66,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Run the Codex reviewer using the supported host CLI adapter.",
-      "failure_rule": "Refuse the gated review entry point before helper invocation while this host adapter is unavailable; report the missing capability and stop. No source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278321,11 +278347,10 @@
       "source_path": "skills/review-work-completion/SKILL.md",
       "source_line": 278,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Run the Codex reviewer and classify its outcome.",
-      "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278718,21 +278743,19 @@
       "source_path": "skills/review-work-completion/references/agent-invocation.md",
       "source_line": 37,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex reviews and capture or resume review threads.",
-      "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
-      "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/review-work-completion/references/agent-invocation.md",
       "source_line": 44,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex reviews and capture or resume review threads.",
-      "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
-      "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/review-work-completion/references/agent-invocation.md",
@@ -278785,11 +278808,10 @@
       "source_path": "skills/review-work-completion/references/design-rationale.md",
       "source_line": 53,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex reviews and capture or resume review threads.",
-      "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
-      "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/review-work-completion/references/design-rationale.md",
@@ -278855,11 +278877,10 @@
       "source_path": "skills/review-work-completion/references/output-formats.md",
       "source_line": 275,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex reviews and capture or resume review threads.",
-      "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
-      "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/review-work-completion/references/output-formats.md",
@@ -279810,11 +279831,10 @@
       "source_path": "skills/run-autopilot/references/model-ladder.md",
       "source_line": 15,
       "reference": "skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "skills/use-codex/scripts/codex-run.sh",
-      "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -282143,81 +282163,73 @@
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 16,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex or Copilot with backend detection and mapped flags.",
-      "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 49,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex or Copilot with backend detection and mapped flags.",
-      "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 75,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex or Copilot with backend detection and mapped flags.",
-      "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 78,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex or Copilot with backend detection and mapped flags.",
-      "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 81,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex or Copilot with backend detection and mapped flags.",
-      "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 84,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex or Copilot with backend detection and mapped flags.",
-      "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 87,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex or Copilot with backend detection and mapped flags.",
-      "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 90,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex or Copilot with backend detection and mapped flags.",
-      "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282322,11 +282334,10 @@
       "source_path": "skills/use-codex/references/dispatch-contract.md",
       "source_line": 61,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
-      "capability": "Dispatch Codex with backend detection, recursion refusal, and real exit codes.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/references/dispatch-contract.md",
@@ -282352,11 +282363,10 @@
       "source_path": "skills/use-codex/references/host-markers.md",
       "source_line": 4,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
-      "capability": "Dispatch Codex with backend detection, recursion refusal, and real exit codes.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/references/host-markers.md",
@@ -282372,11 +282382,10 @@
       "source_path": "skills/use-codex/references/host-markers.md",
       "source_line": 37,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
-      "capability": "Dispatch Codex with backend detection, recursion refusal, and real exit codes.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/use-codex/references/host-markers.md",
@@ -283495,31 +283504,28 @@
       "source_path": "skills/work/references/codex-implementor.md",
       "source_line": 99,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch the Codex implementor probe with tool use and output checks; reject Copilot fallback and route unhealthy batches to the named Claude implementor without escalation.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
       "source_line": 147,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch the Codex implementor probe with tool use and output checks; reject Copilot fallback and route unhealthy batches to the named Claude implementor without escalation.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
       "source_line": 155,
       "reference": "codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch the Codex implementor probe with tool use and output checks; reject Copilot fallback and route unhealthy batches to the named Claude implementor without escalation.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/work/references/codex-implementor.md",
@@ -283563,21 +283569,19 @@
       "source_path": "skills/work/references/codex-integration.md",
       "source_line": 7,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex reviewer prompts with tool access through the documented helper and its backend-selection contract.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/work/references/codex-integration.md",
       "source_line": 20,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
-      "kind": "external-capability",
-      "status": "unavailable",
-      "capability": "Dispatch Codex reviewer prompts with tool access through the documented helper and its backend-selection contract.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/work/SKILL.md"
+      "kind": "packaged-resource",
+      "status": "planned",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     },
     {
       "source_path": "skills/work/references/codex-integration.md",
@@ -285682,6 +285686,19 @@
         {
           "case_id": "authored-plugins/autopilot/scripts/reports.py",
           "expected_outcome": "The packaged AP00015 reports module exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00015",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+          "expected_outcome": "The packaged AP00015 codex runner exists at the recorded digest."
         }
       ]
     }

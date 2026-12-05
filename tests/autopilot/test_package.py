@@ -36,6 +36,7 @@ AP00015_OWNED = frozenset({
     "plugins/autopilot/contracts/capabilities.json",
     "plugins/autopilot/scripts/integrations.py",
     "plugins/autopilot/scripts/reports.py",
+    "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
 })
 AP00014_OWNED = frozenset({
     "plugins/autopilot/compatibility/claude.json",
