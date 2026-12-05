@@ -68,7 +68,8 @@ def render_local_plan(prd_stem: str, tasks: list[dict]) -> str:
         for field in PLAN_FIELDS:
             if field in task:
                 value = task[field]
-                shown = json.dumps(value) if field in ("files", "blocked_by") else str(value)
+                # Indent continuation lines so free text never starts a field or task line.
+                shown = json.dumps(value) if field in ("files", "blocked_by") else str(value).replace("\n", "\n  ")
                 lines.append(f"- {field}: {shown}")
     return "\n".join(lines) + "\n"
 
