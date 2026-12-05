@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "823b7af96e92839072c1e22308e5bf6c6e5512a3a7a467e841ac70435c958eb1",
+      "destination_blob_sha256": "976954792a282bc561b30a2cb3d6fe2af062aa65f9ff83ac6833a729646896f1",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8650,6 +8650,33 @@
         {
           "case_id": "asset-new-contracts/capabilities.json",
           "expected_outcome": "The packaged AP00015 capability map exists at the recorded digest; it certifies no host execution.",
+          "status": "planned"
+        }
+      ],
+      "evidence": {
+        "status": "planned",
+        "artifact_id": null,
+        "artifact_sha256": null,
+        "tested_package_revision": null
+      }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/scripts/integrations.py",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "34dab9a4c8acefb1bc75aaf25e212ed854604e87699a17972c1c7a8ca4142e1d",
+      "adaptation_reason": "Newly authored AP00015 integration fallbacks, runner result rules and lens planning; no pinned source asset or source sections.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-scripts/integrations.py",
+          "expected_outcome": "The packaged AP00015 integrations module exists at the recorded digest; it certifies no host execution.",
           "status": "planned"
         }
       ],
@@ -285602,6 +285629,19 @@
         {
           "case_id": "authored-plugins/autopilot/contracts/capabilities.json",
           "expected_outcome": "The packaged AP00015 capability map exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/scripts/integrations.py",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00015",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/scripts/integrations.py",
+          "expected_outcome": "The packaged AP00015 integrations module exists at the recorded digest."
         }
       ]
     }

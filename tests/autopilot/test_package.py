@@ -34,6 +34,7 @@ GATE_SIZE = 742
 GATE_SHA = "2ea4600b2ec6756640e2e23a8d761160afc889c0a3c6af0caa6fac6d0edaec75"
 AP00015_OWNED = frozenset({
     "plugins/autopilot/contracts/capabilities.json",
+    "plugins/autopilot/scripts/integrations.py",
 })
 AP00014_OWNED = frozenset({
     "plugins/autopilot/compatibility/claude.json",

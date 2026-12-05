@@ -13,6 +13,7 @@
 
 ### Added
 
+- **autopilot**: Add `scripts/integrations.py`: a reviewer runner that fails to log in now runs as the host's native agent on the same model and spends no retry, a missing optional integration never drops a review lens, and the solo lane escalates to the full review by the policy rules.
 - **autopilot**: Add `contracts/capabilities.json`, which lists each of the 23 skill commands with its availability (local, controller-required, ovcaq-required or unavailable), its inputs, writes and state mutations, and its refusal text or fallback route.
 - **autopilot**: Add `scope show`, `scope add`, and `scope remove` controller commands to inspect and update each checkout's PRD scope without loading workflow state. An explicit project root works when the current directory is unavailable. Scope commands and writes report the exact invalid PRD name before changing the scope file.
 - **autopilot**: Add per-worktree PRD scope files with atomic updates and exact candidate filtering before eligibility checks, reporting the active scope with each selection. Unscoped linked worktrees resume a sole WIP PRD, refuse ambiguity and do not pull backlog work. Scope comments and error line numbers follow physical LF newlines, preserving lone carriage returns. Reads reject dangling scope-file symlinks. Writes replace scope-file symlinks without changing their targets.
