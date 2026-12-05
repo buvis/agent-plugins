@@ -73,6 +73,8 @@ class ProbeHostDelegationTest(LiveProbeCase):
         for call in bound:
             self.assertIn("dispatch", call["prompt"].lower())
             self.assertIn("nested", call["prompt"].lower())
+            self.assertIn("foreground", call["prompt"].lower())
+            self.assertIn("general-purpose", call["prompt"])
         self.assertNotIn("dispatch", control["prompt"].lower())
         codex = self.probe("codex")
         for call in codex["calls"]:

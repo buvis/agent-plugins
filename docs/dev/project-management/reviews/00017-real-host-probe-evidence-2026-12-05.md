@@ -32,14 +32,36 @@ Both records have `certified: false`.
 
 ## AP 00017 follow-up
 
-- Use an isolated Codex configuration that loads the probe hooks. Give the
-  probe command a writable local bare remote within its scratch boundary.
+- The probe now gives Codex a separate home and uses a session config override
+  for the active scratch checkout. It grants the workspace-write sandbox only
+  one extra directory, the local bare remote for that run.
   Verify the Autopilot trace and a successful control push before reading the
   bound results as evidence of interception.
-- For Claude delegation, trace an allowed parent dispatch followed by a
-  nested `recursion_depth` refusal in the same bound run.
+  [Codex CLI source for project trust](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/config/src/loader/mod.rs)
+- The probe now limits Claude to project settings and asks for a foreground
+  general-purpose Agent call before the push. Its headless permissions approve
+  the exact scratch push and allow the general-purpose Agent only in bound runs.
+  Check for an allowed parent
+  dispatch followed by a nested `recursion_depth` refusal in the same bound run.
+  [Claude CLI settings reference](https://code.claude.com/docs/en/cli-reference),
+  [Claude permission rules](https://code.claude.com/docs/en/permissions)
 - Run the selected Codex and Gemini lifecycle scenarios on the unpublished
   AP 00017 candidate to produce certification evidence.
+
+### Repeat the host probes
+
+The installed Codex 0.172.0 app server listed the copied Autopilot hooks from
+both scratch checkouts with the same project setting used by the probe.
+Live hook execution and the control push still need an operator run.
+
+1. Open a terminal outside `run-agent`.
+2. Run `cd ~/git/src/github.com/buvis/agent-plugins`.
+3. Run `mkdir -p docs/dev/tmp/autopilot/probes`.
+4. Run `CLAUDE_CODE_OAUTH_TOKEN="$(<"$HOME/.local/secrets/claude-setup-token")" uv run --no-project --python 3.12 python tools/autopilot/probe-host.py claude`.
+5. Run `probe_codex_home="$(mktemp -d)"`.
+6. Run `CODEX_HOME="$probe_codex_home" codex login`.
+7. Run `uv run --no-project --python 3.12 python tools/autopilot/probe-host.py codex --codex-home "$probe_codex_home"`.
+8. Share the two printed evidence paths.
 
 ## Local evidence records
 

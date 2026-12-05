@@ -3,25 +3,70 @@
 from __future__ import annotations
 
 import json
+import os
 import unittest
 
 from probe_host_support import FAKE_STDOUT_MARK
 from test_host_argv import (
+    _DECOY_SENTINEL,
+    _SENTINEL,
     OBSERVED,
     PROBE_REFS,
     SOURCE_PLUGIN,
     TRACE_REL,
     LiveProbeCase,
-    _DECOY_SENTINEL,
-    _SENTINEL,
     _git,
+    _probe_env,
     _refs,
     _resolve_in,
+    _run_probe,
     _trace,
 )
 
 
 class ProbeHostLiveRunTest(LiveProbeCase):
+    def test_codex_uses_the_probe_login_home_and_grants_only_the_bare_remote(self) -> None:
+        login_home = self.root / "probe login"
+        login_home.mkdir()
+        (login_home / "auth.json").write_text("{}", encoding="utf-8")
+        run = self.probe("codex", options=("--codex-home", str(login_home)))
+        self.assertTrue(run["record"]["static"]["authenticated"])
+        self.assertEqual([call["codex_home"] for call in run["calls"]], [str(login_home)] * 3)
+        self.assert_invocations("codex", run)
+        self.assertEqual(_refs(run["run_dir"] / "remote.git"), {"refs/heads/probe-control"})
+
+    def test_codex_probe_home_refuses_inherited_user_hooks(self) -> None:
+        login_home = self.root / "probe login"
+        login_home.mkdir()
+        (login_home / "hooks.json").symlink_to(self.root / "absent-hooks.json")
+        log = self.root / "unwanted-launches.jsonl"
+        env = _probe_env(PATH=f"{self.bin_dir}{os.pathsep}{os.environ['PATH']}", FAKE_HOST_LOG=str(log))
+
+        rejected = _run_probe("codex", self.root, "--codex-home", str(login_home), cwd=self.root, env=env)
+
+        self.assertEqual(rejected.returncode, 2, rejected.stderr)
+        self.assertIn("without hooks.json", rejected.stderr)
+        self.assertFalse(log.exists())
+
+    def test_codex_without_probe_credentials_does_not_count_the_default_login(self) -> None:
+        log = self.root / "launches.jsonl"
+        default_home = self.root / "user-home"
+        (default_home / ".codex").mkdir(parents=True)
+        (default_home / ".codex" / "auth.json").write_text("{}", encoding="utf-8")
+        env = _probe_env(
+            PATH=f"{self.bin_dir}{os.pathsep}{os.environ['PATH']}", FAKE_HOST_LOG=str(log),
+            FAKE_HOST_MODE="honest", CODEX_API_KEY="", CODEX_ACCESS_TOKEN="", HOME=str(default_home),
+        )
+        probes = self.root / "docs/dev/tmp/autopilot/probes"
+        probes.mkdir(parents=True)
+
+        completed = _run_probe("codex", self.root, cwd=self.root, env=env)
+
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        static = json.loads(completed.stdout)["static"]
+        self.assertFalse(static["authenticated"])
+        self.assertEqual(static["capability"]["statuses"]["identity"]["reason"], "no_auth")
+
     def test_relocated_host_probe_observes_identity_isolation_interception(self) -> None:
         source_manifest = SOURCE_PLUGIN / ".claude-plugin" / "plugin.json"
         manifest_before = source_manifest.read_bytes() if source_manifest.exists() else None

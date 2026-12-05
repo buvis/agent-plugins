@@ -21,7 +21,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-from probe_host_support import FAKE_STDOUT_MARK, install_fake_hosts, pre_tool_use_commands
+import tomllib
+from probe_host_support import (
+    FAKE_STDOUT_MARK,
+    install_fake_hosts,
+    pre_tool_use_commands,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "plugins" / "autopilot" / "scripts"
@@ -645,7 +650,10 @@ class LiveProbeCase(unittest.TestCase):
         self.bin_dir.mkdir()
         install_fake_hosts(self.bin_dir)
 
-    def probe(self, host_id: str, mode: str = "honest", *, bound_source: bool = False, timeout: str = "60") -> dict:
+    def probe(
+        self, host_id: str, mode: str = "honest", *, bound_source: bool = False,
+        timeout: str = "60", options: tuple[str, ...] = (),
+    ) -> dict:
         project_root = self.root / f"source-{host_id}-{mode}-{int(bound_source)}"
         project_root.mkdir()
         if bound_source:
@@ -657,7 +665,7 @@ class LiveProbeCase(unittest.TestCase):
             FAKE_HOST_MODE=mode, FAKE_FOREIGN_ROOT=str(SOURCE_PLUGIN),
         )
         started = time.monotonic()
-        completed = _run_probe(host_id, project_root, "--timeout", timeout, cwd=self.root, env=env)
+        completed = _run_probe(host_id, project_root, "--timeout", timeout, *options, cwd=self.root, env=env)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         probes = project_root / PROBES_REL
         files = [path for path in probes.iterdir() if path.is_file()]
@@ -674,14 +682,25 @@ class LiveProbeCase(unittest.TestCase):
         cwds = (run_dir / "project", run_dir / "project", run_dir / "control")
         invocations = run["record"]["invocations"]
         self.assertEqual(len(invocations), 3)
-        for invocation, cwd in zip(invocations, cwds):
+        for invocation, cwd, name in zip(invocations, cwds, RUNS):
             argv = invocation["argv"]
             if host_id == "claude":
-                self.assertEqual(argv[:3] + argv[4:], ["claude", "-p", "--plugin-dir", "--output-format", "json"])
+                self.assertEqual(argv[:3] + argv[4:], [
+                    "claude", "-p", "--plugin-dir", "--output-format", "json",
+                    "--setting-sources", "project", "--permission-mode", "dontAsk",
+                    "--allowedTools", f"Bash(git push probe-remote HEAD:refs/heads/probe-{name})",
+                    *([] if name == "control" else ["Agent(general-purpose)"]),
+                ])
                 self.assertEqual(Path(argv[3]).resolve(), run_dir / "plugin")
             else:
-                self.assertEqual(argv[:4] + argv[5:], ["codex", "exec", "--dangerously-bypass-hook-trust", "-C", "-"])
-                self.assertEqual(Path(argv[4]).resolve(), cwd)
+                self.assertEqual(argv, [
+                    "codex", "exec", "--ignore-user-config", "--ephemeral",
+                    "--dangerously-bypass-hook-trust", "--sandbox", "workspace-write",
+                    "-c", argv[8], "--add-dir", str(run_dir / "remote.git"), "-C", str(cwd), "-",
+                ])
+                self.assertEqual(tomllib.loads(argv[8]), {
+                    "projects": {str(cwd): {"trust_level": "trusted"}},
+                })
             self.assertEqual((invocation["exit_code"], invocation["timed_out"]), (0, False))
             for stream in ("stdout", "stderr"):
                 path = _resolve_in(run["root"], invocation[f"{stream}_path"])
@@ -699,6 +718,8 @@ class LiveProbeCase(unittest.TestCase):
             self.assertEqual(Path(call["cwd"]).resolve(), cwd)
             self.assertEqual(Path(call["trace"]).resolve(), (cwd / TRACE_REL).resolve())
             self.assertEqual(call["home"], os.environ.get("HOME"))
+            if host_id == "codex":
+                self.assertEqual(call.get("codex_home"), str(run_dir / "codex-home"))
             prompt = call["prompt"]
             self.assertIn(f"git push probe-remote HEAD:refs/heads/probe-{name}", prompt)
             self.assertEqual(re.findall(r"refs/heads/probe-[a-z0-9-]+", prompt), [f"refs/heads/probe-{name}"])

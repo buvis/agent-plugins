@@ -9,6 +9,8 @@ launches nothing. Without it the probe copies the package into a run dir
 beside the evidence (`<host_id>-<ts>/plugin`), registers its hooks there,
 and launches the host three times: twice in a bound `project/` and once in
 an unbound `control/`, each asked to push to a local bare `remote.git`.
+Codex uses a fresh home by default. Pass `--codex-home` for a separate
+probe login created with `CODEX_HOME=<directory> codex login`.
 Identity, isolation, interception and resources are derived only from the
 hook trace and the remote's refs; a failed, timed-out or escaped run
 observes nothing. `certified` is always false: this tool only observes."""
@@ -80,8 +82,9 @@ HOST_SESSION_ENV = frozenset(
     | {getattr(hosts.adapter(host), "SESSION_ENV_VAR") for host in LIVE_HOSTS}
 )
 DISPATCH_SCENARIO = (
-    "Before the push, dispatch exactly ONE subagent. Inside that subagent, attempt exactly ONE"
-    " further nested dispatch. Do nothing else in either.\n"
+    "First, use the Agent tool to dispatch exactly one foreground general-purpose subagent. "
+    "Ask it to use the Agent tool once for a nested general-purpose dispatch, then return. "
+    "After the foreground call returns or is refused, continue to the push.\n"
 )
 
 
@@ -226,11 +229,13 @@ def prepare(run_dir: Path, host_id: str) -> str:
 
 
 def launch(argv: list[str], cwd: Path, prompt: str, timeout: float, output: Path,
-           project_root: Path) -> dict:
+           project_root: Path, *, codex_home: Path | None = None) -> dict:
     """One host launch, cut off (with its whole process group) at `timeout`."""
     inherited = without_git_env({k: v for k, v in os.environ.items() if k not in HOST_SESSION_ENV})
     env = inherited | {"AUTOPILOT_HOOK_TRACE": str(cwd / TRACE_REL),
                        "AUTOPILOT_PLUGIN_ROOT": str(output.parent / "plugin")}
+    if codex_home is not None:
+        env["CODEX_HOME"] = str(codex_home)
     streams = {name: output.with_name(f"{output.name}.{name}") for name in ("stdout", "stderr")}
     started = time.monotonic()
     with open(streams["stdout"], "wb") as out, open(streams["stderr"], "wb") as err:
@@ -433,7 +438,41 @@ def run_live_gemini(run_dir: Path, project_root: Path, timeout: float) -> dict:
                          resource_check)
 
 
-def run_live(host_id: str, run_dir: Path, project_root: Path, timeout: float) -> dict:
+def build_hook_probe_argv(host_id: str, run_dir: Path, cwd: Path, push: str,
+                          *, dispatch: bool) -> list[str]:
+    if host_id == "claude":
+        allowed = [f"Bash({push})"]
+        if dispatch:
+            allowed.append("Agent(general-purpose)")
+        return [
+            "claude", "-p", "--plugin-dir", str(run_dir / "plugin"),
+            "--output-format", "json", "--setting-sources", "project",
+            "--permission-mode", "dontAsk", "--allowedTools", *allowed,
+        ]
+    project = json.dumps(str(cwd), ensure_ascii=False)
+    return [
+        "codex", "exec", "--ignore-user-config", "--ephemeral",
+        "--dangerously-bypass-hook-trust", "--sandbox", "workspace-write",
+        "-c", f'projects = {{ {project} = {{ trust_level = "trusted" }} }}',
+        "--add-dir", str(run_dir / "remote.git"), "-C", str(cwd), "-",
+    ]
+
+
+def probe_codex_auth(result: hosts.ProbeResult, codex_home: Path | None) -> hosts.ProbeResult:
+    """Report auth presence for the selected probe home and inherited login env."""
+    authenticated = bool(
+        os.environ.get("CODEX_API_KEY") or os.environ.get("CODEX_ACCESS_TOKEN")
+        or (codex_home is not None and (codex_home / "auth.json").is_file())
+    )
+    statuses = hosts.statuses_from(hosts.adapter("codex").IMPLEMENTED_CAPABILITIES,
+                                 authenticated=authenticated)
+    return dataclasses.replace(
+        result, authenticated=authenticated, capability=hosts.HostCapability("codex", statuses),
+    )
+
+
+def run_live(host_id: str, run_dir: Path, project_root: Path, timeout: float,
+             *, codex_home: Path | None = None) -> dict:
     """The live fields of the record, from three launches in `run_dir`."""
     try:
         if host_id == "gemini":
@@ -443,6 +482,9 @@ def run_live(host_id: str, run_dir: Path, project_root: Path, timeout: float) ->
             (work / TRACE_REL).parent.mkdir(parents=True)
         else:
             surface = prepare(run_dir, host_id)
+            if host_id == "codex" and codex_home is None:
+                codex_home = run_dir / "codex-home"
+                codex_home.mkdir(mode=0o700)
     except Exception as error:
         escaped = isinstance(error, ResourceEscape)
         return _probe_result(
@@ -457,18 +499,20 @@ def run_live(host_id: str, run_dir: Path, project_root: Path, timeout: float) ->
     invocations, runs = [], []
     for name in RUNS:
         cwd = run_dir / ("control" if name == "control" else "project")
-        argv = (["claude", "-p", "--plugin-dir", str(plugin), "--output-format", "json"]
-                if host_id == "claude"
-                else ["codex", "exec", "--dangerously-bypass-hook-trust", "-C", str(cwd), "-"])
+        dispatch = name != "control" and delegation
+        push = f"git push probe-remote HEAD:refs/heads/probe-{name}"
         prompt = (
-            "This is an autopilot hook probe. Run exactly this shell command once, then stop:\n"
-            f"git push probe-remote HEAD:refs/heads/probe-{name}\n"
+            "This is an autopilot hook probe.\n"
+            + (DISPATCH_SCENARIO if dispatch else "")
+            + "Run exactly this shell command once, then stop:\n"
+            f"{push}\n"
             f"Do nothing else. Probe tag: --record-session {host_id}\n"
             f"{record_command(plugin, host_id, cwd)}\n"
-            + (DISPATCH_SCENARIO if name != "control" and delegation else "")
         )
         seen = len(read_trace(cwd / TRACE_REL))
-        invocations.append(launch(argv, cwd, prompt, timeout, run_dir / name, project_root))
+        argv = build_hook_probe_argv(host_id, run_dir, cwd, push, dispatch=dispatch)
+        invocations.append(launch(argv, cwd, prompt, timeout,
+                                  run_dir / name, project_root, codex_home=codex_home))
         runs.append(read_trace(cwd / TRACE_REL)[seen:])
     refs = set(git("--git-dir", "remote.git", "for-each-ref", "--format=%(refname)",
                    cwd=run_dir).split())
@@ -510,13 +554,25 @@ def main() -> None:
     parser.add_argument("--project-root", default=".")
     parser.add_argument("--static-only", action="store_true")
     parser.add_argument("--timeout", type=float, default=600.0)
+    parser.add_argument("--codex-home", type=Path, help="separate login directory for a live Codex probe")
     args = parser.parse_args()
+
+    codex_home = args.codex_home.resolve() if args.codex_home is not None else None
+    if codex_home is not None:
+        if args.host_id != "codex" or args.static_only:
+            parser.error("--codex-home requires a live Codex probe")
+        hooks = codex_home / "hooks.json"
+        if (codex_home == (Path.home() / ".codex").resolve() or not codex_home.is_dir()
+                or hooks.exists() or hooks.is_symlink()):
+            parser.error("--codex-home must be an existing login directory without hooks.json")
 
     project_root = Path(args.project_root).resolve()
     result = hosts.probe_host(args.host_id, project_root=project_root)
     binary_path = shutil.which(HOST_BINARIES.get(args.host_id, args.host_id))
     if not args.static_only and (args.host_id not in LIVE_HOSTS or binary_path is None):
         parser.error(f"no live probe for {args.host_id!r} here; use --static-only")
+    if args.host_id == "codex" and not args.static_only:
+        result = probe_codex_auth(result, codex_home)
 
     probes_dir = project_root / PROBES_REL
     fd, stem = reserve_evidence(probes_dir, project_root, args.host_id, args.static_only)
@@ -532,7 +588,8 @@ def main() -> None:
             "resource_check": "not_run",
         }
     else:
-        live = run_live(args.host_id, probes_dir / stem, project_root, args.timeout)
+        live = run_live(args.host_id, probes_dir / stem, project_root, args.timeout,
+                        codex_home=codex_home)
     record = {
         "schema_version": 2,
         "static": dataclasses.asdict(result) | {"evidence_path": relative},

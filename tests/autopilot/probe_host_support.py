@@ -49,6 +49,7 @@ for text in prompt.splitlines():
         break
 with open(os.environ["FAKE_HOST_LOG"], "a") as log:
     log.write(json.dumps({"cwd": os.getcwd(), "prompt": prompt, "home": os.environ.get("HOME"),
+                          "codex_home": os.environ.get("CODEX_HOME"),
                           "trace": os.environ.get("AUTOPILOT_HOOK_TRACE"), "session": session,
                           "plugin_root_env": os.environ.get("AUTOPILOT_PLUGIN_ROOT"),
                           "record_command": record_cmd}) + "\n")
