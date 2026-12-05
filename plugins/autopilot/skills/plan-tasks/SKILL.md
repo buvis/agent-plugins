@@ -1,13 +1,24 @@
 ---
 name: plan-tasks
 description: Use when breaking a PRD into granular, sequenced implementation tasks ready for the work skill. Triggers on "plan tasks", "create tasks from PRD", "implement PRD", "break down the spec".
-compatibility: "Requires Bob personal Claude/autoclaude environment or equivalent host adapters for sub-agents, state, and review handoffs."
+compatibility: "Python 3 for the packaged report helpers. Task persistence and replanning need the AP controller."
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `plan-tasks`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
-
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
 # Plan Tasks from PRD
 
@@ -16,18 +27,19 @@ Create implementation tasks from PRD documents.
 ## Dependencies
 
 - Personal skills (files read at runtime): `work` - its `SKILL.md` "Gemini-first tasks" list is the single source of truth for the UI/backend split that sets `qwen_eligible`, and `references/qwen-integration.md` carries the qwen infra preflight (absent: qwen counts as unavailable and the eligibility trigger is skipped)
-- State contract with `run-autopilot`: `docs/dev/project-management/autopilot/state.json`, `docs/dev/project-management/autopilot/replan-context.md`
 - Optional: `pi` binary plus a reachable llama.cpp endpoint (gated by the preflight, never fatal)
+
+### Controller state contract
+
+> Policy reference: `plan-tasks.replan` (controller-required); not executable here.
+
+- State contract with `run-autopilot`: `docs/dev/project-management/autopilot/state.json`, `docs/dev/project-management/autopilot/replan-context.md`
 
 ## Workflow
 
 ### 1. List available PRDs
 
-```bash
-bash ${CLAUDE_PLUGIN_ROOT}/skills/plan-tasks/scripts/list-prds.sh
-```
-
-Or manually list PRDs (the native `Glob` tool is absent in this build; see rules/tools.md):
+List PRDs:
 ```bash
 ls docs/dev/project-management/prds/wip
 ls docs/dev/project-management/prds/backlog
@@ -43,6 +55,8 @@ If no PRDs found, inform user and stop.
 
 ### 2.5. Detect replan mode
 
+> Policy reference: `plan-tasks.replan` (controller-required); not executable here.
+
 Before reading the PRD, check for `docs/dev/project-management/autopilot/replan-context.md`. If present, this invocation is a **replan** triggered by `/autopilot:run-autopilot` Phase 0's abort handler — the prior Work session aborted on a too-big task and autopilot wants the remaining scope re-split into smaller chunks.
 
 When `replan-context.md` exists:
@@ -50,7 +64,7 @@ When `replan-context.md` exists:
 1. Read it. The file lists completed-work entries (tasks already done, code already shipped — do NOT re-plan these), an aborted task (the trigger), and a `Budget:` line.
 2. Read the `Budget: {n} tokens per task` line from the file. Use that value as the per-task budget for the rest of this invocation — treat it as the hard threshold in step 4.6's split logic, not 150K. If the line is absent, fall back to 75 000.
 3. Treat the PRD scope as "everything the PRD asks for **minus** the completed-work entries." When analyzing the PRD in step 3 and decomposing in step 4, skip capabilities already listed under "Completed work" in `replan-context.md`.
-4. After all `task-add` calls in step 4 succeed (planning completes without stalling), delete `replan-context.md` — it's consumed. Do NOT delete on stall.
+4. After step 4's tasks are all persisted (planning completes without stalling), delete `replan-context.md` — it's consumed. Do NOT delete on stall.
 
 When `replan-context.md` is absent → normal first-pass planning. Use the 150K threshold.
 
@@ -58,7 +72,7 @@ When `replan-context.md` is absent → normal first-pass planning. Use the 150K 
 
 Read the full PRD. Also load existing codebase architecture context (AGENTS.md, agent_docs/, `docs/dev/project-management/` architecture notes) to cross-reference. Identify reusable existing code before creating tasks.
 
-**Design doc (when present).** Check `state.design_doc` in `docs/dev/project-management/autopilot/state.json`; if it is unset, fall back to the glob `docs/dev/project-management/designs/<prd-stem>-design.md` (`<prd-stem>` = the selected PRD's filename minus `.md`). When a design doc exists, read it — it refines the PRD with the implementation design (the HOW): `## Interfaces & contracts` (exact signatures/types/enums), `## Module placement` (file targets), and `## Reuse inventory` (existing helpers). These seed the task `Contract`, `Location`, and `Reuse:` fields in step 4. When no design doc exists, plan from the PRD alone, as today. This detection works unchanged in replan mode.
+**Design doc (when present).** Use the design doc path the caller gives; if it gives none, fall back to the glob `docs/dev/project-management/designs/<prd-stem>-design.md` (`<prd-stem>` = the selected PRD's filename minus `.md`). When a design doc exists, read it — it refines the PRD with the implementation design (the HOW): `## Interfaces & contracts` (exact signatures/types/enums), `## Module placement` (file targets), and `## Reuse inventory` (existing helpers). These seed the task `Contract`, `Location`, and `Reuse:` fields in step 4. When no design doc exists, plan from the PRD alone, as today. This detection works unchanged in replan mode.
 
 Extract:
 - Capabilities and features
@@ -71,15 +85,7 @@ Extract:
 
 ### 4. Create tasks
 
-Persist each task with statectl — the sole writer for state.json (never hand-edit with Read/Write/Edit):
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py docs/dev/project-management/autopilot/state.json task-add <task-json-file>
-```
-
-Build one JSON object per task and write it to `<task-json-file>` with the Write tool — a task body carries backticks, quotes and newlines, which break as an inline shell argument. Required key: `"name"` (the task title). The body composed per the "Task description format" below goes in `"description"`; every other field this skill assigns (`files` - the task's expected implementor-writable repo-relative paths, the same slice step 4.7 writes to `plan-<n>-files.txt` - persisted on every task; `blocked_by` in step 5, `estimated_tokens` and `est_context_peak` in step 4.5, `model`, `tier_reason`, `qwen_eligible` and `qwen_excluded_reason` in step 4.7) is a top-level key on the same object — flattened, never nested under a `metadata` key. `task-add` assigns the id and prints it to stdout; capture it (`id=$(python3 …/statectl.py docs/dev/project-management/autopilot/state.json task-add /tmp/task-3.json)`) so later tasks in this same pass can name it in their own `blocked_by` array. Create the tasks in the PRD's dependency/phase order (earlier phases first, so every blocker exists before the tasks it blocks), which is what makes those captured ids available when step 5 builds each `blocked_by` array.
-
-To fix a task after creation (not the normal create path): `task-set-body <task-id> <body-file>` replaces `description` verbatim from a raw text file, and `task-set-meta <task-id> <meta-json-file>` merges JSON keys onto the task entry (a `null` value deletes that key).
+Build one JSON object per task for the local plan. Required key: `"name"` (the task title). The body composed per the "Task description format" below goes in `"description"`; every other field this skill assigns (`files` - the task's expected implementor-writable repo-relative paths, the same slice step 4.7 classifies - on every task; `blocked_by` in step 5, `estimated_tokens` and `est_context_peak` in step 4.5, `model`, `tier_reason`, `qwen_eligible` and `qwen_excluded_reason` in step 4.7, `rework_of` when the task reworks a review finding, `plan_expansion` in step 5.5) is a top-level key on the same object — flattened, never nested under a `metadata` key. Number the tasks 1, 2, 3, … in the PRD's dependency/phase order (earlier phases first, so every blocker exists before the tasks it blocks); step 5 names blockers by these numbers.
 
 Follow these rules:
 
@@ -150,6 +156,20 @@ conflict, the design doc wins** (it refines the PRD): use the design doc's
 contract and log the conflict in the step-6 planning summary. This rule works
 unchanged in replan mode.
 
+#### Persist tasks (controller)
+
+> Requires: `plan-tasks.persist-tasks` (controller-required).
+
+Persist each task with statectl — the sole writer for state.json (never hand-edit with Read/Write/Edit):
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py docs/dev/project-management/autopilot/state.json task-add <task-json-file>
+```
+
+Build one JSON object per task and write it to `<task-json-file>` with the Write tool — a task body carries backticks, quotes and newlines, which break as an inline shell argument. Required key: `"name"` (the task title). The body composed per the "Task description format" below goes in `"description"`; every other field this skill assigns (`files` - the task's expected implementor-writable repo-relative paths, the same slice step 4.7 writes to `plan-<n>-files.txt` - persisted on every task; `blocked_by` in step 5, `estimated_tokens` and `est_context_peak` in step 4.5, `model`, `tier_reason`, `qwen_eligible` and `qwen_excluded_reason` in step 4.7) is a top-level key on the same object — flattened, never nested under a `metadata` key. `task-add` assigns the id and prints it to stdout; capture it (`id=$(python3 …/statectl.py docs/dev/project-management/autopilot/state.json task-add /tmp/task-3.json)`) so later tasks in this same pass can name it in their own `blocked_by` array. Create the tasks in the PRD's dependency/phase order (earlier phases first, so every blocker exists before the tasks it blocks), which is what makes those captured ids available when step 5 builds each `blocked_by` array.
+
+To fix a task after creation (not the normal create path): `task-set-body <task-id> <body-file>` replaces `description` verbatim from a raw text file, and `task-set-meta <task-id> <meta-json-file>` merges JSON keys onto the task entry (a `null` value deletes that key).
+
 **If a `task-add` call fails mid-plan** (a statectl error — NOT the oversize stall handled in step 4.6): stop creating tasks and **roll back cleanly**. Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py docs/dev/project-management/autopilot/state.json tasks-clear`, which empties the whole task array in one write (same cleanup as the oversize stall below) so no orphan tasks survive to make the next PRD's Phase 2 skip planning. Then record the cause via statectl — `set stall_reason '{"stalled": "taskcreate_failed", "detail": "<the statectl error>"}'` — and report the failure. `/autopilot:run-autopilot` Phase 2 reads a non-`oversized_task` stall as a plan-tasks failure (PAUSE interactive; loop mode re-invokes once, then stalls the PRD `sub_skill_fail`); the rollback guarantees the retry starts from a clean tracker. Do NOT move the PRD to `hold/` — a transient `task-add` failure is not an un-splittable PRD.
 
 **On successful completion of all `task-add` calls, clear a stale failure marker:** `statectl get stall_reason` → if it reads `"taskcreate_failed"` (a prior attempt failed and this retry succeeded), `statectl del stall_reason`. Otherwise leave it untouched — an `oversized_task` marker is owned by step 4.6, and a fresh plan usually has no marker (do NOT blind-`del`; statectl errors on an absent key).
@@ -157,6 +177,8 @@ unchanged in replan mode.
 ### 4.5. Estimate per-task context budget
 
 For each task, compute an estimate so `/autopilot:work` stays under the work-tier model's standard context ceiling (200K on the current tiers).
+
+**Byte pre-check (before the token estimate):** render each task's dispatch with `reports.render_dispatch` (its fixed prompt text, each file in `files` with its content, and the task description as context) and check it with `reports.split_by_prompt_bytes` against 45000 bytes (`reports.PROMPT_PLAN_BYTES`). Load `reports` with `python3 -c` and `sys.path` set to `<absolute path of ../../scripts>`. The check returns the file groups that each fit within 45000 bytes; when a task's files need more than one group, split the task along the returned groups, one task per group, and estimate each piece below. When one file alone exceeds 45000 bytes, the check raises an error that names the file; split that task along capability boundaries (step 4.6, rule 2).
 
 **Formula:**
 
@@ -172,9 +194,9 @@ estimated_tokens = sum(file_bytes/4 for file in task.files_touched)
 - `plan_text_bytes`: bytes of the task's own description/details.
 - `55000`: overhead constant for system prompt + tool defs + skill texts on the current work-tier model (see "Overhead re-derivation" under Estimator caveats for provenance).
 
-**Threshold:** 150 000 tokens normally; in replan mode, the value from `replan-context.md`'s `Budget:` line (step 2.5). `est_context_peak = estimated_tokens + 20000` (20K headroom for response generation).
+**Threshold:** 150 000 tokens normally; in replan mode, the per-task budget from step 2.5. `est_context_peak = estimated_tokens + 20000` (20K headroom for response generation).
 
-**Persist** both values as top-level keys in the task's `task-add` JSON payload (flattened, not nested under a `metadata` key):
+**Record** both values as top-level keys in the task's JSON object (flattened, not nested under a `metadata` key):
 
 ```json
 {"estimated_tokens": 87000, "est_context_peak": 107000}
@@ -198,8 +220,8 @@ Below the 150K threshold → task ships as-is.
 
 Step 4.6 has **two independent split triggers**. The existing context-budget trigger is unchanged; the eligibility trigger pushes separable backend work toward the qualified single-file shape that `/autopilot:work` can route to qwen (PRD 00174).
 
-- **Context-budget trigger** (always active): when `estimated_tokens > THRESHOLD` (150K normally; replan-context.md budget in replan mode), the task is too big for a single context window.
-- **Eligibility trigger** (infra-gated, see the qwen infra preflight subsection below): a **backend** task (UI/backend definition: see step 4.7 — UI matches the "Gemini-first tasks" list in `${CLAUDE_PLUGIN_ROOT}/skills/work/SKILL.md`, everything else is backend) touching `>=2` files may split into one-file pieces so each subtask can route to qwen. The split is valid only when **cleanly separable** — judged from the PRD's Functional Decomposition and Dependency Graph, with each resulting piece required to independently compile and carry its own passing tests (no piece depends on a symbol another piece introduces). **A trait definition cannot be split from its implementations.** Correlated implementation/test, interface/implementation, and implementation/caller edits remain together and route above Qwen; do not manufacture a task boundary to gain eligibility.
+- **Context-budget trigger** (always active): when `estimated_tokens > THRESHOLD` (150K normally; the per-task budget from step 2.5 in replan mode), the task is too big for a single context window.
+- **Eligibility trigger** (infra-gated, see the qwen infra preflight subsection below): a **backend** task (UI/backend definition: see step 4.7 — UI matches the "Gemini-first tasks" list in `../work/SKILL.md`, everything else is backend) touching `>=2` files may split into one-file pieces so each subtask can route to qwen. The split is valid only when **cleanly separable** — judged from the PRD's Functional Decomposition and Dependency Graph, with each resulting piece required to independently compile and carry its own passing tests (no piece depends on a symbol another piece introduces). **A trait definition cannot be split from its implementations.** Correlated implementation/test, interface/implementation, and implementation/caller edits remain together and route above Qwen; do not manufacture a task boundary to gain eligibility.
 
 An inseparable two-file task stays one task and is Qwen-ineligible (`files`); a separable two-file task may become two independently gated one-file tasks. Count only expected implementor writes: Tess-owned tests that Ivan must only read are outside that write set, while tests Ivan must edit count as writes.
 
@@ -207,10 +229,10 @@ When **both** triggers apply to the same task, a **single split pass** satisfies
 
 **Qwen infra preflight (gates the eligibility trigger only):**
 
-Before applying the eligibility split trigger, `plan-tasks` runs the qwen infra preflight defined in `${CLAUDE_PLUGIN_ROOT}/skills/work/references/qwen-integration.md` (PRD 00031) — `pi` on PATH, the llama.cpp endpoint reachable, the configured model id present, and a real 1-token completion succeeding (the only check that proves the inference worker actually spawns). It is cheap on the common path; it exists so the eligibility split is only paid for when qwen can actually consume the result — a backend that lists the model but can't serve a token (`completion_failed`) skips the split rather than marking tasks qwen-eligible that would only fall back at dispatch.
+Before applying the eligibility split trigger, `plan-tasks` runs the qwen infra preflight defined in `../work/references/qwen-integration.md` (PRD 00031) — `pi` on PATH, the llama.cpp endpoint reachable, the configured model id present, and a real 1-token completion succeeding (the only check that proves the inference worker actually spawns). It is cheap on the common path; it exists so the eligibility split is only paid for when qwen can actually consume the result — a backend that lists the model but can't serve a token (`completion_failed`) skips the split rather than marking tasks qwen-eligible that would only fall back at dispatch.
 
 - **Healthy** → the eligibility trigger is active for this PRD's tasks.
-- **Unhealthy, or the probe is unavailable** (any failure mode reported by the probe — see `${CLAUDE_PLUGIN_ROOT}/skills/work/references/qwen-integration.md` for the current check list; absence of that file itself, e.g. before PRD 00031 has landed, also counts as unavailable) → the eligibility trigger is **skipped entirely**; tasks keep their original shape and route to Claude.
+- **Unhealthy, or the probe is unavailable** (any failure mode reported by the probe — see `../work/references/qwen-integration.md` for the current check list; absence of that file itself, e.g. before PRD 00031 has landed, also counts as unavailable) → the eligibility trigger is **skipped entirely**; tasks keep their original shape and route to Claude.
 
 The **context-budget trigger is not gated** by the preflight and remains active regardless of qwen's status. The **step-4.7 `qwen_eligible` computation is not gated** either — it is always computed and persisted on every task (staying inert until `work` reads it).
 
@@ -225,6 +247,12 @@ The existing context-budget split mechanics, the one-split-attempt rule, and the
 3. **One split attempt only.** If a task still exceeds the threshold after splitting, mark the PRD as stalled (use the threshold value in the stall_reason).
 
 **Stall behavior:**
+
+When unable to split below the threshold, stop planning and report the stall (the task and its `estimated_tokens`) in the step-6 summary; the controller records it as below.
+
+#### Record the stall (controller)
+
+> Requires: `plan-tasks.persist-tasks` (controller-required).
 
 When unable to split below the threshold (150K standard, 75K in replan mode), **merge** a `stall_reason` key into the existing `docs/dev/project-management/autopilot/state.json` via statectl — the sole writer for state.json (never hand-edit with Read/Write/Edit; see `/autopilot:run-autopilot`):
 
@@ -242,13 +270,13 @@ After both writes succeed, end the session's work with the stall recorded (the `
 
 The bytes/4 heuristic is accurate within ±20% for source code, less accurate for prose-heavy markdown. When the largest input is markdown (PRD prose, docs), round up. When estimates land within 10% of the threshold (150K standard / 75K replan), prefer splitting — the runtime context cap hook (Phase 2 of PRD 00024) will abort tasks that overrun anyway, and a planned split is cheaper than a runtime abort.
 
-**Overhead re-derivation:** The constant is measured by reading `input_tokens + cache_read_input_tokens + cache_creation_input_tokens` from the first `message.usage` line in a fresh Work-phase transcript on the current work-tier model (zero task context loaded — just the system prompt, tool defs, and active skills). Re-derive when upgrading the model or adding/removing skills: start an empty `/autopilot:work` session, read the first usage line from `~/.claude/projects/<hash>/<session>.jsonl`, sum the three token fields. Update the constant and the worked example if the new value differs by more than 5K. Provenance of the current 55K (2026-07-11): five fresh headless opus-4.8 work-phase transcripts measured 74,560-74,809 (~74.7K), minus PRD 00043's measured always-loaded reduction (run-autopilot SKILL.md 33.0K → 7.3K core, +5.4K gate file read back in ≈ −20K net) ≈ 55K, rounded. Those transcripts predate the 00043 restructure; re-measure directly at the next batch and correct if the fresh number moves more than 5K.
+**Overhead re-derivation:** The constant is measured by reading `input_tokens + cache_read_input_tokens + cache_creation_input_tokens` from the first `message.usage` line in a fresh Work-phase transcript on the current work-tier model (zero task context loaded — just the system prompt, tool defs, and active skills). Re-derive when upgrading the model or adding/removing skills: start an empty `/autopilot:work` session, read the first usage line from the host's session transcript (`<session>.jsonl`), sum the three token fields. Update the constant and the worked example if the new value differs by more than 5K. Provenance of the current 55K (2026-07-11): five fresh headless opus-4.8 work-phase transcripts measured 74,560-74,809 (~74.7K), minus PRD 00043's measured always-loaded reduction (run-autopilot SKILL.md 33.0K → 7.3K core, +5.4K gate file read back in ≈ −20K net) ≈ 55K, rounded. Those transcripts predate the 00043 restructure; re-measure directly at the next batch and correct if the fresh number moves more than 5K.
 
-**Pending re-derivation (PRD 00084 R3, LIVE):** the 55K/150K constants are measured on `opus-4.8`, but PRD 00076 ended Opus as the default autopilot **build**-phase model: build sessions now launch Sonnet-first and promote to `claude-opus-5` only when the build-model routing (`build_model` in run-autopilot's `cli/routing.py`, since PRD 00106) finds difficulty evidence for the PRD. `_AUTOPILOT_MODEL_BUILD` is an operator env override / kill-switch, not a hardcoded constant. That makes this trigger live: re-derive per the mandate above on real Sonnet build transcripts once a few Sonnet build batches exist, not from a single ad-hoc session or a non-build transcript.
+**Pending re-derivation (PRD 00084 R3, LIVE):** the 55K/150K constants are measured on `opus-4.8`, but PRD 00076 ended Opus as the default autopilot **build**-phase model: build sessions now launch Sonnet-first and promote to `claude-opus-5` only when the build-model routing (`build_model` in the run-autopilot controller, since PRD 00106) finds difficulty evidence for the PRD. `_AUTOPILOT_MODEL_BUILD` is an operator env override / kill-switch, not a hardcoded constant. That makes this trigger live: re-derive per the mandate above on real Sonnet build transcripts once a few Sonnet build batches exist, not from a single ad-hoc session or a non-build transcript.
 
 ### 4.7. Assign per-task model tier
 
-For each task, `classify_tier.py` decides the model tier. Persist what it prints as top-level `model: "haiku"|"sonnet"|"opus"` and `tier_reason` keys, so `/autopilot:work` dispatches each subagent at the right tier (PRD 00025) and every reader of the plan can see why that tier was chosen (PRD 00160).
+For each task, the classifier rules below decide the model tier; apply them by hand (they are all written out in this step). Record the result as top-level `model: "haiku"|"sonnet"|"opus"` and `tier_reason` keys, so `/autopilot:work` dispatches each subagent at the right tier (PRD 00025) and every reader of the plan can see why that tier was chosen (PRD 00160).
 
 **Inputs, per task:** that task's file slice, its title plus description, its estimated lines-changed (rough: pull from the task plan or estimate from the file slice), and the two facts below. Neither the PRD body nor `estimated_tokens` is an input any more, because size and vocabulary stopped deciding tiers with PRD 00160.
 
@@ -257,15 +285,9 @@ For each task, `classify_tier.py` decides the model tier. Persist what it prints
 - `contract_edit` is true only when the task itself changes an exported API signature, a persisted schema, a wire format or a hook registration shape. Calling or documenting a contract does not count.
 - `algorithmic_risk` is true only when the task's own `Details` name a new algorithm it implements (not one it calls), shared mutable state across threads, processes or async tasks, or a transform of persisted data (a migration). Words in the PRD body, the PRD title or the task name alone never qualify, and neither do `design`, `architect`, `introduce`, `refactor across`, file count or `estimated_tokens`.
 
-**Run the classifier, once per task.** Write the task's file slice to `docs/dev/tmp/plan-<n>-files.txt` (one repo-relative path per line) and its title plus description to `docs/dev/tmp/plan-<n>-text.txt`, with `<n>` the task's position in this pass, then run:
+**Apply the classifier, once per task**, to the task's file slice (its repo-relative `files`), its title plus description and its estimated lines-changed. Use `contract_edit` and `algorithmic_risk` only when that task's fact is true, and the `default_model` floor only when the PRD frontmatter sets one (see the override below).
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/plan-tasks/scripts/classify_tier.py --files-file docs/dev/tmp/plan-<n>-files.txt --text-file docs/dev/tmp/plan-<n>-text.txt --lines <lines-changed> [--contract-edit] [--algorithmic-risk] [--default-model <floor>]
-```
-
-Pass `--contract-edit` only when that task's `contract_edit` is true, `--algorithmic-risk` only when its `algorithmic_risk` is true, and `--default-model <floor>` only when the PRD frontmatter sets one (see the override below). Task-authored prose crosses as files, never as shell words.
-
-The command prints one JSON line, `{"model": "<tier>", "tier_reason": "<reason>"}`. Take `model` and `tier_reason` from that line exactly as printed and persist both on this task's payload (see **Persist** below).
+The result is one `model` (`haiku`, `sonnet` or `opus`) and one `tier_reason`. Record both on this task's JSON object (see **Record** below).
 
 **Legal `tier_reason` values.** The classifier emits exactly one of `test_port`, `packaging`, `contract`, `algorithmic_risk`, `mechanical`, `default` or `floor`; any other value in a plan is corrupt state, not a new reason.
 
@@ -274,7 +296,7 @@ The command prints one JSON line, `{"model": "<tier>", "tier_reason": "<reason>"
 **The mechanical signal list was widened once and the widening was withdrawn (PRD 00075).**
 See `references/design-rationale.md` for the counterexamples and why a future widening must move a different axis than the verb.
 
-**Row selection (`_PLAN_TASKS_FLOOR`).** An optional `_PLAN_TASKS_FLOOR` value names which mechanical row this run treats as current. It is a prose-only knob: `classify_tier.py` does not read it, and it does not compose into the `final_tier = max(...)` formula in "PRD frontmatter override" below, which is unchanged either way. `_PLAN_TASKS_FLOOR` is an environment variable, read at step 4.7 entry: run `python3 -c 'import os;print(os.environ.get("_PLAN_TASKS_FLOOR",""))'`. Apply the row-selection table below to whatever value comes back, including the empty string (it takes the current row).
+**Row selection (`_PLAN_TASKS_FLOOR`).** An optional `_PLAN_TASKS_FLOOR` value names which mechanical row this run treats as current. It is a prose-only knob: the classifier rules above do not read it, and it does not compose into the `final_tier = max(...)` formula in "PRD frontmatter override" below, which is unchanged either way. `_PLAN_TASKS_FLOOR` is an environment variable, read at step 4.7 entry: run `python3 -c 'import os;print(os.environ.get("_PLAN_TASKS_FLOOR",""))'`. Apply the row-selection table below to whatever value comes back, including the empty string (it takes the current row).
 
 | `_PLAN_TASKS_FLOOR` | Mechanical row applied |
 |---|---|
@@ -294,11 +316,11 @@ See `references/design-rationale.md` for the counterexamples and why a future wi
 
 PRD frontmatter accepts an optional `default_model: haiku|sonnet|opus` field that acts as a **floor** on the classifier output — never a demotion. Parse it from the YAML block at the top of the PRD using the same approach `/autopilot:run-autopilot` Phase 0 uses for `catchup:` (look for `---` delimiters, parse the YAML, accept `haiku`/`sonnet`/`opus`). Behavior:
 
-- **Absent frontmatter or unset `default_model:`** → no override (silent; omit `--default-model` and the classifier's tier passes through unchanged). This is what keeps `haiku` reachable without requiring every PRD to opt in explicitly — and matches `/autopilot:run-autopilot` Phase 6's `[D]` follow-up behavior.
+- **Absent frontmatter or unset `default_model:`** → no override (silent; the classifier's tier passes through unchanged). This is what keeps `haiku` reachable without requiring every PRD to opt in explicitly — and matches `/autopilot:run-autopilot` Phase 6's `[D]` follow-up behavior.
 - **Malformed frontmatter or invalid `default_model:` value** → no override AND log a one-line warning. The classifier output passes through. `fable` is deliberately not in the accepted set: it is human-gated — use the rescue flow (PRD 00076, `run-autopilot/references/model-ladder.md` § Fable rescue), never a frontmatter floor. Warn with that reason rather than a bare "invalid value" so the omission reads as policy.
-- **Valid value (`haiku`/`sonnet`/`opus`)** → pass it as `--default-model` and the floor below applies. The floor is all this key does: `default_model: opus` never picks the orchestrator, a PRD that wants an opus build session declares `session_model: opus` beside it (PRD 00200; `run-autopilot/references/state-schema.md` § Build-Session Model Promotion Signals).
+- **Valid value (`haiku`/`sonnet`/`opus`)** → the floor below applies. The floor is all this key does: `default_model: opus` never picks the orchestrator, a PRD that wants an opus build session declares `session_model: opus` beside it (PRD 00200; `run-autopilot/references/state-schema.md` § Build-Session Model Promotion Signals).
 
-`classify_tier.py` applies the floor itself, after its own rules have produced a tier, by taking the maximum across the precedence `haiku < sonnet < opus` (only when `default_model` is a valid value):
+The classifier applies the floor itself, after its own rules have produced a tier, by taking the maximum across the precedence `haiku < sonnet < opus` (only when `default_model` is a valid value):
 
 ```
 final_tier = max(classifier_tier, default_model)
@@ -320,9 +342,9 @@ After the classifier has settled `final_tier` (the floor above included), comput
 qwen_eligible = task is backend (not UI) AND model in {haiku, sonnet} AND files_touched == 1 AND task edits no public contract
 ```
 
-- `model` is the tier the classifier printed (the same value persisted as the top-level `model` key).
+- `model` is the tier the classifier chose (the same value recorded as the top-level `model` key).
 - Here `files_touched` counts distinct, non-empty expected implementor-writable file paths, excluding read-only context and Tess-owned tests; it does not change the step-4.5 context estimate or the classifier's inputs. Empty or missing file slices are ineligible (`files`).
-- **UI** = the task matches the **"Gemini-first tasks"** list in `${CLAUDE_PLUGIN_ROOT}/skills/work/SKILL.md`. Anything not matching that list is **backend**. Reuse `work`'s list as the single source of truth so producer and consumer agree by construction — do not restate the list here; if it changes in `work`, this rule inherits the change.
+- **UI** = the task matches the **"Gemini-first tasks"** list in `../work/SKILL.md`. Anything not matching that list is **backend**. Reuse `work`'s list as the single source of truth so producer and consumer agree by construction — do not restate the list here; if it changes in `work`, this rule inherits the change.
 - **Public contract** = the `contract_edit` fact judged above under its evidence rule. Reuse that value as the single source of truth so the tier and this flag cannot disagree; do not restate the definition here and do not widen its evidence. `contract_edit` false means the task edits no public contract.
 
 Each of the following yields `qwen_eligible = false` independently, with the named `qwen_excluded_reason` code:
@@ -338,7 +360,7 @@ Each of the following yields `qwen_eligible = false` independently, with the nam
 
 The flag is computed **from** the classifier output; it does **not** alter the tier.
 
-**Persist** `model`, `tier_reason`, the `qwen_eligible` flag, and (on ineligible tasks) the `qwen_excluded_reason` alongside the existing token estimate as top-level keys in the task's `task-add` JSON payload, e.g.:
+**Record** `model`, `tier_reason`, the `qwen_eligible` flag, and (on ineligible tasks) the `qwen_excluded_reason` alongside the existing token estimate as top-level keys in the task's JSON object, e.g.:
 
 A one-file backend task → `qwen_eligible: true`; a two-file backend task → `qwen_eligible: false`, `qwen_excluded_reason: "files"` (both Sonnet, no public-contract edit):
 
@@ -350,34 +372,30 @@ A one-file backend task → `qwen_eligible: true`; a two-file backend task → `
 {"files": ["src/export.py", "src/cli.py"], "estimated_tokens": 90000, "est_context_peak": 110000, "model": "sonnet", "tier_reason": "default", "qwen_eligible": false, "qwen_excluded_reason": "files"}
 ```
 
-`qwen_eligible` is persisted on **every** task `plan-tasks` creates. `/autopilot:work` retains that classification and reconciles the concrete `FILE_PATHS` write set before routing, so stale multi-file eligibility cannot bypass the single-file fence (see `${CLAUDE_PLUGIN_ROOT}/skills/work/SKILL.md`).
+`qwen_eligible` is persisted on **every** task `plan-tasks` creates. `/autopilot:work` retains that classification and reconciles the concrete `FILE_PATHS` write set before routing, so stale multi-file eligibility cannot bypass the single-file fence (see `../work/SKILL.md`).
 
 On legacy plans created before PRD 00025, `state.tasks[i].model` is simply absent — `/autopilot:work` falls back to omitting the Agent `model` parameter so subagents inherit the session model (backwards-compatible). Likewise, on legacy plans created before PRD 00032, `state.tasks[i].qwen_eligible` is absent and `/autopilot:work` treats it as `false` (routes to Claude at the task's tier); plans created before PRD 00019 lack `qwen_excluded_reason`, which readers treat as `unknown` — never an error. Plans created before PRD 00160 lack `tier_reason`; readers render the tier as unexplained rather than failing.
 
 ### 5. Set dependencies
 
-Dependencies are set **inline at creation**, not in a follow-up pass. `task-add` prints each new task's id, and step 4 creates tasks in the PRD's phase order (earlier phases first), so a later task's blockers are already-captured ids by the time its payload is built — put them straight in that task's `"blocked_by"` array (array of ints).
+Put each task's blockers straight in that task's `"blocked_by"` array (array of ints): the step-4 numbers of the tasks it depends on. Step 4 numbers tasks in the PRD's phase order, so every blocker has a lower number than the tasks it blocks.
 
 Follow PRD's dependency graph:
 - Phase 0 tasks: no blockers
 - Phase 1 tasks: blocked by Phase 0
 - etc.
 
+#### Persist dependencies (controller)
+
+> Requires: `plan-tasks.persist-tasks` (controller-required).
+
+Dependencies are set **inline at creation**, not in a follow-up pass. `task-add` prints each new task's id, and step 4 creates tasks in the PRD's phase order (earlier phases first), so a later task's blockers are already-captured ids by the time its payload is built — put them straight in that task's `"blocked_by"` array (array of ints).
+
 **Correctness rule:** before you put a task id in a `blocked_by` array, that blocker must already have been created — its id captured from an earlier `task-add` call in this same pass. Never guess an id for a task that does not exist yet (statectl validates `blocked_by` as a list of ints, not that the ids resolve, so a guessed id lands on disk unchallenged). If a dependency only surfaces after its task already exists — a step-4.6 split, or creation order that ends up not matching phase order — add it afterwards with `task-set-meta <task-id> <meta-json-file>`, the file holding `{"blocked_by": [...]}`.
 
 ### 5.5. Check the plan against the plan-expansion gate (F5)
 
-Once the task list is persisted, run:
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/cli/__main__.py check-plan --prd docs/dev/project-management/prds/wip/<state.prd>
-```
-
-It counts `state.tasks` itself and reads the PRD's task lines, frontmatter and `### Repository Structure` tree. It stalls on three rules: planned tasks over the loop ceiling (`planned > 15`); an expansion ratio over 3.0 with more than 8 planned tasks (`expansion > 3.0`, where expansion is planned tasks divided by the PRD's `- [ ]` task lines); and 2 or more unlisted modules (directories of planned `files` the PRD's Repository Structure tree never names). On a stall it writes a split note grouped by module to `docs/dev/project-management/autopilot/split-notes/<prd-stem>.md` and prints the stall instruction.
-
-- **Exit 0** - under every rule, continue to step 6. A `plan-expansion: unfiled=<n>; drift=checked|skipped (no Repository Structure)` stderr line is a diagnostic naming tasks without `files` or a PRD without a tree; fix the payloads, it is not a stall.
-- **Exit 3** - loop mode (`$_AUTOPILOT_LOOP` set): stall the PRD via `references/recovery.md`'s loop-mode stall procedure with `--site plan_expansion` and the printed detail (`<reasons>; note <path>`) as `--detail`; do NOT start the build; the batch continues with the next PRD. Interactive: print the warning and continue; the gate is advice here.
-- **Exit 2** - state or PRD unreadable. Fail loud; do not treat it as a pass.
+Check your local plan against the PRD's task lines, frontmatter and `### Repository Structure` tree. Recommend a split on three rules: planned tasks over the loop ceiling (`planned > 15`); an expansion ratio over 3.0 with more than 8 planned tasks (`expansion > 3.0`, where expansion is planned tasks divided by the PRD's `- [ ]` task lines); and 2 or more unlisted modules (directories of planned `files` the PRD's Repository Structure tree never names). Record each fired rule, with the split grouped by module, as the `plan_expansion` recommendation on the affected tasks and in the step-6 summary.
 
 `plan_expansion: allow` in the PRD frontmatter skips the gate (exit 0 with one stderr line saying so).
 
@@ -393,9 +411,29 @@ rework_cap: 3
 Why: PRD 00077 planned to 28 tasks, then burned 15 sessions / 21.5h / $351
 without converging and halted the batch for four days. PRD 00071 (22 tasks)
 did land, so the ceiling is conservative on purpose — it stalls for a human
-rather than refusing to plan. Override per-run with `--ceiling N`. PRD 00167 declared 4 task lines and one module and planned to 21 tasks across five (28 sessions, $345); the thresholds live in `cli/policy.py` and are pinned by its tests.
+rather than refusing to plan. Override per-run with `--ceiling N`. PRD 00167 declared 4 task lines and one module and planned to 21 tasks across five (28 sessions, $345); the thresholds live in the controller's plan-expansion policy and are pinned by its tests.
+
+#### Controller check-plan run
+
+> Requires: `plan-tasks.persist-tasks` (controller-required).
+
+Once the task list is persisted, run:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/cli/__main__.py check-plan --prd docs/dev/project-management/prds/wip/<state.prd>
+```
+
+It counts `state.tasks` itself and reads the PRD's task lines, frontmatter and `### Repository Structure` tree. It stalls on three rules: planned tasks over the loop ceiling (`planned > 15`); an expansion ratio over 3.0 with more than 8 planned tasks (`expansion > 3.0`, where expansion is planned tasks divided by the PRD's `- [ ]` task lines); and 2 or more unlisted modules (directories of planned `files` the PRD's Repository Structure tree never names). On a stall it writes a split note grouped by module to `docs/dev/project-management/autopilot/split-notes/<prd-stem>.md` and prints the stall instruction.
+
+- **Exit 0** - under every rule, continue to step 6. A `plan-expansion: unfiled=<n>; drift=checked|skipped (no Repository Structure)` stderr line is a diagnostic naming tasks without `files` or a PRD without a tree; fix the payloads, it is not a stall.
+- **Exit 3** - loop mode (`$_AUTOPILOT_LOOP` set): stall the PRD via `references/recovery.md`'s loop-mode stall procedure with `--site plan_expansion` and the printed detail (`<reasons>; note <path>`) as `--detail`; do NOT start the build; the batch continues with the next PRD. Interactive: print the warning and continue; the gate is advice here.
+- **Exit 2** - state or PRD unreadable. Fail loud; do not treat it as a pass.
 
 ### 6. Report summary
+
+Render the plan with `reports.render_local_plan` into `plans/<prd-stem>-tasks.md` under `docs/dev/project-management/`, and write the returned text to that file with the Write tool.
+
+Pass the PRD stem and the task objects from steps 4-5.5 in plan order; load `reports` with `python3 -c` and `sys.path` set to `<absolute path of ../../scripts>`. The rendered plan keeps every field those steps assign: `description`, `files`, `blocked_by`, `estimated_tokens`, `model`, `tier_reason`, `rework_of` and the `plan_expansion` recommendation.
 
 Output:
 - Total tasks created

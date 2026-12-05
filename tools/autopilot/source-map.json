@@ -1318,8 +1318,8 @@
       "source_asset_id": "skills/plan-tasks/SKILL.md",
       "destination_path": "plugins/autopilot/skills/plan-tasks/SKILL.md",
       "source_blob_sha256": "7cd841e5284e7bf71a173b34040e7f1a139cd46537e5f686c54493136e82cb77",
-      "destination_blob_sha256": "abb88961ad9413fcafb5b9ae9f01e5b39ff4b693a30c47286efdc28bfd65579d",
-      "adaptation_reason": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly.",
+      "destination_blob_sha256": "069ba5a647a91ed8a33fde0c552c2be50937e83822cea835f69f05ad9874ab2a",
+      "adaptation_reason": "AP00015 task 8: runtime references adapted per design section 3 (portable header, local plan render, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
@@ -1327,120 +1327,120 @@
           "source_anchor": "plan-tasks-from-prd",
           "source_sha256": "12919d69c797a01686bc95f99f255823df5d1a802030d1152e71c103a329921f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Replaced the 742-byte first-body refusal gate with the section 3 portable entry-point header. Compatibility claims Python 3 for the packaged report helpers and the AP controller for task persistence and replanning, instead of a host environment.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "dependencies",
           "source_sha256": "4b8e138c8c88448f1fc49ebad2f4ea284c130212b6ae3bdb10819fc5d814eebb",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The state contract line (state.json, replan-context.md) moved into a `Controller state contract` subsection marked `Policy reference: plan-tasks.replan`.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "workflow",
           "source_sha256": "6e1f3d5b944b9ecaa762dc4d1660da0d8365ef9db5e7361433c7922e163a9af1",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "1-list-available-prds",
           "source_sha256": "98c26ff13dd6e23f7387b3101be7eddb56ebfd802cd3685052aea7ba3ad2590b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The unshipped `${CLAUDE_PLUGIN_ROOT}/skills/plan-tasks/scripts/list-prds.sh` helper is adapted-out; the plain `ls` listing stays. The host tool-policy citation `rules/tools.md` is adapted-out with the 'Or manually' wording.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "2-select-prd",
           "source_sha256": "cbb31e8b4ab8b77666fbe52b2338cb8124691ebb60c292431f44fb745c9baeb7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "25-detect-replan-mode",
           "source_sha256": "e970e82d18c45ec6aa759489fba662e8c185d731f045f9c5578dc0a105a0dce6",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The step is marked `Requires: plan-tasks.replan` (it reads the controller's replan context); the consume rule names persisted tasks instead of task-add calls.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "3-analyze-prd",
           "source_sha256": "f764cca8233637a2104574874372a9d3d7f689f5cd5ed346e5c2919ab041faca",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The design doc comes from the caller's path or the designs/ glob; the controller-state `state.design_doc` lookup is the caller's to pass.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "4-create-tasks",
           "source_sha256": "f6d6fc951dcb1b5d308372e8f9277a99d19b38f6549fd004aa4bdcd178be9fd1",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The step body builds one JSON object per task for the local plan, numbered in phase order; the statectl task-add, task-set-body/task-set-meta, rollback and stall-marker text moved verbatim into a `Persist tasks (controller)` subsection marked `plan-tasks.persist-tasks`.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "45-estimate-per-task-context-budget",
           "source_sha256": "d81f7693659325f34c02797da64a169ade81cc0ed1d92bc0ae231b983e233369",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Added the byte pre-check before the formula: render each dispatch with reports.render_dispatch and split it with reports.split_by_prompt_bytes at 45000 bytes (PROMPT_PLAN_BYTES). The replan threshold names step 2.5's per-task budget; the values are recorded on the task object, not a task-add payload.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "46-split-tasks-context--eligibility",
           "source_sha256": "6180de1346d55709e412bc4ab721408a2b38f88865ee01ddd5576d93673185c6",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The work skill and qwen preflight are named `../work/SKILL.md` and `../work/references/qwen-integration.md`; the replan threshold names step 2.5's budget; the local stall is reported in step 6 and the statectl stall recording moved into a `Record the stall (controller)` subsection marked `plan-tasks.persist-tasks`.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "estimator-caveats",
           "source_sha256": "b73ed689510c130987649525950b57b5c75ab622a13ea8acda104edebf601d70",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The host transcript path `~/.claude/projects/<hash>/<session>.jsonl` is adapted-out as the host's session transcript; the `cli/routing.py` citation is adapted-out as the run-autopilot controller.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "47-assign-per-task-model-tier",
           "source_sha256": "f3536c394f2eda029948c0461164cc9ec1b2acb6b3547228a9858f1298ac7b4e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The unshipped classifier `classify_tier.py` and its `${CLAUDE_PLUGIN_ROOT}/skills/plan-tasks/scripts/classify_tier.py` command are adapted-out: the agent applies the written-out classifier rules by hand and records `model` and `tier_reason` on the task object; the work skill is named `../work/SKILL.md`. Every tier rule stays verbatim.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "5-set-dependencies",
           "source_sha256": "ef50d88e2a08a45988c59d914ff0c3ea1e493bc7efbb18d58e7483bf2f45bf06",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Blockers are the step-4 plan numbers; the task-add id capture and task-set-meta correctness rule moved into a `Persist dependencies (controller)` subsection marked `plan-tasks.persist-tasks`.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "55-check-the-plan-against-the-plan-expansion-gate-f5",
           "source_sha256": "c7b569563197dc0876a1063de04085c62dce4f422372c2b1322bf7463a870b11",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The planned > 15, expansion > 3.0 and unlisted-module rules stay as the local plan_expansion recommendation; the check-plan run, its exit codes and split-notes path moved into a `Controller check-plan run` subsection marked `plan-tasks.persist-tasks`; the `cli/policy.py` citation is adapted-out as the controller's plan-expansion policy.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "6-report-summary",
           "source_sha256": "0c174dc15031bf9dee3e9ffd95104a925f76f98d87c5935e3b528f1b832d20e9",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Renders the local plan with reports.render_local_plan into plans/<prd-stem>-tasks.md under docs/dev/project-management/.",
+          "delivery_note": "Adapted in AP00015 task 8."
         },
         {
           "source_anchor": "granularity-guide",
           "source_sha256": "839a915251b185074e7cb7b4610c2e6890685a46e10458d517dc437bedbaa18e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "reference-files",
           "source_sha256": "fa881b3f44622b5321da6418714b3c027cd1ce86f114e0fbc5545a15efd07f82",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -1466,31 +1466,31 @@
       "source_asset_id": "skills/plan-tasks/references/design-rationale.md",
       "destination_path": "plugins/autopilot/skills/plan-tasks/references/design-rationale.md",
       "source_blob_sha256": "5716cb58ac5d987717d5d070e6130c64e3724f1058f0e8be761fc1b3ea0f52cc",
-      "destination_blob_sha256": "5716cb58ac5d987717d5d070e6130c64e3724f1058f0e8be761fc1b3ea0f52cc",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "6a551f48911772a497b2788dc1e1d89803309e80b258263fdfe321d138330bca",
+      "adaptation_reason": "AP00015 task 8: runtime references adapted per design section 3 (portable header, local plan render, section markers); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "design-rationale-incident-history",
           "source_sha256": "5716cb58ac5d987717d5d070e6130c64e3724f1058f0e8be761fc1b3ea0f52cc",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "rule-2-signal-widening-was-attempted-and-withdrawn-prd-00075",
           "source_sha256": "de5e7acc3f01c9ff22187f39d1f97f7361b92bf6e6bd18a051dcf8414f995710",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "rule-1-keyword-triggers-retired-prd-00160",
           "source_sha256": "97f8558c4f2f9ef0bea1b1d18795b253e7d4d83d1b7b6821c10cc48cbabc4731",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The unshipped `classify_tier.py` is adapted-out and named as the step 4.7 classifier.",
+          "delivery_note": "Adapted in AP00015 task 8."
         }
       ],
       "entry_point_gate": {
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "b9e2694f2d816c480b55a0615da62dc12d2c8099f2a9b7d66b3bce54d71fc9d6",
+      "destination_blob_sha256": "1c95a890311cd829c7e1421571b9548ec1c537d6b56d9340619e24652d3c00b8",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -275212,7 +275212,8 @@
       "reference": "references/qwen-integration.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 29
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -275221,7 +275222,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/plan-tasks/references/design-rationale.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 297
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -275230,7 +275232,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse the affected entry point if the packaged loop-mode stall procedure is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point if the packaged loop-mode stall procedure is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 429
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -275239,7 +275242,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/plan-tasks/references/task-examples.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 454
     },
     {
       "source_path": "skills/review-blindly/SKILL.md",
@@ -277830,10 +277834,11 @@
       "source_line": 22,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/plan-tasks/scripts/list-prds.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Enumerate available work-in-progress and backlog PRDs; the source permits manual listing instead.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback. The retained source permits manual PRD listing, but this package entry point still refuses execution.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -277843,7 +277848,8 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 166
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -277853,7 +277859,8 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 169
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -277863,7 +277870,8 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 173
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -277873,7 +277881,8 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 260
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -277883,55 +277892,61 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 265
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
       "source_line": 242,
       "reference": "cli/routing.py",
       "kind": "informational-provenance",
-      "status": "planned",
-      "runtime_rule": "Historical build-model routing implementation citation explaining the pending estimator re-measurement; never load this citation to supply runtime content."
+      "status": "adapted-out",
+      "runtime_rule": "Historical build-model routing implementation citation explaining the pending estimator re-measurement; never load this citation to supply runtime content.",
+      "destination_line": null
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
       "source_line": 246,
       "reference": "classify_tier.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Classify per-task model tiers and reasons, applying contract, risk and PRD model-floor rules.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
       "source_line": 258,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/plan-tasks/scripts/classify_tier.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Classify per-task model tiers and reasons, applying contract, risk and PRD model-floor rules.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
       "source_line": 272,
       "reference": "classify_tier.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Classify per-task model tiers and reasons, applying contract, risk and PRD model-floor rules.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
       "source_line": 296,
       "reference": "classify_tier.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Classify per-task model tiers and reasons, applying contract, risk and PRD model-floor rules.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -277941,15 +277956,17 @@
       "status": "unavailable",
       "capability": "Run check-plan expansion checks, write split notes and return the prescribed continue/stall/error outcome.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 423
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
       "source_line": 391,
       "reference": "cli/policy.py",
       "kind": "informational-provenance",
-      "status": "planned",
-      "runtime_rule": "Implementation-location citation for the plan-expansion thresholds already stated in this procedure; never load this citation to supply runtime content."
+      "status": "adapted-out",
+      "runtime_rule": "Implementation-location citation for the plan-expansion thresholds already stated in this procedure; never load this citation to supply runtime content.",
+      "destination_line": null
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -277958,7 +277975,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/model-ladder.md",
-      "failure_rule": "Refuse the affected entry point when the installed reference is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed reference is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 320
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -277967,7 +277985,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/state-schema.md",
-      "failure_rule": "Refuse the affected entry point when the installed reference is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed reference is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 321
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -277976,27 +277995,30 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-review.md",
-      "failure_rule": "Refuse the affected entry point when the installed reference is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed reference is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 335
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
       "source_line": 25,
       "reference": "rules/tools.md",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Provide the host tool policy and the prescribed alternative to the absent native Glob tool.",
       "failure_rule": "Refuse the affected entry point while this host capability is unavailable; do not read a source checkout or personal environment to supply missing runtime content.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
       "source_line": 240,
       "reference": "~/.claude/projects/<hash>/<session>.jsonl",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Read measured token usage from fresh work-phase transcripts to re-derive the estimator overhead.",
       "failure_rule": "Refuse the affected entry point while this host capability is unavailable; do not read a source checkout or personal environment to supply missing runtime content.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -278006,7 +278028,8 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point while this host capability is unavailable; do not read a source checkout or personal environment to supply missing runtime content.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 163
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -278016,7 +278039,8 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point while this host capability is unavailable; do not read a source checkout or personal environment to supply missing runtime content.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 175
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -278026,7 +278050,8 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point while this host capability is unavailable; do not read a source checkout or personal environment to supply missing runtime content.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 257
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -278036,7 +278061,8 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point while this host capability is unavailable; do not read a source checkout or personal environment to supply missing runtime content.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 263
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -278046,7 +278072,8 @@
       "status": "unavailable",
       "capability": "Persist and validate task additions, metadata, bodies and stall markers through the sole state writer.",
       "failure_rule": "Refuse the affected entry point while this host capability is unavailable; do not read a source checkout or personal environment to supply missing runtime content.",
-      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/plan-tasks/SKILL.md",
+      "destination_line": 394
     },
     {
       "source_path": "skills/plan-tasks/SKILL.md",
@@ -278054,16 +278081,18 @@
       "reference": "module/x.rs",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Illustrative Rust path in a model-tier classification example; never load it to supply runtime content."
+      "runtime_rule": "Illustrative Rust path in a model-tier classification example; never load it to supply runtime content.",
+      "destination_line": 311
     },
     {
       "source_path": "skills/plan-tasks/references/design-rationale.md",
       "source_line": 46,
       "reference": "classify_tier.py",
       "kind": "informational-provenance",
-      "status": "informational",
+      "status": "adapted-out",
       "reason": "The design rationale explicitly declares its incident history nonnormative; this sentence describes the retired keyword-tier design and its replacement.",
-      "runtime_rule": "Historical design rationale only; never load this citation as runtime content or use it to supply the tier classifier."
+      "runtime_rule": "Historical design rationale only; never load this citation as runtime content or use it to supply the tier classifier.",
+      "destination_line": null
     },
     {
       "source_path": "skills/review-blindly/SKILL.md",
@@ -284896,6 +284925,16 @@
       "status": "resolved",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+    },
+    {
+      "source_path": "skills/plan-tasks/SKILL.md",
+      "source_line": null,
+      "destination_line": 18,
+      "reference": "../../scripts/autopilot.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/autopilot.py"
     }
   ],
   "evidence_policy": "Assignments are planned, not certification. Missing assets, unavailable hosts and missing receipts remain incomplete; no source retirement or profile release is authorized by this map.",

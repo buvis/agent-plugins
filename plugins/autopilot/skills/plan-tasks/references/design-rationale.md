@@ -43,7 +43,7 @@ instances it was derived from.
 The opus row fired on a keyword scan (`design`, `architect`, `introduce`,
 `novel algorithm`, `concurrency`, `migrate`, `refactor across`) plus two size
 clauses, one on `files_touched` and one on `estimated_tokens`. All of it is
-gone. `classify_tier.py` decides the tier now, from the task's own file slice
+gone. The step 4.7 classifier decides the tier now, from the task's own file slice
 and the two facts step 4.7 makes the planner assert with evidence.
 
 Three things were wrong with it. **The scan read the whole PRD body, so one
