@@ -68,28 +68,37 @@ class StateLinkCountError(StateIOError):
     retry it with `retry_link_count`; a count that stays wrong is refused."""
 
 
-# True while this context holds a StateStore lock, so an inspection made under
-# it never waits on its own exclusive lock.
-_STATE_LOCK_HELD: ContextVar[bool] = ContextVar("state_lock_held", default=False)
+# The (st_dev, st_ino) of every StateStore lock this context holds, so an
+# inspection made under one never waits on its own exclusive lock.
+_HELD_LOCKS: ContextVar[frozenset[tuple[int, int]]] = ContextVar(
+    "held_state_locks", default=frozenset())
 
 
-def writer_holds_lock(lock: Path) -> bool:
-    """Probe, without waiting or creating anything, whether another open
-    description holds LOCK_EX on `lock`. A missing or unopenable lock has no
-    writer."""
-    if _STATE_LOCK_HELD.get():
-        return False
+def share_lock_unless_writer(lock: Path) -> int | None:
+    """Take LOCK_SH on `lock` without waiting or creating anything.
+
+    Return the descriptor that holds it; -1 when there is nothing to take
+    (no lock file, or a lock this context already holds); None while another
+    open description holds LOCK_EX. Any other failure is a StateIOError."""
     try:
         descriptor = os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
-    except OSError:
-        return False
+    except FileNotFoundError:
+        return -1
+    except OSError as error:
+        raise StateIOError(f"cannot probe state lock {lock}: {error}") from error
     try:
-        fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        opened = os.fstat(descriptor)
+        if (opened.st_dev, opened.st_ino) not in _HELD_LOCKS.get():
+            fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            return descriptor
+        outcome: int | None = -1
     except BlockingIOError:
-        return True
-    finally:
+        outcome = None
+    except OSError as error:
         os.close(descriptor)
-    return False
+        raise StateIOError(f"cannot probe state lock {lock}: {error}") from error
+    os.close(descriptor)
+    return outcome
 
 
 def retry_link_count[T](action: Callable[[], T], lock: Path, *,
@@ -99,14 +108,21 @@ def retry_link_count[T](action: Callable[[], T], lock: Path, *,
 
     Every link-then-unlink publication runs under LOCK_EX on `lock`, and the
     unlink precedes the release. So once no writer holds the lock, one more
-    run settles it: a count that is still wrong raises."""
+    run under LOCK_SH, which no writer can enter, settles it: a count that is
+    still wrong raises."""
     while True:
         try:
             return action()
         except StateLinkCountError:
-            if not writer_holds_lock(lock):
-                return action()
+            descriptor = share_lock_unless_writer(lock)
+            if descriptor is not None:
+                break
             time.sleep(delay)
+    try:
+        return action()
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
 
 
 class StateResourceLimitError(StateIOError):
@@ -284,7 +300,8 @@ class StateStore:
             self._verify_directory()
             descriptor = self._open_lock()
             fcntl.flock(descriptor, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
-            held = _STATE_LOCK_HELD.set(True)
+            opened = os.fstat(descriptor)
+            held = _HELD_LOCKS.set(_HELD_LOCKS.get() | {(opened.st_dev, opened.st_ino)})
             self._verify_directory()
             self._verify_open_artifact(self._lock_path, descriptor, "state lock")
             yield
@@ -292,7 +309,7 @@ class StateStore:
             raise StateIOError(f"state lock failed {self._lock_path}: {error}") from error
         finally:
             if held is not None:
-                _STATE_LOCK_HELD.reset(held)
+                _HELD_LOCKS.reset(held)
             if descriptor >= 0:
                 try:
                     fcntl.flock(descriptor, fcntl.LOCK_UN)
