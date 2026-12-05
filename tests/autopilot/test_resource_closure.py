@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -246,6 +247,9 @@ def test_null_destination_line_needs_adapted_out_status(tmp_path: Path) -> None:
         assert closure_errors(pkg, [header_edge(lines), gone | {"status": status}]), status
     kept, kept_lines = adapted_package(tmp_path / "kept", STEPS + f"python3 {EXTERNAL}\n")
     assert closure_errors(kept, [header_edge(kept_lines), gone])
+    held = external_edge(kept_lines)
+    assert closure_errors(kept, [header_edge(kept_lines), held]) == []
+    assert closure_errors(kept, [header_edge(kept_lines), held | {"status": "adapted-out"}])
 
 
 @pytest.mark.parametrize("section, passes", [
@@ -257,8 +261,12 @@ def test_null_destination_line_needs_adapted_out_status(tmp_path: Path) -> None:
     ("## Steps\n\n> Requires: `work.queue` (ovcaq-required).\n", False),
     ("## Steps\n\n> Requires: `work.task` (local).\n", False),
     ("## Queue\n\n> Requires: `work.queue` (controller-required).\n\nText.\n\n## Steps\n", False),
+    ("## Steps\n\n> Policy reference: `run-autopilot.loops` (ovcaq-required); not executable here.\n", False),
+    ("## Steps\n\n> Policy reference: `run-autopilot.loop` (controller-required); not executable here.\n", False),
+    ("## Steps\n\n> Policy reference: `work.task` (local); not executable here.\n", False),
 ], ids=["requires", "policy-reference", "unavailable", "no-marker", "unknown-id",
-        "wrong-availability", "local-id", "sibling-section"])
+        "wrong-availability", "local-id", "sibling-section", "policy-unknown-id",
+        "policy-wrong-availability", "policy-local-id"])
 def test_external_capability_needs_a_matching_section_marker(tmp_path: Path, section: str, passes: bool) -> None:
     pkg, lines = adapted_package(tmp_path, f"\n{section}\npython3 {EXTERNAL}\n")
     errors = closure_errors(pkg, [header_edge(lines), external_edge(lines)])
@@ -270,22 +278,43 @@ def test_gate_entry_point_must_start_with_the_portable_header(tmp_path: Path) ->
     edges = [header_edge(lines), external_edge(lines)]
     assert closure_errors(pkg, edges) == []
     skill = pkg / "skills/e/SKILL.md"
-    skill.write_text(skill.read_text().replace("three bases", "three basis"))
-    assert closure_errors(pkg, edges)
-    skill.write_text(skill.read_text().replace("three basis", "three bases").replace("(skill `e`)", "(skill `f`)"))
-    assert closure_errors(pkg, edges)
+    good, front = skill.read_text(), "---\nname: e\n---\n"
+    bullet = "- `ovcaq-required`: print the command's `refusal` string and stop.\n"
+    cases = {"shifted-body": (good.replace(STEPS, "\nMore text.\n" + STEPS), True),
+             "one-byte": (good.replace("three bases", "three basis"), False),
+             "other-skill": (good.replace("(skill `e`)", "(skill `f`)"), False),
+             "header-below-text": (good.replace(front, front + "Intro text first.\n\n"), False),
+             "bullet-dropped": (good.replace(bullet, ""), False)}
+    for case, (text, passes) in cases.items():
+        assert text != good, case
+        skill.write_text(text)
+        moved = text.splitlines()
+        errors = closure_errors(pkg, [header_edge(moved), external_edge(moved)])
+        assert (errors == []) is passes, (case, errors)
 
 
 # --- map_slice.py relines -------------------------------------------------------------------
 
+encode = runpy.run_path(str(ROOT / "tools/autopilot/map_slice.py"))["encode"]
+
+
+def map_document(edges: list[dict]) -> dict:
+    return {"schema_version": 1, "assets": [], "behaviors": [], "regression_cases": [], "resource_edges": edges}
+
+
+def placed(edge: dict, line: int | None) -> dict:
+    return edge | {"destination_line": line} | ({"status": "adapted-out"} if line is None else {})
+
+
 def relines_fixture(tmp: Path, body: str, edges: list[dict]) -> tuple[Path, Path, list[str]]:
-    pkg = tmp / "plugins/p"
+    # The package path shares nothing with the map path, so relines must use --package-root.
+    pkg = tmp / "elsewhere/pkg"
     for skill, text in (("e", body), ("e2", body)):
         (pkg / "skills" / skill).mkdir(parents=True)
         (pkg / "skills" / skill / "SKILL.md").write_text(f"---\nname: {skill}\n---\n" + portable_header(skill) + text)
-    mapping = tmp / "map.json"
-    mapping.write_text(json.dumps({"schema_version": 1, "assets": [], "behaviors": [], "regression_cases": [],
-                                   "resource_edges": edges}, indent=2) + "\n")
+    mapping = tmp / "maps/map.json"
+    mapping.parent.mkdir(parents=True)
+    mapping.write_bytes(encode(map_document(edges)))
     return pkg, mapping, (pkg / "skills/e/SKILL.md").read_text().splitlines()
 
 
@@ -297,7 +326,7 @@ def run_relines(pkg: Path, mapping: Path, *extra: str) -> subprocess.CompletedPr
 
 def edge_at(source_line: int, reference: str, skill: str = "e") -> dict:
     return {"source_path": f"skills/{skill}/SKILL.md", "source_line": source_line,
-            "reference": reference, "kind": "packaged-resource"}
+            "reference": reference, "kind": "packaged-resource", "status": "resolved"}
 
 
 def holding(lines: list[str], reference: str) -> list[int]:
@@ -323,13 +352,9 @@ def test_relines_maps_equal_counts_kth_to_kth_and_writes_only_with_write(tmp_pat
     assert mapping.read_bytes() == before
     written = run_relines(pkg, mapping, "--write")
     assert written.returncode == 0, written.stderr
-    after = json.loads(mapping.read_bytes())
-    expected = [EQUAL_EDGES[0] | {"destination_line": second_x}, EQUAL_EDGES[1] | {"destination_line": y},
-                EQUAL_EDGES[2] | {"destination_line": first_x}, EQUAL_EDGES[3] | {"destination_line": xy},
-                *EQUAL_EDGES[4:]]
-    assert after["resource_edges"] == expected
-    assert {key: value for key, value in after.items() if key != "resource_edges"} == {
-        "schema_version": 1, "assets": [], "behaviors": [], "regression_cases": []}
+    expected = [placed(EQUAL_EDGES[0], second_x), placed(EQUAL_EDGES[1], y),
+                placed(EQUAL_EDGES[2], first_x), placed(EQUAL_EDGES[3], xy), *EQUAL_EDGES[4:]]
+    assert mapping.read_bytes() == encode(map_document(expected))
 
 
 def test_relines_for_a_skill_without_edges_changes_nothing(tmp_path: Path) -> None:
@@ -357,22 +382,27 @@ def test_relines_rejects_ambiguous_duplicates(tmp_path: Path) -> None:
         values = [("null" if value is None else str(value)) for value in (first, second)]
         result = run_relines(pkg, mapping, "--map", f"417={values[0]}", "--map", f"583={values[1]}", "--write")
         assert result.returncode == 0, (case, result.stderr)
-        assert json.loads(mapping.read_bytes())["resource_edges"] == [
-            DUPLICATE_EDGES[0] | {"destination_line": second}, DUPLICATE_EDGES[1] | {"destination_line": first},
-            DUPLICATE_EDGES[2] | {"destination_line": solo_line}], case
+        # A null destination_line also sets status "adapted-out"; non-null edges keep their status.
+        assert mapping.read_bytes() == encode(map_document([
+            placed(DUPLICATE_EDGES[0], second), placed(DUPLICATE_EDGES[1], first),
+            placed(DUPLICATE_EDGES[2], solo_line)])), case
 
 
-@pytest.mark.parametrize("body, edges, entries, accepted", [
-    (DUPLICATE_BODY, DUPLICATE_EDGES, ("417=null", "583=LINE:scripts/solo.py"), False),
-    (DUPLICATE_BODY, DUPLICATE_EDGES, ("417=null", "583=999"), False),
-    (DUPLICATE_BODY, DUPLICATE_EDGES, ("417=null", "583=LINE:scripts/x.py"), True),
-    (EQUAL_BODY, EQUAL_EDGES, ("10=null",), False),
-    (EQUAL_BODY, EQUAL_EDGES, ("10=LINE:scripts/y.py",), False),
-    (EQUAL_BODY, EQUAL_EDGES, ("10=LINE:scripts/x.py",), True),
-], ids=["line-without-reference", "line-past-end", "valid-duplicate-map",
-        "null-without-dropped-count", "other-reference-line", "valid-equal-map"])
+@pytest.mark.parametrize("body, edges, entries, bad", [
+    (DUPLICATE_BODY, DUPLICATE_EDGES, ("417=null", "583=LINE:scripts/solo.py"), "583"),
+    (DUPLICATE_BODY, DUPLICATE_EDGES, ("417=null", "583=999"), "583"),
+    (DUPLICATE_BODY, DUPLICATE_EDGES, ("417=null", "583=LINE:scripts/x.py"), None),
+    (DUPLICATE_BODY, DUPLICATE_EDGES, ("417=null", "583=null"), "417|583"),
+    (DUPLICATE_BODY, DUPLICATE_EDGES, ("417=LINE:scripts/x.py", "583=LINE:scripts/x.py"), "417|583"),
+    (DUPLICATE_BODY, DUPLICATE_EDGES, ("417=null", "583=LINE:scripts/x.py", "999=LINE:scripts/solo.py"), "999"),
+    (EQUAL_BODY, EQUAL_EDGES, ("10=null",), "10"),
+    (EQUAL_BODY, EQUAL_EDGES, ("10=LINE:scripts/y.py",), "10"),
+    (EQUAL_BODY, EQUAL_EDGES, ("10=LINE:scripts/x.py",), None),
+], ids=["line-without-reference", "line-past-end", "valid-duplicate-map", "more-nulls-than-drop",
+        "same-destination-twice", "unknown-source-line", "null-without-dropped-count",
+        "other-reference-line", "valid-equal-map"])
 def test_relines_validates_map_entries(tmp_path: Path, body: str, edges: list[dict],
-                                       entries: tuple[str, ...], accepted: bool) -> None:
+                                       entries: tuple[str, ...], bad: str | None) -> None:
     pkg, mapping, lines = relines_fixture(tmp_path, body, edges)
     arguments = []
     for entry in entries:
@@ -382,8 +412,14 @@ def test_relines_validates_map_entries(tmp_path: Path, body: str, edges: list[di
         arguments += ["--map", f"{source}={target}"]
     before = mapping.read_bytes()
     result = run_relines(pkg, mapping, *arguments, "--write")
-    assert (result.returncode == 0) is accepted, (entries, result.stdout, result.stderr)
-    assert (mapping.read_bytes() == before) is not accepted
+    if bad is None:
+        assert result.returncode == 0, (entries, result.stdout, result.stderr)
+        assert mapping.read_bytes() != before
+        return
+    stderr = result.stderr.replace(str(tmp_path.resolve()), "").replace(str(tmp_path), "")
+    assert result.returncode == 2, (entries, result.stdout, result.stderr)
+    assert "Traceback" not in result.stderr and re.search(rf"\b(?:{bad})\b", stderr), stderr
+    assert mapping.read_bytes() == before
 
 
 if __name__ == "__main__":

@@ -668,7 +668,11 @@ def test_lifecycle_scan_accepts_tokens_under_either_marker_form(tmp_path):
     ("\n## Queue\n\n" + REQUIRES_QUEUE + "\nok\n\n## Next\n\nrecord-store\n", {}, "work/SKILL.md:"),
     ("\n## Queue\n\n> Requires: `work.queue` (controller-required)\n\ntask-start\n", {}, "work/SKILL.md:"),
     ("\n## Plain\n\nNothing.\n", {"notes.md": "# Notes\n\nphase-done\n"}, "work/references/notes.md:"),
-], ids=["unmarked", "marker-not-first", "sibling-section", "marker-without-period", "reference-file"])
+    ("\n## Plain\n\n```bash\nstatectl task-add 3\n```\n", {}, "work/SKILL.md:"),
+    ("\n## Plain\n\n```bash\n# Queue\n\n" + REQUIRES_QUEUE + "statectl\n```\n", {}, "work/SKILL.md:"),
+    ("\n## Run\n\nIntro.\n\n> Requires: `use-sonnet.run` (unavailable).\n\nstatectl\n", {}, "work/SKILL.md:"),
+], ids=["unmarked", "marker-not-first", "sibling-section", "marker-without-period", "reference-file",
+        "fenced-token", "fenced-hash-is-no-heading", "mid-section-marker"])
 def test_lifecycle_scan_rejects_tokens_outside_marked_sections(tmp_path, body, references, where):
     errors = lifecycle_errors(write_skill(tmp_path, "work", body, references))
     assert len(errors) == 1 and errors[0].startswith(where), errors
@@ -698,7 +702,9 @@ def test_placeholder_scan_allows_marked_sections_and_the_allowlisted_probe_only(
      "~/.claude/workflows/review-fanout.workflow.js"),
     ("fast-track", "Check ~/.claude/workflows/review-fanout.workflow.js.bak today.", None,
      "~/.claude/workflows/review-fanout.workflow.js.bak"),
-], ids=["plugin-root", "skill-dir", "home-claude", "probe-in-other-skill", "probe-in-other-file", "probe-near-miss"])
+    ("work", "```bash\npython3 ${CLAUDE_PLUGIN_ROOT}/scripts/x.py\n```", None, "${CLAUDE_PLUGIN_ROOT}"),
+], ids=["plugin-root", "skill-dir", "home-claude", "probe-in-other-skill", "probe-in-other-file", "probe-near-miss",
+        "fenced-placeholder"])
 def test_placeholder_scan_rejects_host_paths_outside_marked_sections(tmp_path, skill, text, reference, found):
     references = {"other.md": f"# Other\n\n{reference}\n"} if reference else {}
     errors = placeholder_errors(write_skill(tmp_path, skill, f"\n## Plain\n\n{text}\n", references))
@@ -725,7 +731,10 @@ def test_marker_check_accepts_markers_that_match_the_contract(tmp_path):
     ("work", "> Policy reference: `run-autopilot.loop` (controller-required); not executable here.",
      "marker `run-autopilot.loop` (controller-required)"),
     ("use-sonnet", "Plain text.", "use-sonnet: no section marker names use-sonnet.run"),
-], ids=["unknown-id", "wrong-availability", "local-id", "ovcaq-as-controller", "missing-own-id"])
+    ("use-sonnet", "Intro.\n\n> Requires: `use-sonnet.run` (unavailable).",
+     "use-sonnet: no section marker names use-sonnet.run"),
+], ids=["unknown-id", "wrong-availability", "local-id", "ovcaq-as-controller", "missing-own-id",
+        "mid-section-marker"])
 def test_marker_check_rejects_markers_that_disagree_with_the_contract(tmp_path, skill, extra, expected):
     own = {"work": "\n## Queue\n\n" + REQUIRES_QUEUE
            + "\n## Handoff\n\n> Requires: `work.handoff` (controller-required).\n"}.get(skill, "")
