@@ -1,5 +1,9 @@
 # Idea: Codex review route refuses prompts over its input limit
 
+Status: processed, specced as PRD 00108. Recorded 2026-11-30.
+
+[Review prompt limits and subtest evidence](../../../prds/backlog/00108-autopilot-review-input-and-evidence-v1.md)
+
 Recorded 2026-11-30 from the AP 00014 v2 attempt-3 review (batch 202611291453). Not a code change in the frozen buvis/claude-autopilot: fix it in the port, with the review-route work of PRD 00015.
 
 ## Problem
@@ -12,6 +16,6 @@ The installed autopilot 0.10.0 inlines the whole review context into the Codex p
 - Record the route used (inline or file) in the review metadata.
 - Add a regression case: a context over 1,048,576 characters still launches Codex, and the argv and stdin stay under the limit.
 
-## Open questions
+## Code findings
 
-- Does the port keep `codex_review_run.py`, or does PRD 00015 replace it? Check before you fix it.
+- AP 00015 task 5 ports `codex-run.sh`. Its plan does not port `codex_review_run.py`. The source map assigns the full-review wrapper's replacement regressions to AP 00016.

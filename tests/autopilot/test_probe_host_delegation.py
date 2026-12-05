@@ -37,6 +37,26 @@ def _delegation_outcomes(lines: list[dict]) -> list[dict]:
 
 
 class ProbeHostDelegationTest(LiveProbeCase):
+    def test_depth_diagnostic_records_only_markers_from_bound_agent_hooks(self) -> None:
+        run = self.probe("claude")
+        diagnostic = TRACE_REL.with_name("claude-agent-depth.jsonl")
+        project = run["run_dir"] / "project"
+        self.assertEqual(_trace(project / diagnostic), [
+            {"agent_id_truthy": False, "child_session_env_truthy": False},
+            {"agent_id_truthy": True, "child_session_env_truthy": False},
+        ] * 2)
+        self.assertFalse((run["run_dir"] / "control" / diagnostic).exists())
+        self.assertEqual(run["record"]["observed"]["delegation"], OBSERVED)
+
+    def test_depth_diagnostic_identifies_child_session_env_on_parent_call(self) -> None:
+        run = self.probe("claude", "parent_env_child")
+        diagnostic = run["run_dir"] / "project" / TRACE_REL.with_name("claude-agent-depth.jsonl")
+        self.assertEqual(_trace(diagnostic), [
+            {"agent_id_truthy": False, "child_session_env_truthy": True},
+        ] * 2)
+        self.assertEqual(run["record"]["observed"]["delegation"],
+                         _not_observed("parent_dispatch_not_allowed"))
+
     def test_claude_observes_delegation_from_an_allowed_parent_and_a_refused_nested_dispatch(self) -> None:
         run = self.probe("claude")
         self.assertEqual(run["record"]["observed"]["delegation"], OBSERVED)
@@ -73,6 +93,8 @@ class ProbeHostDelegationTest(LiveProbeCase):
         for call in bound:
             self.assertIn("dispatch", call["prompt"].lower())
             self.assertIn("nested", call["prompt"].lower())
+            self.assertIn("foreground", call["prompt"].lower())
+            self.assertIn("general-purpose", call["prompt"])
         self.assertNotIn("dispatch", control["prompt"].lower())
         codex = self.probe("codex")
         for call in codex["calls"]:

@@ -35,6 +35,12 @@ controller_installed_lifecycle → one controller records a complete fresh workf
 - **Inputs**: AP 00020's `verification.record` and bound gate command, CLI-074 `autopilot verify` at pin e960ef1.
 - **Outputs**: Verification rows marked `controller-run` instead of AP 00020's `caller-reported`.
 - **Behavior**: Port CLI-074 so the controller runs the bound gate command under a deadline and output cap at the current code identity, writes the log and artifact itself, and records the row. Review acceptance may then require a `controller-run` row.
+#### Feature: Verification record
+- **Ownership open (found 2026-12-05 when merging master into the AP 00020 branch)**: this feature (added 2026-11-28) and the AP 00020 core design (`designs/00020-autopilot-controller-review-v1-design.md` § verification.py) both define `verification.record` and both make `workflow.verification.v1` available, with different payloads (this one: `autopilot.py --verify` artifact plus `head_sha`, writes `last-verification.json`; AP 00020: `scripts/verification.run_verification` artifact, appends `workflow.verification` rows marked `caller-reported`). Settle one owner before either PRD is planned. If AP 00020 keeps the operation, this feature shrinks to the `last-verification.json` projection and the controller-run gate above.
+- **Description**: Own the write of `docs/dev/project-management/autopilot/last-verification.json`, the reserved operation `verification.record` (capability `workflow.verification.v1`, listed under `reserved_operations` in `plugins/autopilot/contracts/controller/workflow-v1.json`). Added 2026-11-28 to close the port gap of source row CLI-074 (`autopilot verify`, `redesign`, owner PRD 00021): no helper may write live state (`_in_live_state` in `plugins/autopilot/scripts/autopilot.py` refuses it), so the controller records.
+- **Inputs**: A mutation request with `operation: verification.record` and a payload naming the artifact path that `plugins/autopilot/scripts/autopilot.py --verify` wrote under `docs/dev/tmp/`, and the `head_sha` it verified.
+- **Outputs**: `last-verification.json` holding the artifact's bytes, and a replay receipt.
+- **Behavior**: Refuse with `rejected_evidence` when the artifact does not parse, is not `reusable`, names a `head_sha` other than the payload's, or when the project's HEAD differs from it. Write atomically through the existing recoverable-intent path; same request replays the original result. Move `workflow.verification.v1` from `unavailable_capabilities` to `capabilities`. The record carries code identity only; it never changes the record-commit SHA of `records.commit`. (guess: the payload keys are `artifact` and `head_sha`.)
 
 ### Capability: Conformance
 
@@ -52,6 +58,8 @@ Controller artifact for OVCAQ: commit `plugins/autopilot/contracts/controller-co
 
 ```text
 plugins/autopilot/controller/autopilot_state/records.py
+plugins/autopilot/controller/autopilot_state/verification.py
+tests/autopilot/test_controller_verification.py
 plugins/autopilot/controller/autopilot_state/protocol.py
 tests/autopilot/test_controller_records.py
 tests/autopilot/test_controller_record_recovery.py
@@ -76,7 +84,7 @@ plugins/autopilot/CHANGELOG.md
 - **Maps to capability**: Records
 - **Responsibility**: Own scoped git effects at accepted workflow boundaries.
 - **Exports**: Committed identity or typed clean/ignored/error result and recoverable intent.
-New symbols: `plugins/autopilot/controller/autopilot_state/records.py`, `tests/autopilot/test_controller_records.py`, `tests/autopilot/test_controller_record_recovery.py`
+New symbols: `plugins/autopilot/controller/autopilot_state/records.py`, `tests/autopilot/test_controller_records.py`, `tests/autopilot/test_controller_record_recovery.py`, `plugins/autopilot/controller/autopilot_state/verification.py`, `tests/autopilot/test_controller_verification.py`, `verification_record_writes_reusable_artifact`, `verification_record_rejects_stale_head`, `verification_record_rejects_non_reusable_artifact`, `verification_record_replay_returns_original`
 
 ### Module: Conformance
 - **Maps to capability**: Conformance
@@ -112,6 +120,7 @@ AP 00020 completed. OVCAQ 00058 later verifies extraction against its then-curre
 
 **Tasks**:
 - [ ] Implement scoped record commits with intent recovery and replay receipts. (depends on: Phase 0) — Acceptance: unrelated_index_preserved, ignored_store_noop and commit_before_ack_recovery use real temporary git repositories.
+- [ ] Implement `verification.record` in `plugins/autopilot/controller/autopilot_state/verification.py` and advertise `workflow.verification.v1`. (depends on: Phase 1 task 1) — Premise: `workflow.verification.v1` is still under `unavailable_capabilities` in `plugins/autopilot/contracts/controller/workflow-v1.json`; re-check at execution and skip and report if another PRD already owns it. Acceptance: `verification_record_writes_reusable_artifact`, `verification_record_rejects_stale_head`, `verification_record_rejects_non_reusable_artifact` and `verification_record_replay_returns_original` in `tests/autopilot/test_controller_verification.py` use real temporary git repositories.
 - [ ] Wire accepted-boundary bookkeeping and code-identity preservation. (depends on: Phase 1 task 1) — Acceptance: record_failure_blocks_advance and record_only_verification_reuse prevent phase replay or stale verification.
 
 **Exit Criteria**: Named task scenarios pass. Recheck observed-state premises; preserve already-satisfied behavior, skip and report conflicting edits.
