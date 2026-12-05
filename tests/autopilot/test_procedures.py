@@ -436,7 +436,7 @@ def codex_mode_args(mode: str, tmp_path: Path) -> list[str]:
     return {"plain": [], "plain-o": out, "thread": [*out, "--emit-thread-id", str(tmp_path / "thread-id.txt")]}[mode]
 
 
-@pytest.mark.parametrize("mode", ["plain", "allow-tools", "thread"])
+@pytest.mark.parametrize("mode", ["plain", "plain-o", "allow-tools", "thread"])
 @pytest.mark.parametrize("prompt", ["Review the staged diff.\n", "FILES INLINED_BELOW\n", "FILES INLINED\nBELOW\n"],
                          ids=["no-marker", "underscore-near-miss", "split-near-miss"])
 @pytest.mark.parametrize("sandbox_rc", [71, 1])
@@ -448,6 +448,7 @@ def test_codex_preflight_failure_exits_3_before_codex_runs(tmp_path, mode, promp
     assert SANDBOX_ERROR in stderr_lines(result)
     assert recorded_argv(logs, "sandbox") == PREFLIGHT_ARGV
     assert recorded_argv(logs, "codex") is None
+    assert list((tmp_path / "tmp").iterdir()) == []
 
 
 def test_codex_preflight_success_probes_the_sandbox_once_then_runs_codex(tmp_path):
@@ -505,6 +506,7 @@ def test_codex_near_miss_sandbox_text_keeps_exit_0(tmp_path, near_miss, mode, st
     result = run_codex_runner(tmp_path, env, codex_mode_args(mode, tmp_path))
     assert result.returncode == 0, stderr_lines(result)
     assert SANDBOX_ERROR not in stderr_lines(result)
+    assert list((tmp_path / "tmp").iterdir()) == []
     if mode == "thread":
         assert b"review text R1" in result.stdout
         assert (tmp_path / "thread-id.txt").read_text() == "thread-42"
@@ -518,6 +520,7 @@ def test_codex_nonzero_exit_passes_through_even_with_sandbox_marker(tmp_path, co
     assert result.returncode == code, stderr_lines(result)
     assert SANDBOX_ERROR not in stderr_lines(result)
     assert recorded_argv(logs, "codex") is not None
+    assert list((tmp_path / "tmp").iterdir()) == []
 
 
 def test_codex_watchdog_stops_a_hung_codex_and_exits_124(tmp_path):
@@ -555,6 +558,7 @@ def test_codex_rejects_a_timeout_that_is_not_a_positive_integer(tmp_path, value)
     assert stderr_lines(result) != []
     assert recorded_argv(logs, "codex") is None
     assert b"should-not-run" not in result.stdout
+    assert list((tmp_path / "tmp").iterdir()) == []
 
 
 @pytest.mark.parametrize(("marker_end", "expected"), [
@@ -564,12 +568,15 @@ def test_codex_rejects_a_timeout_that_is_not_a_positive_integer(tmp_path, value)
 def test_codex_marker_check_reads_only_the_first_mib_of_each_stream(tmp_path, marker_end, expected, stream):
     marker = SANDBOX_MARKER.encode()
     payload = b"x" * (marker_end - len(marker)) + marker + b"\n" + b"y" * 4096
-    payload += b"z" * CAPTURE_CAP
-    env, logs = codex_env(tmp_path, f'cat "@LOG@/payload.bin"{" >&2" if stream == "stderr" else ""}\n')
+    payload += b"z" * 3 * CAPTURE_CAP
+    env, logs = codex_env(tmp_path, f'cat "@LOG@/payload.bin"{" >&2" if stream == "stderr" else ""}\nsleep 0.2\n'
+                          'for F in $(find "$TMPDIR" -type f); do wc -c < "$F"; done > "@LOG@/capture.sizes"\n')
     (logs / "payload.bin").write_bytes(payload)
     result = run_codex_runner(tmp_path, env)
     assert result.returncode == expected, stderr_lines(result)[-3:]
     assert (SANDBOX_ERROR in stderr_lines(result)) is (expected == 4)
+    sizes = [int(size) for size in (logs / "capture.sizes").read_text().split()]
+    assert len(sizes) >= 2 and max(sizes) <= CAPTURE_CAP, sizes
     if stream == "stdout":
         assert result.stdout == payload
     else:
@@ -651,7 +658,9 @@ def test_codex_thread_mode_writes_last_message_and_thread_id(tmp_path):
 @pytest.mark.parametrize(("flags", "expected"), [
     ([], ["--model", "gpt-5.4"]),
     (["-m", "gpt-5.1", "-s", "-d", "/work/one"], ["--model", "gpt-5.1", "-s", "--add-dir", "/work/one"]),
-], ids=["default-model", "model-silent-dir"])
+    (["-a"], ["--model", "gpt-5.4", "--allow-all-tools"]),
+    (["-y"], ["--model", "gpt-5.4", "--allow-all"]),
+], ids=["default-model", "model-silent-dir", "allow-tools", "yolo"])
 def test_codex_falls_back_to_copilot_when_codex_is_missing(tmp_path, flags, expected):
     env, logs = codex_env(tmp_path, codex=False, copilot=True, sandbox_rc=71)
     result = run_codex_runner(tmp_path, env, flags, prompt="Copilot prompt.\n")
@@ -670,6 +679,7 @@ def test_codex_usage_errors_exit_1_without_running_codex(tmp_path, case):
     assert result.returncode == 1, stderr_lines(result)
     assert stderr_lines(result) != []
     assert recorded_argv(logs, "codex") is None
+    assert list((tmp_path / "tmp").iterdir()) == []
     if case == "no-cli":
         assert "ERROR: neither 'codex' nor 'copilot' CLI found on PATH" in stderr_lines(result)
 
@@ -680,3 +690,68 @@ def test_codex_help_exits_0_without_running_codex(tmp_path):
     assert result.returncode == 0, stderr_lines(result)
     assert b"Usage:" in result.stdout
     assert recorded_argv(logs, "codex") is None
+
+
+def test_codex_default_deadline_lets_a_four_second_codex_finish(tmp_path):
+    env, logs = codex_env(tmp_path, "sleep 4\necho slow-codex-output\n")
+    assert "AUTOPILOT_CODEX_TIMEOUT" not in env
+    result = run_codex_runner(tmp_path, env)
+    assert result.returncode == 0, stderr_lines(result)
+    assert b"slow-codex-output" in result.stdout
+    assert TIMEOUT_ERROR not in stderr_lines(result)
+
+
+def test_codex_positional_prompt_reaches_codex_stdin(tmp_path):
+    env, logs = codex_env(tmp_path)
+    result = run_codex_runner(tmp_path, env, ["Positional review prompt."], prompt=None)
+    assert result.returncode == 0, stderr_lines(result)
+    assert recorded_argv(logs, "codex") == ["exec", "--skip-git-repo-check", "--sandbox", "read-only", "-"]
+    assert (logs / "codex.stdin").read_text() == "Positional review prompt."
+
+
+@pytest.mark.parametrize("resume_rc", [0, 9], ids=["resume-ok", "resume-fails"])
+def test_codex_resume_thread_resumes_the_file_id_and_falls_back_to_one_fresh_run(tmp_path, resume_rc):
+    env, logs = codex_env(tmp_path, f'echo "$*" >> "@LOG@/calls.txt"\nif [ "$2" = resume ]; then\n'
+                          f'    printf resumed > "$LAST"; exit {resume_rc}\nfi\nprintf fresh > "$LAST"\n')
+    id_file, out = tmp_path / "resume-id.txt", tmp_path / "out.txt"
+    id_file.write_text("  thread-old \nthread-other\n")
+    result = run_codex_runner(tmp_path, env, ["-o", str(out), "--resume-thread", str(id_file)])
+    tail = f"--json --output-last-message {out} -"
+    resume = f"exec resume thread-old --skip-git-repo-check -c sandbox_mode=read-only {tail}"
+    fresh = f"exec --skip-git-repo-check --sandbox read-only {tail}"
+    calls = (logs / "calls.txt").read_text().splitlines()
+    assert result.returncode == 0, stderr_lines(result)
+    assert calls == ([resume] if resume_rc == 0 else [resume, fresh])
+    assert result.stdout == (b"resumed" if resume_rc == 0 else b"fresh")
+    warning = "WARNING: codex resume failed (exit 9); retrying with a fresh session"
+    assert (warning in stderr_lines(result)) is (resume_rc != 0)
+    assert (logs / "codex.stdin").read_text() == "Review the staged diff.\n"
+    assert list((tmp_path / "tmp").iterdir()) == []
+
+
+def test_codex_thread_mode_clears_a_stale_thread_id_when_no_thread_starts(tmp_path):
+    env, logs = codex_env(tmp_path, 'printf "%s" "review text R2" > "$LAST"\necho \'{"type":"turn.completed"}\'\n')
+    thread_file = tmp_path / "thread-id.txt"
+    thread_file.write_text("old-id")
+    result = run_codex_runner(tmp_path, env, codex_mode_args("thread", tmp_path))
+    assert result.returncode == 0, stderr_lines(result)
+    assert thread_file.read_text() == ""
+    assert "WARNING: no thread.started event; thread id not captured" in stderr_lines(result)
+    assert result.stdout == b"review text R2"
+
+
+@pytest.mark.parametrize("no_mise", [True, False], ids=["no-mise-set", "no-mise-unset"])
+def test_codex_mise_path_prepend_runs_only_without_autopilot_no_mise(tmp_path, no_mise):
+    env, logs = codex_env(tmp_path, "echo fake-bin-codex\n")
+    mise_bin = tmp_path / "mise-bin"
+    mise_bin.mkdir()
+    write_exe(mise_bin / "codex", "#!/bin/bash\ncat > /dev/null\necho mise-codex\n")
+    write_exe(tmp_path / "fake-bin" / "mise",
+              f"#!/bin/bash\necho \"$*\" >> \"{logs}/mise.calls\"\necho \"export PATH='{mise_bin}'\"\n")
+    if not no_mise:
+        env = {key: value for key, value in env.items() if key != "AUTOPILOT_NO_MISE"}
+    result = run_codex_runner(tmp_path, env)
+    assert result.returncode == 0, stderr_lines(result)
+    assert (logs / "mise.calls").exists() is not no_mise
+    assert (b"mise-codex" in result.stdout) is not no_mise
+    assert (recorded_argv(logs, "codex") is not None) is no_mise
