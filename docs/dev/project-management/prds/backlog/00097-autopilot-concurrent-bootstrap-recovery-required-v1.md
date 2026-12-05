@@ -145,26 +145,30 @@ New symbols: `test_bootstrap_race_never_reports_recovery_required_in_resolve_pro
 
 ## Resolution record
 
-Branch `bugfix/bootstrap-recovery-race`. Fix commit `06798f7`; review-01 follow-ups in `7df431e`; delivery pins re-sealed in `791b643`.
+Branch `bugfix/bootstrap-recovery-race`. Fix commit `06798f7`; review-01 follow-ups in `7df431e`; review-02 test fixes in `391fc44`; lock-aware wait (review-02 R3, R6, R8) in `a7fc867`; delivery pins re-sealed at `a7fc867` in `5df8621`. Evidence (scripts and raw logs) is tracked in `docs/dev/project-management/reviews/00097-evidence/`.
 
 ### Raise sites and interleaving
 
-None of the candidate sites above fired. The raise was a link-count check in a lock-free inspection. Line numbers are at `7df431e`.
+None of the candidate sites above fired. The raise was a link-count check in a lock-free inspection. Line numbers are at `a7fc867`.
 
 1. The winner holds `LOCK_EX` on `state.json.lock` in `protocol.apply` and reaches `StateStore._initialize_locked` through `actors.finish_bootstrap`.
-2. Its create-only `StateStore._replace_bytes` runs `os.link(temp, state.json)` (`store.py:487`) and then `os.unlink(temp)` (`store.py:493`). Between the two calls `state.json` has `st_nlink == 2`.
+2. Its create-only `StateStore._replace_bytes` runs `os.link(temp, state.json)` (`store.py:517`) and then `os.unlink(temp)` (`store.py:523`). Between the two calls `state.json` has `st_nlink == 2`.
 3. A loser runs `resolve_project_root` and `PrivateLayout.__enter__` without the lock, at the top of `protocol.apply` (`protocol.py:609-610`).
 4. Before the fix the loser saw `st_nlink == 2` at one of these checks and raised `StateIOError`:
    - `paths._inspect_path`, the `stat` check (`paths.py:49`) or the `fstat` check (`paths.py:62`);
-   - the re-check in `paths._resolve_project_root_once` (`paths.py:97`);
+   - the re-check in `paths._resolve_project_root_once` (`paths.py:98`);
    - `actors.PrivateLayout._regular` (`actors.py:179`).
 5. `protocol.execute` (`protocol.py:697`) mapped the error to `recovery_required`.
 
-The fix raises `StateLinkCountError` (a `StateIOError` subclass) at those checks, and the two lock-free inspections retry it through `store.retry_link_count` for about one second each. A link count that stays wrong is still refused (`test_persistent_extra_link_to_state_is_still_refused`). The race test is split in two: `test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root` and `..._in_private_layout`. Both match `-k never_reports_recovery_required`.
+The fix raises `StateLinkCountError` (a `StateIOError` subclass) at those checks. The two lock-free inspections retry it through `store.retry_link_count` while another open holds `LOCK_EX` on `state.json.lock` (a non-blocking `LOCK_SH` probe, `store.writer_holds_lock`), then run once more. This is sound because every link-then-unlink publication runs under that lock (`_replace_bytes` reads the directory descriptor that only `StateStore._locked` sets) and unlinks before it releases. A context flag set in `StateStore._locked` keeps an inspection made under its own lock from waiting on itself. A link count that is wrong while no writer holds the lock is refused at once (`test_persistent_extra_link_to_state_is_still_refused`). `7df431e` used a fixed retry window of about one second instead; review 02 (R3) replaced it.
+
+The race test is split in two: `test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root` and `..._in_private_layout`. Both match `-k never_reports_recovery_required`. They hold the lock for 1.5 s, longer than the old window. `test_cli_replay_waits_for_a_publishing_writer` runs the same race end to end through the CLI. Fail-first logs, with the `a7fc867` test file on older code: `fail-first-at-2664db6.log` (pre-fix code: 8 failed, including both race tests, both link-count seam tests and the CLI test) and `old-window-at-7df431e.log` (one-second design: 7 failed, including both race tests and the CLI test).
 
 ### Success metric
 
-Measured 2026-12-05 at `7df431e` (macOS arm64, Python 3.15.2). `test_concurrent_bootstrap_has_one_workflow_and_replays_same_request` ran 100 consecutive times while 8 copies of the step 3 script ran in a loop until the last test run ended. Result: 100 passed, 0 failed. The 8 stress loops ran 364 batches of 5 loops (1820 loops, 7280 CLI calls) and printed zero `RUN` lines. An earlier attempt at the same revision ran 8 x 100 loops with `bad 0` each, but that load ended before the last test runs, so it does not count as the metric.
+Measured 2026-12-05 at `7df431e` (macOS arm64, Python 3.15.2). `test_concurrent_bootstrap_has_one_workflow_and_replays_same_request` ran 100 consecutive times while 8 copies of the step 3 script ran in a loop until the last test run ended. Result: 100 passed, 0 failed. The 8 stress loops ran 364 batches of 5 loops (1820 loops, 7280 CLI calls) and printed zero `RUN` lines. An earlier attempt at the same revision ran 8 x 100 loops with `bad 0` each, but that load ended before the last test runs, so it does not count as the metric. The raw logs of the `7df431e` run were deleted afterwards and are lost; only these counts remain. The manual red run of the review-01 split tests on the pre-fix `paths.py` and `actors.py` was also not kept. Both were re-run at the final revision with tracked logs (below and above).
+
+Re-measured 2026-12-05 at `5df8621` (code of `a7fc867`, lock-aware wait; macOS arm64, Python 3.15.2) with `00097-evidence/run_metric.py`. The script started 8 copies of `00097-evidence/bootstrap_race.py`, ran the test 100 consecutive times under that load, and stopped the load only after the last run. Result: 100 passed, 0 failed (`metric-runs.log`). The stress copies ran 4115 loops (16460 CLI calls) and printed zero `RUN` lines (`stress-1.log` to `stress-8.log`, totals in `summary.txt`).
 
 ### Scope deviation
 

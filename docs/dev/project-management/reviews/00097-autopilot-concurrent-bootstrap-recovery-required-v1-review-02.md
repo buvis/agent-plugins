@@ -146,3 +146,21 @@ R13: pass
 
 Verdict: 11 findings
 Tests: 3272 passed, 0 failed, 1 skipped, 1 xfailed (suite run this cycle: autopilot pytest 2668 passed, 1 skipped, 1 xfailed; engram, specflow and validator unittest 604 OK; validate.py, marketplace, rule inventory and release boundary OK)
+
+## Outcome (2026-12-05, rework after review 02)
+
+The user chose to fix R3, R6 and R8 instead of accepting them. The developer's rule is to accept fixes only and to hide no evidence. Every row except R5 is now fixed.
+
+- R1, R4, R10, R11: fixed in `391fc44`. The race tests assert their results. Two one-shot seams force `st_nlink == 2` at the `fstat` check and at the final re-check. A new test pins the PRD error case: a state file whose lock is gone. Mutation runs: each new test fails when its guarded branch is removed.
+- R2, R7: fixed in `391fc44`. The PRD names both split tests, and it records the Phase 0 commit-message deviation. The commit is not rewritten.
+- R3: fixed in `a7fc867`. A loser now waits while another open holds `LOCK_EX` on `state.json.lock`, then checks once more. A persistent wrong link count with no writer fails at once. An inspection under its own store lock does not wait on itself (guard pinned by mutation).
+- R6: fixed in `a7fc867`. The test module reaches the fix-only names through `store` at call time, so it collects on the pre-fix code.
+- R8: fixed in `a7fc867`. `test_cli_replay_waits_for_a_publishing_writer` runs the race through the CLI with the lock held for 1.5 s.
+- R5: rejected. A retry runs the whole inspection again from a fresh `stat` and `open`, so nothing removed is accepted. With the lock-aware wait, a link count of zero (an atomic replace by a lock holder) is retried only while that holder still holds the lock.
+- R9: no change. The scope deviation stays recorded in the PRD.
+- Pins re-sealed in `cd4d097` (at `391fc44`) and `5df8621` (at `a7fc867`).
+- Evidence: `00097-evidence/` holds the fail-first logs at `2664db6` and at the one-second design `7df431e`, the stress script, the metric runner and the success-metric logs at the final revision. The raw logs of the earlier `7df431e` metric run were deleted and are lost; the PRD Resolution record says so.
+
+Deferred: `consolidate_findings.py` merges different findings that cite one file after it strips the line suffix. In this cycle it put three findings into R1 and left Carl's identical row apart (`test_controller_bootstrap.py:449~457~1`). This repo has no port of the script: it is row UTIL-023 in `tools/autopilot/source-inventory.json`, and the source is the frozen `buvis/claude-autopilot`. The fix belongs to the port of that script, with a regression test built from this cycle's merge warning lines. Until then, the lead splits such rows by hand.
+
+The incremental review 03 (`--since 636e3e6158b80f7af92741c2a3d608656c5859e9`) runs in a fresh session.
