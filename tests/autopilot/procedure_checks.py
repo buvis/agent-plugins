@@ -255,7 +255,9 @@ def marker_of(line: str) -> tuple[str, str] | None:
 
 
 def marked_lines(path: Path) -> list[tuple[int, str, list[tuple[str, str]]]]:
-    """Each body line with the markers of every section (heading to next same-or-higher heading) around it."""
+    """Each body line with the markers of every section (heading to next same-or-higher heading) around it.
+
+    A marker under a level-1 heading marks nothing: an H1 section is the whole file, and markers are per section."""
     offset, body = split_frontmatter(path.read_text())
     lines = body.splitlines()
     heads, fence = {}, False
@@ -269,7 +271,7 @@ def marked_lines(path: Path) -> list[tuple[int, str, list[tuple[str, str]]]]:
         if index in heads:
             first_body = next((text for text in lines[index + 1:] if text.strip()), "")
             stack = [entry for entry in stack if entry[0] < heads[index]]
-            stack.append((heads[index], marker_of(first_body)))
+            stack.append((heads[index], marker_of(first_body) if heads[index] > 1 else None))
         result.append((offset + index + 1, line, [marker for _, marker in stack if marker]))
     return result
 

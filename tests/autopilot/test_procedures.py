@@ -658,7 +658,8 @@ def test_lifecycle_scan_accepts_tokens_under_either_marker_form(tmp_path):
     body = ("\n## Queue\n\n" + REQUIRES_QUEUE + "\nRun `statectl task-add`.\n\n### Detail\n\nThen task-done.\n"
             "\n## Loop\n\n" + POLICY_LOOP + "\n```bash\n# _AUTOPILOT_LOOP is set by autoclaude\n"
             "export _AUTOPILOT_LOOP=1\n```\n\n## Plain\n\nNo lifecycle words: state-json, taskadd, phase done.\n")
-    skill_dir = write_skill(tmp_path, "work", body, {"notes.md": "# Notes\n\n" + POLICY_LOOP + "\nstate.json\n"})
+    notes = "# Notes\n\n## Loop\n\n" + POLICY_LOOP + "\nstate.json\n"
+    skill_dir = write_skill(tmp_path, "work", body, {"notes.md": notes})
     assert lifecycle_errors(skill_dir) == []
 
 
@@ -671,8 +672,9 @@ def test_lifecycle_scan_accepts_tokens_under_either_marker_form(tmp_path):
     ("\n## Plain\n\n```bash\nstatectl task-add 3\n```\n", {}, "work/SKILL.md:"),
     ("\n## Plain\n\n```bash\n# Queue\n\n" + REQUIRES_QUEUE + "statectl\n```\n", {}, "work/SKILL.md:"),
     ("\n## Run\n\nIntro.\n\n> Requires: `use-sonnet.run` (unavailable).\n\nstatectl\n", {}, "work/SKILL.md:"),
+    ("\n# Work\n\n" + REQUIRES_QUEUE + "\nstatectl\n", {}, "work/SKILL.md:"),
 ], ids=["unmarked", "marker-not-first", "sibling-section", "marker-without-period", "reference-file",
-        "fenced-token", "fenced-hash-is-no-heading", "mid-section-marker"])
+        "fenced-token", "fenced-hash-is-no-heading", "mid-section-marker", "h1-marker-is-file-level"])
 def test_lifecycle_scan_rejects_tokens_outside_marked_sections(tmp_path, body, references, where):
     errors = lifecycle_errors(write_skill(tmp_path, "work", body, references))
     assert len(errors) == 1 and errors[0].startswith(where), errors
