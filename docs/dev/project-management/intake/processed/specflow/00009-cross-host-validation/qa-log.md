@@ -1715,3 +1715,52 @@ matrix. Local verification: 236 rules/runner tests on Python 3.15.2 and
 3.10.22, zero skipped; Ruff lint and format on the changed Python files,
 `check_rules.py` and `scripts/validate.py` passed. No repair is proven
 live.
+
+### Third full run: Claude skipped, Codex and Kiro collected (2026-12-05)
+
+The developer ran the full matrix outside run-agent on commit 1a11997,
+11:48 to 12:43. Proofs are in `docs/dev/tmp/specflow/full3-proofs/`.
+Preserve that folder: the new Codex and Kiro records are bound to its
+`codex.json` and `kiro-ide.json`.
+
+Claude Code: the probe failed at once with "Claude launch needs the setup
+sign-in in CLAUDE_CODE_OAUTH_TOKEN". The variable was not set in that
+terminal. All 56 session groups were skipped and no handoff ran. This is a
+collection failure, not a host result. Nothing showed it until the table,
+one hour later.
+
+Codex: every sign-in was completed, so all nine groups have a reply for
+the first time. Newest record per session: 6 fail only unjudged rubrics;
+3 have deterministic failures (`design-review` 10 rules,
+`requirements-review` 6 rules, `intake-all-supplied` SR-INT-004 and
+SR-INT-017, the HOST items of the triage); `resume-after-intake` could not
+start because its parent failed.
+
+Kiro: 6 fail only unjudged rubrics, among them `intake-all-supplied` for
+the first time, so `resume-after-intake` ran. 4 have deterministic
+failures: `design-review` (SR-RVD-002, -005 as in the triage; -063, -065),
+`requirements-review` (SR-RVR-034), `resume-after-intake` (SR-INT-052
+assertion 4), `tasks-planning` (SR-TSK-012 only, the HOST item; it failed
+four rules before the repairs).
+
+Repairs now proven live: the narrowed retry (Codex `intake-all-supplied`
+gave code 2 for its child and did not run again); the approval turns with
+marker lines (one request each in Codex `tasks-planning`, Kiro
+`intake-all-supplied` and Kiro `tasks-planning` carried marker lines, and
+each approval was recorded). Not yet triaged: the Codex failures in the
+two review sessions, and the new Kiro rules SR-RVD-063, SR-RVD-065,
+SR-RVR-034 and SR-INT-052.
+
+Runner changes after this run, none in a file that a proof hashes:
+
+- The matrix stops at the start when Claude is needed and the sign-in
+  variable is absent. A failed probe is printed at once.
+- `--handoff` runs the handoff first, with its own probes of all three
+  hosts under `<proofs>/handoff/`, then the chosen sessions. With `--host
+  claude-code` one more run gives the Claude records and the handoff, and
+  the two Codex sign-ins come in the first minutes.
+
+Local verification: 238 rules/runner tests on Python 3.15.2 and 3.10.22,
+zero skipped; the runner diagnostics tests also pass without the sign-in
+variable; Ruff lint and format on the two changed Python files passed. The
+new option is not proven live.

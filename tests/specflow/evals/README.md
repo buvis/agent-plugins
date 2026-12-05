@@ -20,6 +20,13 @@ session runs as its whole group, on each chosen host that has it. Such a run
 skips the handoff and labels its summary `selected`; give it its own `--proofs`
 folder so that it does not replace the full-run summary.
 
+`--handoff` runs the handoff first, with its own probes of all three hosts under
+`<proofs>/handoff/`, and then the chosen sessions. Use it with `--host` to get
+the handoff and one host's sessions from one run; the Codex sign-ins then come
+in the first minutes. The batch stops at the start when Claude is needed and the
+setup sign-in variable is not set in the terminal. A failed probe is printed at
+once, not only in the table.
+
 After a collector failure, use
 `python3 -B tests/specflow/evals/runners/run_matrix.py --diagnostic --out docs/dev/tmp/specflow/results`
 in that same developer terminal. This runs each host's fresh probe, the

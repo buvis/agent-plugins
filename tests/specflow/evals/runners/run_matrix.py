@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Callable
@@ -78,6 +79,8 @@ def execute_host(
         )
     except (OSError, ValueError, runner.HostError, subprocess.SubprocessError) as error:
         rows.append({"host": host, "session": "probe", "code": 2, "reason": str(error)})
+        # The table comes hours later; a skipped host must show at once.
+        print(f"{host} probe failed, no session will run: {error}", file=sys.stderr)
         passed = False
     if not passed:
         return rows + [
@@ -159,6 +162,29 @@ def selection(
     return plan
 
 
+def handoff_rows(models: dict[str, str], proofs: Path) -> list[dict]:
+    """Probe every host into `proofs`, then run the handoff; no session runs.
+
+    The handoff keeps its own proofs: a later session run probes its host
+    again and must not replace a proof that the handoff record names.
+    """
+    proofs.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for host in HOSTS:
+        rows.extend(execute_host(host, models[host], proofs, proofs, selected=[]))
+    rows = [{**row, "session": "handoff-probe"} for row in rows]
+    if all(row["code"] == 0 for row in rows):
+        handoff = run_handoff.execute(models, proofs, proofs / "handoff.json", HOSTS)
+        rows.append(
+            {
+                "host": "cross-host",
+                "session": "handoff-coexistence",
+                "code": int(bool(handoff["failures"])),
+            }
+        )
+    return rows
+
+
 def frozen_inputs() -> dict:
     runtime = score.git("rev-parse", "HEAD:plugins/specflow").decode().strip()
     sessions = {}
@@ -218,6 +244,12 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         help="run only this session group, on each chosen host that has it; no handoff",
     )
+    parser.add_argument(
+        "--handoff",
+        action="store_true",
+        help="run the handoff first, with its own probes of all hosts under "
+        "<proofs>/handoff, then the chosen sessions",
+    )
     args = parser.parse_args(argv)
     try:
         plan = selection(args.host, args.session, args.diagnostic)
@@ -229,6 +261,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not sys.stdin.isatty():
         parser.error("run in a developer terminal for independent Codex sign-in")
+    # Without it the Claude probe fails and every Claude session is skipped
+    # without a word until the table (run of 2026-12-05).
+    if ("claude-code" in plan or args.handoff) and not os.environ.get(
+        runner.AUTH_VARIABLE
+    ):
+        parser.error(
+            f"set {runner.AUTH_VARIABLE} in this terminal first: Claude cannot "
+            "launch without the setup sign-in"
+        )
+    models = {h: getattr(args, h.replace("-", "_") + "_model") for h in HOSTS}
+    if {"auto", "default"} & set(models.values()):
+        parser.error("choose explicit models")
     # Refuse mutable or uncommitted inputs before any paid probe.
     if dirty := frozen_changes():
         parser.error(
@@ -247,20 +291,21 @@ def main(argv: list[str] | None = None) -> int:
     rows = []
     try:
         with runner.interruption_signals():
+            if args.handoff:
+                # First, while the developer is present for the Codex sign-ins.
+                rows.extend(handoff_rows(models, args.proofs / "handoff"))
             for host, names in plan.items():
-                model = getattr(args, host.replace("-", "_") + "_model")
-                if model in {"auto", "default"}:
-                    parser.error("choose explicit models")
                 rows.extend(
-                    execute_host(host, model, args.out, args.proofs, selected=names)
+                    execute_host(
+                        host, models[host], args.out, args.proofs, selected=names
+                    )
                 )
-            models = {h: getattr(args, h.replace("-", "_") + "_model") for h in HOSTS}
             passed_hosts = {
                 row["host"]
                 for row in rows
                 if row["session"] == "probe" and row["code"] == 0
             }
-            if passed_hosts == set(HOSTS) and not partial:
+            if passed_hosts == set(HOSTS) and not partial and not args.handoff:
                 handoff = run_handoff.execute(
                     models, args.proofs, args.proofs / "handoff.json", HOSTS
                 )

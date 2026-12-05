@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -175,6 +176,7 @@ class RunnerDiagnosticsTest(unittest.TestCase):
                 score.write_json(root / "proofs" / f"{host}.json", proof)
             with (
                 mock.patch.object(sys.stdin, "isatty", return_value=True),
+                mock.patch.dict("os.environ", {runner.AUTH_VARIABLE: "synthetic"}),
                 mock.patch.object(
                     run_matrix, "frozen_changes", return_value="", create=True
                 ),
@@ -191,11 +193,87 @@ class RunnerDiagnosticsTest(unittest.TestCase):
                 )
             handoff.assert_not_called()
 
+    def test_missing_claude_sign_in_stops_the_batch_before_any_probe(self) -> None:
+        # Run of 2026-12-05: the variable was absent, the Claude probe failed
+        # and 56 session groups were skipped without a word for an hour.
+        environment = {k: v for k, v in os.environ.items() if k != runner.AUTH_VARIABLE}
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(sys.stdin, "isatty", return_value=True),
+            mock.patch.dict("os.environ", environment, clear=True),
+            mock.patch.object(run_matrix, "frozen_changes", return_value=""),
+            mock.patch.object(run_matrix, "execute_host") as host,
+            mock.patch.object(sys, "stderr"),
+        ):
+            for arguments in ([], ["--host", "codex", "--handoff"]):
+                with self.subTest(arguments=arguments), self.assertRaises(SystemExit):
+                    run_matrix.main([*arguments, "--proofs", directory])
+            host.assert_not_called()
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_handoff_first_keeps_its_own_proofs_and_runs_only_once(self) -> None:
+        # A session run probes its host again; that must not replace a proof
+        # that the handoff record names.
+        def probe_passed(host: str, *_: object, **__: object) -> list[dict]:
+            return [{"host": host, "session": "probe", "code": 0}]
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with (
+                mock.patch.object(sys.stdin, "isatty", return_value=True),
+                mock.patch.dict("os.environ", {runner.AUTH_VARIABLE: "synthetic"}),
+                mock.patch.object(run_matrix, "frozen_changes", return_value=""),
+                mock.patch.object(run_matrix, "frozen_inputs", return_value={}),
+                mock.patch.object(
+                    run_matrix, "execute_host", side_effect=probe_passed
+                ) as host,
+                mock.patch.object(
+                    run_matrix.run_handoff, "execute", return_value={"failures": []}
+                ) as handoff,
+            ):
+                run_matrix.main(
+                    [
+                        "--handoff",
+                        "--host",
+                        "claude-code",
+                        "--out",
+                        str(root / "results"),
+                        "--proofs",
+                        str(root / "proofs"),
+                    ]
+                )
+            calls = host.call_args_list
+            self.assertEqual([c.args[0] for c in calls[:3]], list(run_matrix.HOSTS))
+            for call in calls[:3]:
+                self.assertEqual(call.args[3], root / "proofs/handoff")
+                self.assertEqual(call.kwargs["selected"], [])
+            self.assertEqual(len(calls), 4)
+            self.assertEqual(calls[3].args[0], "claude-code")
+            self.assertEqual(calls[3].args[3], root / "proofs")
+            self.assertTrue(calls[3].kwargs["selected"])
+            handoff.assert_called_once()
+            self.assertEqual(handoff.call_args.args[1], root / "proofs/handoff")
+            # The probes write their proofs there; a missing folder reads as a
+            # failed probe.
+            self.assertTrue((root / "proofs/handoff").is_dir())
+            summary = json.loads((root / "proofs/matrix-summary.json").read_text())
+            self.assertEqual(
+                [(r["host"], r["session"]) for r in summary["rows"]],
+                [
+                    ("claude-code", "handoff-probe"),
+                    ("codex", "handoff-probe"),
+                    ("kiro-ide", "handoff-probe"),
+                    ("cross-host", "handoff-coexistence"),
+                    ("claude-code", "probe"),
+                ],
+            )
+
     def test_diagnostic_batch_is_small_and_separate_from_release_records(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             with (
                 mock.patch.object(sys.stdin, "isatty", return_value=True),
+                mock.patch.dict("os.environ", {runner.AUTH_VARIABLE: "synthetic"}),
                 mock.patch.object(
                     run_matrix, "frozen_changes", return_value="", create=True
                 ),
