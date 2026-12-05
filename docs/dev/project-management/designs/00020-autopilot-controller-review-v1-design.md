@@ -171,12 +171,14 @@ Edited files:
   bytes, exactly as `52f54ce` did (d3-14); then
   `tools/autopilot/update_helper_map.py` regenerates
   `tools/autopilot/source-map.json`. In the source map, CLI-121..125 get
-  `delivery_prd: "00111"` and CLI-119, CLI-120 and CLI-177..184 get
-  `delivery_prd: "00116"`, all staying `planned`;
-  `tests/autopilot/test_helper_provenance_real.py:251` allows `"00111"` and
-  `"00116"`. The same test pins the digest of the whole `behaviors` array
+  `delivery_prd: "00111"`, CLI-119, CLI-120, CLI-177..184 and BEH-398
+  (custody journal) get `delivery_prd: "00116"`, and CLI-066..070
+  (`autopilot cap-check`, the regression check) get `delivery_prd:
+  "00114"` (d1-3), all staying `planned`;
+  `tests/autopilot/test_helper_provenance_real.py:251` allows `"00111"`,
+  `"00114"` and `"00116"`. The same test pins the digest of the whole `behaviors` array
   (`test_helper_provenance_real.py:41-43,264-267`); the reseal task first
-  asserts that exactly those fifteen rows changed (owner field
+  asserts that exactly those twenty-one rows changed (owner field
   only, status still `planned`, every other behavior byte-identical), then
   updates that pin, so the aggregate check still catches unrelated drift.
   Archived receipts stay byte-identical.
@@ -1007,6 +1009,17 @@ stage, only when `job.record_exit` changed the row:
     request_id, "prd": ...}` (committed before its receipt). The complete
     commit step writes `batch.last_complete = {"op_id", "prd"}` in the same
     transaction that clears `work`, so the PRD name survives the reset.
+    (d2-12) That proof must not be lost to a later completion: the same
+    commit step also stores the completion's receipt (response `{"prd"}`,
+    with the request digest and authorizing actor exactly as
+    `record_receipt` writes them, `protocol.py:470-486`) in that
+    transaction, and the later `record_receipt` call becomes a no-op when
+    that receipt exists, so the receipt is durable
+    the moment `work` is cleared, and a retry of completion A after
+    completion B finds A's receipt by the receipt lookup (a) below rather
+    than by `batch.last_complete`. `batch.last_complete` stays only as the
+    fast path for the most recent completion. Test
+    `earlier_completion_replays_after_later_one`.
     Receipt shape (dispatch 2): `apply_unlocked` adds `"replayed": true` to
     a replayed saga result before storing the receipt
     (`protocol.py:521-524`), and the runtime validator accepts only known
@@ -1015,8 +1028,13 @@ stage, only when `job.record_exit` changed the row:
     and `{"prd", "replayed": bool}`. In `workflow-v1.json` (v3-6) no such
     branch exists: a stored receipt's `result` leads to `core_result`
     (`workflow-v1.json:932-943,1054-1079`). The contract adds
-    `$defs/workflow_result`, a `oneOf` of one closed object per workflow
-    operation result this controller stores (the existing AP00019 saga and
+    `$defs/workflow_result`, an `anyOf` (d2-13: not `oneOf`, because
+    several operations return the same shape, for example `job.claim` and
+    `job.record_exit`, and three task operations, `protocol.py:339-342,
+    363-372`, and `oneOf` would reject a receipt that matches two equal
+    branches) of one closed object per distinct result shape, each shape
+    listed once, covering every workflow operation result this controller
+    stores (the existing AP00019 saga and
     reducer results, the `prd.complete` shapes above, and the new
     `review.*` and `verification.record` results), and the stored-receipt
     `result` becomes `anyOf: [core_result, workflow_result]`; an export
@@ -1279,7 +1297,7 @@ review coordinator is bound at staging and rechecked at close.
 - All roots temporary; git tests use `git init`; no test reads this batch's
   state. Gates: `tests/autopilot` suite, `scripts/validate.py`,
   `test_package.py` and `test_helper_provenance_real.py` against resealed
-  bytes (fifteen source-map rows moved, `behaviors` pin updated).
+  bytes (twenty-one source-map rows moved, `behaviors` pin updated).
 
 ## Review log
 
@@ -1357,6 +1375,10 @@ d1-1 fix correct and raised d1-4 to a blocker (d2-8). Fixed:
   `invalid` outcome counts as a failed attempt.
 
 Dispatch 2 non-blockers (recorded, not fixed):
+- Fixed after the review (follow-up pass, 2026-12-05): d1-3 (CLI-066..070
+  to 00114, BEH-398 to 00116, twenty-one rows), d2-12 (receipt stored in
+  the complete commit step), d2-13 (`anyOf` of distinct shapes). These
+  edits are unreviewed until the next design review.
 - d2-12 `batch.last_complete` keeps one completion; a later completion can
   erase replay proof for an earlier one whose receipt never published.
 - d2-13 receipt `oneOf` branches per operation overlap where results share

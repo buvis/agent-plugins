@@ -87,7 +87,7 @@ AP 00020 completed (bounded git runner, review close, `cap_unjudged`). Temporary
 
 ### Phase 2: Integration
 **Tasks**:
-- [ ] Refresh delivery evidence for final package bytes. (depends on: Phase 1) — Acceptance: tests/autopilot/test_helper_provenance_real.py and tests/autopilot/test_package.py pass against current bytes.
+- [ ] Refresh delivery evidence for final package bytes, including source-map rows CLI-066..070 (`autopilot cap-check`, assigned here by AP 00020's reseal) and the `behaviors` digest pin. (depends on: Phase 1) — Acceptance: tests/autopilot/test_helper_provenance_real.py and tests/autopilot/test_package.py pass against current bytes.
 
 **Exit Criteria**: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot -q` and `python3 scripts/validate.py` pass.
 

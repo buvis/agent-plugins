@@ -91,7 +91,7 @@ AP 00020 completed (custody rows, `batch.review_deferrals`, bounded git runner).
 
 ### Phase 2: Integration
 **Tasks**:
-- [ ] Export `workflow.custody.v1` and refresh delivery evidence (controller-v1.json, README digest, successor receipt, AP 00014 receipt `package_revision` and `supersedes`, source-map rows CLI-119, CLI-120, CLI-177..184 and the `behaviors` digest pin). (depends on: Phase 1) — Acceptance: tests/autopilot/test_helper_provenance_real.py and tests/autopilot/test_package.py pass against current bytes.
+- [ ] Export `workflow.custody.v1` and refresh delivery evidence (controller-v1.json, README digest, successor receipt, AP 00014 receipt `package_revision` and `supersedes`, source-map rows CLI-119, CLI-120, CLI-177..184 and BEH-398 (custody journal) and the `behaviors` digest pin). (depends on: Phase 1) — Acceptance: tests/autopilot/test_helper_provenance_real.py and tests/autopilot/test_package.py pass against current bytes.
 
 **Exit Criteria**: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot -q` and `python3 scripts/validate.py` pass.
 
