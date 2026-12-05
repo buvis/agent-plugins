@@ -848,7 +848,7 @@
       "source_asset_id": "skills/design-solution/SKILL.md",
       "destination_path": "plugins/autopilot/skills/design-solution/SKILL.md",
       "source_blob_sha256": "afb9996b8ce8e1d833ed01cd533c86f711504be3c31e156c5bb827097ce0c74c",
-      "destination_blob_sha256": "3aeec1330b3ec048a6b81c81ba9ed2caadbb7c72684c263f166b373c1d32dd3d",
+      "destination_blob_sha256": "fef5dee7c7cb7cdcf5105e97875d9d04847876d4932f54d83dab9ae4e0834d9f",
       "adaptation_reason": "AP00015 task 7: runtime references adapted per design section 3 (portable header, relative packaged paths, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -920,7 +920,7 @@
           "source_anchor": "4-autonomous-adversarial-review-up-to-3-dispatches",
           "source_sha256": "1c63a3c2c48dc0307ee61ecae75a51b4c81ba3ab6fb1e29dd364c83928171e1d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Dispatch 2/3 runs `../use-codex/scripts/codex-run.sh` (adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh`); the cardinal-sins file is named `references/cardinal-sins.md`; the adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py` wait is a foreground wait on the `-o` file with the same 570 s budget; the Claude fallback follows the section 5 runner auth rule (integrations.classify_runner_result, next_action, route_unavailable) instead of the old exit-code trigger list that named the adapted-out `codex-run.sh`.",
+          "reason": "Dispatch 2/3 runs `../use-codex/scripts/codex-run.sh` through one resolved `CODEX_RUN` path and records its exit code in `{out}.exit` (adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh`); the cardinal-sins file is named `references/cardinal-sins.md`; the adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py` wait is one foreground bounded poll on `{out}.exit` that prints DONE or WAITING within the same 570 s budget and is the one allowed wait; the Claude fallback follows the section 5 runner auth rule (integrations.classify_runner_result, next_action, route_unavailable, called through `python3 -c` on `{out}.exit` and `{out}`) instead of the old exit-code trigger list that named the adapted-out `codex-run.sh`.",
           "delivery_note": "Adapted in AP00015 task 7."
         },
         {
@@ -4769,7 +4769,7 @@
       "source_asset_id": "skills/use-codex/SKILL.md",
       "destination_path": "plugins/autopilot/skills/use-codex/SKILL.md",
       "source_blob_sha256": "eb6b977de437a1243454fb41e65a8ec5824bf42e0edcd85054c71367bc0a755b",
-      "destination_blob_sha256": "dace659705a29d4bfde1b362d8384595967763f10612cd56ed8ecec96193f3ce",
+      "destination_blob_sha256": "fc4d2b2ae5b0f7f2631463193cc81c7a0b9cb24c53f76f4a23e5f9cd9392d739",
       "adaptation_reason": "AP00015 task 7: runtime references adapted per design section 3 (portable header, relative packaged paths, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -4827,7 +4827,7 @@
           "source_anchor": "hook-doctor",
           "source_sha256": "09d05c15bf0f12aa76b65165e0e544897eb04bbc82821a4b4f69e840a19591e5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Hook doctor runs `python3 ../../scripts/autopilot.py --diagnose`; the adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py` `check` and `repair` commands are gone, the source `repair` verb is not ported (intake 00107), and the doctor tests are named as source-only.",
+          "reason": "Hook doctor runs `python3 <absolute path of ../../scripts/autopilot.py> --diagnose`; the adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py` `check` and `repair` commands are gone, the source `repair` verb is not ported (intake 00107), the operator note says to fix by hand what the doctor reports instead of running `repair`, and the doctor tests are named as source-only.",
           "delivery_note": "Adapted in AP00015 task 7."
         }
       ],
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "8d0781d4d4a165e24b98a62ae149bddbc55c4839c4452a87a18367798c8202e4",
+      "destination_blob_sha256": "c559b38c0b416f9a489dcf290cad881e6a4fbf73bf8dcf958e0de2719a11f3ae",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],

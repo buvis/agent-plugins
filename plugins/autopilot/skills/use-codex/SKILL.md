@@ -116,7 +116,7 @@ so files under `hooks/tests/` are never picked up.
 
 ```bash
 # Read-only: the ported diagnosis (the source doctor's `check` verb)
-python3 ../../scripts/autopilot.py --diagnose
+python3 <absolute path of ../../scripts/autopilot.py> --diagnose
 ```
 
 The source `repair` verb is not ported (intake 00107): it restored
@@ -135,9 +135,9 @@ the pre-repair state unchanged under `--dry-run`):
 **`repair` is operator-only — never run it from a batch.** The unattended
 write fence denies writes under `~/.codex`, and rewriting hook files is
 exactly the kind of high-impact unattended action the fence exists to block.
-Run `repair` by hand when `check` (or the codex batch health probe,
+Run the `--diagnose` doctor and fix by hand what it (or the codex batch health probe,
 `work/references/codex-implementor.md` § Codex batch health probe) reports
-something broken or stale.
+as broken or stale; `repair` is not ported (intake 00107).
 
 The doctor's tests are split across four files, all under
 the source's `use-codex/scripts/` folder (not shipped here), to stay within the project's

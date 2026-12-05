@@ -223,26 +223,39 @@ the shape:
    subagent that shells out to a CLI hangs), absolute paths:
    ```
    Bash tool (run_in_background: true):
-     ../use-codex/scripts/codex-run.sh -f "{codex_prompt_file_abs}" -o "{abs_repo_path}/docs/dev/tmp/design-codex-output-{id}.txt"
+     CODEX_RUN=<absolute path of ../use-codex/scripts/codex-run.sh>
+     "$CODEX_RUN" -f "{codex_prompt_file_abs}" -o "{out}"; echo $? > "{out}.exit"
    ```
+   `{out}` is the `-o` output file,
+   `{abs_repo_path}/docs/dev/tmp/design-codex-output-{id}.txt`; `{out}.exit`
+   records the runner's exit code once codex has exited.
    codex is **read-only** by default (no `-a`/`-y` -> `--sandbox read-only`) and
    never edits files; the prompt is self-contained (the same package the Claude
    reviewer gets), so no `-d`. Then wait with ONE foreground Bash call, the Bash
-   tool's timeout parameter set to 600000, on the `-o` output file above: it
-   returns DONE once the background codex command has exited and the file is
-   written, and WAITING when a budget of 570 seconds runs out first.
+   tool's timeout parameter set to 600000, running this bounded poll:
+   ```
+   for i in $(seq 570); do [ -f "{out}.exit" ] && break; sleep 1; done; if [ -f "{out}.exit" ]; then echo DONE; else echo WAITING; fi
+   ```
+   It prints DONE once the background codex command has exited, and WAITING
+   when its budget of 570 seconds runs out first.
    On WAITING run it once more; a second WAITING is the deadline below. Between
    the launch and the read of the `-o` file run nothing else about the lane: no
    pgrep, ps, wc or sleep, no Monitor or ScheduleWakeup, no reading of the helper
    scripts. Once that wait returns DONE, read the `-o` output file for codex's
-   findings.
+   findings. The wait command above is the one allowed wait; its own `sleep 1`
+   is part of it, and nothing else waits on the lane.
 3. **Dispatch 3 - codex verification** (conditional). Runs **only if dispatch 2
    found cardinal sins or blockers**; a fresh codex call is acceptable. Open
    cardinal sins/blockers remaining after it terminate the review non-zero (step 5).
 
 **Claude fallback on codex outage.** Classify every codex result with
 `integrations.classify_runner_result` and act on `integrations.next_action` (the
-runner auth rule). On `route_unavailable` (exit 3, exit 4, or an auth failure on
+runner auth rule). The exit code is the number in `{out}.exit` and the output
+text is `{out}`; the integrations module has no CLI, so call it in one Bash call:
+```
+python3 -c 'import sys; sys.path.insert(0, "<absolute path of ../../scripts>"); import integrations as i; print(i.next_action(i.classify_runner_result(<exit code>, open("{out}").read()), <retries left>))'
+```
+On `route_unavailable` (exit 3, exit 4, or an auth failure on
 any non-zero exit), when the timed wait ceiling trips, or when its output is
 unparseable as findings, degrade that dispatch to a fresh Claude reviewer
 subagent (identical prompt) at the model that dispatch was assigned, and spend
