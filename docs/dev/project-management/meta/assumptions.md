@@ -134,3 +134,18 @@
 - Deferred LOW (Pat cycle 1): unmarked prose in gemini-integration.md, qwen-integration.md and self-deslop-prompt.md still names `state.tasks[i].model`, `state.qwen_preflight` and `state.batch.id`; say "the task's tier" and mark the batch-cache intro.
 - Deferred LOW (Pat cycle 1): qwen-integration.md states the post-exit output guard twice (unmarked reading check and the marked helper section); keep one rule and a pointer.
 - Deferred LOW (Pat cycle 1): the LENS_KEPT and LENS_BAN regexes in test_procedures_work_refs.py are hard to read; comment them or use phrase lists.
+
+## 11: review-work-completion and review-blindly
+
+- Orchestrator: task 11 ran as pieces 11a-1, 11a-2, 11b-1 and 11b-2; docs/dev/tmp/ivan11_generate.py places every map edge in PIECES blocks 11a (SKILL.md), 11b (references) and 11c (review-blindly).
+- Orchestrator: every dispatch carries a SHELL RULE (no backtick or `$(` in a Bash command); two Tess runs and one deslop stalled on an approval nobody saw.
+- Orchestrator: the package ships no `consolidate_findings.py`, `check_review_file.py` or `sonnet-run.sh`; the local review consolidates findings by hand, checks the review file by reading it against output-formats.md, and runs Blake as the native agent at Sonnet (`route: blake native sonnet`).
+- Orchestrator: the local roster takes `implementor_provider` from the caller or the task files and treats an unknown implementor as the native provider; `codex_rung_guard: fired (N ...)` takes N from the caller or the task files, else 1.
+- Ivan: bare helper names on unmarked explanatory lines are allowed when the closure scan does not treat them as a dependency; their unavailable edges stay placed.
+- Ivan: agent-invocation.md line 44 says `<the cycle-1 command above> --resume-thread`, to avoid two edges with the same identity.
+- Ivan: Blake's prompt file stays at `docs/dev/project-management/reviews/.blind-reviewer-prompt.md`, read only by the staging step; the staged copy in the blind root is the only one he gets.
+- Ivan: the review-blindly asset row keeps its `entry_point_gate` as is; task 17 sets it.
+- Rejected LOW (Pat cycle 1): renaming the review-blindly heading "(Sonnet, direct foreground CLI)"; the preservation guard requires base headings verbatim and the body states the native route.
+- Rejected LOW (Pat cycle 1): cutting the override, undoing and exposure heuristics in test_procedures_review.py; they close Devon's five exploit variants (the cumulative variant fails 13 tests).
+- Deferred LOW (Pat cycle 1): test_procedures.py imports `RWC` and `entry_errors` from test_procedures_review.py; move `entry_errors` into procedure_checks.py.
+- Deferred nit (deslop): a double blank line near line 62 of review-blindly/SKILL.md.
