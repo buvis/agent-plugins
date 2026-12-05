@@ -149,7 +149,7 @@ Branch `bugfix/bootstrap-recovery-race`. Fix commit `06798f7`; review-01 follow-
 
 ### Raise sites and interleaving
 
-None of the candidate sites above fired. The raise was a link-count check in a lock-free inspection. Line numbers are at the follow-up commit.
+None of the candidate sites above fired. The raise was a link-count check in a lock-free inspection. Line numbers are at `7df431e`.
 
 1. The winner holds `LOCK_EX` on `state.json.lock` in `protocol.apply` and reaches `StateStore._initialize_locked` through `actors.finish_bootstrap`.
 2. Its create-only `StateStore._replace_bytes` runs `os.link(temp, state.json)` (`store.py:487`) and then `os.unlink(temp)` (`store.py:493`). Between the two calls `state.json` has `st_nlink == 2`.
