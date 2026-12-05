@@ -1364,3 +1364,41 @@ Dispatch 2 non-blockers (recorded, not fixed):
   branch per distinct shape.
 
 dispatch 2 (codex): cardinal-sin 1, blocker 10, non-blocker 2, question 0
+
+Dispatch 3 (codex verification, `-y`; `git status` clean and the design
+and PRD sha256 unchanged before and after). Open, not fixed (ceiling
+reached):
+- d3-1 (cardinal sin, d2-1 incomplete) task-derived `job.plan` still
+  reads the whole WIP PRD under the reducer lock
+  (`protocol.py:375-382,385-405,409-418`).
+- d3-2 (d2-6 wrong) the AP00012 reviewer result holds only finding and
+  artifact ids; severity, rubric verdicts and artifact hashes live in
+  separate records (`review-evidence-v1.json:90-121,142-176,189-198`), so
+  the digest does not bind them; the wire schema (`workflow-v1.json:
+  828-862`) also lacks `result` and `result_sha256`. Needs one canonical
+  per-attempt envelope.
+- d3-3 (d2-11 wrong) AP00012 has no `invalid` outcome
+  (`review-evidence-v1.json:119`), and null digests on unsuccessful
+  attempts break the per-attempt check; use `failed` with a controller
+  reason and specify unsuccessful-attempt binding separately.
+- d3-4 (d2-2/d2-9) the partition rule leaves a critical finding no legal
+  disposition on `cap_critical` and `escalated` closes; derive
+  unresolved findings as all minus dismissals and deferrals.
+- d3-5 (d2-2 incomplete) `deferrals_full` can still refuse an at-cap
+  critical close, and stall then leaves no custody row.
+- d3-6 (d2-3) exhaustion discards findings sibling reviewers already
+  returned; at-cap critical from a sibling can end `reviewer_unavailable`.
+- d3-7 (d2-3) interactive doubt exhaustion at the cap must be `cap_pause`,
+  not `cap_critical` (`phase-review.md:170`).
+- d3-8 (d2-8) builder identity trusts the caller's role label
+  (`workflow-v1.json:687-695,723-729`); use controller-owned provenance.
+- d3-9 (new) `task.attempt` stays callable in `done` (`tasks.py:104-110`);
+  a late Codex attempt can activate a required lens after convergence.
+- d3-10 (d2-10 incomplete) a one-byte log still passes; the summary parser
+  must run on identifiable log bytes.
+
+dispatch 3 (codex): cardinal-sin 1, blocker 9, non-blocker 0, question 0
+
+result: failed (open cardinal sins/blockers). Pattern across four
+attempts: rounds found 18, 16, 13 and now 12-11-10 serious items; each
+fix opens new edges in result binding, capacity and exhaustion.
