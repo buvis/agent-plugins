@@ -61,7 +61,7 @@ agent at Sonnet (the same model), wait for it in this turn, and record
 `route: blake native sonnet` in the blind review file. The blind review is done only when the reviewer's findings + per-rule verdict lines are in hand AND `docs/dev/project-management/reviews/<prd>-blind-review.md` is written and gated.
 
 
-Pin the reviewer to **Sonnet** for model diversity — a different model from the implementer breaks shared priors and gives actual independence, not narrative-only blindness. Sonnet runs agentically via the CLI (`-a` auto-approves tools), so it finds and reads the implementation itself.
+Pin the reviewer to **Sonnet** for model diversity — a different model from the implementer breaks shared priors and gives actual independence, not narrative-only blindness. Sonnet runs as the host's native agent with read access to the codebase, so it finds and reads the implementation itself.
 
 **Step 2a — write the reviewer prompt to a temp file.** Use the **Write tool** to create `docs/dev/project-management/reviews/.blind-reviewer-prompt.md` with exactly this content — paste the full spec at the marked line and inline the rubric:
 
@@ -129,7 +129,9 @@ its kind (`prd`, `rubric`, `repo-tree`, `test-results`). Its blind root is
 root, refuses any file outside the blind inputs, and rewrites the prompt
 there. The prompt is built only from the PRD, the rubric and allowed source
 files. Hand the reviewer only the returned `prompt` and that root, and record
-`blind_isolation: prompt-and-directory` in the blind review file.
+`blind_isolation: prompt-and-directory` in the blind review file. The original
+prompt file (`docs/dev/project-management/reviews/.blind-reviewer-prompt.md`)
+is read only by this staging step and is never given to the reviewer.
 
 **Step 2b — run the reviewer as a native agent.** Dispatch the host's native
 agent at Sonnet on the returned `prompt`, with permission to read the
@@ -147,7 +149,7 @@ proceed to Step 2.5.
 
 **Run the Sonnet CLI as a DIRECT Bash command in THIS session — do NOT wrap it in a subagent.** This harness backgrounds EVERY `Agent`/`Task` dispatch, even a plain `general-purpose` subagent with no `model` override (the old "omitting model keeps it inline" assumption is dead — verified 2026-06-19). A backgrounded reviewer returns an async-launch acknowledgment (an `agentId` / "you will be notified automatically") instead of the report, and under autopilot the Stop hook ends the session before that result lands — so `"blind"` never reaches `phases_completed` and the loop re-enters blind review until the phase-thrash circuit-breaker halts the run (observed 2026-06-17 PRD 00157: 18 dead restarts; recurred 2026-06-19 on playground and claude-warden, where the Sonnet reviewer completed but its notification arrived in a session the Stop hook had already killed). A **foreground Bash call blocks the turn** until the CLI exits, so there is nothing to strand on. The blind review is done only when the reviewer's findings + per-rule verdict lines are in hand AND `docs/dev/project-management/reviews/<prd>-blind-review.md` is written and gated.
 
-**Step 2b — run the reviewer with a direct foreground Bash call.** Run this single command in THIS session via the **Bash tool** (NOT wrapped in a subagent). Give the Bash tool a generous timeout (up to 600000 ms) so it blocks for the whole run. Do NOT redirect into `docs/dev/project-management/` — the aegis hook blocks shell `>` there; the Bash result comes back into this turn and the Write tool (Step 2.5) owns the file:
+**CLI run — run the reviewer with a direct foreground Bash call.** Run this single command in THIS session via the **Bash tool** (NOT wrapped in a subagent). Give the Bash tool a generous timeout (up to 600000 ms) so it blocks for the whole run. Do NOT redirect into `docs/dev/project-management/` — the aegis hook blocks shell `>` there; the Bash result comes back into this turn and the Write tool (Step 2.5) owns the file:
 
 ```bash
 timeout 600 ${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh --effort high -y -f <ABSOLUTE path to docs/dev/project-management/reviews/.blind-reviewer-prompt.md>

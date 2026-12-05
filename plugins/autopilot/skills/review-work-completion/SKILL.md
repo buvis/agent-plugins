@@ -183,6 +183,14 @@ passing step 1's Carl binary check and resolved doubt reviewer. Record, in the r
 every lens still runs on the native route at the same model. The `--roster` flag below names the
 lenses it returns.
 
+The local run takes the `plan_lenses` inputs from what it can read: `implementor_provider` from the
+caller or the task files (the provider of the model that implemented the work), `native_provider`
+from the host running this skill, the review policy from `../../contracts/review-policy-v1.json`, and
+the models from the lane's procedure. When the implementor is unknown, the run treats it as the native
+provider and says so in the review file. The local `codex_rung_guard:` line comes from the same input:
+`fired` when the caller-named implementor is codex or openai (`plan_lenses` then adds Eve), else
+`not fired`.
+
 **Reviewer runs.** Classify each reviewer run with `integrations.classify_runner_result` and act on
 `integrations.next_action`. On `route_unavailable` run the same role as the native agent at the same
 model and spend no retry.
@@ -241,7 +249,7 @@ Pass every staged path to subagents and CLIs as an absolute path (resolve a rela
 1. Generate the diff with `git --git-dir=<bare-dir> --work-tree=<tree> diff <COVERAGE_DIFF_RANGE>` (the range captured above), and write it plus the tasks, PRD and context files to `/tmp/` with the Write tool (tasks one row per task, as above).
 2. Leave the mechanical blocks out of that context file: their helpers are not in this package (the controller form of this item is below). The fail-first replay is skipped: there is no worktree to add.
 3. Run `git rev-parse --show-toplevel` from the project root with no extra flags. The pack resolves `repo_root` the same way, and here it exits non-zero, so `engram pack` is never attempted: substitute `(no pack available this cycle)` for `{PACK_FILE}` and `{PACK_FINDINGS}` and write `pack: skipped (no git worktree)` in the review file — a skip, not a failure, and no retry.
-4. Render the prompts per step 4's fallback, and under autopilot open the roster and dispatch rows per step 5's fallback.
+4. Render the prompts per step 4's fallback. Under autopilot, the controller opens the roster and dispatch rows itself.
 
 The local run stages from the files above only: it writes no lens records and opens no dispatch rows.
 
@@ -331,7 +339,7 @@ On the bare-repo fallback the controller renders each active persona with `pytho
 
 ### 5. Run agent review
 
-**Use the staged prompts, except Bob's.** Each reviewer runs on its prompt path from step 3's summary `prompts` (absolute). A reviewer whose prompt is `null` is not dispatched; it counts as failed per `references/retry-policy.md`. Under autopilot, `review-stage` already stamped `state.review_lenses`.
+**Use the staged prompts, except Bob's.** Each reviewer runs on its prompt path from step 3's summary `prompts` (absolute). A reviewer whose prompt is `null` is not dispatched; it counts as failed per `references/retry-policy.md`. Under autopilot, the controller records the lenses itself.
 
 **Bob's prompt is always the inlined shape (`references/retry-policy.md` § Inlined prompt (Bob's first dispatch)).** Before dispatching him, build it at the same path his `prompts` entry already names (`docs/dev/tmp/bob-prompt-{id}.md`), overwriting the staged content `review-stage` rendered there — that staged render is never sent to codex. The Bash command in `references/agent-invocation.md` § Bob (Codex) then reads this path as `{bob_prompt_file_absolute_path}`, cycle-1 or incremental per that section. **`review-stage` measured the staged render for Bob's dispatch row, so that row's `prompt_bytes` understates what codex received** (9 KB against the inlined prompt's hundreds of KB): when the row's size matters, re-measure the file after the overwrite and open the row by hand (§ Controller dispatch rows below).
 
@@ -447,7 +455,7 @@ session boundary after repair to re-enable him within this batch.
 
 **Report the batch skip.** When step 1 batch-skipped Carl, write this line in
 the review file's top matter, using the first failure's `cycle` and `prd` from
-`state.batch.unavailable_reviewer_details.carl`, not this cycle's values:
+the controller's record of Carl's first failure, not this cycle's values:
 
 `carl: skipped (permanently unavailable since cycle {n} of {prd})`
 
@@ -457,7 +465,7 @@ key this cycle. A manually populated legacy list without origin still suppresses
 dispatch: use `unknown` for each missing origin value rather than inventing one.
 The cycle that first receives exit 4 records the failure per step 5 instead.
 
-**Close out the lens roster (autopilot runs).** When `state.review_lenses` was stamped (by `review-stage` in step 3, or by hand on the bare-repo fallback), set each lens to `"done"`, or `"failed"` for a reviewer that failed per `references/retry-policy.md` (a lens rescued by a fallback — e.g. Bob's Claude fallback — is `"done"`). Skip on standalone runs.
+**Close out the lens roster (autopilot runs).** When the controller recorded the lenses (in step 3, or on the bare-repo fallback), it sets each lens to `"done"`, or `"failed"` for a reviewer that failed per `references/retry-policy.md` (a lens rescued by a fallback — e.g. Bob's Claude fallback — is `"done"`). Skip on standalone runs.
 
 Save each subagent reviewer's returned text to `docs/dev/tmp/` — **Alice** to `alice-output-{id}.txt`, **Blake** to `blake-output-{id}.txt`, **Eve** (when she ran) or her Claude substitute (when it ran instead) to `eve-output-{id}.txt`, and Bob's Claude fallback (when it ran) to `bob-output-{id}.txt`. Bob's and Carl's CLI outputs are already on disk - their `-o` flag wrote them straight to `bob-output-{id}.txt` / `carl-output-{id}.txt` in step 5.
 
@@ -473,6 +481,11 @@ consolidate_findings.py \
   CARL:$PWD/docs/dev/tmp/carl-output-{id}.txt \
   --ledger $PWD/docs/dev/project-management/reviews/<prd-stem>-ledger.json --ledger-dismiss BLAKE
 ```
+
+**Model-side consolidation (no helper).** Read each reviewer's output file, merge the findings that
+name the same issue at the same file, set each merged finding's consensus to the count of lenses that
+raised it, and sort by consensus then severity. Read the mechanical facts in the context file and drop
+a finding that they contradict. Note in the review file that consolidation was model-side.
 
 **Drop the two `--ledger` flags when no ledger file exists** (cycle 1). With them, Blake findings matching a settled entry are excluded from the table and from task creation, and listed instead under a trailing `### Auto-dismissed (ledger)` section naming the reason each matched — copy that section into the review file, so a wrong dismissal is visible rather than silent. The filter is **Blake-only**: an implementation-aware reviewer re-raising despite the step-4 prompt feed is signal, not noise, and stays in the table.
 
@@ -544,7 +557,7 @@ Include all findings even if zero issues. Give each reviewer that ran a `## <Nam
 
 Place the `codex_rung_guard:` line composed in step 6 in the top matter: directly after the `Diff range:` block, before the body sections.
 
-**Gate the saved file (PRD 00016).** Run the shape check and fix the file if it fails — do not report a completed review over a failing gate. The local run checks the file by reading it against `references/output-formats.md`: the frontmatter, one `## <Name>` section per reviewer in `reviewers:`, the `codex_rung_guard:` line, and the closing `Verdict:` and `Tests:` lines. The controller's gate command is in § Controller review close below.
+**Gate the saved file (PRD 00016).** Run the shape check and fix the file if it fails — do not report a completed review over a failing gate. The local run checks the file by reading it against `references/output-formats.md`: the frontmatter, one `## <Name>` section per reviewer in `reviewers:`, the `codex_rung_guard:` line, one `route:` line per lens, the `diversity:` line when the roster has a diversity gap, the `blind_isolation: prompt-and-directory` line, the `escalation:` line when a solo run escalated, and the closing `Verdict:` and `Tests:` lines. The controller's gate command is in § Controller review close below.
 
 The local review writes the review file and stops; it never certifies.
 

@@ -787,6 +787,4 @@ def test_controller_required_commands_refuse_before_touching_state(tmp_path):
 
 
 def test_completion_review_requires_fresh_session_and_lane():
-    # Red until task 11 (design §3): the first step stops a reused work session with the fresh-session message,
-    # and unmarked text orders --lane, the PRD lane: and full, and names the --base <sha> handoff (<base>..HEAD).
     assert entry_errors(RWC / "SKILL.md") == []
