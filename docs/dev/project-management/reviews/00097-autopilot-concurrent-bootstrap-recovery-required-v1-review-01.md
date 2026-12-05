@@ -1,7 +1,7 @@
 # Review 01: PRD 00097, branch bugfix/bootstrap-recovery-race
 
 Date: 2026-12-05. Range: `origin/master...d24708c` (06798f7 fix, da4dca4 ruff, d24708c re-seal).
-Lenses: Alice (consensus), Blake (blind, PRD only), Bob (doubt + de-slop). The subagent types were `autopilot:alice`, `autopilot:blake`, `autopilot:bob`. The rubric placeholders in those definitions arrived unfilled, so there are no B-rule verdicts. Bob scored his own reading of R1-R5. The backend model of each lane was not verified.
+Lenses: Alice (consensus), Blake (blind, PRD only), Bob (doubt + de-slop). This was an informal pass, not the canonical gate. The orchestrator called the `autopilot:alice`, `autopilot:blake` and `autopilot:bob` subagents directly instead of through `/autopilot:review-work-completion`. Because of that, `render_prompt.py` did not fill `{RUBRIC}` and the other placeholders, and Bob ran as a Claude subagent, not through the codex CLI. There are no B-rule verdicts, and Bob scored his own reading of R1-R5. The empty placeholders came from this misuse, not from a defect in the plugin. The canonical review still has to run.
 
 ## Verdict
 
