@@ -57,7 +57,7 @@ class PrivateLayout:
         retry_link_count(self._enter_once)
         return self
 
-    def _enter_once(self) -> PrivateLayout:
+    def _enter_once(self) -> None:
         try:
             self.directory(self.root)
             for path in (self.root / ".autopilot", self.private, self.actors):
@@ -71,7 +71,6 @@ class PrivateLayout:
                 if self.exists(path):
                     self._regular(os.stat(path.name, dir_fd=self.directories[self.private],
                                           follow_symlinks=False), True)
-            return self
         except BaseException:
             self.__exit__(None, None, None)
             raise

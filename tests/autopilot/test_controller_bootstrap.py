@@ -20,7 +20,7 @@ from controller_cli_support import (
 sys.path.insert(0, str(MAIN.parent))
 
 from autopilot_state import actors, paths
-from autopilot_state.store import StateIOError
+from autopilot_state.store import StateIOError, StateLinkCountError, retry_link_count
 
 
 class ControllerBootstrapTest(ControllerCLITest):
@@ -424,23 +424,42 @@ class ControllerBootstrapTest(ControllerCLITest):
         self.response(self.apply(fresh_request(self.root)), revision=0)
         return private_path(self.root) / "state.json"
 
-    def test_bootstrap_race_never_reports_recovery_required(self) -> None:
-        """A create-only publish links the temporary name beside state.json for
-        a moment (link count 2) before it unlinks the temporary. A loser of
-        the bootstrap race that inspects the project then must wait, not
-        report recovery_required (seen once in 48 loaded runs and 4 in 200
-        four-process loops, 2026-11-28)."""
-        state = self.bootstrapped_state()
+    def link_state_briefly(self) -> None:
+        """Give state.json a second name for 0.1 s, as a create-only publish does.
+
+        Interleaving: the winner holds LOCK_EX on state.json.lock in
+        protocol.apply and reaches StateStore._initialize_locked (via
+        actors.finish_bootstrap). Its create-only StateStore._replace_bytes
+        does os.link(temp, state.json) (store.py:487) and only then
+        os.unlink(temp) (store.py:493), so st_nlink is 2 in between. A loser
+        runs resolve_project_root and PrivateLayout.__enter__ lock-free at
+        the top of protocol.apply (protocol.py:609-610). Before the fix it saw
+        st_nlink 2 at paths._inspect_path (paths.py:49 stat, paths.py:62
+        fstat), at the re-check in paths._resolve_project_root_once
+        (paths.py:97), or at actors.PrivateLayout._regular (actors.py:179),
+        raised StateIOError, and protocol.execute (protocol.py:697) mapped it
+        to recovery_required."""
+        state = private_path(self.root) / "state.json"
         extra = state.with_name(".state.json.autopilot-transient.tmp")
         os.link(state, extra)
-        timer = threading.Timer(0.3, extra.unlink)
+        timer = threading.Timer(0.1, extra.unlink)
         timer.start()
         self.addCleanup(timer.join)
+
+    def test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root(
+            self) -> None:
+        """A loser's lock-free root inspection waits out the transient link
+        count (see link_state_briefly)."""
+        self.bootstrapped_state()
+        self.link_state_briefly()
         paths.resolve_project_root(self.root)
-        os.link(state, extra)
-        timer = threading.Timer(0.3, extra.unlink)
-        timer.start()
-        self.addCleanup(timer.join)
+
+    def test_bootstrap_race_never_reports_recovery_required_in_private_layout(
+            self) -> None:
+        """A loser's lock-free private layout check waits out the transient
+        link count (see link_state_briefly)."""
+        self.bootstrapped_state()
+        self.link_state_briefly()
         with actors.PrivateLayout(self.root.resolve()):
             pass
 
@@ -454,6 +473,23 @@ class ControllerBootstrapTest(ControllerCLITest):
         completed = cli(["--json", "snapshot", "--project-root", str(self.root)],
                         cwd=self.base)
         self.response(completed, error="recovery_required")
+
+
+class RetryLinkCountTest(unittest.TestCase):
+    def test_link_count_that_never_settles_is_reraised_after_all_attempts(self) -> None:
+        calls = []
+
+        def action() -> None:
+            calls.append(None)
+            raise StateLinkCountError(f"call {len(calls)}")
+
+        with self.assertRaisesRegex(StateLinkCountError, "call 3"):
+            retry_link_count(action, attempts=3, delay=0)
+        self.assertEqual(len(calls), 3)
+
+    def test_rejects_fewer_than_one_attempt(self) -> None:
+        with self.assertRaises(ValueError):
+            retry_link_count(lambda: 1, attempts=0)
 
 
 if __name__ == "__main__":

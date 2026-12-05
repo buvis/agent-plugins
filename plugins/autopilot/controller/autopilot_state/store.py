@@ -68,17 +68,18 @@ class StateLinkCountError(StateIOError):
     retry it with `retry_link_count`; a count that stays wrong is refused."""
 
 
-def retry_link_count(action: Callable[[], object], *, attempts: int = 50,
-                     delay: float = 0.02) -> object:
+def retry_link_count[T](action: Callable[[], T], *, attempts: int = 50,
+                        delay: float = 0.02) -> T:
     """Run a side-effect-free inspection again while it sees a transient
     link count; re-raise the last `StateLinkCountError` after `attempts`."""
-    for attempt in range(attempts):
+    if attempts < 1:
+        raise ValueError("attempts must be at least 1")
+    for _ in range(attempts - 1):
         try:
             return action()
         except StateLinkCountError:
-            if attempt == attempts - 1:
-                raise
             time.sleep(delay)
+    return action()
 
 
 class StateResourceLimitError(StateIOError):
