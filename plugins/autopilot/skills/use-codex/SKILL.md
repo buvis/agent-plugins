@@ -1,20 +1,28 @@
 ---
 name: use-codex
 description: Use when running OpenAI Codex via the codex CLI (copilot CLI fallback) for code analysis, refactoring, or editing. Triggers on "run codex", "codex analyze", "ask codex", "copilot with codex".
-compatibility: "Host-independent dispatch recipe requiring the named external model CLI and the bundled helper scripts."
+compatibility: "Host-independent dispatch recipe requiring the codex or copilot CLI and the bundled codex runner."
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `use-codex`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
-
-> **Paths in this pack.** This pack's root is `${CLAUDE_PLUGIN_ROOT}` - that line
-> is substituted when this skill loads, so what you just read is the real
-> directory. Files under `references/` are read at runtime and are **not**
-> substituted: when one shows `${CLAUDE_PLUGIN_ROOT}/...`, swap in the root above
-> before running anything. Never pass the literal placeholder to a shell - it
-> expands to the empty string and the path silently becomes `/...`.
+> **Paths in this pack.** Packaged paths here and in `references/` are relative
+> to this skill's folder, as the portable entry point above says. Resolve each
+> one to an absolute path before running anything.
 
 # Codex Skill Guide
 
@@ -33,7 +41,7 @@ Always run Codex through the `codex-run.sh` helper. The helper auto-detects its 
 
 ## Dispatch Contract (shared)
 
-Background dispatch and waiting (TaskOutput-only waiting), following up, error handling, and the always-use-`-f` prompt rule are defined once in `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/references/dispatch-contract.md`. Read it before dispatching; it applies verbatim to this skill.
+Background dispatch and waiting (TaskOutput-only waiting), following up, error handling, and the always-use-`-f` prompt rule are defined once in `references/dispatch-contract.md`. Read it before dispatching; it applies verbatim to this skill.
 
 Codex-specific delta: each run is independent by default; `--resume-thread` (codex backend only, requires `-o`) continues a prior codex session so its context carries over.
 
@@ -76,27 +84,29 @@ Every run is non-interactive. By default each call is a fresh, one-shot Codex se
 ## Helper Script
 
 ```bash
+CODEX_RUN=<absolute path of scripts/codex-run.sh>
+
 # Write prompt to temp file (see the shared dispatch contract), then run
-bash ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -f /tmp/codex-prompt.txt
+bash "$CODEX_RUN" -f /tmp/codex-prompt.txt
 
 # With auto-approve tools
-bash ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -a -f /tmp/codex-prompt.txt
+bash "$CODEX_RUN" -a -f /tmp/codex-prompt.txt
 
 # Override model (on copilot backend, only after user approval - higher multiplier may apply)
-bash ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -m gpt-5.5 -f /tmp/codex-prompt.txt
+bash "$CODEX_RUN" -m gpt-5.5 -f /tmp/codex-prompt.txt
 
 # Full permissions
-bash ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -y -f /tmp/codex-prompt.txt
+bash "$CODEX_RUN" -y -f /tmp/codex-prompt.txt
 
 # Capture output to file
-bash ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -a -o /tmp/result.txt -f /tmp/codex-prompt.txt
+bash "$CODEX_RUN" -a -o /tmp/result.txt -f /tmp/codex-prompt.txt
 ```
 
-Run `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh --help` for all options.
+Run `bash "$CODEX_RUN" --help` for all options.
 
 ## Hook doctor
 
-`${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py` verdicts
+The source host's codex hook doctor verdicts
 every hook target registered in a codex `hooks.json` against the canonical
 plugin source that owns it. It also treats every `*.py` file sitting
 directly in the hooks directory as an implicit target, registered in
@@ -105,16 +115,16 @@ just registered hooks that went missing or stale. The scan does not recurse,
 so files under `hooks/tests/` are never picked up.
 
 ```bash
-# Read-only: verdict every target, print one TSV line per target plus a summary
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py check
-
-# Restore missing/empty/stale/syntax-broken known hooks from their canonical
-# source and remove orphaned zero-byte placeholders; --dry-run reports
-# without writing
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py repair [--dry-run]
+# Read-only: the ported diagnosis (the source doctor's `check` verb)
+python3 ../../scripts/autopilot.py --diagnose
 ```
 
-Exit codes (both subcommands; `repair`'s reflects the post-repair state, or
+In this package, hook-doctor runs the `--diagnose` command above.
+The source `repair` verb is not ported (intake 00107): it restored
+missing/empty/stale/syntax-broken known hooks from their canonical source and
+removed orphaned zero-byte placeholders (`--dry-run` reported without writing).
+
+Exit codes of the source doctor (both subcommands; `repair`'s reflects the post-repair state, or
 the pre-repair state unchanged under `--dry-run`):
 
 - `0` — every target verdicts `ok`.
@@ -131,7 +141,7 @@ Run `repair` by hand when `check` (or the codex batch health probe,
 something broken or stale.
 
 The doctor's tests are split across four files, all under
-`${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/`, to stay within the project's
+the source's `use-codex/scripts/` folder (not shipped here), to stay within the project's
 file-length limit: `test_codex_hook_doctor.py` (the `check` verb's return-value
 contract and CLI defaults), `test_codex_hook_doctor_extra.py` (`check` edge
 cases and the doc-sync prose pins), `test_codex_hook_doctor_repair.py` (the

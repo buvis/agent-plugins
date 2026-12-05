@@ -848,8 +848,8 @@
       "source_asset_id": "skills/design-solution/SKILL.md",
       "destination_path": "plugins/autopilot/skills/design-solution/SKILL.md",
       "source_blob_sha256": "afb9996b8ce8e1d833ed01cd533c86f711504be3c31e156c5bb827097ce0c74c",
-      "destination_blob_sha256": "fb109b069397f81d2a1674f761db2b239a666eb6baacb925ea0135a589a9769b",
-      "adaptation_reason": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly.",
+      "destination_blob_sha256": "3aeec1330b3ec048a6b81c81ba9ed2caadbb7c72684c263f166b373c1d32dd3d",
+      "adaptation_reason": "AP00015 task 7: runtime references adapted per design section 3 (portable header, relative packaged paths, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
@@ -857,92 +857,92 @@
           "source_anchor": "design-solution",
           "source_sha256": "b12e2530583cfa0e6097e411a050951c4d0e520c0de3229a0fdda89119c1a984",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Replaced the 742-byte first-body refusal gate with the section 3 portable entry-point header.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "dependencies",
           "source_sha256": "2e9cd77f8f98684816555daeb505525e1a36cdf0f0d386eb348f6ea01e2b728c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Named the codex runner relative to the skill folder (`scripts/codex-run.sh` -> `../use-codex/scripts/codex-run.sh`) and the host-only rules library as prose (`~/.claude/rules-library/rationalizations.md` -> the host's rules library).",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "inputs",
           "source_sha256": "c170601230009eb75ef9e5606c82dd0b5ef9157c1f9ab0ff500d96b83039d92e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "output",
           "source_sha256": "137f6cb8519bcc16d81636ac1af7ce366856c0d3d6f6839d295710f999c8c48e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "rework-mode",
           "source_sha256": "2453c7b9177d645edb85ff10e20f55f0af4f9698931c6ef87388de83ce238303",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "workflow",
           "source_sha256": "bb159a5bbb662b6ab4c46a83cd99bb354624bc065dd259fe9eefaf6972f3f925",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "1-resolve-the-prd-and-load-context",
           "source_sha256": "ead790fb5e028df5faf70a210c60701abe6e58d2a6a5134fbf3c3120f3e5f8a3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "2-reuse-sweep-before-designing-any-new-code",
           "source_sha256": "fd5fc27efa2b691520e979b41add45e49a766ef01586ea935373771adc6edd7e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Named the host-only `~/.claude/rules-library/rationalizations.md` as the host's rules library.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "3-write-the-design-doc",
           "source_sha256": "0afb40d3244dd118be5ed09413d58b2179dba6a75d758af65a7abfdc8a04f429",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "4-autonomous-adversarial-review-up-to-3-dispatches",
           "source_sha256": "1c63a3c2c48dc0307ee61ecae75a51b4c81ba3ab6fb1e29dd364c83928171e1d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Dispatch 2/3 runs `../use-codex/scripts/codex-run.sh` (adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh`); the cardinal-sins file is named `references/cardinal-sins.md`; the adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py` wait is a foreground wait on the `-o` file with the same 570 s budget; the Claude fallback follows the section 5 runner auth rule (integrations.classify_runner_result, next_action, route_unavailable) instead of the old exit-code trigger list that named the adapted-out `codex-run.sh`.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "5-terminate",
           "source_sha256": "abddfa0d50bbec05627c6c5eec54c7dce9f40e3479b6e80af6acc7cc66b1c6ff",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "exit-report-always-printed",
           "source_sha256": "7381fa26310d6e663fd44eeb61b8dd9d213b7021ed8ec947f736184b56c5c9c6",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "notes",
           "source_sha256": "6913eaff0a44f39e8369af5dd791d2a4bb0c91c3d1484d050c0a3eb33cf60e1c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -1844,8 +1844,8 @@
       "source_asset_id": "skills/review-plan/SKILL.md",
       "destination_path": "plugins/autopilot/skills/review-plan/SKILL.md",
       "source_blob_sha256": "c85ddf01b7d93472a66fd4cf4128b0ea83bd629132b92c1bafc015228643dd28",
-      "destination_blob_sha256": "01fd2cba27fe391e0920cb0606046c46100dbb5a9a5c6eef0f363d00c604a006",
-      "adaptation_reason": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly.",
+      "destination_blob_sha256": "7333250f13b1adcfe9d318d82e03f6c2417bb21a7b401a5b7bfd052a6b0f28ef",
+      "adaptation_reason": "AP00015 task 7: runtime references adapted per design section 3 (portable header, relative packaged paths, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
@@ -1853,43 +1853,43 @@
           "source_anchor": "review-current-plan",
           "source_sha256": "34b86feca5a4a44ecee6378ddee6019a42c7fa339aea6efa645e00c1a647300a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Replaced the 742-byte first-body refusal gate with the section 3 portable entry-point header.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "prerequisites",
           "source_sha256": "d26871b3711a44ea945454ac39960d13078273d7aff7d4dabd96054a2c41f29e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "review-dimensions",
           "source_sha256": "16b9572daa05b0a2e83f2d65eb817e8873153c83c3adbd4d5743a606641e1112",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "output-format",
           "source_sha256": "53d1a2df928bdbe607ea2af2db89941c15303d7552861ed994439a2d3f4080a9",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "guidelines",
           "source_sha256": "448ebaeb9daa9f7f1e8f1be08e2bf2cc0e7b57b5f2808e22c53f787ddc4b23a6",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "reference-files",
           "source_sha256": "1f5da93b43533b8385cc4fffacac38284ad94e569dbb3c6573e5644d5e99ad22",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -4769,8 +4769,8 @@
       "source_asset_id": "skills/use-codex/SKILL.md",
       "destination_path": "plugins/autopilot/skills/use-codex/SKILL.md",
       "source_blob_sha256": "eb6b977de437a1243454fb41e65a8ec5824bf42e0edcd85054c71367bc0a755b",
-      "destination_blob_sha256": "ec663763eb6188d75d4d522d19ce9cccdda231f73f805a930d711da8ff2f6875",
-      "adaptation_reason": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly.",
+      "destination_blob_sha256": "1950945bf49853d7fc36a2a05f71725b042bb7ab734e70a67cb7dd86064dd9ef",
+      "adaptation_reason": "AP00015 task 7: runtime references adapted per design section 3 (portable header, relative packaged paths, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
@@ -4778,57 +4778,57 @@
           "source_anchor": "codex-skill-guide",
           "source_sha256": "a95f6622e254cc1691562897570f7dfa4e2f2a8b72be42b6c32572869eedd478",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Replaced the 742-byte first-body refusal gate with the section 3 portable entry-point header. The `${CLAUDE_PLUGIN_ROOT}` paths banner now says packaged paths are relative to the skill folder; compatibility names the bundled codex runner.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "dependencies",
           "source_sha256": "2ce4a0927f9579c534a69734db4dda85138fabb275d8b8d8b6cca77b59ee01c7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "dispatch-contract-shared",
           "source_sha256": "a3a5288b59deae4ab5665b317e3b23d5455650a287a695c0e0aaebfdfac8c8f8",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Named the shared contract `references/dispatch-contract.md`.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "multiplier-policy-copilot-backend-only",
           "source_sha256": "71d222d4f34099a072229dad4e07c1464bc090b9e1f364825866c1bc40fae782",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "running-a-task",
           "source_sha256": "5e27c936bb1040e919fc00ea9278e6b7ab80d91f1d88610dc76730cefd2d4b59",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "quick-reference-helper-flags",
           "source_sha256": "c6925643cf6d48763483763f94b90775a7ed876a45d6f6975a2a4aa37aa13409",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "helper-script",
           "source_sha256": "95ff42b67d60f01f7dd86963fb45b2e76b66535bcd29bc90aa243414ee6e912d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The examples run `scripts/codex-run.sh` through one resolved `CODEX_RUN` path; the six adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh` commands are gone.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "hook-doctor",
           "source_sha256": "09d05c15bf0f12aa76b65165e0e544897eb04bbc82821a4b4f69e840a19591e5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Hook doctor runs `python3 ../../scripts/autopilot.py --diagnose`; the adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py` `check` and `repair` commands are gone, the source `repair` verb is not ported (intake 00107), and the doctor tests are named as source-only.",
+          "delivery_note": "Adapted in AP00015 task 7."
         }
       ],
       "entry_point_gate": {
@@ -4854,73 +4854,73 @@
       "source_asset_id": "skills/use-codex/references/dispatch-contract.md",
       "destination_path": "plugins/autopilot/skills/use-codex/references/dispatch-contract.md",
       "source_blob_sha256": "8eb477c0ec864e2dd08f900324289d432dd5eeaf931a2682e6280299d44f9c56",
-      "destination_blob_sha256": "8eb477c0ec864e2dd08f900324289d432dd5eeaf931a2682e6280299d44f9c56",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "2fe70b6a8b0edad86ea12860aae6871672270456f0f30dcd5a4fb64411f01e80",
+      "adaptation_reason": "AP00015 task 7: runtime references adapted per design section 3 (portable header, relative packaged paths, section markers); every semantic rule retained.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "use-model-dispatch-contract",
           "source_sha256": "8eb477c0ec864e2dd08f900324289d432dd5eeaf931a2682e6280299d44f9c56",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The adapted-out `~/.agents/skills/use-<backend>/scripts/<backend>-run.sh` helper path is `scripts/<backend>-run.sh` in each skill folder; only `scripts/codex-run.sh` ships.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "prompt-delivery",
           "source_sha256": "5831df9ac12acab72f8f07ad84cb88ede73c6bdae6e549c031e41d4ec217e3dc",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The example runs `scripts/<backend>-run.sh` instead of the adapted-out `~/.agents/skills/use-<backend>/scripts/<backend>-run.sh`.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "child-stdin-policy",
           "source_sha256": "bcba3e988715af7382d0db9989598008f36f4ed6457ba625ff6289078caecc00",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "error-stream-convention",
           "source_sha256": "bbd9cc0a2f3b25504c95891be2ddaa04dbf8bbaa21ebe704863bd682dac370ce",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "background-dispatch-and-waiting",
           "source_sha256": "e89123eedfe0889d8c5e4bdda2b2ed847df95ae845cbf83f3d9e1be5720e89d7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "following-up",
           "source_sha256": "1afdd1a650d33187b10b1a786baf9f5dd8903d21822a001d5a9a75436d3044d0",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Named the unattended contract `../run-autopilot/references/unattended-contract.md`.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "error-handling",
           "source_sha256": "a08d37eb2150e7838991869456173e89eddaf4cac44f33d91c7f48e9f972d271",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "error-taxonomy",
           "source_sha256": "802cb96c6710d5c147d2dfbd89c2be13664d72c372b8bbe42714bdd321058c7b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "The adapted-out `run-autopilot/scripts/codex_review_run.py` is named as the source host's run-autopilot `codex_review_run.py`, which this package does not ship.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "implementor-mode-divergence-codex-prd-00105",
           "source_sha256": "48d5018b0e37ef5c15694fb4dece27a6a807d9cdde93d557be7913b9bda6c84e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         }
       ],
       "entry_point_gate": {
@@ -5012,8 +5012,8 @@
       "source_asset_id": "skills/use-gemini/SKILL.md",
       "destination_path": "plugins/autopilot/skills/use-gemini/SKILL.md",
       "source_blob_sha256": "770a9bcc814260cc9946c744daba86724f6748f3911b4571d8c4601a2d9ec8bc",
-      "destination_blob_sha256": "fdf0212494b1353063ea6dd178608ec40dcbf74e1d0bde085204b522a170af70",
-      "adaptation_reason": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly.",
+      "destination_blob_sha256": "e804341598d38e68f3915f0d54ee0956d573e440d7052bf52e8d8c608795c2f6",
+      "adaptation_reason": "AP00015 task 7: runtime references adapted per design section 3 (portable header, relative packaged paths, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
@@ -5021,64 +5021,64 @@
           "source_anchor": "gemini-skill-guide",
           "source_sha256": "7b1e20f2976eb6cf67d0b47be2b145eae5d1b628aeeecdb60fe71e6c6e84d9f9",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Replaced the 742-byte first-body refusal gate with the section 3 portable entry-point header. The adapted-out `scripts/gemini-run.sh` is named as the source host's Gemini runner; names the `native-agent-same-model` fallback and the `route: <role> native <model>` record; compatibility claims no bundled helper.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "dependencies",
           "source_sha256": "10ac332b6f771755a6772b441a263dcb6ed43d842decbf66b22a6669e657363e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Named `../use-codex/references/dispatch-contract.md` (adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/references/dispatch-contract.md`).",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "dispatch-contract-shared",
           "source_sha256": "8b000950cf85e45b87c7852ee33b3675c7c195e298d17d5636f330f2497da211",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Named `../use-codex/references/dispatch-contract.md`.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "model-selection",
           "source_sha256": "2c0fec56f4d2bd25513cb3ed859554b1ac28507fa80e6ec361dda4c84de9e399",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked `use-gemini.run` (unavailable): this package ships no Gemini runner, so the section names the `native-agent-same-model` fallback instead of running it.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "check-the-pin-opt-in-live",
           "source_sha256": "1014bfec9f6eab5075416e9773026ec7f661f0d6066f4606b752a2d608e13fd3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "exit-codes-and-output",
           "source_sha256": "2ff03ed964f44c90d57c44f9c92ea5615862761318b96272d9a5b3e9858a86b1",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "running-a-task",
           "source_sha256": "4e3bc5a2586d72a657af88ded06562e2aaf2941a57885015129e46340e8135da",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked `use-gemini.run` (unavailable): this package ships no Gemini runner, so the section names the `native-agent-same-model` fallback instead of running it.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "quick-reference",
           "source_sha256": "d8a0d6c502aa62ddef6d8fd759a21105e3a0b459a268ed28f569841ee3a6a57e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "helper-script",
           "source_sha256": "f274b950e3c84a13fe7f82c69a7d785f8039a6182e06c5fd98f411bd6f7bb73a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked `use-gemini.run` (unavailable): this package ships no Gemini runner, so the section names the `native-agent-same-model` fallback instead of running it.",
+          "delivery_note": "Adapted in AP00015 task 7."
         }
       ],
       "entry_point_gate": {
@@ -5104,8 +5104,8 @@
       "source_asset_id": "skills/use-sonnet/SKILL.md",
       "destination_path": "plugins/autopilot/skills/use-sonnet/SKILL.md",
       "source_blob_sha256": "be3af0ab27593792b58bd195ab82f9c344929f32723c1f4cb827033a8d88f8a0",
-      "destination_blob_sha256": "26cfe4c4b6d2e5a8daf726e8a7667e05aef7ac673fda27b8fdf2d342ed70e317",
-      "adaptation_reason": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly.",
+      "destination_blob_sha256": "db8faced01621414361edbd68ff0f0c5445d1a4b8f2d67171efd10b38ba31313",
+      "adaptation_reason": "AP00015 task 7: runtime references adapted per design section 3 (portable header, relative packaged paths, section markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
@@ -5113,57 +5113,57 @@
           "source_anchor": "sonnet-skill-guide",
           "source_sha256": "127a7c42359d87e80af1f52b7aac35b94c24f72188b6dced02d1706329d639a7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Replaced the 742-byte first-body refusal gate with the section 3 portable entry-point header. Names the `native-agent-same-model` fallback and the `route: <role> native <model>` record; compatibility claims no bundled helper.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "dependencies",
           "source_sha256": "7217fdb253ae3fb35f6bb4abca3889f32b7974205742a3359de464f355318c84",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Named `../use-codex/references/dispatch-contract.md`; the adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/detect_usage_limit.py` is named as the source host's usage-limit detector.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "dispatch-contract-shared",
           "source_sha256": "610434c33ed02fc76ef9b98ab1fe6af08adc6d1365c8d539c1e72bda7d4bf52a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Named `../use-codex/references/dispatch-contract.md` (adapted-out `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/references/dispatch-contract.md`).",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "usage-limit-banner-claude-backend-only",
           "source_sha256": "52aa64650233589357a7cb5b0331520d01b04be1598798a55619b9eb59c87cd6",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked `use-sonnet.run` (unavailable): this package ships no Sonnet runner, so the section names the `native-agent-same-model` fallback instead of running it.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "model-policy",
           "source_sha256": "d251fed1166625d1a2086441a47d18e60491fd0b0d2cf357e8a1b1e4b7a1eea8",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "running-a-task",
           "source_sha256": "fa783614506c4ed0f44d5a27c51ef594253e2bef9ffdf9940e2115fc73cbbba2",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked `use-sonnet.run` (unavailable): this package ships no Sonnet runner, so the section names the `native-agent-same-model` fallback instead of running it.",
+          "delivery_note": "Adapted in AP00015 task 7."
         },
         {
           "source_anchor": "quick-reference",
           "source_sha256": "85b930c58dd145bef9408ba23cfda98c5deaa7477d16879bc95047e9444ec0f2",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained; the section holds no host path, unshipped helper or runner text to adapt.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "helper-script",
           "source_sha256": "20e11141356a4be27fe22e9ba60394c8e73b7e7ebc2360166cade010495c56c1",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked `use-sonnet.run` (unavailable): this package ships no Sonnet runner, so the section names the `native-agent-same-model` fallback instead of running it.",
+          "delivery_note": "Adapted in AP00015 task 7."
         }
       ],
       "entry_point_gate": {
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "b7f70e31887020b97daeaf41908b4dc522fa2addff438babb75c206a1faf6954",
+      "destination_blob_sha256": "c82c241e2fc230e80798df1c1496d39de4116922b3cfb3ed758a66f431577211",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -275103,7 +275103,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/design-solution/references/cardinal-sins.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 41
     },
     {
       "source_path": "skills/design-solution/SKILL.md",
@@ -275112,7 +275113,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": 44
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -275255,7 +275257,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-plan/references/question-examples.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 69
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -276122,17 +276125,19 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/use-codex/references/dispatch-contract.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 38
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
       "source_line": 9,
       "reference": "scripts/gemini-run.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
-      "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal."
+      "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
+      "destination_line": null
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -277072,28 +277077,31 @@
       "source_line": 210,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/design-solution/SKILL.md",
       "source_line": 215,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/design-solution/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/design-solution/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/design-solution/SKILL.md",
       "source_line": 225,
       "reference": "codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -282157,7 +282165,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": 29
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282166,91 +282175,101 @@
       "kind": "packaged-resource",
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": 62
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 75,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 78,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 81,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 84,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 87,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 90,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
-      "status": "planned",
+      "status": "adapted-out",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 94,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "capability": "Verify registered Codex hook targets against their owning plugin.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 104,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Check hook health; repair canonical hooks only as an operator.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
       "source_line": 109,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex_hook_doctor.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Check hook health; repair canonical hooks only as an operator.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282260,7 +282279,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Test doctor check return values and CLI defaults.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 145
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282270,7 +282290,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Test doctor check edge cases and documentation synchronization.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 146
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282280,7 +282301,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Test doctor repair behavior.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 147
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282290,7 +282312,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Test the complete doctor check, repair, and recheck cycle.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 148
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -282299,27 +282322,30 @@
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/references/codex-implementor.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
+      "destination_line": 140
     },
     {
       "source_path": "skills/use-codex/references/dispatch-contract.md",
       "source_line": 5,
       "reference": "~/.agents/skills/use-<backend>/scripts/<backend>-run.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Dispatch the four model backends with prompt files and failure handling.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/references/dispatch-contract.md",
       "source_line": 14,
       "reference": "~/.agents/skills/use-<backend>/scripts/<backend>-run.sh",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Dispatch the four model backends with prompt files and failure handling.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/references/dispatch-contract.md",
@@ -282328,7 +282354,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": 61
     },
     {
       "source_path": "skills/use-codex/references/dispatch-contract.md",
@@ -282338,17 +282365,19 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Salvage complete exit-4 review sidecars; fail without a complete result.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 61
     },
     {
       "source_path": "skills/use-codex/references/dispatch-contract.md",
       "source_line": 61,
       "reference": "run-autopilot/scripts/codex_review_run.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Salvage complete exit-4 review sidecars; fail without a complete result.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-codex/references/host-markers.md",
@@ -282357,7 +282386,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": 4
     },
     {
       "source_path": "skills/use-codex/references/host-markers.md",
@@ -282367,7 +282397,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 5
     },
     {
       "source_path": "skills/use-codex/references/host-markers.md",
@@ -282376,7 +282407,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": 37
     },
     {
       "source_path": "skills/use-codex/references/host-markers.md",
@@ -282386,7 +282418,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 38
     },
     {
       "source_path": "skills/use-codex/references/host-markers.md",
@@ -282396,7 +282429,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-codex/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 60
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
@@ -282406,7 +282440,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 74
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
@@ -282416,7 +282451,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 95
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
@@ -282426,7 +282462,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 140
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
@@ -282436,7 +282473,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 162
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
@@ -282446,7 +282484,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 165
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
@@ -282456,7 +282495,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 168
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
@@ -282466,7 +282506,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 171
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
@@ -282476,7 +282517,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
       "capability": "Dispatch Gemini with stable flags, backend and model selection, and recursion refusal.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 174
     },
     {
       "source_path": "skills/use-gemini/SKILL.md",
@@ -282485,17 +282527,20 @@
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/use-codex/references/dispatch-contract.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/use-gemini/SKILL.md",
+      "status": "adapted-out",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
       "source_line": 16,
       "reference": "${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/detect_usage_limit.py",
       "kind": "external-capability",
-      "status": "unavailable",
+      "status": "adapted-out",
       "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
       "capability": "Parse quota reset epochs; report FAILED and refuse retry until reset.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282505,7 +282550,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
       "capability": "Parse quota reset epochs; report FAILED and refuse retry until reset.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 53
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282515,7 +282561,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
       "capability": "Parse quota reset epochs; report FAILED and refuse retry until reset.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 53
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282525,7 +282572,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
       "capability": "Dispatch Sonnet with prompt files, permission flags, and resume.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 98
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282535,7 +282583,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
       "capability": "Dispatch Sonnet with prompt files, permission flags, and resume.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 101
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282545,7 +282594,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
       "capability": "Dispatch Sonnet with prompt files, permission flags, and resume.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 104
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282555,7 +282605,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
       "capability": "Dispatch Sonnet with prompt files, permission flags, and resume.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 107
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282565,7 +282616,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
       "capability": "Dispatch Sonnet with prompt files, permission flags, and resume.",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 110
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282574,7 +282626,9 @@
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/use-codex/references/dispatch-contract.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
+      "status": "adapted-out",
+      "destination_line": null
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282584,7 +282638,8 @@
       "status": "unavailable",
       "capability": "Pause the autopilot loop until reset; standalone Sonnet stops.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
+      "destination_line": 55
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282594,7 +282649,8 @@
       "status": "unavailable",
       "capability": "Run Sonnet reviewer prompts with output capture and CLI options.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
+      "destination_line": 113
     },
     {
       "source_path": "skills/use-sonnet/SKILL.md",
@@ -282604,7 +282660,8 @@
       "status": "unavailable",
       "capability": "Run Sonnet reviewer prompts with output capture and CLI options.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/use-sonnet/SKILL.md",
+      "destination_line": 116
     },
     {
       "source_path": "skills/work/SKILL.md",
@@ -284709,6 +284766,136 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/scripts/autopilot.py",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+    },
+    {
+      "source_path": "skills/design-solution/SKILL.md",
+      "source_line": null,
+      "destination_line": 18,
+      "reference": "../../scripts/autopilot.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/autopilot.py"
+    },
+    {
+      "source_path": "skills/review-plan/SKILL.md",
+      "source_line": null,
+      "destination_line": 17,
+      "reference": "../../scripts/autopilot.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/autopilot.py"
+    },
+    {
+      "source_path": "skills/use-codex/SKILL.md",
+      "source_line": null,
+      "destination_line": 18,
+      "reference": "../../scripts/autopilot.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/autopilot.py"
+    },
+    {
+      "source_path": "skills/use-sonnet/SKILL.md",
+      "source_line": null,
+      "destination_line": 18,
+      "reference": "../../scripts/autopilot.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/autopilot.py"
+    },
+    {
+      "source_path": "skills/use-gemini/SKILL.md",
+      "source_line": null,
+      "destination_line": 18,
+      "reference": "../../scripts/autopilot.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/autopilot.py"
+    },
+    {
+      "source_path": "skills/design-solution/SKILL.md",
+      "source_line": null,
+      "destination_line": 44,
+      "reference": "../use-codex/scripts/codex-run.sh",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "source_anchors": [
+        {
+          "path": "skills/design-solution/SKILL.md",
+          "anchor": "dependencies",
+          "heading": "Dependencies",
+          "start_line": 23,
+          "end_line": 36,
+          "sha256": "2e9cd77f8f98684816555daeb505525e1a36cdf0f0d386eb348f6ea01e2b728c"
+        }
+      ]
+    },
+    {
+      "source_path": "skills/design-solution/SKILL.md",
+      "source_line": null,
+      "destination_line": 226,
+      "reference": "../use-codex/scripts/codex-run.sh",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "source_anchors": [
+        {
+          "path": "skills/design-solution/SKILL.md",
+          "anchor": "4-autonomous-adversarial-review-up-to-3-dispatches",
+          "heading": "4. Autonomous adversarial review (up to 3 dispatches)",
+          "start_line": 164,
+          "end_line": 260,
+          "sha256": "1c63a3c2c48dc0307ee61ecae75a51b4c81ba3ab6fb1e29dd364c83928171e1d"
+        }
+      ]
+    },
+    {
+      "source_path": "skills/use-codex/SKILL.md",
+      "source_line": null,
+      "destination_line": 87,
+      "reference": "scripts/codex-run.sh",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+    },
+    {
+      "source_path": "skills/use-codex/SKILL.md",
+      "source_line": null,
+      "destination_line": 119,
+      "reference": "../../scripts/autopilot.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/autopilot.py",
+      "source_anchors": [
+        {
+          "path": "skills/use-codex/SKILL.md",
+          "anchor": "hook-doctor",
+          "heading": "Hook doctor",
+          "start_line": 92,
+          "end_line": 135,
+          "sha256": "09d05c15bf0f12aa76b65165e0e544897eb04bbc82821a4b4f69e840a19591e5"
+        }
+      ]
+    },
+    {
+      "source_path": "skills/use-codex/references/dispatch-contract.md",
+      "source_line": null,
+      "destination_line": 5,
+      "reference": "scripts/codex-run.sh",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
     }
   ],
   "evidence_policy": "Assignments are planned, not certification. Missing assets, unavailable hosts and missing receipts remain incomplete; no source retirement or profile release is authorized by this map.",

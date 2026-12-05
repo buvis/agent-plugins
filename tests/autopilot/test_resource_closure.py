@@ -93,9 +93,9 @@ def marked(package: Path, src: str, line: int) -> bool:
 
 
 def closure_errors(package: Path, edges: list[dict]) -> list[str]:
-    # An adapted SKILL.md no longer starts with the old gate; its edges match by destination_line.
-    adapted = {p.relative_to(package).as_posix() for p in package.rglob("SKILL.md")
-               if not skill_is_gated(p.parent)}
+    # An adapted SKILL.md no longer starts with the old gate; edges of every file of its skill match by destination_line.
+    adapted = {p.relative_to(package).as_posix() for skill in package.rglob("SKILL.md")
+               if not skill_is_gated(skill.parent) for p in skill.parent.rglob("*") if p.is_file()}
     index, errors = {}, []
     for edge in edges:
         src = edge.get("source_path")

@@ -230,7 +230,11 @@ class OfflineProvenanceTest(unittest.TestCase):
             with self.subTest(reference=edge["reference"]):
                 if "source_path" in edge:
                     self.assertTrue(edge["source_path"])
-                    self.assertGreaterEqual(edge["source_line"], 1)
+                    # AP00015 section 13: an edge new to an adapted file has no source line and
+                    # is anchored by its destination line instead.
+                    line = edge["destination_line"] if edge["source_line"] is None else edge["source_line"]
+                    self.assertIsInstance(line, int)
+                    self.assertGreaterEqual(line, 1)
                 else:
                     self.assertIn(edge["source_behavior_id"], self.inventory["expected_behavior_ids"])
                     self.assertTrue(edge["source_anchors"])
