@@ -178,7 +178,7 @@ To fix a task after creation (not the normal create path): `task-set-body <task-
 
 For each task, compute an estimate so `/autopilot:work` stays under the work-tier model's standard context ceiling (200K on the current tiers).
 
-**Byte pre-check (before the token estimate):** render each task's dispatch with `reports.render_dispatch` (its fixed prompt text, each file in `files` with its content, and the task description as context) and check it with `reports.split_by_prompt_bytes` against 45000 bytes (`reports.PROMPT_PLAN_BYTES`). Load `reports` with `python3 -c` and `sys.path` set to `<absolute path of ../../scripts>`. The check returns the file groups that each fit within 45000 bytes; when a task's files need more than one group, split the task along the returned groups, one task per group, and estimate each piece below. When one file alone exceeds 45000 bytes, the check raises an error that names the file; split that task along capability boundaries (step 4.6, rule 2).
+**Byte pre-check (before the token estimate):** render each task's dispatch with `reports.render_dispatch` (its fixed prompt text, each file in `files` with its content, and the task description as context) and check it with `reports.split_by_prompt_bytes` against 45000 bytes (`reports.PROMPT_PLAN_BYTES`). Load `reports` with `python3 -c` and `sys.path` set to `<absolute path of ../../scripts>`. Call it as `reports.split_by_prompt_bytes(fixed_text, files, context_text)`, where `files` maps each absolute path to its content; it returns a list of path lists, the file groups that each fit within 45000 bytes. When a task's files need more than one group, split the task along the returned groups, one task per group, number the pieces in plan order, point each step-5 blocker at the piece that holds the file it needs, and estimate each piece below. When one file alone exceeds 45000 bytes, the check raises an error that names the file; split that task along capability boundaries (step 4.6, rule 2).
 
 **Formula:**
 
@@ -234,7 +234,7 @@ Before applying the eligibility split trigger, `plan-tasks` runs the qwen infra 
 - **Healthy** → the eligibility trigger is active for this PRD's tasks.
 - **Unhealthy, or the probe is unavailable** (any failure mode reported by the probe — see `../work/references/qwen-integration.md` for the current check list; absence of that file itself, e.g. before PRD 00031 has landed, also counts as unavailable) → the eligibility trigger is **skipped entirely**; tasks keep their original shape and route to Claude.
 
-The **context-budget trigger is not gated** by the preflight and remains active regardless of qwen's status. The **step-4.7 `qwen_eligible` computation is not gated** either — it is always computed and persisted on every task (staying inert until `work` reads it).
+The **context-budget trigger is not gated** by the preflight and remains active regardless of qwen's status. The **step-4.7 `qwen_eligible` computation is not gated** either — it is always computed and recorded on every task (staying inert until `work` reads it).
 
 **Risk exemption (skips the eligibility trigger only):**
 
@@ -411,7 +411,7 @@ rework_cap: 3
 Why: PRD 00077 planned to 28 tasks, then burned 15 sessions / 21.5h / $351
 without converging and halted the batch for four days. PRD 00071 (22 tasks)
 did land, so the ceiling is conservative on purpose — it stalls for a human
-rather than refusing to plan. Override per-run with `--ceiling N`. PRD 00167 declared 4 task lines and one module and planned to 21 tasks across five (28 sessions, $345); the thresholds live in the controller's plan-expansion policy and are pinned by its tests.
+rather than refusing to plan. The controller's check-plan run owns the per-run override (`--ceiling N`). PRD 00167 declared 4 task lines and one module and planned to 21 tasks across five (28 sessions, $345); the thresholds live in the controller's plan-expansion policy and are pinned by its tests.
 
 #### Controller check-plan run
 
@@ -431,7 +431,7 @@ It counts `state.tasks` itself and reads the PRD's task lines, frontmatter and `
 
 ### 6. Report summary
 
-Render the plan with `reports.render_local_plan` into `plans/<prd-stem>-tasks.md` under `docs/dev/project-management/`, and write the returned text to that file with the Write tool.
+Render the plan with `reports.render_local_plan` into `plans/<prd-stem>-tasks.md` under `docs/dev/project-management/`, and write the returned text to that file with the Write tool. Call it as `reports.render_local_plan(prd_stem, tasks)`, with the PRD stem and the task objects in plan order, loaded the same way as in step 4.5; the Write tool creates the `plans` directory when it is missing.
 
 Pass the PRD stem and the task objects from steps 4-5.5 in plan order; load `reports` with `python3 -c` and `sys.path` set to `<absolute path of ../../scripts>`. The rendered plan keeps every field those steps assign: `description`, `files`, `blocked_by`, `estimated_tokens`, `model`, `tier_reason`, `rework_of` and the `plan_expansion` recommendation.
 
