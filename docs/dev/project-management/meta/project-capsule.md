@@ -1,6 +1,10 @@
 # Project Capsule: buvis agent-plugins
 
-Generated: 2026-11-30
+Generated: 2026-12-05
+
+## 2026-12-05 AP00020 catchup (fourth design attempt)
+
+Split again 2026-12-05 by risk: custody discharge and the deferral drain moved to backlog PRD 00116 (first numbered 00113, renumbered at this catchup because origin/master `cccd16e` already took 00113 for `00113-autopilot-controller-ruff-clean-v1.md`; the 00111 eligibility glob `done/00113-*` would have matched the wrong PRD; 00115 went to intake `00115-codex-read-only-sandbox-under-seatbelt` at `d682b7c`); the cap regression check and AP 00019 legacy adoption moved to backlog PRD 00114. The core design (`designs/00020-...-design.md`, attempt 3 kept as `-design-split-attempt-2.md`) was drafted but its review never ran, so `autopilot enter` stopped at `design_review_log_empty`; this session runs the design-solution review on that draft. Branch is 12 commits behind origin/master (docs, AP 00017 probes, 00104 done, intake 00107); no merge yet, branch diff is docs-only. GitHub: issues #22, #20, #19, #18; PRs #23, #17, #16, #15; master `Validate` green on latest runs. Related context: repo engram hits only AP00018 review files (0.016); portfolio query not run this time. Task restore: `no_tasks_dir`.
 
 ## 2026-11-30 AP00020 build catchup (read this first; older entries are history)
 

@@ -14,7 +14,7 @@ here is `caller-reported`, like review origin.
 Core scope after the second split (2026-12-05, user option 1): the third
 design attempt (`00020-autopilot-controller-review-v1-design-split-attempt-2.md`,
 open items v3-1..v3-13) failed. Custody discharge, the deferral drain and
-ledger capacity moved to PRD 00113 (v3-5 goes there); the cap regression
+ledger capacity moved to PRD 00116 (v3-5 goes there); the cap regression
 check and AP00019 legacy adoption moved to PRD 00114 (v3-1..v3-4, v3-10,
 v3-12 go there). This core opens custody, keeps deferrals in state, stalls
 at the cap instead of judging regressions (`cap_unjudged`), and refuses
@@ -32,7 +32,7 @@ reserves `review.record_stage`, `review.close` (`workflow.reviews.v1`),
 `/x-controller/unavailable_capabilities`. This PRD implements
 `review.record_stage`, `review.close` and `verification.record` and makes
 `workflow.reviews.v1` and `workflow.verification.v1` available.
-`workflow.custody.v1` (`custody.record`, `custody.discharge`, PRD 00113),
+`workflow.custody.v1` (`custody.record`, `custody.discharge`, PRD 00116),
 `workflow.waves.v1` (PRD 00112) and `workflow.records.v1` (AP00021) stay
 reserved and unavailable. The `workflow.custody` state rows this PRD opens
 are internal state, read through `snapshot`.
@@ -154,7 +154,7 @@ Edited files:
 - `plugins/autopilot/contracts/controller/workflow-v1.json`,
   `fixtures-v1.json`, `provenance.json` (the `workflow.reviews.v1` and
   `workflow.verification.v1` rows move from `deferred` to targets; custody
-  rows stay deferred for PRD 00113);
+  rows stay deferred for PRD 00116);
   `runtime_validation` text "workflow reserves are immutable" becomes "each
   workflow reserve is owned by its capability; owners add optional keys
   only".
@@ -172,9 +172,9 @@ Edited files:
   `tools/autopilot/update_helper_map.py` regenerates
   `tools/autopilot/source-map.json`. In the source map, CLI-121..125 get
   `delivery_prd: "00111"` and CLI-119, CLI-120 and CLI-177..184 get
-  `delivery_prd: "00113"`, all staying `planned`;
+  `delivery_prd: "00116"`, all staying `planned`;
   `tests/autopilot/test_helper_provenance_real.py:251` allows `"00111"` and
-  `"00113"`. The same test pins the digest of the whole `behaviors` array
+  `"00116"`. The same test pins the digest of the whole `behaviors` array
   (`test_helper_provenance_real.py:41-43,264-267`); the reseal task first
   asserts that exactly those fifteen rows changed (owner field
   only, status still `planned`, every other behavior byte-identical), then
@@ -772,15 +772,15 @@ stage, only when `job.record_exit` changed the row:
   per row, so 1024 rows stay far below the 14 MiB state admit limit,
   `actors.py:23`), as `{"deferral_id": f"{prd_stem}-r{revision}-d-
   {finding_id}", "prd", "close_seq", "finding"}` (`-d-` leaves room for
-  PRD 00113's custody ids; d3s-5: `revision` is the
+  PRD 00116's custody ids; d3s-5: `revision` is the
   revision this close commits, unique for the life of the workflow, so a
   re-entered PRD whose `stage_seq` restarted cannot reuse an id) to
   `batch.review_deferrals` (d3-11: batch-level, never reset by a PRD
   transition, never removed in this PRD; moving rows to the deferred
-  ledger is PRD 00113). Bound (backpressure, not loss): a close that would
+  ledger is PRD 00116). Bound (backpressure, not loss): a close that would
   pass 1024 rows is refused (`deferrals_full`) and writes nothing; the
   PRD leaves through `prd.stall` or `prd.park`, which stay available. At
-  about 5 KiB per row this is far more than one batch produces; PRD 00113's
+  about 5 KiB per row this is far more than one batch produces; PRD 00116's
   drain removes the bound in practice. Then `rework` ->
   pending task rows `{"id", "subject", "status": "pending", "depends_on":
   [], "attempts": []}` and `review.rework_task_ids`; `cap_critical` ->
@@ -797,7 +797,7 @@ stage, only when `job.record_exit` changed the row:
   are `prd.stall` (sites `cap_pause`, `cap_unjudged`, `cap_critical`,
   `fast_track_blocked`, `reviewer_unavailable`, `rework_overflow`,
   `custody_full`) or `prd.park`.
-- Custody record (internal; discharge is PRD 00113). `custody.open_entry`
+- Custody record (internal; discharge is PRD 00116). `custody.open_entry`
   appends to `workflow["custody"]` (default `[]`) `{"op_id":
   f"{prd_stem}-r{revision}-custody", "prd", "site": "cap_critical",
   "commit_range": "<start_commit>..<stage head>", "branch": <git
@@ -860,7 +860,7 @@ stage, only when `job.record_exit` changed the row:
     dict]`. `lifecycle.complete` passes `verification.admit_completion`,
     which returns the seal `{"close_seq", "prd_sha256", "head_sha"}` when
     `accepted(...)` is None, else raises `PreconditionError` with the rule
-    (deferrals stay in the batch; PRD 00113 may later require them
+    (deferrals stay in the batch; PRD 00116 may later require them
     drained).
   - Fresh path: `_run_saga_body` calls `admit(state)` after
     `_check_fresh`, on the same state read, and stores the seal in the
@@ -980,11 +980,11 @@ stage, only when `job.record_exit` changed the row:
 5. Reviewers run isolated; each exit records provider, adapter and session;
    the controller plans allowed retries.
 6. `review.close` validates and commits one outcome with its effects;
-   deferrals land in `batch.review_deferrals` (drained by PRD 00113).
+   deferrals land in `batch.review_deferrals` (drained by PRD 00116).
 7. `rework` -> rework tasks -> `phase.handoff (review, rework)`;
    `converged` -> `phase.handoff (review, converged)` -> `prd.complete`
    (both run `verification.accepted`); `cap_critical` -> pending custody
-   row -> `prd.stall site cap_critical` (discharge is PRD 00113); other
+   row -> `prd.stall site cap_critical` (discharge is PRD 00116); other
    terminal outcomes -> `prd.stall` with their site.
 
 ## Reuse inventory
@@ -1032,7 +1032,7 @@ stage, only when `job.record_exit` changed the row:
 
 Scope split (user decision 2026-12-05, after three failed design runs):
 keep the core here and move custody discharge plus the deferral drain
-(PRD 00113) and the cap regression check plus legacy adoption (PRD 00114).
+(PRD 00116) and the cap regression check plus legacy adoption (PRD 00114).
 Alternatives weighed by the user: plan from the larger design carrying
 its open items as tasks (overrides the design gate), or a fourth full
 attempt (the last three found 18, 30 and 30 serious items). The core fails
@@ -1075,8 +1075,8 @@ review coordinator is bound at staging and rechecked at close.
 - Fail-closed gaps until the follow-ups land: a full loop review at the
   cap with only non-critical findings stalls (`cap_unjudged`, PRD 00114);
   AP00019 work cannot be reviewed (`legacy_work`, PRD 00114); a
-  `cap_critical` PRD stays held with pending custody (PRD 00113);
-  `batch.review_deferrals` and `workflow.custody` grow until PRD 00113
+  `cap_critical` PRD stays held with pending custody (PRD 00116);
+  `batch.review_deferrals` and `workflow.custody` grow until PRD 00116
   drains them, and refuse at 1024 rows and 64 pending rows.
 - Full and fast-track reviews need an owner lease at `tasks_done` and at
   staging (fresh-coordinator rule); a build without an owner cannot reach
@@ -1098,7 +1098,7 @@ review coordinator is bound at staging and rechecked at close.
 - Rollback should also archive a pre-upgrade PRD bucket, basename and hash
   inventory with the private directory; PRD buckets are tracked in git, so
   `git log -- docs/dev/project-management/prds/` is the fallback.
-- Next likely changes: PRD 00113 (custody operations, drain), PRD 00114
+- Next likely changes: PRD 00116 (custody operations, drain), PRD 00114
   (regression, adoption), AP00016 credentials (tighten
   `check_staged_evidence`), PRD 00111 registry, PRD 00112 waves (reads
   acceptance through `verification.accepted`).
