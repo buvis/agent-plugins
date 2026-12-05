@@ -237,6 +237,11 @@ capture_run() {
     watchdog=$!
     wait "$child" || rc=$?
     kill "$watchdog" 2>/dev/null || true
+    # A timed-out codex can leave subprocesses holding the fifos open; drop the
+    # capture jobs instead of waiting for an EOF that may never come.
+    if [ -f "$CAP_DIR/timed_out" ]; then
+        kill "$out_tee" "$err_tee" "$out_cap" "$err_cap" 2>/dev/null || true
+    fi
     wait "$out_tee" "$err_tee" "$out_cap" "$err_cap" || true
     return "$rc"
 }

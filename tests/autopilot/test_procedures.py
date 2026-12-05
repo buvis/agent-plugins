@@ -537,6 +537,18 @@ def test_codex_watchdog_stops_a_hung_codex_and_exits_124(tmp_path):
     assert list((tmp_path / "tmp").iterdir()) == []
 
 
+def test_codex_watchdog_exits_124_on_time_when_a_codex_subprocess_holds_its_output(tmp_path):
+    import time
+
+    env, _ = codex_env(tmp_path, "sleep 20 &\nexec sleep 20\n")
+    started = time.monotonic()
+    result = run_codex_runner(tmp_path, env, extra={"AUTOPILOT_CODEX_TIMEOUT": "1"})
+    elapsed = time.monotonic() - started
+    assert result.returncode == 124, stderr_lines(result)
+    assert TIMEOUT_ERROR in stderr_lines(result)
+    assert elapsed < 10, elapsed
+
+
 def test_codex_watchdog_lets_a_fast_codex_finish_without_waiting_for_the_deadline(tmp_path):
     import time
 
