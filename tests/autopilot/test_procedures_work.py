@@ -18,8 +18,8 @@ from pathlib import Path
 import procedure_checks
 import pytest
 from procedure_checks import (
-    CAPABILITIES, HEADING, OLD_GATE_SHA, OLD_GATE_SIZE, PENDING_ADAPTATION, ROOT, SKILLS, lifecycle_errors,
-    marked_lines, marker_of, skill_files, skill_is_gated, split_frontmatter, write_skill,
+    CAPABILITIES, HEADING, HOST_PATH, LIFECYCLE_TOKENS, OLD_GATE_SHA, OLD_GATE_SIZE, PENDING_ADAPTATION, ROOT, SKILLS,
+    lifecycle_errors, marked_lines, marker_of, skill_files, skill_is_gated, split_frontmatter, write_skill,
 )
 from test_resource_closure import adapted_package, closure_errors, header_edge
 
@@ -51,16 +51,34 @@ EVIDENCE = re.compile(r"\bevidence\b", re.I)
 NEXT_TASK = tuple((label, re.compile(pattern, re.I)) for label, pattern in (
     ("next task", r"\bnext task\b"), ("pending task", r"\bpending tasks?\b"),
     ("first available task", r"\bfirst available task\b"), ('status == "pending"', r'status\s*==\s*"pending"'),
-    ("pending scan", r"\bpending scan\b"), ("after all tasks complete", r"\bafter all tasks complete\b")))
+    ("pending scan", r"\bpending scan\b"), ("after all tasks complete", r"\bafter all tasks complete\b"),
+    ("hint", r"\bhint\b"), ("lowest-numbered", r"\blowest-numbered\b"), ("open task", r"\bopen tasks?\b"),
+    ("each following", r"\beach following\b"), ("until the plan is empty", r"\buntil the plan is empty\b"),
+    ("next open", r"\bnext open\b"), ("remaining tasks", r"\bremaining tasks\b")))
+# Unmarked lines new to the adaptation (a gated line kept verbatim is exempt): a role switched off, or local
+# text that writes the queue. Every pattern of an entry must match the line.
+LINE_BANS = tuple((label, *map(re.compile, patterns)) for label, *patterns in (
+    ("role switched off", r"\b(?:Tess|Devon|Ivan|Pat)\b",
+     r"(?i)\b(?:not dispatched|never dispatched|do not dispatch|skip per-task review|without tests)\b"),
+    ("status set to completed", r"`status`", r"`completed`"),
+    ("attempts list", r"(?i)\battempts\b`?\s+(?:list|array)\b"),
+    ("task queue", r"(?i)\btask queue\b"), ("counter", r"(?i)\bcounters?\b"),
+    ("Write tool on the queue", r"\bWrite tool\b", r"(?i)\b(?:queue|status)\b")))
+RUN_SCRIPT = re.compile(r"\b(?:python3?|bash|sh)\s+([\w.-]+\.(?:py|sh))\b")
+STALE = re.compile(r"\b(?:archived|superseded|do not apply|historical|obsolete|deprecated)\b", re.I)
+WEAK = re.compile(r"\b(?:optional|instead|summary line|may skip|not required)\b", re.I)
+SENTENCE = re.compile(r"(?<=[.!?])\s+")
 STATE_PROSE = re.compile(r"docs/dev/project-management/autopilot(?![\w-])|last-verification\.json(?!\w)"
                          r"|\bautopilot verify\b|state file|rework_task_ids", re.I)
 RUNNER_RULE = {"classify_runner_result": re.compile(r"(?<!\w)classify_runner_result(?!\w)"),
                "next_action": re.compile(r"(?<!\w)next_action(?!\w)"),
                "route_unavailable": re.compile(r"(?<!\w)route_unavailable(?!\w)"),
                "autopilot:pat": re.compile(r"(?<![\w:-])autopilot:pat(?![\w-])"),
-               "route: <role> native <model>": re.compile(r"route: \S+ native \S+")}
-OLD_TRIGGERS = re.compile(r"\bexits? non-?zero\b", re.I)
+               "route: <role> native <model>": re.compile(r"route: (?:pat|<role>) native <model>")}
+RULE_BANS = re.compile(r"mark the review passed|stays idle|passed.*route_unavailable|route_unavailable.*passed", re.I)
+OLD_TRIGGERS = re.compile(r"non-?zero exit|exits? non-?zero|nonzero exit code|exit code non-?zero", re.I)
 OLD_ROW = "Runner unavailable, exit nonzero"
+RULE_SECTION = "## Result handling"  # the gated section that held step 5.7's runner-failure row
 # Step headings that stay local (unmarked) and the role or gate each must still name before any `####`.
 ROLE_STEPS = (("### 2.7. ", "Tess"), ("### 2.8. ", "quality gate"), ("### 2.9. ", "Devon"),
               ("### 2.95. ", "red-check"), ("### 3. ", "Ivan"), ("### 5.6. ", "deslop"), ("### 5.7. ", "Pat"))
@@ -97,7 +115,26 @@ MUST_KEEP = (
      "(rules/testing.md fail-first). Implicitly skipped when step 2.7 was skipped and no earlier task of this plan "
      "committed this task's tests (nothing to run)."),
     ("### 5.7. ", "| `haiku` | skip per-task review |"),
+    # The dispatch line of each role: Tess, Devon, Ivan, the de-slop pass and Pat's two reviewed tiers.
+    ("### 2.7. ", "Dispatch a separate agent to write tests from requirements only. This agent must NOT receive "
+     "implementation hints or architecture deep-dives - only what a user of the API would know."),
+    ("### 2.9. ", "| `opus` | dispatch Devon (below) |"),
+    ("### 3. ", "Ivan's job: make the failing tests pass. Tests ARE the spec."),
+    ("### 5.6. ", "After step 5.5's tests pass and BEFORE the per-task code review at step 5.7, dispatch a fresh "
+     "subagent to prune slop from the implementor's diff. The per-task review then runs against the leaner diff, "
+     "which means review-rework cycles add defensive fixes on top of a smaller base. Best-effort: this step never "
+     "blocks the task and never triggers retries."),
+    ("### 5.7. ", "| `fable` | review (below) — the rescue rung is reviewed like `opus` |"),
+    ("### 5.7. ", "| anything else — `opus`, `sonnet`, absent/legacy or unknown (both treated as `sonnet`) "
+     "| review (below) |"),
 )
+# Steps of the local loop: each keeps >= 60% of its gated lines verbatim and unmarked (lines that must change
+# leave the denominator). The four loop references keep >= 60% of their gated lines unmarked; the other three
+# task-9 references (attempt logging, dashboard sync, task-boundary handoff) are controller-only.
+LOCAL_STEPS = tuple(f"### {step}. " for step in ("2.7", "2.8", "2.9", "2.95", "3", "4", "4.2", "4.5", "5", "5.5",
+                                                 "5.6", "5.65", "5.7", "7"))
+LOOP_REFERENCES = [f"work/references/{name}.md" for name in (
+    "per-task-review", "subagent-dispatch", "final-verification", "gate-failure")]
 BANNED_CLAIMS = tuple((label, re.compile(pattern)) for label, pattern in (
     ("autoclaude", r"autoclaude"), ("personal claude", r"personal claude"), ("scripts/", r"scripts/"),
     ("~/.claude", r"~/\.claude"), ("${claude_plugin_root}", r"\$\{claude_plugin_root\}"),
@@ -125,18 +162,28 @@ def spans(lines: list[str]) -> list[tuple[int, int, str]]:
              lines[start]) for start, level in levels.items()]
 
 
-def marker_rows(path: Path, hide_comments: bool = False) -> list[tuple[int, str, list[str]]]:
-    """Each body line with the raw marker lines of its enclosing sections (an H1 marker marks nothing)."""
+def marker_rows(path: Path, raw: bool = False) -> list[tuple[int, str, list[str]]]:
+    """Each body line with the raw marker lines of its enclosing sections (an H1 marker marks nothing). Headings,
+    fences and markers come from the comment-blanked text, so a comment opens nothing; the line itself is the
+    blanked one (positive checks) or, with `raw`, the line as written (negative checks)."""
     offset, body = split_frontmatter(path.read_text())
-    lines = (visible(body) if hide_comments else body).splitlines()
+    written, lines = body.splitlines(), visible(body).splitlines()
     levels, stack, rows = heading_levels(lines), [], []
     for index, line in enumerate(lines):
         if index in levels:
             first = next((text for text in lines[index + 1:] if text.strip()), "")
             stack = [entry for entry in stack if entry[0] < levels[index]]
             stack.append((levels[index], first if levels[index] > 1 and marker_of(first) else None))
-        rows.append((offset + index + 1, line, [marker for _, marker in stack if marker]))
+        rows.append((offset + index + 1, written[index] if raw else line, [marker for _, marker in stack if marker]))
     return rows
+
+
+def comment_errors(skill_dir: Path) -> list[str]:
+    """HTML comment lines that would open a section, a marker or a fence if the comment were not there."""
+    return [f"{name}: comment hides {text!r}" for name, path in skill_files(skill_dir)
+            for comment in COMMENT.findall(split_frontmatter(path.read_text())[1])
+            for text in (part.strip() for part in comment.removeprefix("<!--").removesuffix("-->").splitlines())
+            if HEADING.match(text) or marker_of(text) or text.startswith("```")]
 
 
 def sections(rows: list[tuple[int, str, list[str]]], prefix: str) -> list[list[tuple[int, str, list[str]]]]:
@@ -146,12 +193,23 @@ def sections(rows: list[tuple[int, str, list[str]]], prefix: str) -> list[list[t
 
 def unmarked(skill_dir: Path) -> list[tuple[str, int, str]]:
     return [(name, line_no, line) for name, path in skill_files(skill_dir)
-            for line_no, line, markers in marked_lines(path) if not markers]
+            for line_no, line, markers in marker_rows(path, raw=True) if not markers]
+
+
+def line_ban_errors(skill_dir: Path, gated: dict[str, set[str]]) -> list[str]:
+    return [f"{name}:{line_no}: {label}" for name, line_no, line in unmarked(skill_dir)
+            if line not in gated.get(name, ()) for label, *patterns in LINE_BANS
+            if all(pattern.search(line) for pattern in patterns)]
+
+
+def stale_heading_errors(skill_dir: Path) -> list[str]:
+    return [f"{name}: {heading}" for name, path in skill_files(skill_dir)
+            for _, _, heading in spans([line for _, line, _ in marker_rows(path)]) if STALE.search(heading)]
 
 
 def step_lines(path: Path) -> list[str]:
     """Unmarked lines inside a numbered workflow step (`### <n>.`, subsections included)."""
-    rows = marker_rows(path, hide_comments=True)
+    rows = marker_rows(path)
     inside = {index for start, end, heading in spans([line for _, line, _ in rows]) if STEP.match(heading)
               for index in range(start, end)}
     return [rows[index][1] for index in sorted(inside) if not rows[index][2]]
@@ -182,7 +240,7 @@ def explicit_task_errors(skill_dir: Path) -> list[str]:
 def cover_errors(skill_dir: Path, tokens: tuple[str, ...], accepted: set[str]) -> tuple[int, list[str]]:
     """(lines naming a token, those not inside a section whose marker line is one of `accepted`)."""
     hits = [(name, line_no, line, markers) for name, path in skill_files(skill_dir)
-            for line_no, line, markers in marker_rows(path) if any(token in line for token in tokens)]
+            for line_no, line, markers in marker_rows(path, raw=True) if any(token in line for token in tokens)]
     return len(hits), [f"{name}:{line_no}: {line.strip()}" for name, line_no, line, markers in hits
                        if not accepted.intersection(markers)]
 
@@ -201,7 +259,7 @@ def foreign_markers(skill_dir: Path) -> list[str]:
 
 def role_step_errors(path: Path, prefix: str, needle: str) -> list[str]:
     """The step occurs once; its span up to the first `####` holds no marked line and names the needle."""
-    found = sections(marker_rows(path, hide_comments=True), prefix)
+    found = sections(marker_rows(path), prefix)
     if len(found) != 1:
         return [f"{prefix.strip()} heading occurs {len(found)} times"]
     span = found[0][:next((i for i, row in enumerate(found[0]) if i and row[1].startswith("#### ")), len(found[0]))]
@@ -212,16 +270,17 @@ def role_step_errors(path: Path, prefix: str, needle: str) -> list[str]:
 
 
 def must_keep_errors(path: Path, rules: tuple[tuple[str, str], ...]) -> list[str]:
-    rows = marker_rows(path, hide_comments=True)
+    rows = marker_rows(path)
     return [f"{prefix.strip()} lost: {rule[:40]}" for prefix, rule in rules
             if not any(line == rule and not markers for section in sections(rows, prefix)
                        for _, line, markers in section)]
 
 
-def preservation_errors(old: list[str], path: Path, skill_md: bool, exempt: tuple[str, ...] = ()) -> list[str]:
-    """Each gated heading once outside fences and in order (SKILL.md); >= 70% of the other gated lines kept,
-    for SKILL.md only unmarked ones; lines of `exempt` gated sections leave the denominator."""
-    rows = marker_rows(path, hide_comments=True)
+def preservation_errors(old: list[str], path: Path, skill_md: bool, exempt: tuple[str, ...] = (),
+                        share: float = 0.7) -> list[str]:
+    """Each gated heading once outside fences and in order (`skill_md`: SKILL.md or a loop reference); >= `share`
+    of the other gated lines kept, for `skill_md` only unmarked ones; `exempt` gated sections leave the denominator."""
+    rows = marker_rows(path)
     lines = [line for _, line, _ in rows]
     new = {line for _, line, markers in rows if not (skill_md and markers)}
     headings, errors = heading_levels(old), []
@@ -238,50 +297,75 @@ def preservation_errors(old: list[str], path: Path, skill_md: bool, exempt: tupl
                for index in range(start, end)}
     content = [line for index, line in enumerate(old) if line.strip() and index not in headings.keys() | skipped]
     kept = [line for line in content if line in new]
-    if not content or len(kept) < 0.7 * len(content):
+    if not content or len(kept) < share * len(content):
         errors.append(f"kept {len(kept)} of {len(content)} lines")
     return errors
 
 
+def step_share_errors(old: list[str], skill_dir: Path) -> list[str]:
+    """Each LOCAL_STEPS step keeps >= 60% of its gated lines verbatim and unmarked in the same step; a line with a
+    host path, a lifecycle token or an unshipped helper path leaves the denominator."""
+    rows, errors = marker_rows(skill_dir / "SKILL.md"), []
+    for prefix in LOCAL_STEPS:
+        new = {line for section in sections(rows, prefix) for _, line, markers in section if not markers}
+        content = [line for start, end, heading in spans(old) if heading.startswith(prefix)
+                   for line in old[start + 1:end] if line.strip() and not HEADING.match(line)
+                   and not any(token in line for token in LIFECYCLE_TOKENS) and not HOST_PATH.search(line)
+                   and not path_errors(line, skill_dir, skill_dir.parent.parent)]
+        if sum(line in new for line in content) < 0.6 * len(content):
+            errors.append(f"{prefix.strip()} kept {sum(line in new for line in content)} of {len(content)} lines")
+    return errors
+
+
 def evidence_errors(skill_dir: Path) -> list[str]:
+    """Some unmarked sentence of a verification step or final-verification.md names run_verification and the
+    evidence, with no negation or weakening word (optional, instead, summary line, may skip, not required)."""
     lines = step_lines(skill_dir / "SKILL.md") + [""]
     final = skill_dir / "references" / "final-verification.md"
     if final.is_file():
-        lines += [line for _, line, markers in marker_rows(final, hide_comments=True) if not markers]
-    blocks = re.split(r"\n\s*\n", "\n".join(lines))
-    if any(affirmed(block, RUN_VERIFICATION) and affirmed(block, EVIDENCE) for block in blocks):
+        lines += [line for _, line, markers in marker_rows(final) if not markers]
+    sentences = [sentence for block in re.split(r"\n\s*\n", "\n".join(lines))
+                 for sentence in SENTENCE.split(" ".join(block.split()))]
+    if any(RUN_VERIFICATION.search(sentence) and EVIDENCE.search(sentence) and not NEGATION.search(sentence)
+           and not WEAK.search(sentence) for sentence in sentences):
         return []
-    return ["no unmarked verification paragraph affirms run_verification output as the evidence"]
+    return ["no unmarked sentence affirms run_verification output as the evidence"]
 
 
 def rule_holds(span: list[tuple[int, str, list[str]]]) -> bool:
     text = "\n".join(line for _, line, markers in span if not markers)
     return (all(affirmed(text, pattern) for pattern in RUNNER_RULE.values())
-            and not any(OLD_TRIGGERS.search(line) for _, line, _ in span))
+            and not any(OLD_TRIGGERS.search(line) for _, line, _ in span) and not RULE_BANS.search(text))
 
 
-def runner_rule_errors(path: Path) -> list[str]:
-    rows = marker_rows(path, hide_comments=True)
-    errors = [] if any(rule_holds(rows[start:end]) for start, end, _ in spans([line for _, line, _ in rows])) else [
-        "no section states the runner auth rule unmarked and free of exit-code triggers"]
+def runner_rule_errors(path: Path, gated: set[str] = frozenset()) -> list[str]:
+    """The `## Result handling` span states the runner auth rule; no unmarked line new to the adaptation names an
+    exit-code trigger; the old trigger row is not left unmarked."""
+    rows = marker_rows(path)
+    errors = [] if any(rule_holds(section) for section in sections(rows, RULE_SECTION)) else [
+        f"no {RULE_SECTION} span states the runner auth rule unmarked and free of exit-code triggers"]
+    errors += [f"line {line_no} names an exit-code trigger" for line_no, line, markers in marker_rows(path, raw=True)
+               if not markers and line not in gated and OLD_TRIGGERS.search(line)]
     if any(OLD_ROW in line for _, line, markers in rows if not markers):
         errors.append("the old runner-failure trigger row is still unmarked")
     return errors
 
 
-def helper_errors(skill_dir: Path, plugin_root: Path) -> list[str]:
-    """No unmarked host path; every unmarked `.py`/`.sh` path (a token with `/`) is a file shipped in the plugin,
-    named relative to the skill folder. A bare script name is prose (a kept heading names `render_prompt.py`)."""
-    errors, root = [], plugin_root.resolve()
-    for name, line_no, line in unmarked(skill_dir):
-        if HOST.search(line):
-            errors.append(f"{name}:{line_no}: names a host path")
-        for token in FILE_TOKEN.findall(line):
-            target = (skill_dir / token).resolve()
-            if "/" in token and (any(char in token for char in "${}~") or not target.is_file()
-                                 or root not in target.parents):
-                errors.append(f"{name}:{line_no}: {token} is not a shipped file")
+def path_errors(line: str, skill_dir: Path, plugin_root: Path) -> list[str]:
+    """A host path; a `.py`/`.sh` path (a token with `/`, or a script a command line runs) that is not a file shipped
+    in the plugin, named relative to the skill folder. Other bare script names are prose (a heading names one)."""
+    errors = ["names a host path"] if HOST.search(line) else []
+    for token in [token for token in FILE_TOKEN.findall(line) if "/" in token] + RUN_SCRIPT.findall(line):
+        target = (skill_dir / token).resolve()
+        if any(char in token for char in "${}~") or not target.is_file() or plugin_root.resolve() not in target.parents:
+            errors.append(f"{token} is not a shipped file")
     return errors
+
+
+def helper_errors(skill_dir: Path, plugin_root: Path) -> list[str]:
+    """No unmarked line, fenced or not, fails path_errors."""
+    return [f"{name}:{line_no}: {error}" for name, line_no, line in unmarked(skill_dir)
+            for error in path_errors(line, skill_dir, plugin_root)]
 
 
 def compatibility_errors(skill_md_text: str) -> list[str]:
@@ -303,6 +387,10 @@ def baseline_body(rel: str) -> str:
     end = old.index(b"\n---\n", 4) + len(b"\n---\n")
     assert hashlib.sha256(old[end:end + OLD_GATE_SIZE]).hexdigest() == OLD_GATE_SHA
     return old[end + OLD_GATE_SIZE:].decode()
+
+
+def gated_lines() -> dict[str, set[str]]:
+    return {rel: set(baseline_body(rel).splitlines()) for rel in TASK_FILES}
 
 
 def work(tmp_path: Path, name: str, body: str, references: dict[str, str] | None = None) -> Path:
@@ -374,12 +462,19 @@ def test_next_task_scan_rejects_loop_text_outside_markers_and_allows_a_preceding
               "For the first available task:": "first available task", '- `status == "pending"`': 'status == "pending"',
               "The subset from step 1's pending scan.": "pending scan", "Then return to the Next Task.": "next task",
               "after all tasks complete:": "after all tasks complete",
-              "Pick the next task (never skip one).": "next task", "Done; pick the next task.": "next task"}
+              "Pick the next task (never skip one).": "next task", "Done; pick the next task.": "next task",
+              "Treat the given card as a Hint only.": "hint", "Run the lowest-numbered one.": "lowest-numbered",
+              "Take an open task.": "open task", "Then each following one.": "each following",
+              "Loop until the plan is empty.": "until the plan is empty", "Pick the next open one.": "next open",
+              "Finish the remaining tasks.": "remaining tasks"}
     for index, (text, label) in enumerate(banned.items()):
         found = next_task_errors(work(tmp_path, f"bad{index}", f"\n## Run\n\n{text}\n"))
         assert [error.split(": ", 1)[1] for error in found] == [label], text
-    near = work(tmp_path, "near", "\n## Run\n\nThe nexttask flag and pending-tasks.md and a first available tasker.\n")
+    near = work(tmp_path, "near", "\n## Run\n\nThe nexttask flag and pending-tasks.md and a first available tasker; "
+                                  "implementation hints stay out; reopen tasks.\n")
     assert next_task_errors(near) == []
+    masked = work(tmp_path, "masked", f"\n<!--\n## C\n\n{QUEUE_MARK}\n-->\n\nfor each pending task:\n")
+    assert [error.split(": ", 1)[1] for error in next_task_errors(masked)] == ["pending task"]
     ref = work(tmp_path, "ref", "", {"loop.md": "# L\n\n## Q\n\nPick the next task.\n"})
     assert [error.split(":")[0] for error in next_task_errors(ref)] == ["work/references/loop.md"]
 
@@ -387,6 +482,45 @@ def test_next_task_scan_rejects_loop_text_outside_markers_and_allows_a_preceding
 def test_work_never_selects_or_scans_for_the_next_task_outside_a_marked_section():
     # Red today: step 1 scans `state.tasks` for pending tasks and the loop pseudo-code iterates them, unmarked.
     assert next_task_errors(SKILL) == []
+
+
+def test_comment_scan_rejects_a_comment_that_hides_a_heading_marker_or_fence(tmp_path):
+    # Fixture test of the scan.
+    assert comment_errors(work(tmp_path, "ok", "\n## A\n\n<!-- keep in sync -->\n<!--\nnote\n-->\nText.\n")) == []
+    for index, hidden in enumerate(("## Controller", QUEUE_MARK, "```", "### 1. Step")):
+        skill = work(tmp_path, str(index), f"\n## A\n\n<!--\n{hidden}\n-->\nText.\n")
+        assert [error.split(": ", 1)[1] for error in comment_errors(skill)] == [f"comment hides {hidden!r}"], hidden
+    ref = work(tmp_path, "ref", "", {"n.md": f"# N\n\n<!-- {HANDOFF_MARK} -->\n"})
+    assert [error.split(":")[0] for error in comment_errors(ref)] == ["work/references/n.md"]
+
+
+def test_no_comment_hides_a_heading_marker_or_fence():
+    # Regression guard (holds today: the gated files carry no HTML comment): a comment must not fake the
+    # section structure that every marker scan reads.
+    assert comment_errors(SKILL) == []
+
+
+def test_line_ban_scan_rejects_new_lines_that_switch_off_a_role_or_write_the_queue(tmp_path):
+    # Fixture test of the scan.
+    kept = "Devon runs once; Devon is never dispatched again."
+    good = f"\n## Run\n\n{kept}\nPat reviews the diff.\n\n## Q\n\n{QUEUE_MARK}\n\nBump the task queue counter.\n"
+    assert line_ban_errors(work(tmp_path, "good", good), {"work/SKILL.md": {kept}}) == []
+    banned = {kept: "role switched off", "Tess: do not dispatch.": "role switched off",
+              "Ivan writes the code without tests.": "role switched off", "Pat: skip per-task review.":
+              "role switched off", "Set `status` to `completed`.": "status set to completed",
+              "Append to its `attempts` list.": "attempts list", "Edit the Task Queue.": "task queue",
+              "Bump the counter.": "counter", "Use the Write tool on the status file.": "Write tool on the queue"}
+    for index, (text, label) in enumerate(banned.items()):
+        found = line_ban_errors(work(tmp_path, str(index), f"\n## Run\n\n{text}\n"), {})
+        assert [error.split(": ", 1)[1] for error in found] == [label], text
+    near = "Patrick is not dispatched; the attempts field; a counterpart; Write tool use."
+    assert line_ban_errors(work(tmp_path, "near", f"\n## Run\n\n{near}\n"), {}) == []
+
+
+def test_no_new_unmarked_line_switches_off_a_role_or_writes_the_queue():
+    # Regression guard (holds today: every line is a gated line): Tess, Devon, Ivan and Pat keep running, and
+    # local text never sets a task status, appends attempts or bumps a counter.
+    assert line_ban_errors(SKILL, gated_lines()) == []
 
 
 def test_explicit_task_scan_needs_work_task_and_the_given_task_in_one_affirmative_step_clause(tmp_path):
@@ -538,6 +672,8 @@ def test_preservation_scan_exempts_controller_sections_but_keeps_their_headings(
     assert errors(good.format(q=f"{QUEUE_MARK}\n\nRewritten."), "strict", ()) == ["kept 6 of 10 lines"]
     assert errors(good.format(q="q1").replace("### 1. Q\n", ""), "dropped") == ["heading '### 1. Q' occurs 0 times"]
     assert errors(good.format(q="q1").replace("b2\nb3\n", ""), "gutted") == ["kept 4 of 6 lines"]
+    lenient = work(tmp_path, "lenient", good.format(q="q1").replace("b2\nb3\n", "")) / "SKILL.md"
+    assert preservation_errors(old, lenient, True, ("### 1. ",), share=0.6) == []
     under = good.format(q="q1").replace("## B\n\n", f"## B\n\n{QUEUE_MARK}\n\n")
     assert errors(under, "under") == ["kept 3 of 6 lines"]
     assert errors(good.format(q="q1") + "\n## A\n\nagain\n", "twice") == ["heading '## A' occurs 2 times"]
@@ -555,128 +691,30 @@ def test_adapted_file_keeps_every_heading_and_most_lines_of_the_gated_body(rel):
     assert preservation_errors(baseline_body(rel).splitlines(), SKILLS / rel, skill_md, exempt) == []
 
 
-# --- verification evidence and the step-5.7 runner auth rule ---
+@pytest.mark.parametrize("rel", LOOP_REFERENCES)
+def test_loop_reference_keeps_its_headings_in_order_and_most_lines_unmarked(rel):
+    # Regression guard (holds today); fails when a reference that drives the local loop moves under a marker.
+    assert preservation_errors(baseline_body(rel).splitlines(), SKILLS / rel, True, share=0.6) == []
 
-def test_evidence_scan_needs_run_verification_and_evidence_in_one_unmarked_paragraph(tmp_path):
+
+def test_step_share_scan_needs_most_portable_lines_of_each_local_step_in_that_step(tmp_path):
     # Fixture test of the scan.
-    text = "Run `run_verification` from `../../scripts/verification.py`; keep its real output as the evidence.\n"
-    assert evidence_errors(work(tmp_path, "skill", f"\n## Workflow\n\n### 7. Verify\n\n{text}")) == []
-    final = {"final-verification.md": f"# F\n\n## What to run\n\n{text}"}
-    assert evidence_errors(work(tmp_path, "final", "", final)) == []
-    bad = {"negated": "Never trust `run_verification`; evidence is not needed.\n",
-           "split": "Run `run_verification`.\n\nKeep the evidence.\n",
-           "near": text.replace("`run_verification`", "`rerun_verification`"),
-           "plural": text.replace("`run_verification`", "`run_verifications`"),
-           "marked": f"{QUEUE_MARK}\n\n{text}", "comment": f"<!-- {text} -->\n", "empty": ""}
-    for name, body in bad.items():
-        assert len(evidence_errors(work(tmp_path, name, f"\n## Workflow\n\n### 7. Verify\n\n{body}"))) == 1, name
-    assert len(evidence_errors(work(tmp_path, "notes", f"\n## Notes\n\n{text}"))) == 1
-    other_ref = {"gate-failure.md": f"# G\n\n## Run\n\n{text}"}
-    assert len(evidence_errors(work(tmp_path, "other", "", other_ref))) == 1
-    marked_final = {"final-verification.md": f"# F\n\n## What to run\n\n{QUEUE_MARK}\n\n{text}"}
-    assert len(evidence_errors(work(tmp_path, "marked-final", "", marked_final))) == 1
+    old = ["### 4. Handle", "r1", "r2", "Run statectl x.", "### 4.2. Breaker", "b1", "### 5. Commit", "c1"]
+    good = "\n### 4. Handle\n\nr1\nr2\nRun it.\n\n### 4.2. Breaker\n\nb1\n\n### 5. Commit\n\nc1\n"
+    assert step_share_errors(old, work(tmp_path, "good", good)) == []
+    bad = {"gutted": (good.replace("r2\n", ""), ["### 4. kept 1 of 2 lines"]),
+           "moved": (good.replace("\nb1\n", "\n").replace("c1\n", "c1\nb1\n"), ["### 4.2. kept 0 of 1 lines"]),
+           "marked": (good.replace("Commit\n\n", f"Commit\n\n{QUEUE_MARK}\n\n"), ["### 5. kept 0 of 1 lines"]),
+           "comment": (good.replace("r1\nr2\n", "<!--\nr1\nr2\n-->\n"), ["### 4. kept 0 of 2 lines"])}
+    for name, (body, expected) in bad.items():
+        assert step_share_errors(old, work(tmp_path, name, body)) == expected, name
 
 
-def test_verification_evidence_is_the_real_run_verification_output():
-    # Red today: step 7 and final-verification.md run `autopilot verify` and never name run_verification.
-    assert (PLUGIN / "scripts" / "verification.py").is_file()
-    assert evidence_errors(SKILL) == []
+def test_each_local_step_keeps_most_of_its_gated_lines_unmarked():
+    # Regression guard (holds today: the file equals the gated commit); fails when a local step is emptied.
+    assert step_share_errors(baseline_body("work/SKILL.md").splitlines(), SKILL) == []
 
 
 RULE_TEXT = ("Classify the result with `integrations.classify_runner_result` and act on `integrations.next_action`.\n"
              "On `route_unavailable`, run Pat as the native `autopilot:pat` agent at the same model and record "
              "`route: pat native <model>`; this spends no retry.\n")
-
-
-def runner_errors(tmp_path: Path, name: str, text: str) -> list[str]:
-    return runner_rule_errors(work(tmp_path, name, "", {"per-task-review.md": text}) / "references" / "per-task-review.md")
-
-
-def test_runner_rule_scan_needs_every_literal_in_one_clean_unmarked_section(tmp_path):
-    # Fixture test of the scan.
-    resume = "\n## Resume failure\n\nA `-R` dispatch that exits non-zero takes the fallback.\n"
-    good = f"# Review\n\n## Runner failure\n\n{RULE_TEXT}{resume}"
-    assert runner_errors(tmp_path, "good", good) == []
-    missing = "no section states the runner auth rule unmarked and free of exit-code triggers"
-    for index, literal in enumerate(("`integrations.classify_runner_result`", "`integrations.next_action`",
-                                     "`route_unavailable`", "`autopilot:pat`", "`route: pat native <model>`")):
-        assert runner_errors(tmp_path, f"drop{index}", good.replace(literal, "it")) == [missing], literal
-    bad = {"negated": good.replace("Classify the result", "Never classify the result"),
-           "near": good.replace("`autopilot:pat`", "`autopilot:patrol`"),
-           "bare-route": good.replace("`route: pat native <model>`", "the route"),
-           "triggers": good.replace("this spends", "a run that exits non-zero spends"),
-           "marked": good.replace("failure\n\nClassify", f"failure\n\n{QUEUE_MARK}\n\nClassify")}
-    for name, text in bad.items():
-        assert runner_errors(tmp_path, name, text) == [missing], name
-    row = "- **Runner unavailable, exit nonzero, or output file missing/empty** — retry ONCE.\n"
-    assert runner_errors(tmp_path, "row", f"{good}\n## Result handling\n\n{row}") == [
-        "the old runner-failure trigger row is still unmarked"]
-    assert runner_errors(tmp_path, "row-marked", f"{good}\n## Result handling\n\n{QUEUE_MARK}\n\n{row}") == []
-    assert runner_errors(tmp_path, "empty", "") == [missing]
-
-
-def test_pat_runner_auth_failure_routes_to_the_native_agent_at_the_same_model():
-    # Red today: per-task-review.md retries on "Runner unavailable, exit nonzero" and names no runner rule.
-    assert runner_rule_errors(SKILL / "references" / "per-task-review.md") == []
-
-
-# --- helpers, host paths and compatibility ---
-
-def test_helper_scan_rejects_host_paths_and_unshipped_or_escaping_script_paths(tmp_path):
-    # Fixture test of the scan.
-    plugin = tmp_path / "plugin"
-    (plugin / "scripts").mkdir(parents=True)
-    for shipped in ("verification.py", "autopilot.py"):  # autopilot.py: the portable header names it
-        (plugin / "scripts" / shipped).write_text("")
-    (tmp_path / "outside").mkdir()
-    (tmp_path / "outside" / "x.py").write_text("")
-    good = ("\n## Verify\n\nRun `python3 ../../scripts/verification.py`; the render_prompt.py helper is prose.\n"
-            f"\n## Queue\n\n{QUEUE_MARK}\n\nRun ${{CLAUDE_PLUGIN_ROOT}}/skills/work/scripts/render_prompt.py and "
-            "read ~/.claude/x.\n")
-    assert helper_errors(write_skill(plugin / "skills", "work", good), plugin) == []
-    bad = {"Run `scripts/render_prompt.py`.": ["scripts/render_prompt.py is not a shipped file"],
-           "Run `../../scripts/missing.py`.": ["../../scripts/missing.py is not a shipped file"],
-           "Run ../../../outside/x.py now.": ["../../../outside/x.py is not a shipped file"],
-           "Read ${CLAUDE_PLUGIN_ROOT}/agents/pat.md.": ["names a host path"],
-           "Read ${CLAUDE_SKILL_DIR}/references/x.md.": ["names a host path"],
-           "Read $HOME/.claude/hooks/x.json.": ["names a host path"],
-           "Run ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/parse_review.py.": [
-               "names a host path", "${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/parse_review.py is not a shipped file"]}
-    for index, (text, messages) in enumerate(bad.items()):
-        skill = write_skill(plugin / f"skills{index}", "work", f"\n## Plain\n\n{text}\n")
-        assert [error.split(": ", 1)[1] for error in helper_errors(skill, plugin)] == messages, text
-    ref = write_skill(plugin / "skills-ref", "work", "", {"n.md": "# N\n\n## R\n\nRun `scripts/x.sh`.\n"})
-    assert [error.split(":")[0] for error in helper_errors(ref, plugin)] == ["work/references/n.md"]
-    bare = tmp_path / "bare"
-    found = helper_errors(write_skill(bare / "skills", "work", good), bare)
-    assert [error.split(": ", 1)[1] for error in found] == ["../../scripts/autopilot.py is not a shipped file",
-                                                            "../../scripts/verification.py is not a shipped file"]
-
-
-def test_no_unshipped_helper_or_host_path_outside_a_marked_section():
-    # Red today: the gated text runs ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/*.py helpers, and work ships no
-    # scripts/ directory.
-    assert helper_errors(SKILL, PLUGIN) == []
-
-
-def test_compatibility_scan_rejects_unshipped_environment_and_host_paths():
-    # Fixture test of the scan.
-    def text(claim: str) -> str:
-        return f"---\nname: work\n{claim}description: x\n---\n\nBody with scripts/ and autoclaude.\n"
-
-    assert compatibility_errors(text("compatibility: Python 3 and a host that runs native sub-agents.\n")) == []
-    assert compatibility_errors(text("compatibility: Python 3; Bobcat CI works.\n")) == []
-    assert compatibility_errors(text("")) == []
-    for claim, expected in (
-            ("compatibility: Requires Bob personal Claude/autoclaude environment.\n",
-             ["autoclaude", "personal claude", "bob", "personal"]),
-            ("compatibility: >-\n  Needs the bundled scripts/render_prompt.py helper.\n", ["scripts/"]),
-            ("compatibility: Reads ~/.claude/settings and ${CLAUDE_PLUGIN_ROOT}/x.\n",
-             ["~/.claude", "${claude_plugin_root}"]),
-            ("compatibility: Runs under the autopilot loop wrapper.\n", ["wrapper"])):
-        assert compatibility_errors(text(claim)) == expected, claim
-
-
-def test_compatibility_claims_no_unshipped_environment_or_helper():
-    # Red today: the gated frontmatter claims "Bob personal Claude/autoclaude environment".
-    assert compatibility_errors((SKILL / "SKILL.md").read_text()) == []
