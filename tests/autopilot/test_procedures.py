@@ -356,3 +356,327 @@ def test_resolve_paths_rejects_an_unknown_kind(tmp_path, kind):
     repo = git_repo(tmp_path / "repo")
     with pytest.raises(ValueError):
         reports.resolve_paths(tmp_path, repo, kind, "notes.md")
+
+
+# --- codex runner (fast_track_dispatch_defects part 3) ---
+
+CODEX_RUN = ROOT / "plugins" / "autopilot" / "skills" / "use-codex" / "scripts" / "codex-run.sh"
+SANDBOX_MARKER = "sandbox_apply: Operation not permitted"
+SANDBOX_ERROR = (
+    "ERROR: codex sandbox cannot start inside the parent Seatbelt sandbox (sandbox_apply: Operation not permitted)"
+)
+TIMEOUT_ERROR = "ERROR: codex exceeded AUTOPILOT_CODEX_TIMEOUT"
+PREFLIGHT_ARGV = ["-p", "(version 1)(allow default)", "/usr/bin/true"]
+CAPTURE_CAP = 1048576
+CODEX_PREAMBLE = """#!/bin/bash
+printf '%s\\0' "$@" > "@LOG@/codex.argv"
+cat > "@LOG@/codex.stdin"
+printf '%s' "$AUTOPILOT_DISPATCH_DEPTH" > "@LOG@/codex.depth"
+LAST=""
+PREV=""
+for ARG in "$@"; do
+    if [ "$PREV" = "--output-last-message" ]; then LAST="$ARG"; fi
+    PREV="$ARG"
+done
+"""
+THREAD_BODY = """if [ -n "$LAST" ]; then
+    printf '%s' "review text R1" > "$LAST"
+    echo '{"type":"thread.started","thread_id":"thread-42"}'
+fi
+"""
+
+
+def write_exe(path: Path, text: str) -> None:
+    path.write_text(text)
+    path.chmod(0o755)
+
+
+def codex_env(tmp_path: Path, body: str = "", rc: int = 0, uname: str = "Darwin", sandbox_rc: int = 0,
+              codex: bool = True, copilot: bool = False) -> tuple[dict, Path]:
+    """Fakes first on a minimal PATH, so no real codex, copilot, uname or sandbox-exec can run."""
+    fake, logs, tmp, home = (tmp_path / name for name in ("fake-bin", "logs", "tmp", "home"))
+    for directory in (fake, logs, tmp, home):
+        directory.mkdir()
+    write_exe(fake / "uname", f"#!/bin/bash\necho {uname}\n")
+    sandbox = tmp_path / "fake-sandbox-exec"
+    write_exe(sandbox, f"#!/bin/bash\nprintf '%s\\0' \"$@\" >> \"{logs}/sandbox.argv\"\nexit {sandbox_rc}\n")
+    if codex:
+        write_exe(fake / "codex", (CODEX_PREAMBLE + body + f"\nexit {rc}\n").replace("@LOG@", str(logs)))
+    if copilot:
+        write_exe(fake / "copilot", f"#!/bin/bash\nprintf '%s\\0' \"$@\" > \"{logs}/copilot.argv\"\necho copilot-ran\n")
+    env = {
+        "PATH": f"{fake}:/usr/bin:/bin", "HOME": str(home), "TMPDIR": str(tmp),
+        "AUTOPILOT_NO_MISE": "1", "AUTOPILOT_SANDBOX_EXEC": str(sandbox),
+    }
+    return env, logs
+
+
+def run_codex_runner(tmp_path: Path, env: dict, args=(), prompt: str | None = "Review the staged diff.\n",
+                     extra: dict | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess:
+    command = ["bash", str(CODEX_RUN), *args]
+    if prompt is not None:
+        prompt_file = tmp_path / "prompt.md"
+        prompt_file.write_bytes(prompt.encode())
+        command += ["-f", str(prompt_file)]
+    return subprocess.run(command, env={**env, **(extra or {})}, cwd=cwd or tmp_path, capture_output=True,
+                          stdin=subprocess.DEVNULL, timeout=30)
+
+
+def recorded_argv(logs: Path, name: str) -> list[str] | None:
+    path = logs / f"{name}.argv"
+    return path.read_text().split("\0")[:-1] if path.exists() else None
+
+
+def stderr_lines(result: subprocess.CompletedProcess) -> list[str]:
+    return result.stderr.decode(errors="replace").splitlines()
+
+
+def codex_mode_args(mode: str, tmp_path: Path) -> list[str]:
+    out = ["-o", str(tmp_path / "out.txt")]
+    return {"plain": [], "plain-o": out, "thread": [*out, "--emit-thread-id", str(tmp_path / "thread-id.txt")]}[mode]
+
+
+@pytest.mark.parametrize("mode", ["plain", "allow-tools", "thread"])
+@pytest.mark.parametrize("prompt", ["Review the staged diff.\n", "FILES INLINED_BELOW\n", "FILES INLINED\nBELOW\n"],
+                         ids=["no-marker", "underscore-near-miss", "split-near-miss"])
+@pytest.mark.parametrize("sandbox_rc", [71, 1])
+def test_codex_preflight_failure_exits_3_before_codex_runs(tmp_path, mode, prompt, sandbox_rc):
+    env, logs = codex_env(tmp_path, THREAD_BODY, sandbox_rc=sandbox_rc)
+    args = ["-a"] if mode == "allow-tools" else codex_mode_args(mode, tmp_path)
+    result = run_codex_runner(tmp_path, env, args, prompt=prompt)
+    assert result.returncode == 3, stderr_lines(result)
+    assert SANDBOX_ERROR in stderr_lines(result)
+    assert recorded_argv(logs, "sandbox") == PREFLIGHT_ARGV
+    assert recorded_argv(logs, "codex") is None
+
+
+def test_codex_preflight_success_probes_the_sandbox_once_then_runs_codex(tmp_path):
+    env, logs = codex_env(tmp_path, "echo preflight-passed-output\n")
+    result = run_codex_runner(tmp_path, env, prompt="Check the sandbox path.\n")
+    assert result.returncode == 0, stderr_lines(result)
+    assert recorded_argv(logs, "sandbox") == PREFLIGHT_ARGV
+    assert recorded_argv(logs, "codex") is not None
+    assert (logs / "codex.stdin").read_text() == "Check the sandbox path.\n"
+    assert b"preflight-passed-output" in result.stdout
+    assert SANDBOX_ERROR not in stderr_lines(result)
+
+
+@pytest.mark.parametrize(("args", "uname", "prompt"), [
+    (["-y"], "Darwin", "Review the staged diff.\n"),
+    ([], "Darwin", "Context first.\n## FILES INLINED BELOW\nfile body\n"),
+    ([], "Linux", "Review the staged diff.\n"),
+], ids=["yolo", "inlined-below", "linux"])
+def test_codex_preflight_is_skipped_for_yolo_inlined_prompt_or_non_darwin(tmp_path, args, uname, prompt):
+    env, logs = codex_env(tmp_path, "echo skipped-preflight-output\n", uname=uname, sandbox_rc=71)
+    result = run_codex_runner(tmp_path, env, args, prompt=prompt)
+    assert result.returncode == 0, stderr_lines(result)
+    assert recorded_argv(logs, "sandbox") is None
+    assert (logs / "codex.stdin").read_text() == prompt
+    assert ("--dangerously-bypass-approvals-and-sandbox" in recorded_argv(logs, "codex")) is (args == ["-y"])
+    assert b"skipped-preflight-output" in result.stdout
+    assert SANDBOX_ERROR not in stderr_lines(result)
+
+
+MARKER_BODIES = {
+    "stdout": f'echo "codex: {SANDBOX_MARKER}"\n',
+    "stderr": f'echo "codex: {SANDBOX_MARKER}" >&2\n',
+    "json-stdout": f"echo '{{\"type\":\"error\",\"message\":\"{SANDBOX_MARKER}\"}}'\n",
+    "last-message": f'printf "%s" "{SANDBOX_MARKER}" > "$LAST"\n',
+}
+
+
+@pytest.mark.parametrize(("mode", "where"), [
+    ("plain", "stdout"), ("plain", "stderr"), ("plain-o", "stdout"), ("plain-o", "stderr"),
+    ("thread", "json-stdout"), ("thread", "stderr"), ("thread", "last-message"),
+])
+def test_codex_zero_exit_with_sandbox_marker_in_output_exits_4(tmp_path, mode, where):
+    env, logs = codex_env(tmp_path, THREAD_BODY + MARKER_BODIES[where])
+    result = run_codex_runner(tmp_path, env, codex_mode_args(mode, tmp_path))
+    assert result.returncode == 4, stderr_lines(result)
+    assert SANDBOX_ERROR in stderr_lines(result)
+    assert recorded_argv(logs, "codex") is not None
+    assert list((tmp_path / "tmp").iterdir()) == []
+
+
+@pytest.mark.parametrize("near_miss", ["sandbox_apply: Operation not permit", "sandbox_apply Operation not permitted"])
+@pytest.mark.parametrize(("mode", "stream"), [("plain", ""), ("plain", " >&2"), ("plain-o", " >&2"), ("thread", "")])
+def test_codex_near_miss_sandbox_text_keeps_exit_0(tmp_path, near_miss, mode, stream):
+    env, logs = codex_env(tmp_path, THREAD_BODY + f'echo "note: {near_miss}"{stream}\n')
+    result = run_codex_runner(tmp_path, env, codex_mode_args(mode, tmp_path))
+    assert result.returncode == 0, stderr_lines(result)
+    assert SANDBOX_ERROR not in stderr_lines(result)
+    if mode == "thread":
+        assert b"review text R1" in result.stdout
+        assert (tmp_path / "thread-id.txt").read_text() == "thread-42"
+
+
+@pytest.mark.parametrize("code", [2, 7])
+@pytest.mark.parametrize("mode", ["plain", "plain-o", "thread"])
+def test_codex_nonzero_exit_passes_through_even_with_sandbox_marker(tmp_path, code, mode):
+    env, logs = codex_env(tmp_path, THREAD_BODY + MARKER_BODIES["stderr"], rc=code)
+    result = run_codex_runner(tmp_path, env, codex_mode_args(mode, tmp_path))
+    assert result.returncode == code, stderr_lines(result)
+    assert SANDBOX_ERROR not in stderr_lines(result)
+    assert recorded_argv(logs, "codex") is not None
+
+
+def test_codex_watchdog_stops_a_hung_codex_and_exits_124(tmp_path):
+    import time
+
+    env, logs = codex_env(tmp_path, "exec sleep 20\n")
+    started = time.monotonic()
+    result = run_codex_runner(tmp_path, env, extra={"AUTOPILOT_CODEX_TIMEOUT": "1"})
+    elapsed = time.monotonic() - started
+    assert result.returncode == 124, stderr_lines(result)
+    assert TIMEOUT_ERROR in stderr_lines(result)
+    assert elapsed < 10, elapsed
+    assert recorded_argv(logs, "codex") is not None
+    assert list((tmp_path / "tmp").iterdir()) == []
+
+
+def test_codex_watchdog_lets_a_fast_codex_finish_without_waiting_for_the_deadline(tmp_path):
+    import time
+
+    env, logs = codex_env(tmp_path, "echo fast-codex-output\n")
+    started = time.monotonic()
+    result = run_codex_runner(tmp_path, env, extra={"AUTOPILOT_CODEX_TIMEOUT": "20"})
+    elapsed = time.monotonic() - started
+    assert result.returncode == 0, stderr_lines(result)
+    assert elapsed < 10, elapsed
+    assert b"fast-codex-output" in result.stdout
+    assert TIMEOUT_ERROR not in stderr_lines(result)
+
+
+@pytest.mark.parametrize("value", ["0", "-3", "abc", "1.5", "10s"])
+def test_codex_rejects_a_timeout_that_is_not_a_positive_integer(tmp_path, value):
+    env, logs = codex_env(tmp_path, "echo should-not-run\n")
+    result = run_codex_runner(tmp_path, env, extra={"AUTOPILOT_CODEX_TIMEOUT": value})
+    assert result.returncode == 1, stderr_lines(result)
+    assert stderr_lines(result) != []
+    assert recorded_argv(logs, "codex") is None
+    assert b"should-not-run" not in result.stdout
+
+
+@pytest.mark.parametrize(("marker_end", "expected"), [
+    (CAPTURE_CAP + 8192, 0), (CAPTURE_CAP, 4), (CAPTURE_CAP + 1, 0), (len(SANDBOX_MARKER), 4),
+], ids=["beyond-cap", "ends-at-cap", "straddles-cap", "at-start"])
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_codex_marker_check_reads_only_the_first_mib_of_each_stream(tmp_path, marker_end, expected, stream):
+    marker = SANDBOX_MARKER.encode()
+    payload = b"x" * (marker_end - len(marker)) + marker + b"\n" + b"y" * 4096
+    payload += b"z" * CAPTURE_CAP
+    env, logs = codex_env(tmp_path, f'cat "@LOG@/payload.bin"{" >&2" if stream == "stderr" else ""}\n')
+    (logs / "payload.bin").write_bytes(payload)
+    result = run_codex_runner(tmp_path, env)
+    assert result.returncode == expected, stderr_lines(result)[-3:]
+    assert (SANDBOX_ERROR in stderr_lines(result)) is (expected == 4)
+    if stream == "stdout":
+        assert result.stdout == payload
+    else:
+        assert payload in result.stderr
+
+
+def test_codex_run_writes_no_lane_marker_inside_an_autopilot_loop(tmp_path):
+    project = git_repo(tmp_path / "project")
+    autopilot = project / "docs" / "dev" / "project-management" / "autopilot"
+    autopilot.mkdir(parents=True)
+    (autopilot / "state.json").write_text("{}\n")
+    env, logs = codex_env(tmp_path, f'ls -R "{project}" > "@LOG@/during.ls"\n')
+    result = run_codex_runner(tmp_path, env, extra={"_AUTOPILOT_LOOP": "1"}, cwd=project)
+    assert result.returncode == 0, stderr_lines(result)
+    during = (logs / "during.ls").read_text()
+    assert "state.json" in during
+    assert "lanes" not in during
+    assert list(project.rglob("lanes")) == []
+    assert sorted(p.name for p in autopilot.iterdir()) == ["state.json"]
+
+
+@pytest.mark.parametrize(("extra", "refused"), [
+    ({"AUTOPILOT_DISPATCH_DEPTH": "1"}, True),
+    ({"AUTOPILOT_DISPATCH_DEPTH": "3"}, True),
+    ({"CODEX_SESSION_ID": "sess-1"}, True),
+    ({"COPILOT_CLI": "1"}, True),
+    ({"AUTOPILOT_DISPATCH_DEPTH": "0"}, False),
+    ({}, False),
+], ids=["depth-1", "depth-3", "codex-session", "copilot-cli", "depth-0", "clean"])
+def test_codex_nested_dispatch_is_refused_with_exit_3(tmp_path, extra, refused):
+    env, logs = codex_env(tmp_path, "echo nested-check-output\n")
+    result = run_codex_runner(tmp_path, env, extra=extra)
+    err = result.stderr.decode(errors="replace")
+    assert result.returncode == (3 if refused else 0), err
+    assert ("refusing nested dispatch" in err) is refused
+    assert SANDBOX_ERROR not in err
+    assert (recorded_argv(logs, "codex") is None) is refused
+    if not refused:
+        assert (logs / "codex.depth").read_text() == "1"
+
+
+@pytest.mark.parametrize(("flags", "expected"), [
+    ([], ["--sandbox", "read-only"]),
+    (["-m", "gpt-5.1-codex", "-d", "/work/one"], ["-m", "gpt-5.1-codex", "--sandbox", "read-only", "--add-dir", "/work/one"]),
+    (["-m", "o4-mini", "-a", "-s", "-d", "/work/one", "-d", "/work/two"],
+     ["-m", "o4-mini", "--sandbox", "workspace-write", "--add-dir", "/work/one", "--add-dir", "/work/two"]),
+], ids=["no-flags", "model-and-dir", "model-allow-silent-two-dirs"])
+def test_codex_kept_flags_reach_codex_argv(tmp_path, flags, expected):
+    env, logs = codex_env(tmp_path)
+    result = run_codex_runner(tmp_path, env, flags, prompt="Flag prompt.\n")
+    assert result.returncode == 0, stderr_lines(result)
+    assert recorded_argv(logs, "codex") == ["exec", "--skip-git-repo-check", *expected, "-"]
+    assert (logs / "codex.stdin").read_text() == "Flag prompt.\n"
+
+
+def test_codex_output_flag_tees_both_streams_to_the_file_and_caller(tmp_path):
+    env, logs = codex_env(tmp_path, 'echo "alpha-out"\necho "beta-err" >&2\n')
+    out = tmp_path / "review-output.txt"
+    result = run_codex_runner(tmp_path, env, ["-o", str(out)])
+    assert result.returncode == 0, stderr_lines(result)
+    assert sorted(out.read_text().splitlines()) == ["alpha-out", "beta-err"]
+    assert b"alpha-out" in result.stdout
+    assert b"beta-err" in result.stdout
+
+
+def test_codex_thread_mode_writes_last_message_and_thread_id(tmp_path):
+    env, logs = codex_env(tmp_path, THREAD_BODY)
+    result = run_codex_runner(tmp_path, env, codex_mode_args("thread", tmp_path))
+    assert result.returncode == 0, stderr_lines(result)
+    argv = recorded_argv(logs, "codex")
+    assert argv[argv.index("--output-last-message") + 1] == str(tmp_path / "out.txt")
+    assert "--json" in argv
+    assert (tmp_path / "out.txt").read_text() == "review text R1"
+    assert (tmp_path / "thread-id.txt").read_text() == "thread-42"
+    assert b"review text R1" in result.stdout
+    assert b"thread.started" not in result.stdout
+
+
+@pytest.mark.parametrize(("flags", "expected"), [
+    ([], ["--model", "gpt-5.4"]),
+    (["-m", "gpt-5.1", "-s", "-d", "/work/one"], ["--model", "gpt-5.1", "-s", "--add-dir", "/work/one"]),
+], ids=["default-model", "model-silent-dir"])
+def test_codex_falls_back_to_copilot_when_codex_is_missing(tmp_path, flags, expected):
+    env, logs = codex_env(tmp_path, codex=False, copilot=True, sandbox_rc=71)
+    result = run_codex_runner(tmp_path, env, flags, prompt="Copilot prompt.\n")
+    assert result.returncode == 0, stderr_lines(result)
+    assert recorded_argv(logs, "copilot") == [*expected, "-p", "Copilot prompt.\n"]
+    assert b"copilot-ran" in result.stdout
+
+
+@pytest.mark.parametrize("case", ["missing-prompt-file", "blank-prompt", "emit-without-o", "resume-without-o", "no-cli"])
+def test_codex_usage_errors_exit_1_without_running_codex(tmp_path, case):
+    env, logs = codex_env(tmp_path, codex=case != "no-cli")
+    args = {"missing-prompt-file": ["-f", str(tmp_path / "absent.md")], "emit-without-o": ["--emit-thread-id",
+            str(tmp_path / "tid.txt")], "resume-without-o": ["--resume-thread", "thread-42"]}.get(case, [])
+    prompt = {"missing-prompt-file": None, "blank-prompt": " \n\t\n"}.get(case, "Review the staged diff.\n")
+    result = run_codex_runner(tmp_path, env, args, prompt=prompt)
+    assert result.returncode == 1, stderr_lines(result)
+    assert stderr_lines(result) != []
+    assert recorded_argv(logs, "codex") is None
+    if case == "no-cli":
+        assert "ERROR: neither 'codex' nor 'copilot' CLI found on PATH" in stderr_lines(result)
+
+
+def test_codex_help_exits_0_without_running_codex(tmp_path):
+    env, logs = codex_env(tmp_path)
+    result = run_codex_runner(tmp_path, env, ["-h"], prompt=None)
+    assert result.returncode == 0, stderr_lines(result)
+    assert b"Usage:" in result.stdout
+    assert recorded_argv(logs, "codex") is None
