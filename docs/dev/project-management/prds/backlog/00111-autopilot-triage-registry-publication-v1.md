@@ -102,5 +102,5 @@ AP 00020 completed (custody records and review acceptance). All workflow, proces
 
 ## Risks
 
-- The conditional push ("succeed only if the remote default is still at the fetched tip") uses `git push --force-with-lease=<default>:<expected tip>` semantics on a fast-forward. The user policy requires approval for every force push. Decide before design whether this conditional fast-forward is allowed, or whether publication uses a plain fast-forward push plus a post-push range check.
+- Publication route (user decision 2026-12-05): each stub commit (parent = the fetched master tip) is published with a plain `git push origin <commit>:refs/heads/master`, with a remote-tip check just before the push and an exact old-to-new range check just after. No `--force-with-lease` exception. Git rejects the push when master moved forward; the loop refetches and retries at most 3 times. The user accepts the rare race where master is force-reset backward between the check and the push; the post-push range check must detect and report it.
 - A timing-based race can pass without contention. Trigger the competing push at a controlled Git boundary.
