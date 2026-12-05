@@ -198,8 +198,10 @@ switches lanes itself.
 **Stage the cycle with one call (PRD 00249).** From the project root, run:
 
 ```bash
-autopilot review-stage --cycle-id {id} --tasks-json <file> --prd <path> [--design-doc <path>] --gate-command "<project gate command>" --roster <personas> [--since <sha>] [--replay-cmd "<per-file pytest invocation>"] [--settled-ledger <path>] [--prior-findings <path>]
+python3 ../../scripts/autopilot.py --stage-review <request.json>
 ```
+
+`<request.json>` carries the `review_stage.stage_review` fields (`cycle_id`, `tasks`, the PRD, design, context and diff texts, and `expected_context` with the resolved roster), built from the inputs below. The rest of this procedure calls this call `review-stage` and names its inputs as flags.
 
 - `{id}`: one id for the whole cycle (a timestamp or UUID; letters, digits, `.`, `_`, `-` only). Every `docs/dev/tmp/review-*-{id}.*` file, every prompt and every `-o` output path in step 5 shares it.
 - `--gate-command`: the project's full test-gate command (this pack: `dev/bin/release-checks`). `review-stage` reuses `last-verification.json` when it still certifies HEAD, else runs this command once.
@@ -210,7 +212,7 @@ autopilot review-stage --cycle-id {id} --tasks-json <file> --prd <path> [--desig
 
 **Task, PRD and design inputs.** The local run passes them as files: `--tasks-json <file>` (a JSON array of `state.tasks`-shaped objects — `id`, `name`, `status`, `description`, plus `commit` and `companions` for a folded task — or `[]` when step 2 found no tasks; write it to `docs/dev/tmp/review-tasks-{id}.json` with the Write tool), `--prd <absolute path of the review-target PRD>`, and `--design-doc docs/dev/project-management/designs/<prd-stem>-design.md` when that file exists (`<prd-stem>` = the wip PRD filename minus `.md`).
 
-**What the call does** (`skills/run-autopilot/cli/review_stage.py`; it runs the existing scripts unchanged):
+**What the call does** (`../../scripts/review_stage.py`; it runs the existing scripts unchanged):
 
 - Writes `docs/dev/tmp/review-tasks-{id}.md`, **one row per task — never merged**: a task folded into another's commit keeps its own row with the shared commit and companion task ids, so the cycle-N task→commit table stays unambiguous.
 - Writes `docs/dev/tmp/review-prd-{id}.md`: the PRD, plus the design doc's full text under `## Design Doc` when one exists, so reviewers can tell "implemented as designed" from drift. The PRD remains the requirements authority. Blind review and doubt review must stay PRD-only (a blind reviewer tests requirements without design bias), so the design doc belongs on neither surface.
@@ -264,8 +266,8 @@ incremental addendum below are `review-stage` flags, not hand edits (only the
 bare-repo fallback appends them by hand).
 
 **Every prompt is assembled from the agent registry.** `review-stage` reads the
-persona's file under `${CLAUDE_PLUGIN_ROOT}/agents/`, strips its frontmatter,
-and substitutes its placeholders through `work/scripts/render_prompt.py` — the
+persona's file under `../../references/personas/`, strips its frontmatter,
+and substitutes its placeholders — the
 substitution table and the conventions live in `references/agent-registry.md`.
 There is no fallback prompt: a persona whose prompt is `null` in `prompts` is a
 failed reviewer, handled by `references/retry-policy.md`.
@@ -298,6 +300,13 @@ him `rg --files` reaches neither. Paths only — no diff, no file list, no
 review history, so the blind lens stays blind. The verbatim block lives in
 `references/agent-invocation.md` § Blake: Filesystem notes.
 
+**Blake's own root (design §7).** After the stage call, pass its summary and
+`docs/dev/tmp/<prd-stem>-blind-<cycle>/` to `reports.stage_blind_inputs`
+(`../../scripts/reports.py`). It copies only the files Blake's prompt names
+into that root, refuses any file outside his blind inputs, and rewrites his
+prompt there. Dispatch Blake on the returned `prompt` and hand him only that
+root. Write `blind_isolation: prompt-and-directory` in the review file.
+
 Per persona (the table `review-stage` applies):
 
 | Persona | Source | Substitutions |
@@ -312,27 +321,29 @@ Per persona (the table `review-stage` applies):
 
 > This is an **incremental review** of the rework done since the previous review cycle — the diff is scoped to changes since then. Two jobs: (1) for each prior finding listed below, verify it is now resolved in the code; (2) review the scoped diff for any regression the rework introduced. You need not re-review unchanged code; the previous cycle already reviewed the full implementation.
 
-**Bare-repo fallback (step 3's carve-out).** With no `review-stage` run, run the same fail-closed preflight yourself, then render each active persona with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py <persona file> --out <absolute prompt path> --set-file <PLACEHOLDER>=<value file>` per the table above, the paths pointing at the `/tmp` inputs. For Bob, the persona file is a `/tmp` copy of `agents/bob.md` with the two `agents/eve.md` sections appended; Eve's run inputs and Blake's Filesystem notes go after the render. A non-zero exit fails that reviewer. Then make the same two appends (settled decisions, incremental addendum) by hand: with no `review-stage` run there are no flags, so on this path they remain hand edits.
+**Bare-repo fallback (step 3's carve-out).** With no `review-stage` run, run the same fail-closed preflight yourself, then render each active persona by hand per the table above: take its file from the agent registry above, strip the frontmatter, and replace each placeholder with its value file's text, the paths pointing at the `/tmp` inputs. For Bob, the persona file is a `/tmp` copy of `agents/bob.md` with the two `agents/eve.md` sections appended; Eve's run inputs and Blake's Filesystem notes go after the render. A placeholder left unfilled fails that reviewer. Then make the same two appends (settled decisions, incremental addendum) by hand: with no `review-stage` run there are no flags, so on this path they remain hand edits.
+
+The local run renders by hand as above; the controller renders with its host helper below.
+
+#### Controller prompt rendering
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+On the bare-repo fallback the controller renders each active persona with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py <persona file> --out <absolute prompt path> --set-file <PLACEHOLDER>=<value file>` per the table above, the paths pointing at the `/tmp` inputs. A non-zero exit fails that reviewer.
 
 ### 5. Run agent review
 
 **Use the staged prompts, except Bob's.** Each reviewer runs on its prompt path from step 3's summary `prompts` (absolute). A reviewer whose prompt is `null` is not dispatched; it counts as failed per `references/retry-policy.md`. Under autopilot, `review-stage` already stamped `state.review_lenses`.
 
-**Bob's prompt is always the inlined shape (`references/retry-policy.md` § Inlined prompt (Bob's first dispatch)).** Before dispatching him, build it at the same path his `prompts` entry already names (`docs/dev/tmp/bob-prompt-{id}.md`), overwriting the staged content `review-stage` rendered there — that staged render is never sent to codex. The Bash command in `references/agent-invocation.md` § Bob (Codex) then reads this path as `{bob_prompt_file_absolute_path}`, cycle-1 or incremental per that section. **`review-stage` measured the staged render for Bob's dispatch row, so that row's `prompt_bytes` understates what codex received** (9 KB against the inlined prompt's hundreds of KB): when the row's size matters, re-measure the file after the overwrite and open the row by hand with `record_dispatch.py start --kind bob --task review-{id} --prompt-file <the inlined prompt>`.
+**Bob's prompt is always the inlined shape (`references/retry-policy.md` § Inlined prompt (Bob's first dispatch)).** Before dispatching him, build it at the same path his `prompts` entry already names (`docs/dev/tmp/bob-prompt-{id}.md`), overwriting the staged content `review-stage` rendered there — that staged render is never sent to codex. The Bash command in `references/agent-invocation.md` § Bob (Codex) then reads this path as `{bob_prompt_file_absolute_path}`, cycle-1 or incremental per that section. **`review-stage` measured the staged render for Bob's dispatch row, so that row's `prompt_bytes` understates what codex received** (9 KB against the inlined prompt's hundreds of KB): when the row's size matters, re-measure the file after the overwrite and open the row by hand (§ Controller dispatch rows below).
 
-**Launch ALL active reviewers in a SINGLE message so they run concurrently.** Alice, Blake, and Eve (when active) are Task subagent calls (native Claude tools), dispatched as `autopilot:alice`, `autopilot:blake`, `autopilot:eve` - the bare persona name is not a registered agent type and fails the dispatch outright (`references/agent-registry.md` § Dispatch mechanism). Every one of those Agent calls, and the Watcher below, carries `run_in_background: true` - never `false`, never omitted: an Agent dispatched with `run_in_background: false` makes the harness hold the background Bash calls in the same message until that Agent returns, while the Watcher only returns once those Bash lanes have written their outputs, so one `false` idles the cycle for the Watcher's whole 6-run budget (~57 min, seen twice on 2026-09-26). Bob and Carl are parallel **background Bash** commands (`run_in_background: true`) - never wrap a CLI reviewer (codex/gemini) in a subagent, it hangs and strands the whole cycle (see `references/agent-invocation.md`). Put the Task calls, the Watcher (below, if `$_AUTOPILOT_LOOP` is set), and the background Bash calls in the one message - if any CLI reviewer is in the dispatch, the Watcher goes in the same message or nothing holds the session open to see it finish.
+**Launch ALL active reviewers in a SINGLE message so they run concurrently.** Alice, Blake, and Eve (when active) are Task subagent calls (native Claude tools), dispatched as `autopilot:alice`, `autopilot:blake`, `autopilot:eve` - the bare persona name is not a registered agent type and fails the dispatch outright (`references/agent-registry.md` § Dispatch mechanism). Every one of those Agent calls, and the Watcher below, carries `run_in_background: true` - never `false`, never omitted: an Agent dispatched with `run_in_background: false` makes the harness hold the background Bash calls in the same message until that Agent returns, while the Watcher only returns once those Bash lanes have written their outputs, so one `false` idles the cycle for the Watcher's whole 6-run budget (~57 min, seen twice on 2026-09-26). Bob and Carl are parallel **background Bash** commands (`run_in_background: true`) - never wrap a CLI reviewer (codex/gemini) in a subagent, it hangs and strands the whole cycle (see `references/agent-invocation.md`). Put the Task calls, the Watcher (below, on a controller loop run), and the background Bash calls in the one message - if any CLI reviewer is in the dispatch, the Watcher goes in the same message or nothing holds the session open to see it finish.
 
-**Ledger each CLI reviewer dispatch.** Under autopilot, `review-stage` already opened one dispatch row per CLI reviewer; hold its `dispatch_rows` ids for step 6's `end` call. Open a row by hand with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind bob --task review-{id} --prompt-file <absolute prompt path>` (`--kind carl` for Carl), and hold the printed id, in three cases: a dispatched CLI reviewer whose `dispatch_rows` id is `null` (the failure is in `errors`), a retry (`references/retry-policy.md`), which opens its row with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py retry <original-id>` instead (`<original-id>` is the id already held from the first dispatch's `start` call), and the bare-repo fallback.
-
-**Bare-repo fallback (step 3's carve-out), autopilot runs.** With no `review-stage` run, also REPLACE `state.review_lenses` yourself (merge into state.json, do NOT replace sibling fields) with one key per active lens set to `"running"`: `consensus` (Alice), `blind` (Blake), `doubt` (Bob), plus `ui` (Carl) and `fable` (Eve) only when active. tracon renders these as the review phase's sub-steps; step 6 flips them to `"done"`/`"failed"`.
+**Ledger each CLI reviewer dispatch.** The local run opens no dispatch rows: it records each CLI reviewer's exit code and `-o` output path in the review file. The controller's rows are in § Controller dispatch rows below.
 
 **Eve unavailable (codex doubt-roster guard active).** When Eve's dispatch fails after her one-retry budget (`references/agent-invocation.md` for the retry/unavailability semantics), dispatch a Claude Task subagent with Bob's exact assembled doubt prompt as a substitute for her, so a non-codex doubt voice still exists, and use its output as Eve's. Step 6 records which of the three `codex_rung_guard` outcomes resulted.
 
-**Watcher (headless keep-alive — dispatch only when `$_AUTOPILOT_LOOP` is set).** Headless `claude -p` kills background Bash tasks ~5s after the final result; only a live subagent holds the session open (2026-07-12 loop death: every Claude subagent reviewer finished first, the CLI exited at turn end and killed codex mid-review, the loop halted). So in the SAME dispatch message, launch one extra Task subagent named Watcher (general-purpose, `run_in_background: true`) whose entire prompt is:
-
-> Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py --budget 570 <absolute -o output path of each CLI reviewer dispatched>` as ONE foreground Bash call with the Bash tool's timeout parameter set to 600000. If the last stdout line is `WAITING`, run the same command again — up to 6 times total. Return the script's final output verbatim (`DONE`, or `WAITING` plus the pending files after 6 runs (~57 min)). Do nothing else: no reading the output files, no review commentary.
-
-The Watcher is scaffolding, not a reviewer: its return is never saved, consolidated, or counted by the retry policy. Once every reviewer has either produced output (including a Bob fallback's) or reached a terminal failure/unavailability result, `TaskStop` the Watcher if it is still running, then proceed to step 6. A rejected Carl deliberately publishes no output file; classify his process exit and do not wait for that missing file. A `WAITING` return after 6 runs (~57 min) means a still-running CLI reviewer stalled — treat that reviewer as failed per `references/retry-policy.md`. When the Watcher is skipped, the Stop hook `hooks/guard_stop_on_live_lanes.py` (PRD 00213) holds the session open while either background lane (codex or gemini) is alive and names the `-o` files to await.
+**Watcher (headless keep-alive).** The local run dispatches no Watcher: it waits for each background reviewer's completion notice in this session. A rejected Carl deliberately publishes no output file; classify his process exit and do not wait for that missing file. The controller's Watcher is in § Controller watcher below.
 
 **Do not Write or Edit ANY reviewer output (Alice's and Blake's included) until ALL reviewers have reported.** The CLIs self-write via `-o`; subagent-returned text is saved only in step 6, after every reviewer has completed - even if a subagent returns first.
 
@@ -348,17 +359,9 @@ recorded with their code and reason. Continue with the remaining reviewers.
 On success, record the selected backend/model from the runner's stderr, including
 any fallback, and require non-empty reviewer text before counting Carl as run.
 
-**Latch Carl for the batch (autopilot only).** On exit 4 and when `state.json`
-exists, append `carl` once to `state.batch.unavailable_reviewers` (default `[]`)
-and set `state.batch.unavailable_reviewer_details.carl` to
-`{"cycle": state.cycle, "prd": state.prd}`. Merge both into `state.json` in one
-write, sibling fields untouched (including other batch fields and reviewer
-entries); never overwrite the first failure's origin on subsequent cycles.
-Do not latch exit 3, quota, transient failures, or a successful native fallback.
-Standalone reviews create no state. The latch survives per-PRD reset because
-`cli/records.py` preserves `batch` in full, and expires with the batch. A new
-batch tries Carl again; an operator can remove his list entry and detail at a
-session boundary after repair to re-enable him within this batch.
+**Latch Carl for the batch (autopilot only).** Standalone reviews create no
+state and latch nothing; the controller's batch latch is in § Controller Carl
+latch below.
 
 **Alice on the workflow engine** (`CONSENSUS_ENGINE` is `workflow` or `shadow`; skip this whole block on `legacy`). The workflow call goes in the SAME single dispatch message as the other reviewers — it is a foreground tool call whose inner agents are live subagents, so it holds a headless session open exactly as a Task subagent does. The Watcher rule above is unchanged: it exists for the background-Bash CLI reviewers.
 
@@ -371,7 +374,7 @@ Workflow({
 
 Invoke by absolute `scriptPath`, never by `name` — the named-workflow registry resolves `.claude/workflows/` relative to the project root, and when the project root *is* the config directory that path is ambiguous.
 
-`review-fanout.workflow.js` is **not shipped with this pack**: it is a host-local workflow file, conventionally `~/.claude/workflows/review-fanout.workflow.js`. If it is absent, the `workflow` and `shadow` engines are unavailable — fall back to `legacy`, which is the default and needs no such file, and log one warning line.
+`review-fanout.workflow.js` is **not shipped with this pack**: it is a host-local workflow file, conventionally `workflows/review-fanout.workflow.js` in the host's user configuration directory. If it is absent, the `workflow` and `shadow` engines are unavailable — fall back to `legacy`, which is the default and needs no such file, and log one warning line.
 
 Build `args` from the context already gathered in step 3:
 
@@ -380,12 +383,12 @@ Build `args` from the context already gathered in step 3:
 | `diff` | The diff file's text, **truncated by you to at most 400000 bytes** (`MAX_DIFF_BYTES`). The payload crosses the tool boundary as JSON, so the cap is the caller's job. |
 | `diff_bytes` | The diff file's **real** byte size before truncation (`wc -c`). |
 | `diff_path` | Absolute path to the full diff file. Mandatory whenever `diff_bytes` exceeds 400000; the dimension agents are told to read it. |
-| `rubric_text` | `${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/references/rubric.md`, verbatim — the consensus `R{n}` set (the workflow's verdict-line schema expects exactly these rules). Alice's `R{n}: pass\|fail` verdict lines are generated from it, and `references/retry-policy.md` fails a reviewer that omits them. The blind and doubt sets carry their own `B`/`D` prefixes since PRD 00108, so there is no longer a same-name collision to guard against. |
+| `rubric_text` | `references/rubric.md`, verbatim — the consensus `R{n}` set (the workflow's verdict-line schema expects exactly these rules). Alice's `R{n}: pass\|fail` verdict lines are generated from it, and `references/retry-policy.md` fails a reviewer that omits them. The blind and doubt sets carry their own `B`/`D` prefixes since PRD 00108, so there is no longer a same-name collision to guard against. |
 | `prd_text`, `prd_path`, `changed_files`, `context_path` | From step 3's gathered context. |
 | `pack_path` | Absolute path to this cycle's engram context pack (`engram-pack-{id}.md`, produced by the pack step in step 3). Optional; when set, it puts the pack in front of every dimension persona, not just Alice's own top-level judgment. |
 | `head_sha`, `date`, `cycle`, `agent_name` | `head_sha` from step 3; `date` as `YYYY-MM-DD` (the sandbox cannot call `Date()`); `cycle` = this review cycle; `agent_name` = `ALICE`. |
 | `tests_line` | Omit on the live path — the counts are decided by step 3 and composed into the `Tests:` line at step 6. Shadow runs substitute it at step 8. |
-| `personas` | **Required** (PRD 00109). An object mapping each of `rita`, `cora`, `grace`, `toby`, `mallory`, `trent`, `victor` to the body of `${CLAUDE_PLUGIN_ROOT}/agents/<name>.md` with its frontmatter stripped. The workflow carries no prompt text of its own; a missing or blank body is an `INVALID_ARGS` throw, never a weaker review. Read all seven regardless of whether the security dimension arms — the workflow decides that itself. |
+| `personas` | **Required** (PRD 00109). An object mapping each of `rita`, `cora`, `grace`, `toby`, `mallory`, `trent`, `victor` to the body of `../../references/personas/<name>.md` with its frontmatter stripped. The workflow carries no prompt text of its own; a missing or blank body is an `INVALID_ARGS` throw, never a weaker review. Read all seven regardless of whether the security dimension arms — the workflow decides that itself. |
 
 **Why the bodies travel as args rather than `agentType`.** The workflow could name a persona and let the harness supply it as the subagent's system prompt, but that splits the prompt into system + user and can only ever emit persona-then-inputs. Victor's prompt interleaves the finding's fields *between* persona text, so that split reorders his bytes and breaks the parity the goldens pin. Passing bodies keeps every lane byte-identical to its pre-registry prompt. The cost: the `tools` pins in those seven files do not apply on this path. Both facts are recorded in `references/agent-registry.md` § Dispatch mechanism.
 
@@ -406,6 +409,44 @@ Read these before proceeding:
 - `references/agent-invocation.md` - invocation commands for each agent
 - `references/retry-policy.md` - retry and format compliance rules
 
+The local run needs nothing more for the dispatch; the controller adds the rows, the Watcher and the latch below.
+
+#### Controller dispatch rows
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+When Bob's dispatch row's size matters, the controller opens it by hand with `record_dispatch.py start --kind bob --task review-{id} --prompt-file <the inlined prompt>`.
+
+**Ledger each CLI reviewer dispatch.** Under autopilot, `review-stage` already opened one dispatch row per CLI reviewer; hold its `dispatch_rows` ids for step 6's `end` call. Open a row by hand with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind bob --task review-{id} --prompt-file <absolute prompt path>` (`--kind carl` for Carl), and hold the printed id, in three cases: a dispatched CLI reviewer whose `dispatch_rows` id is `null` (the failure is in `errors`), a retry (`references/retry-policy.md`), which opens its row with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py retry <original-id>` instead (`<original-id>` is the id already held from the first dispatch's `start` call), and the bare-repo fallback.
+
+**Bare-repo fallback (step 3's carve-out), autopilot runs.** With no `review-stage` run, also REPLACE `state.review_lenses` yourself (merge into state.json, do NOT replace sibling fields) with one key per active lens set to `"running"`: `consensus` (Alice), `blind` (Blake), `doubt` (Bob), plus `ui` (Carl) and `fable` (Eve) only when active. tracon renders these as the review phase's sub-steps; step 6 flips them to `"done"`/`"failed"`.
+
+#### Controller watcher
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+**Watcher (headless keep-alive — dispatch only when `$_AUTOPILOT_LOOP` is set).** Headless `claude -p` kills background Bash tasks ~5s after the final result; only a live subagent holds the session open (2026-07-12 loop death: every Claude subagent reviewer finished first, the CLI exited at turn end and killed codex mid-review, the loop halted). So in the SAME dispatch message, launch one extra Task subagent named Watcher (general-purpose, `run_in_background: true`) whose entire prompt is:
+
+> Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py --budget 570 <absolute -o output path of each CLI reviewer dispatched>` as ONE foreground Bash call with the Bash tool's timeout parameter set to 600000. If the last stdout line is `WAITING`, run the same command again — up to 6 times total. Return the script's final output verbatim (`DONE`, or `WAITING` plus the pending files after 6 runs (~57 min)). Do nothing else: no reading the output files, no review commentary.
+
+The Watcher is scaffolding, not a reviewer: its return is never saved, consolidated, or counted by the retry policy. Once every reviewer has either produced output (including a Bob fallback's) or reached a terminal failure/unavailability result, `TaskStop` the Watcher if it is still running, then proceed to step 6. A rejected Carl deliberately publishes no output file; classify his process exit and do not wait for that missing file. A `WAITING` return after 6 runs (~57 min) means a still-running CLI reviewer stalled — treat that reviewer as failed per `references/retry-policy.md`. When the Watcher is skipped, the Stop hook `hooks/guard_stop_on_live_lanes.py` (PRD 00213) holds the session open while either background lane (codex or gemini) is alive and names the `-o` files to await.
+
+#### Controller Carl latch
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+**Latch Carl for the batch (autopilot only).** On exit 4 and when `state.json`
+exists, append `carl` once to `state.batch.unavailable_reviewers` (default `[]`)
+and set `state.batch.unavailable_reviewer_details.carl` to
+`{"cycle": state.cycle, "prd": state.prd}`. Merge both into `state.json` in one
+write, sibling fields untouched (including other batch fields and reviewer
+entries); never overwrite the first failure's origin on subsequent cycles.
+Do not latch exit 3, quota, transient failures, or a successful native fallback.
+Standalone reviews create no state. The latch survives per-PRD reset because
+`cli/records.py` preserves `batch` in full, and expires with the batch. A new
+batch tries Carl again; an operator can remove his list entry and detail at a
+session boundary after repair to re-enable him within this batch.
+
 ### 6. Consolidate findings
 
 **Report the batch skip.** When step 1 batch-skipped Carl, write this line in
@@ -424,22 +465,12 @@ The cycle that first receives exit 4 records the failure per step 5 instead.
 
 Save each subagent reviewer's returned text to `docs/dev/tmp/` — **Alice** to `alice-output-{id}.txt`, **Blake** to `blake-output-{id}.txt`, **Eve** (when she ran) or her Claude substitute (when it ran instead) to `eve-output-{id}.txt`, and Bob's Claude fallback (when it ran) to `bob-output-{id}.txt`. Bob's and Carl's CLI outputs are already on disk - their `-o` flag wrote them straight to `bob-output-{id}.txt` / `carl-output-{id}.txt` in step 5.
 
-**Close the CLI reviewer dispatch rows.** A `start` row closes when its dispatch reaches a terminal state — the background command exited — not when an output file is read: a terminal failure may publish no `-o` file at all (Carl's exit 4 publishes none), and an unclosed row makes the ledger under-report dispatches. The call is `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py end <id> <flags>`, taking the `<flags>` of the first row below that matches:
+**Close the CLI reviewer dispatch rows.** The local run opened none; it records each CLI reviewer's terminal state (exit code, usable output or not) in the review file. The controller closes its rows per § Controller dispatch close below.
 
-| Terminal state | `<flags>` |
-|---|---|
-| the output holds a usable review, first run | `--outcome ok` |
-| the output holds a usable review, produced by the retry | `--outcome ok --detail retry` |
-| the retry itself failed | `--outcome error --detail "retry: exit <n>"` |
-| non-zero exit, nothing usable published | `--outcome error --detail "exit <n>"` |
-| exit 0 but the output is unusable — malformed issue lines, or incomplete per-rule verdicts (`references/retry-policy.md` §§ Format Compliance, Per-Rule Verdict Completeness) | `--outcome error --detail "format-invalid"` |
-
-The rows are mutually exclusive. Bob's Claude fallback (a Task subagent, not a CLI dispatch) gets no ledger row.
-
-Then run:
+Then run the host's consolidation helper (`consolidate_findings.py`; this package does not ship it, so without it use the model-side consolidation below):
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/consolidate_findings.py \
+consolidate_findings.py \
   ALICE:$PWD/docs/dev/tmp/alice-output-{id}.txt \
   BLAKE:$PWD/docs/dev/tmp/blake-output-{id}.txt \
   BOB:$PWD/docs/dev/tmp/bob-output-{id}.txt \
@@ -465,9 +496,33 @@ Pass only agents that produced output (omit the `CARL:` pair when Carl was skipp
 
 **Record the Codex doubt-roster guard.** Emit the fired rule in the cycle's review file as `codex_rung_guard: fired (N codex-implemented task(s))`, using the count from step 1, or emit `codex_rung_guard: not fired` when the predicate is false. When the guard fired, the fired form has three possible outcomes: Eve produced usable output → the plain fired form as above, with no suffix; Eve failed after her retry budget and the Claude-subagent fallback (step 5) recovered a non-codex doubt voice in her place → append `; eve unavailable, doubt lens fell back to claude`; neither Eve nor that fallback produced output → the constraint is NOT met, so append `; constraint UNMET` instead. The line must never report plain `fired` when the constraint did not hold. Consolidation owns this line; `run-autopilot` must not write it.
 
-**Record the doubt-rubric verdicts (autopilot runs).** When `docs/dev/project-management/autopilot/state.json` exists, parse the five `D{n}: pass|fail` lines from Bob's output (or his Claude fallback's) and REPLACE `state.doubts_rubric_verdicts` with the five entries `{"rule_id": "D{n}", "verdict": "pass"|"fail"}`; when Eve also ran, read her raw `D{n}:` lines too and write one entry per rule per reviewer with `source` tags (`"codex"` / `"fable"`). Verdicts are re-recorded every cycle; the final cycle's are the durable ones (the batch report renders them). Skip this entirely on standalone (non-autopilot) runs.
+**Record the doubt-rubric verdicts (autopilot runs).** A standalone run keeps them only as Bob's `D{n}:` lines in the review file; the controller records them per § Controller doubt verdicts below.
 
 Outputs consolidated issues sorted by consensus then severity. See `references/output-formats.md` for output format details.
+
+#### Controller dispatch close
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+The controller runs the consolidation helper as `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/consolidate_findings.py` with the pairs and flags above.
+
+**Close the CLI reviewer dispatch rows.** A `start` row closes when its dispatch reaches a terminal state — the background command exited — not when an output file is read: a terminal failure may publish no `-o` file at all (Carl's exit 4 publishes none), and an unclosed row makes the ledger under-report dispatches. The call is `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py end <id> <flags>`, taking the `<flags>` of the first row below that matches:
+
+| Terminal state | `<flags>` |
+|---|---|
+| the output holds a usable review, first run | `--outcome ok` |
+| the output holds a usable review, produced by the retry | `--outcome ok --detail retry` |
+| the retry itself failed | `--outcome error --detail "retry: exit <n>"` |
+| non-zero exit, nothing usable published | `--outcome error --detail "exit <n>"` |
+| exit 0 but the output is unusable — malformed issue lines, or incomplete per-rule verdicts (`references/retry-policy.md` §§ Format Compliance, Per-Rule Verdict Completeness) | `--outcome error --detail "format-invalid"` |
+
+The rows are mutually exclusive. Bob's Claude fallback (a Task subagent, not a CLI dispatch) gets no ledger row.
+
+#### Controller doubt verdicts
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+**Record the doubt-rubric verdicts (autopilot runs).** When `docs/dev/project-management/autopilot/state.json` exists, parse the five `D{n}: pass|fail` lines from Bob's output (or his Claude fallback's) and REPLACE `state.doubts_rubric_verdicts` with the five entries `{"rule_id": "D{n}", "verdict": "pass"|"fail"}`; when Eve also ran, read her raw `D{n}:` lines too and write one entry per rule per reviewer with `source` tags (`"codex"` / `"fable"`). Verdicts are re-recorded every cycle; the final cycle's are the durable ones (the batch report renders them). Skip this entirely on standalone (non-autopilot) runs.
 
 ### 7. Follow-up tasks (removed, PRD 00249)
 
@@ -485,15 +540,21 @@ Stamp the `codex_thread_id` frontmatter field with the thread id from `docs/dev/
 
 Stamp the `reviewers:` frontmatter field with the comma-separated lowercase names of every reviewer that actually ran (e.g. `reviewers: alice,blake,bob,carl`) — `check_review_file.py` reads it to verify each section.
 
-**Stamp `consensus_run_id`** with the `runId` the Workflow tool returned, whenever the engine ran (`workflow` or `shadow`) — same pattern as `codex_thread_id`, and the forensic handle for that cycle's run. It is deliberately not written to `state.json`: `resumeFromRunId` is same-session only, so a stored id would outlive its own usefulness.
+**Stamp `consensus_run_id`** with the `runId` the Workflow tool returned, whenever the engine ran (`workflow` or `shadow`) — same pattern as `codex_thread_id`, and the forensic handle for that cycle's run. It is deliberately not written to the controller's run state: `resumeFromRunId` is same-session only, so a stored id would outlive its own usefulness.
 
-**Shadow runs (`CONSENSUS_ENGINE == "shadow"`).** The workflow's `review_markdown` carries the literal token `{{TESTS_LINE}}` (step 5 passed no `tests_line`). Substitute the `Tests:` line composed in step 6 for that token — a file still carrying the token cannot pass `check_review_file.py` — then write the result to `docs/dev/tmp/<prd-base>-consensus-shadow-{cycle}.md`. **Never** to `docs/dev/project-management/reviews/`: step 3's `-review-*.md` glob finds the prior cycle there, and a shadow file in that directory would be mistaken for one. Gate the shadow file with `check_review_file.py --reviewers alice`, then record in the real review file, under Alice's section, the engine's `stats_line` and any verdict divergence from legacy Alice — as an observation, never as a finding. The shadow never gates.
+**Shadow runs (`CONSENSUS_ENGINE == "shadow"`).** The workflow's `review_markdown` carries the literal token `{{TESTS_LINE}}` (step 5 passed no `tests_line`). Substitute the `Tests:` line composed in step 6 for that token — a file still carrying the token cannot pass `check_review_file.py` — then write the result to `docs/dev/tmp/<prd-base>-consensus-shadow-{cycle}.md`. **Never** to `docs/dev/project-management/reviews/`: step 3's `-review-*.md` glob finds the prior cycle there, and a shadow file in that directory would be mistaken for one. Gate the shadow file with the same shape check as the review file, limited to Alice's section, then record in the real review file, under Alice's section, the engine's `stats_line` and any verdict divergence from legacy Alice — as an observation, never as a finding. The shadow never gates.
 
 Include all findings even if zero issues. Give each reviewer that ran a `## <Name>` section (their findings, or a one-line all-clear; Bob's keeps his `D{n}:` verdict lines), and end the file with the `Verdict:` and `Tests:` lines composed in step 6.
 
 Place the `codex_rung_guard:` line composed in step 6 in the top matter: directly after the `Diff range:` block, before the body sections.
 
-**Gate the saved file (PRD 00016).** Run the shape check and fix the file if it fails — do not report a completed review over a failing gate:
+**Gate the saved file (PRD 00016).** Run the shape check and fix the file if it fails — do not report a completed review over a failing gate. The local run checks the file by reading it against `references/output-formats.md`: the frontmatter, one `## <Name>` section per reviewer in `reviewers:`, the `codex_rung_guard:` line, and the closing `Verdict:` and `Tests:` lines. The controller's gate command is in § Controller review close below.
+
+The local review writes the review file and stops; it never certifies.
+
+#### Controller review close
+
+> Requires: `review-work-completion.certify` (controller-required).
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/check_review_file.py --review-file $PWD/docs/dev/project-management/reviews/<review-file> --require-codex-guard
