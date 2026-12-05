@@ -188,8 +188,9 @@ caller or the task files (the provider of the model that implemented the work), 
 from the host running this skill, the review policy from `../../contracts/review-policy-v1.json`, and
 the models from the lane's procedure. When the implementor is unknown, the run treats it as the native
 provider and says so in the review file. The local `codex_rung_guard:` line comes from the same input:
-`fired` when the caller-named implementor is codex or openai (`plan_lenses` then adds Eve), else
-`not fired`.
+`fired (N codex-implemented task(s))` when the caller-named implementor is codex or openai
+(`plan_lenses` then adds Eve), else `not fired`. N is the count of codex-implemented tasks the caller
+or the task files name; when they give no count, N is 1. Step 6 takes N from here on a local run.
 
 **Reviewer runs.** Classify each reviewer run with `integrations.classify_runner_result` and act on
 `integrations.next_action`. On `route_unavailable` run the same role as the native agent at the same

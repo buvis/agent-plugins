@@ -2036,7 +2036,7 @@
       "source_asset_id": "skills/review-work-completion/SKILL.md",
       "destination_path": "plugins/autopilot/skills/review-work-completion/SKILL.md",
       "source_blob_sha256": "6eedec5febaac6d818d71eb5e50d7369ce73d7748e64e89be10318e249af9688",
-      "destination_blob_sha256": "5dcf2a590e46eb40b2b184545d68a6ccd7e5eb1b304ae3be96da5e730dabd656",
+      "destination_blob_sha256": "9072d091e87b90ac3455a9ba99bfe7584cf93403a7905802352f65c6211d3fb8",
       "adaptation_reason": "AP00015 task 11: the old refusal gate replaced by the portable header; runtime references adapted per design section 3 (fresh-session entry, lane, host helpers named without unshipped paths, controller-only text under review-work-completion.certify markers), section 4 (roster, route and diversity lines), section 5 (runner rule) and section 7 (Blake staged into his own blind root); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -275323,7 +275323,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/retry-policy.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 281
+      "destination_line": 282
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -275333,7 +275333,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/alice.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 322
+      "destination_line": 323
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -275343,7 +275343,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/bob.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 323
+      "destination_line": 324
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -275353,7 +275353,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/eve.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 323
+      "destination_line": 324
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -275363,7 +275363,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/carl.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 324
+      "destination_line": 325
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -275373,7 +275373,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/output-formats.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 502
+      "destination_line": 503
     },
     {
       "source_path": "skills/review-work-completion/references/agent-invocation.md",
@@ -278331,7 +278331,7 @@
       "capability": "Gather review context and scoped git diff.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 227
+      "destination_line": 228
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278342,7 +278342,7 @@
       "capability": "Compute AST function line counts.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 228
+      "destination_line": 229
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278353,7 +278353,7 @@
       "capability": "Detect structurally tautological tests.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 228
+      "destination_line": 229
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278364,7 +278364,7 @@
       "capability": "Replay changed tests against the base revision.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 228
+      "destination_line": 229
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278375,7 +278375,7 @@
       "capability": "Record reviewer dispatch start, retry and outcome.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 262
+      "destination_line": 263
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278386,7 +278386,7 @@
       "capability": "Gather review context and scoped git diff.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 243
+      "destination_line": 244
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278397,7 +278397,7 @@
       "capability": "Gather review context and scoped git diff.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 247
+      "destination_line": 248
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278408,7 +278408,7 @@
       "capability": "Compute AST function line counts.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 266
+      "destination_line": 267
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278419,7 +278419,7 @@
       "capability": "Detect structurally tautological tests.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 266
+      "destination_line": 267
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278430,7 +278430,7 @@
       "capability": "Render persona placeholders with fail-closed validation.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 338
+      "destination_line": 339
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278441,7 +278441,7 @@
       "capability": "Render persona placeholders with fail-closed validation.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 286
+      "destination_line": 287
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278452,7 +278452,7 @@
       "capability": "Render persona placeholders with fail-closed validation.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 338
+      "destination_line": 339
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278463,7 +278463,7 @@
       "capability": "Record reviewer dispatch start, retry and outcome.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 422
+      "destination_line": 423
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278474,7 +278474,7 @@
       "capability": "Record reviewer dispatch start, retry and outcome.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 424
+      "destination_line": 425
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278485,7 +278485,7 @@
       "capability": "Await reviewer outputs while keeping the session alive.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 434
+      "destination_line": 435
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278496,7 +278496,7 @@
       "capability": "Prevent stop while reviewer CLI lanes remain alive.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 436
+      "destination_line": 437
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278506,7 +278506,7 @@
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
-      "destination_line": 356
+      "destination_line": 357
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278517,7 +278517,7 @@
       "capability": "Preserve batch reviewer availability across PRD resets.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 450
+      "destination_line": 451
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278528,7 +278528,7 @@
       "capability": "Record reviewer dispatch start, retry and outcome.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 518
+      "destination_line": 519
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278539,7 +278539,7 @@
       "capability": "Merge reviewer findings, consensus and ledger dismissals.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 516
+      "destination_line": 517
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278550,7 +278550,7 @@
       "capability": "Merge reviewer findings, consensus and ledger dismissals.",
       "failure_rule": "Refuse this entry point until an adapter supplies the helper and source-prescribed recovery; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 494
+      "destination_line": 495
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278561,7 +278561,7 @@
       "capability": "Run consensus workflow fanout with live isolated agents.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 376
+      "destination_line": 377
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278572,7 +278572,7 @@
       "capability": "Build review precedent context from an engram pack.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 251
+      "destination_line": 252
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278582,7 +278582,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-invocation.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 238
+      "destination_line": 239
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278592,7 +278592,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-registry.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 279
+      "destination_line": 280
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278602,7 +278602,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-invocation.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 309
+      "destination_line": 310
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278612,7 +278612,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/blake.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 325
+      "destination_line": 326
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278622,7 +278622,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-blindly/references/rubric.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 325
+      "destination_line": 326
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278632,7 +278632,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/eve.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 326
+      "destination_line": 327
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278642,7 +278642,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-invocation.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 326
+      "destination_line": 327
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278652,7 +278652,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/bob.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 332
+      "destination_line": 333
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278662,7 +278662,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/references/personas/eve.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 332
+      "destination_line": 333
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278672,7 +278672,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/retry-policy.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 342
+      "destination_line": 343
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278682,7 +278682,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/retry-policy.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 344
+      "destination_line": 345
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278692,7 +278692,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-invocation.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 344
+      "destination_line": 345
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278702,7 +278702,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-registry.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 346
+      "destination_line": 347
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278712,7 +278712,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-invocation.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 346
+      "destination_line": 347
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278722,7 +278722,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/retry-policy.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 424
+      "destination_line": 425
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278732,7 +278732,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/retry-policy.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 436
+      "destination_line": 437
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278742,7 +278742,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/retry-policy.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 356
+      "destination_line": 357
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278752,7 +278752,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-invocation.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 358
+      "destination_line": 359
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278762,7 +278762,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/retry-policy.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 468
+      "destination_line": 469
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278772,7 +278772,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/retry-policy.md",
       "failure_rule": "Refuse this entry point if the resource is missing or escapes the package root; no source checkout fallback.",
-      "destination_line": 526
+      "destination_line": 527
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278783,7 +278783,7 @@
       "capability": "Run or reuse the test gate and write verification receipts.",
       "failure_rule": "Refuse this entry point until an adapter supplies the capability and prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 238
+      "destination_line": 239
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278794,7 +278794,7 @@
       "capability": "Build and append review precedent context.",
       "failure_rule": "Refuse this entry point until an adapter supplies the capability and prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 229
+      "destination_line": 230
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278805,7 +278805,7 @@
       "capability": "Validate review shape, reviewer sections and Codex guard.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 504
+      "destination_line": 505
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278816,7 +278816,7 @@
       "capability": "Validate and reuse the recorded test-gate line.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 504
+      "destination_line": 505
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278827,7 +278827,7 @@
       "capability": "Validate review shape, reviewer sections and Codex guard.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 550
+      "destination_line": 551
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278838,7 +278838,7 @@
       "capability": "Validate review shape, reviewer sections and Codex guard.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 554
+      "destination_line": 555
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278849,7 +278849,7 @@
       "capability": "Validate review shape, reviewer sections and Codex guard.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 569
+      "destination_line": 570
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278860,7 +278860,7 @@
       "capability": "Persist contract-card content and write the session brief.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 572
+      "destination_line": 573
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278871,7 +278871,7 @@
       "capability": "Persist contract-card content and write the session brief.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 572
+      "destination_line": 573
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278882,7 +278882,7 @@
       "capability": "Run the foreground full-suite gate and record verification provenance.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 504
+      "destination_line": 505
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278893,7 +278893,7 @@
       "capability": "Classify consolidated rows and create the cycle tasks.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
       "gate_entry_point": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "destination_line": 538
+      "destination_line": 539
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278903,7 +278903,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/output-formats.md",
       "failure_rule": "Refuse the affected entry point if the installed resource is missing or escapes the plugin root; no source-checkout fallback.",
-      "destination_line": 510
+      "destination_line": 511
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278913,7 +278913,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/output-formats.md",
       "failure_rule": "Refuse the affected entry point if the installed resource is missing or escapes the plugin root; no source-checkout fallback.",
-      "destination_line": 544
+      "destination_line": 545
     },
     {
       "source_path": "skills/review-work-completion/SKILL.md",
@@ -278923,7 +278923,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-review.md",
       "failure_rule": "Refuse the affected entry point if the installed resource is missing or escapes the plugin root; no source-checkout fallback.",
-      "destination_line": 538
+      "destination_line": 539
     },
     {
       "source_path": "skills/review-work-completion/references/agent-invocation.md",
@@ -285448,7 +285448,7 @@
     {
       "source_path": "skills/review-work-completion/SKILL.md",
       "source_line": null,
-      "destination_line": 209,
+      "destination_line": 210,
       "reference": "../../scripts/autopilot.py",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285468,7 +285468,7 @@
     {
       "source_path": "skills/review-work-completion/SKILL.md",
       "source_line": null,
-      "destination_line": 223,
+      "destination_line": 224,
       "reference": "../../scripts/review_stage.py",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285478,7 +285478,7 @@
     {
       "source_path": "skills/review-work-completion/SKILL.md",
       "source_line": null,
-      "destination_line": 313,
+      "destination_line": 314,
       "reference": "../../scripts/reports.py",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285508,7 +285508,7 @@
     {
       "source_path": "skills/review-work-completion/SKILL.md",
       "source_line": null,
-      "destination_line": 277,
+      "destination_line": 278,
       "reference": "../../references/personas/",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285528,7 +285528,7 @@
     {
       "source_path": "skills/review-work-completion/SKILL.md",
       "source_line": null,
-      "destination_line": 397,
+      "destination_line": 398,
       "reference": "../../references/personas/",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285558,7 +285558,7 @@
     {
       "source_path": "skills/review-work-completion/SKILL.md",
       "source_line": null,
-      "destination_line": 392,
+      "destination_line": 393,
       "reference": "references/rubric.md",
       "kind": "packaged-resource",
       "status": "resolved",
