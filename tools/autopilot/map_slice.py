@@ -160,7 +160,7 @@ def place_lines(path: Path, skill: str, root: Path, entries: dict[int, int | Non
     rows = document["resource_edges"]
     groups: dict[tuple[str, str], list[tuple[int, dict]]] = {}
     for index, row in enumerate(rows):
-        if str(row.get("source_path", "")).startswith(f"skills/{skill}/") and type(row.get("source_line")) is int:
+        if row.get("source_path", "").startswith(f"skills/{skill}/") and type(row.get("source_line")) is int:
             groups.setdefault((row["source_path"], row["reference"]), []).append((index, row))
     known = {row["source_line"] for group in groups.values() for _, row in group}
     errors = [f"--map {key}: no edge of skill {skill} has source line {key}" for key in entries if key not in known]
