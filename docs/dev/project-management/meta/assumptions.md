@@ -198,3 +198,16 @@
 - Fixed LOW (Pat cycle 1): audit-log-format's decisions.md projection and decision-framework's Decision Logging and Presenting Escalated Issues are Requires run, not prose; the pending test's name now says no file is pending.
 - Rejected LOW (Pat cycle 1): dashboard-format's `## Overview` stays loop (its `autopilot status` pointer is a cross-reference); `numbers` and `line_no` are both needed (every occurrence vs one).
 - Kept LOW (Pat cycle 1): test_a_loop_or_wave_reference_pins_the_command_of_every_section duplicates the route scan's pins for ovcaq files; it stays as a table self-check.
+
+## 16: the procedure receipt kind in the helper map generator
+
+- Tess: "one named problem" means exactly one string per broken rule, naming the field or the bad path; a procedure receipt that lists a HELPER_TARGETS file is refused, not ignored, because is_procedure_path is false for it.
+- Tess: a re-listed README or CHANGELOG takes the file-self evidence form refresh_listed_rows writes ({status passed, artifact_id path, artifact_sha256 file sha, tested_package_revision of the 00015 receipt}); other listed rows cite the receipt.
+- Tess: new 00015 asset rows have the asset_row key set with source_asset_id None; owner rows are added only for listed paths that had no asset row; existing owner rows (CHANGELOG, 00012) keep their delivery_prd.
+- Tess: the probe showed the 00018 successor check also flagged README when the host listed it, so the exemption applies to every earlier check (successor skips host-listed and procedure-listed paths; host skips procedure-listed paths).
+- Tess: acceptance criterion 5 (no supervisor, no helper-owned writer) is pinned by test_inventory.py::test_source_behavior_coverage and test_helper_provenance.py::test_writers_and_supervisors_stay_controller_only; no new test.
+- Ivan: the procedure wiring lives in the new tools/autopilot/helper_map_procedure.py; update_helper_map.py loads helper_map_successor through it (one module object) and sits at exactly the 800-line cap. Further growth goes into helper_map_procedure.py, or update_helper_map.py is split first.
+- Ivan: the default receipt is used only when the file exists under --root (as the 00018 and 00014 defaults); an explicit missing path fails (pinned after Pat's review).
+- Fixed LOW (Pat cycle 1): a test for the explicit missing receipt; the duplicate revision constant replaced by the existing inline pattern. Fixed LOW (rerun): the test comment states only the rule.
+- Rejected LOW (Pat cycle 1): the joined long lines in update_helper_map.py (at most 120 characters) keep the 800-line cap and apply() under 50 lines.
+- Deferred LOW (Pat cycle 1): validate_procedure_receipts repeats the schema, revision, tasks and real_host rules of validate_receipts (list return vs raise); merging them means list-returning shared helpers and a change to the AP00013 validator.
