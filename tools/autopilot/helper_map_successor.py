@@ -318,7 +318,6 @@ def _path_problems(paths: object) -> list[str]:
 
 
 def validate_procedure_receipts(receipts: dict, host_receipts_ref: dict) -> list[str]:
-    """Return one problem per broken rule of an AP00015 procedure receipt."""
     if not isinstance(receipts, dict):
         return ["procedure receipts must be a JSON object"]
     problems = []
