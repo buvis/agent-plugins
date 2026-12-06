@@ -9,8 +9,9 @@ import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 
+from .bounded import PRD_LIMIT
+
 _PRD_NAME = re.compile(r"[0-9]{5}-[A-Za-z0-9_.-]+\.md")
-_SCOPE_LIMIT = 64 * 1024
 
 
 class ScopeError(RuntimeError):
@@ -60,10 +61,11 @@ def read_scope(root: Path) -> frozenset[str] | None:
     """Read exact PRD names, distinguishing an absent scope from an empty one."""
     path = scope_path(root)
     try:
-        with path.open(encoding="utf-8", newline="") as source:
-            content = source.read(_SCOPE_LIMIT + 1)
-        if len(content) > _SCOPE_LIMIT:
-            raise ScopeError(f"autopilot scope file {path} is larger than {_SCOPE_LIMIT} characters")
+        with path.open("rb") as source:
+            raw = source.read(PRD_LIMIT + 1)
+        if len(raw) > PRD_LIMIT:
+            raise ScopeError(f"autopilot scope file {path} is larger than {PRD_LIMIT} bytes")
+        content = raw.decode("utf-8")
     except FileNotFoundError as exc:
         if path.is_symlink():
             raise ScopeError(f"cannot read autopilot scope file {path}: {exc}") from exc

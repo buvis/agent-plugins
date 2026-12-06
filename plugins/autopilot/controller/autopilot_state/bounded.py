@@ -16,9 +16,14 @@ STDERR_LIMIT = 64 * 1024
 READ_BUDGET = 256 * 1024 * 1024
 PRD_LIMIT = 1024 * 1024
 _CHUNK = 64 * 1024
-_ENV_KEEP = ("PATH", "HOME")
-_ENV_SET = {"LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "GIT_OPTIONAL_LOCKS": "0",
-            "GIT_TERMINAL_PROMPT": "0"}
+# run() adds PATH and TMPDIR from the caller's environment at call time.
+SAFE_ENV = {
+    "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_NO_REPLACE_OBJECTS": "1", "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0",
+}
+_GIT_OVERRIDES = ("-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false",
+                  "-c", "core.hooksPath=/dev/null", "-c", "diff.external=",
+                  "-c", "diff.relative=false")
 
 
 class BudgetError(RuntimeError):
@@ -41,10 +46,9 @@ def run(argv: Sequence[str], cwd: str, *, deadline: float,
     """Run argv in its own process group; kill the group past the deadline or stdout cap."""
     if time.monotonic() >= deadline:
         raise BudgetError(f"deadline passed before {argv[0]} started")
-    env = {name: os.environ[name] for name in _ENV_KEEP if name in os.environ}
-    env.update(_ENV_SET)
+    env = {name: os.environ[name] for name in ("PATH", "TMPDIR") if name in os.environ}
     try:
-        process = subprocess.Popen(list(argv), cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+        process = subprocess.Popen(list(argv), cwd=cwd, env=env | SAFE_ENV, stdin=subprocess.DEVNULL,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    start_new_session=True)
     except (OSError, subprocess.SubprocessError) as error:
@@ -87,7 +91,7 @@ def run(argv: Sequence[str], cwd: str, *, deadline: float,
 
 def git(repo_root: str, *args: str, deadline: float, ok: Sequence[int] = (0,)) -> bytes:
     """Run git in repo_root under run(); return stdout, or raise GitError with its stderr."""
-    code, out, err = run(["git", *args], repo_root, deadline=deadline)
+    code, out, err = run(["git", *_GIT_OVERRIDES, *args], repo_root, deadline=deadline)
     if code not in ok:
         raise GitError(f"git {args[0] if args else ''} exited {code}: "
                        f"{err.decode('utf-8', errors='replace').strip()}")
