@@ -259,3 +259,86 @@ def refresh_listed_row(row: dict, path: str, cited: dict, prd: str = "00018") ->
                 f"certified by the AP{prd} successor receipt at its "
                 "package_revision."
             )
+
+
+PROCEDURE_RECEIPT_PRD = "00015"
+PROCEDURE_NAMED = (
+    *SHARED_PATHS,
+    "plugins/autopilot/contracts/capabilities.json",
+    "plugins/autopilot/scripts/integrations.py",
+    "plugins/autopilot/scripts/reports.py",
+)
+PROCEDURE_PREFIX = "plugins/autopilot/skills/"
+GLOB_CHARACTERS = re.compile(r"[*?\[\]{}]")
+REVISION = re.compile(r"[0-9a-f]{40}")
+
+
+def is_procedure_path(path: object) -> bool:
+    """True for the five named procedure files and any concrete skills/ file."""
+    if not isinstance(path, str) or GLOB_CHARACTERS.search(path):
+        return False
+    if {"", ".", ".."} & set(path.split("/")):
+        return False
+    return path in PROCEDURE_NAMED or path.startswith(PROCEDURE_PREFIX)
+
+
+def _text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _task_problems(tasks: object) -> list[str]:
+    if not isinstance(tasks, list) or not tasks:
+        return ["tasks must list at least one task"]
+    problems = []
+    for index, task in enumerate(tasks):
+        if not isinstance(task, dict):
+            problems.append(f"tasks[{index}] must be an object")
+            continue
+        passed = task.get("passed")
+        if type(passed) is not int or passed <= 0:
+            problems.append(f"tasks[{index}] passed must be a positive integer")
+        for field in ("tests", "command"):
+            if not _text(task.get(field)):
+                problems.append(f"tasks[{index}] {field} must be non-blank text")
+    return problems
+
+
+def _path_problems(paths: object) -> list[str]:
+    if not isinstance(paths, list) or not paths:
+        return ["paths must list at least one procedure path"]
+    problems = [
+        f"paths entry is not a concrete procedure path: {path!r}"
+        for path in paths
+        if not is_procedure_path(path)
+    ]
+    strings = [path for path in paths if isinstance(path, str)]
+    if len(set(strings)) != len(strings):
+        problems.append("paths must be unique")
+    return problems
+
+
+def validate_procedure_receipts(receipts: dict, host_receipts_ref: dict) -> list[str]:
+    """Return one problem per broken rule of an AP00015 procedure receipt."""
+    if not isinstance(receipts, dict):
+        return ["procedure receipts must be a JSON object"]
+    problems = []
+    schema = receipts.get("schema_version")
+    if type(schema) is not int or schema != 1:
+        problems.append("schema_version must be the integer 1")
+    if receipts.get("prd") != PROCEDURE_RECEIPT_PRD:
+        problems.append(f"prd must be {PROCEDURE_RECEIPT_PRD!r}")
+    if host_receipts_ref is None or receipts.get("supersedes") != host_receipts_ref:
+        problems.append("supersedes must name the exact AP00014 host receipts loaded")
+    revision = receipts.get("package_revision")
+    if not isinstance(revision, str) or not REVISION.fullmatch(revision):
+        problems.append("package_revision must be 40 lowercase hex")
+    problems += _path_problems(receipts.get("paths"))
+    problems += _task_problems(receipts.get("tasks"))
+    host = receipts.get("real_host")
+    if (
+        not isinstance(host, dict)
+        or host.get("status") != "unavailable"
+        or not _text(host.get("reason"))
+    ):
+        problems.append("real_host must be unavailable with a reason; never passed")
+    return problems
