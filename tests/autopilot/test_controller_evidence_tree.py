@@ -112,13 +112,32 @@ def test_submodule_refused(verification, tmp_path, monkeypatch):
     assert verification.refused_shape(plain) is None
     assert verification.refused_shape([("vendor/lib", 100644, blob), *plain]) is None
     for listing in ([("vendor/lib", 160000, head), *plain],
-                    [*plain, ("deep/x/vendor", 160000, head)]):
+                    [*plain, ("deep/x/vendor", 160000, head)],
+                    [*plain, ("mid/vendor", 160000, head), ("lib/a.txt", 100644, blob), *plain]):
         assert verification.refused_shape(listing) == "submodule_unsupported"
     assert shape_rule(verification, repo) is None
     git(repo, "update-index", "--add", "--cacheinfo", f"160000,{head},vendor/lib")
     (repo / "vendor" / "lib").mkdir(parents=True)
     git(repo, "commit", "-q", "-m", "gitlink")
     assert shape_rule(verification, repo) == "submodule_unsupported"
+
+
+def test_refused_shape_refuses_a_store_link_entry_beside_a_gitlink(
+        verification, tmp_path, monkeypatch):
+    repo = make_repo(tmp_path / "repo", {"README.md": "r\n", f"{STORE}/a.md": "s\n"})
+    link(repo, "src/readme.md", "../README.md")
+    link(repo, "src/notes.md", f"../{STORE}/a.md")
+    head = commit(repo, "one harmless link and one store link")
+    monkeypatch.chdir(repo)
+    harmless = git(repo, "rev-parse", "HEAD:src/readme.md")
+    bad = git(repo, "rev-parse", "HEAD:src/notes.md")
+    plain = ("README.md", 100644, git(repo, "rev-parse", "HEAD:README.md"))
+    assert verification.refused_shape([plain, ("src/readme.md", 120000, harmless)]) is None
+    assert verification.refused_shape(
+        [plain, ("src/notes.md", 120000, bad), ("src/readme.md", 120000, harmless)]) == "store_link"
+    both = verification.refused_shape(
+        [plain, ("src/notes.md", 120000, bad), ("vendor/lib", 160000, head)])
+    assert both in ("store_link", "submodule_unsupported")
 
 
 # -- store_link: symlinks seen through observe_tree ---------------------------
@@ -148,17 +167,18 @@ def test_absolute_link_refused(verification, tmp_path, target):
     assert shape_rule(verification, repo) == "store_link"
 
 
-def test_link_located_in_the_store_refused(verification, tmp_path):
-    repo = make_repo(tmp_path / "repo", {f"{STORE}/a.md": "a\n", "lib/b.md": "b\n"})
+@pytest.mark.parametrize("store_root", [STORE, SCRATCH])
+def test_link_located_in_the_store_refused(verification, tmp_path, store_root):
+    repo = make_repo(tmp_path / "repo", {f"{store_root}/a.md": "a\n", "lib/b.md": "b\n"})
     link(repo, "lib/alias.md", "b.md")
     commit(repo, "product link to a product file")
     assert shape_rule(verification, repo) is None
-    link(repo, f"{STORE}/alias.md", "../../../lib/b.md")
+    link(repo, f"{store_root}/alias.md", "../../../lib/b.md")
     commit(repo, "link inside the store")
     assert shape_rule(verification, repo) == "store_link"
 
 
-@pytest.mark.parametrize("target", ["../docs/dev", "../docs", "../docs/dev/"])
+@pytest.mark.parametrize("target", ["../docs/dev", "../docs", "../docs/dev/", ".."])
 def test_intermediate_store_dir_link_refused(verification, tmp_path, target):
     repo = make_repo(tmp_path / "repo", {f"{STORE}/a.md": "a\n", "docs/dev/other/a.md": "o\n",
                                          "docs/devx/a.md": "x\n", "src/a.py": "a\n"})
@@ -269,7 +289,8 @@ def test_observe_tree_reports_head_tree_and_clean_for_each_repo(verification, tm
     (f"{STORE}/scratch.txt", True), (f"{SCRATCH}/scratch.txt", True),
     (f"{STORE}/deep/er/scratch.txt", True), ("scratch.txt", False),
     ("lib/new/scratch.txt", False), ("docs/dev/project-management-other/scratch.txt", False),
-    ("docs/dev/tmpfile.txt", False), (f"other/{STORE}/scratch.txt", False),
+    ("docs/dev/tmpfile.txt", False), ("docs/dev/tmp-other/a.md", False),
+    (f"other/{STORE}/scratch.txt", False),
 ])
 def test_untracked_file_is_dirt_only_outside_the_store(verification, tmp_path, rel, clean):
     repo = make_repo(tmp_path / "repo", {"README.md": "r\n", "lib/a.py": "a\n"})
@@ -314,6 +335,17 @@ def test_hidden_flag_outside_the_store_is_dirt(verification, tmp_path, rel, flag
     write(repo, {rel: "edited behind the index\n"})
     assert git(repo, "status", "--porcelain=1", "--untracked-files=all") == ""
     assert observed_clean(verification, repo) is clean
+
+
+@pytest.mark.parametrize(("rel", "clean"), [
+    ("README.md", False), (f"{STORE}/a.md", False), (f"proj/{STORE}/a.md", True),
+])
+def test_hidden_flag_is_checked_at_the_git_toplevel(verification, tmp_path, rel, clean):
+    repo = make_repo(tmp_path / "repo", NESTED)
+    git(repo, "update-index", "--skip-worktree", rel)
+    write(repo, {rel: "edited behind the index\n"})
+    assert git(repo, "status", "--porcelain=1", "--untracked-files=all") == ""
+    assert observed_clean(verification, repo / "proj") is clean
 
 
 def test_nested_project_sees_outside_change(verification, tmp_path):

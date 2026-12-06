@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from test_controller_evidence_tree import (
     NESTED,
+    SAME,
     STORE,
     commit,
     deadline,
@@ -69,12 +70,24 @@ def test_store_only_between_false_non_ancestor(verification, tmp_path):
 
 
 @pytest.mark.parametrize("rel", ["lib/a.txt", "docs/dev/project-management-other/a.md",
-                                 f"other/{STORE}/a.md", f"{STORE}.md", "README.md"])
+                                 f"other/{STORE}/a.md", f"{STORE}.md", "README.md",
+                                 "docs/dev/tmpfile.txt", "docs/dev/tmp-other/a.md"])
 def test_store_only_between_false_product_change(verification, tmp_path, rel):
     repo = base_repo(tmp_path / "repo")
     old = git(repo, "rev-parse", "HEAD")
     write(repo, {f"{STORE}/a.md": "2\n", rel: "changed\n"})
     new = commit(repo, "store change plus one product change")
+    assert between(verification, repo, old, new) is False
+
+
+def test_store_only_between_false_when_a_product_file_moves_into_the_store(
+        verification, tmp_path):
+    repo = base_repo(tmp_path / "repo")
+    write(repo, {"lib/b.txt": SAME})
+    old = commit(repo, "a second product file")
+    git(repo, "mv", "lib/b.txt", f"{STORE}/b.txt")
+    new = commit(repo, "move the product file into the store")
+    assert git(repo, "diff", "--name-status", "-M", old, new).startswith("R100")
     assert between(verification, repo, old, new) is False
 
 
@@ -135,6 +148,7 @@ def test_store_link_added_between_commits_refused(verification, tmp_path):
     new = commit(repo, "store link")
     assert refused_rule(verification, repo, old, new) == "store_link"
     assert refused_rule(verification, repo, plain, new) == "store_link"
+    assert refused_rule(verification, repo, new, new) == "store_link"  # no old == new shortcut
 
 
 # -- same_code -----------------------------------------------------------------------
