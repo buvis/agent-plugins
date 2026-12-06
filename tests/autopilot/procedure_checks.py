@@ -235,8 +235,8 @@ HEADING = re.compile(r"(#{1,6})\s")
 # (run-autopilot, tasks 13-15) may use it the same way. Read at call time, so a test may patch it.
 PENDING_ADAPTATION = frozenset(f"run-autopilot/references/{name}.md" for name in (  # tasks 14-15 remove entries
     "audit-log-format", "batch-report-format", "dashboard-format", "decision-framework", "design-rationale",
-    "doubt-review-rubric", "hook-recovery", "lane-fast-track", "lane-solo", "model-ladder", "recovery",
-    "state-schema", "unattended-contract", "waves"))
+    "doubt-review-rubric", "hook-recovery", "lane-fast-track", "lane-solo", "model-ladder",
+    "unattended-contract", "waves"))
 
 
 def portable_header(skill: str) -> str:
