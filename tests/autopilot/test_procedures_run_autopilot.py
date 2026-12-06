@@ -10,6 +10,7 @@ a regression guard that already holds or a fixture test of a scan."""
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
 import procedure_checks
@@ -40,7 +41,21 @@ OVCAQ_IDS = ("run-autopilot.loop", "run-autopilot.wave")
 # (text that opens the entry point's paragraph, its command, the other entry command it must not sit under)
 ENTRY_LINES = (("If invoked with `status`", "run-autopilot.status", "run-autopilot.review-batch"),
                ("If invoked with `review-batch`", "run-autopilot.review-batch", "run-autopilot.status"))
-SHARE_PERCENT = 95
+# Sections that may stay unmarked: the portable header, the skill's one-paragraph summary under its H1 (it names no
+# step), and the reference index. Every other section of the four files is covered by its own or a parent's marker.
+EXEMPT = {"run-autopilot/SKILL.md": {"## Portable entry point", "# Autopilot", "## Reference Files"}}
+# Line openings fixed by the base text, and the command whose ovcaq-required marker must cover them.
+ANCHORS = (("- **Run a wave", "run-autopilot.wave"),
+           ("**Hand-off = write state, print banner, end the turn.**", "run-autopilot.loop"),
+           ("**Stand-down procedure", "run-autopilot.loop"))
+RUNBOOK = "### Operator runbook (unattended batches)"
+# Selection, phases, gates and state are run-autopilot.run (design §3 per-skill table): these headings route there.
+ROUTED = ("## Phase ", "## Design-gate invariant", "## Gate Dispatch", "## State Management")
+RUN_PAIR = ("run-autopilot.run", "controller-required")
+REQUIRES_ONLY = ("run-autopilot.run", "run-autopilot.status")  # controller steps: never the Policy reference form
+# A status or review-batch marker opens only a section that holds its entry paragraph (or the done gate's review).
+ENTRY_OWNERS = {"run-autopilot.status": ("If invoked with `status`",),
+                "run-autopilot.review-batch": ("If invoked with `review-batch`", "### Batch-End Review")}
 # Rules the adaptation keeps verbatim (marked or not): statectl as sole state writer, transitions via phase-done,
 # the fresh-session review boundary, every review cycle runs all lenses, the done gate's batch-end review. The base
 # text of the four files carries no force-push rule.
@@ -80,7 +95,7 @@ def lines_of(path: Path) -> list[str]:
 
 def pinned_errors(path: Path, heading: str, command: str) -> list[str]:
     """The heading occurs once; its own or an enclosing section's marker names `command` as ovcaq-required, and its
-    own marker never names run-autopilot.run."""
+    own marker, if any, names nothing else (not run-autopilot.run, not the other ovcaq command)."""
     rows = marker_rows(path)
     lines = [line for _, line, _ in rows]
     found = [index for index in heading_levels(lines) if lines[index] == heading]
@@ -88,7 +103,7 @@ def pinned_errors(path: Path, heading: str, command: str) -> list[str]:
         return [f"{heading} occurs {len(found)} times"]
     own = marker_of(next((line for line in lines[found[0] + 1:] if line.strip()), ""))
     stack = {marker_of(raw) for raw in rows[found[0]][2]}
-    if (command, "ovcaq-required") not in stack or (own and own[0] == "run-autopilot.run"):
+    if (command, "ovcaq-required") not in stack or (own and own != (command, "ovcaq-required")):
         return [f"{heading} is not marked {command} (ovcaq-required)"]
     return []
 
@@ -129,8 +144,9 @@ def entry_errors(path: Path) -> list[str]:
     return errors
 
 
-def base_errors(old: list[str], path: Path, percent: int = SHARE_PERCENT) -> list[str]:
-    """Each base heading once and in order; >= `percent` of the other non-blank base lines verbatim, marked or not."""
+def base_errors(old: list[str], path: Path) -> list[str]:
+    """Each base heading once and in order, and every non-blank base line (as often as the base has it, marked or
+    not) still between its base heading and the next base heading; new headings and markers may sit in between."""
     lines = lines_of(path)
     live, old_levels, errors, firsts = heading_levels(lines), heading_levels(old), [], []
     for index in old_levels:
@@ -141,12 +157,70 @@ def base_errors(old: list[str], path: Path, percent: int = SHARE_PERCENT) -> lis
             errors.append(f"heading {old[index]!r} occurs {len(found)} times")
     if firsts != sorted(firsts):
         errors.append("base headings changed their order")
-    content = [line for index, line in enumerate(old) if line.strip() and index not in old_levels]
-    present = set(lines)
-    kept = sum(line in present for line in content)
-    if not content or kept * 100 < percent * len(content):
-        errors.append(f"kept {kept} of {len(content)} lines")
-    return errors
+    if errors:
+        return errors
+    old_bounds, new_bounds, total = [0, *old_levels, len(old)], [0, *firsts, len(lines)], 0
+    for region, label in enumerate(["(top)", *(old[index] for index in old_levels)]):
+        want = Counter(line for at in range(old_bounds[region], old_bounds[region + 1])
+                       if (line := old[at]).strip() and at not in old_levels)
+        have = Counter(lines[new_bounds[region]:new_bounds[region + 1]])
+        kept, total = sum(min(count, have[line]) for line, count in want.items()), total + want.total()
+        if kept < want.total():
+            errors.append(f"{label}: kept {kept} of {want.total()} lines")
+    return errors if total else ["kept 0 of 0 lines"]
+
+
+def coverage_errors(path: Path, exempt: set[str]) -> list[str]:
+    """Every non-blank line below a heading of level >= 2, or below an H1 before its first subheading, sits in a
+    section that a marker covers (its own or a parent's), unless its nearest heading is exempt."""
+    rows = marker_rows(path)
+    levels = heading_levels([line for _, line, _ in rows])
+    unmarked, heading = [], "(top)"
+    for index, (_, line, markers) in enumerate(rows):
+        heading = line if index in levels else heading
+        if line.strip() and levels.get(index) != 1 and not markers and heading not in exempt | set(unmarked):
+            unmarked.append(heading)
+    return [f"unmarked: {heading}" for heading in unmarked]
+
+
+def anchor_errors(path: Path) -> list[str]:
+    """Each anchor line occurs once under its command's ovcaq-required marker; a `references/waves.md` pointer in
+    the operator runbook sits under the wave marker."""
+    rows = marker_rows(path)
+    lines = [line for _, line, _ in rows]
+    runbook = {index for start, end, heading in spans(lines) if heading == RUNBOOK for index in range(start, end)}
+    errors = []
+    for prefix, command in ANCHORS:
+        hits = [index for index, line in enumerate(lines) if line.startswith(prefix)]
+        if len(hits) != 1:
+            errors.append(f"{prefix} occurs {len(hits)} times")
+        elif (command, "ovcaq-required") not in {marker_of(raw) for raw in rows[hits[0]][2]}:
+            errors.append(f"{prefix} is not under {command}")
+    return errors + [f"line {rows[index][0]}: waves.md pointer is not under run-autopilot.wave"
+                     for index in sorted(runbook) if "references/waves.md" in lines[index]
+                     and ("run-autopilot.wave", "ovcaq-required") not in {marker_of(raw) for raw in rows[index][2]}]
+
+
+def route_errors(path: Path) -> list[str]:
+    """Phase, gate-dispatch and state headings route to run-autopilot.run alone; run and status markers use the
+    Requires form; a status or review-batch marker opens only a section holding its entry paragraph."""
+    rows = marker_rows(path)
+    lines = [line for _, line, _ in rows]
+    owner = {start: end for start, end, _ in spans(lines)}
+    errors, routed = [], 0
+    for index, (number, line, markers) in enumerate(rows):
+        if index in owner and line.startswith(ROUTED):
+            routed += 1
+            if {marker_of(raw) for raw in markers} != {RUN_PAIR}:
+                errors.append(f"{line} is not routed to run-autopilot.run alone")
+        found = marker_of(line)
+        if found and found[0] in REQUIRES_ONLY and line.startswith("> Policy reference:"):
+            errors.append(f"line {number}: {found[0]} marker in the Policy reference form")
+        if found and found[0] in ENTRY_OWNERS:
+            start = max((at for at in owner if at < index), default=index)
+            if not any(text.startswith(ENTRY_OWNERS[found[0]]) for text in lines[start:owner.get(start, index)]):
+                errors.append(f"line {number}: {found[0]} marker outside its entry section")
+    return errors if routed else errors + ["no routed heading"]
 
 
 def kept_errors(path: Path, needles: tuple[str, ...]) -> list[str]:
@@ -217,8 +291,9 @@ def test_pinned_scan_needs_the_named_ovcaq_marker_on_the_section_or_a_parent_and
     for name, (text, expected) in bad.items():
         assert pinned_errors(doc(tmp_path, name, text), "## Session Loop", "run-autopilot.loop") == expected, name
     own_run = f"# A\n\n## Session Loop\n\n{LOOP}\n\n### Loop Detection\n\n{RUN}\n\nGo.\n"
-    assert pinned_errors(doc(tmp_path, "own-run", own_run), "### Loop Detection", "run-autopilot.loop") == [
-        "### Loop Detection is not marked run-autopilot.loop (ovcaq-required)"]
+    for name, own in (("own-run", own_run), ("own-wave", own_run.replace(RUN, WAVE))):
+        assert pinned_errors(doc(tmp_path, name, own), "### Loop Detection", "run-autopilot.loop") == [
+            "### Loop Detection is not marked run-autopilot.loop (ovcaq-required)"], name
     under_run = f"# A\n\n## State\n\n{RUN}\n\n### Session Loop\n\nRuns.\n"
     assert pinned_errors(doc(tmp_path, "inherit-run", under_run), "### Session Loop", "run-autopilot.loop") == [
         "### Session Loop is not marked run-autopilot.loop (ovcaq-required)"]
@@ -291,42 +366,150 @@ def test_status_and_review_batch_entry_points_sit_under_their_own_markers():
     assert entry_errors(SKILL / "SKILL.md") == []
 
 
+ANCHORED = (f"## Session Loop\n\n{LOOP}\n\n**Hand-off = write state, print banner, end the turn.** Then exit.\n\n"
+            f"**Stand-down procedure (a peer owns it).** Ask.\n\n{RUNBOOK}\n\n{LOOP}\n\n- **Watch**: the log.\n\n"
+            f"#### Waves\n\n{WAVE}\n\n- **Run a wave (parallel lanes)**: see `references/waves.md`.\n\n"
+            f"## Gate\n\n{RUN}\n")
+
+
+def test_anchor_scan_needs_the_wave_bullet_and_loop_anchors_under_their_own_ovcaq_markers(tmp_path):
+    # Fixture test of the scan.
+    assert anchor_errors(doc(tmp_path, "good", ANCHORED)) == []
+    wave_bad = "- **Run a wave is not under run-autopilot.wave"
+    no_wave = ANCHORED.replace(f"#### Waves\n\n{WAVE}\n\n", "")
+    pointer = ANCHORED.replace("- **Watch**: the log.", "- **Watch**: the log.\n\n- Lanes: `references/waves.md`.")
+    under_run = ANCHORED.replace(f"#### Waves\n\n{WAVE}", f"## Lanes\n\n{RUN}")
+    bad = {"inherits-loop": (no_wave, [wave_bad, f"line {line_no(no_wave, ANCHORED.splitlines()[-5])}: waves.md "
+                                                 "pointer is not under run-autopilot.wave"]),
+           "under-run": (under_run, [wave_bad]),
+           "pointer": (pointer, ["line 15: waves.md pointer is not under run-autopilot.wave"]),
+           "avail": (ANCHORED.replace(WAVE, WAVE.replace("ovcaq", "controller")),
+                     [wave_bad, "line 19: waves.md pointer is not under run-autopilot.wave"]),
+           "loop-run": (ANCHORED.replace(LOOP, RUN, 1),
+                        ["**Hand-off = write state, print banner, end the turn.** is not under run-autopilot.loop",
+                         "**Stand-down procedure is not under run-autopilot.loop"]),
+           "renamed": (ANCHORED.replace("**Stand-down", "**Stand down"), ["**Stand-down procedure occurs 0 times"]),
+           "twice": (ANCHORED.replace("- **Watch**", "- **Run a wave**: twice.\n- **Watch**"),
+                     ["- **Run a wave occurs 2 times"]),
+           "empty": ("", [f"{prefix} occurs 0 times" for prefix, _ in ANCHORS])}
+    for name, (text, expected) in bad.items():
+        assert anchor_errors(doc(tmp_path, name, text)) == expected, name
+
+
+def test_wave_bullet_and_loop_anchors_sit_under_their_ovcaq_required_commands():
+    # Red today: SKILL.md carries no marker.
+    assert anchor_errors(SKILL / "SKILL.md") == []
+
+
+ROUTES = (f"# G\n\n## Overview\n\n{RUN}\n\n## Phase 0: Selection\n\n{RUN}\n\n### Step\n\nGo.\n\n## Entry Points\n\n"
+          f"{RUN}\n\n### Status\n\n{STATUS}\n\nIf invoked with `status`, print.\n\n### Batch\n\n{BATCH}\n\n"
+          f"If invoked with `review-batch`, replay.\n\n## Gate Dispatch\n\n{RUN}\n\nRead.\n\n### Batch-End Review\n\n"
+          f"{BATCH}\n\nPresent.\n")
+
+
+def test_route_scan_pins_phase_headings_to_run_in_the_requires_form_and_entry_ids_to_entry_sections(tmp_path):
+    # Fixture test of the scan.
+    assert route_errors(doc(tmp_path, "good", ROUTES)) == []
+    phase0, gate = f"## Phase 0: Selection\n\n{RUN}", f"## Gate Dispatch\n\n{RUN}"
+    policy_run = RUN.replace("Requires:", "Policy reference:").replace(").", "); not executable here.")
+    policy_status = STATUS.replace("Requires:", "Policy reference:").replace(").", "); not executable here.")
+    phase_off = "## Phase 0: Selection is not routed to run-autopilot.run alone"
+    gate_off = "## Gate Dispatch is not routed to run-autopilot.run alone"
+    bad = {"phase-batch": (ROUTES.replace(phase0, phase0.replace(RUN, BATCH)),
+                           [phase_off, "line 9: run-autopilot.review-batch marker outside its entry section"]),
+           "phase-policy": (ROUTES.replace(phase0, phase0.replace(RUN, policy_run)),
+                            ["line 9: run-autopilot.run marker in the Policy reference form"]),
+           "phase-loop": (ROUTES.replace(phase0, phase0.replace(RUN, LOOP)), [phase_off]),
+           "phase-bare": (ROUTES.replace(phase0, "## Phase 0: Selection"), [phase_off]),
+           "gate-status": (ROUTES.replace(gate, gate.replace(RUN, STATUS)),
+                           [gate_off, "line 33: run-autopilot.status marker outside its entry section"]),
+           "status-policy": (ROUTES.replace(STATUS, policy_status),
+                             ["line 21: run-autopilot.status marker in the Policy reference form"]),
+           "status-elsewhere": (ROUTES.replace("### Step\n\nGo.", f"### Step\n\n{STATUS}\n\nGo."),
+                                ["line 13: run-autopilot.status marker outside its entry section"]),
+           "unrouted": (f"## Gate\n\n{RUN}\n", ["no routed heading"])}
+    for name, (text, expected) in bad.items():
+        assert route_errors(doc(tmp_path, name, text)) == expected, name
+
+
+@pytest.mark.parametrize("rel", IN_SCOPE)
+def test_phase_gate_and_state_sections_route_to_run_and_entry_ids_stay_at_their_entry_points(rel):
+    # Red today: no phase heading carries a marker.
+    assert route_errors(SKILLS / rel) == []
+
+
+def test_coverage_scan_needs_every_section_marked_on_itself_or_a_parent_unless_exempt(tmp_path):
+    # Fixture test of the scan.
+    good = {"nested": (f"# A\n\n## Gate\n\n{RUN}\n\nstatectl.\n\n### Sub\n\nInherits.\n\n## Refs\n\nList.\n",
+                       {"## Refs"}),
+            "h1-exempt": (f"# A\n\nSummary.\n\n## Gate\n\n{RUN}\n", {"# A"}), "empty": ("", set())}
+    for name, (text, exempt) in good.items():
+        assert coverage_errors(doc(tmp_path, name, text), exempt) == [], name
+    gate = f"## Gate\n\n{RUN}\n\nGo.\n"
+    bad = {"h2": (f"# A\n\n{gate}\n## Model\n\nRun all.\n\n### Deeper\n\nMore.\n",
+                  ["unmarked: ## Model", "unmarked: ### Deeper"]),
+           "h1-intro": (f"# A\n\nIntro.\n\n{gate}", ["unmarked: # A"]),
+           "top": (f"Loose.\n\n{gate}", ["unmarked: (top)"]),
+           "heading-only": (f"{gate}\n## Other\n\n### Sub\n\n{RUN}\n", ["unmarked: ## Other"]),
+           "late": (f"## Gate\n\nGo.\n\n{RUN}\n", ["unmarked: ## Gate"]),
+           "comment": (f"## Gate\n\n<!-- {RUN} -->\n\nGo.\n", ["unmarked: ## Gate"]),
+           "near-exempt": (f"{gate}\n## Refs too\n\nList.\n", ["unmarked: ## Refs too"]),
+           "exempt-parent": (f"{gate}\n## Refs\n\n### Deep\n\nList.\n", ["unmarked: ### Deep"])}
+    for name, (text, expected) in bad.items():
+        assert coverage_errors(doc(tmp_path, name, text), {"## Refs"}) == expected, name
+
+
+@pytest.mark.parametrize("rel", IN_SCOPE)
+def test_every_section_is_covered_by_a_marker_except_the_header_summary_and_reference_index(rel):
+    # Red today: no section carries a marker.
+    assert coverage_errors(SKILLS / rel, EXEMPT.get(rel, set())) == []
+
+
 # --- preservation (marking is the adaptation, rewriting is not) ---
 
 OLD = (["# T", "", "## A"] + [f"line {n} of A." for n in range(1, 11)] + ["", "## B"]
        + [f"line {n} of B." for n in range(11, 21)])
 
 
-def test_base_scan_needs_headings_once_in_order_and_95_percent_of_lines_marked_or_not(tmp_path):
+def test_base_scan_needs_headings_once_in_order_and_every_line_in_its_own_section(tmp_path):
     # Fixture test of the scan.
     text = "\n".join(OLD) + "\n"
-    good = {"same": text, "one-dropped": text.replace("line 7 of A.\n", ""),
+    good = {"same": text,
             "marked": text.replace("## A\n", f"## A\n\n{RUN}\n\n").replace("## B\n", f"## B\n\n{LOOP}\n\n"),
-            "new-heading": f"## Portable entry point\n\nPaths.\n\n{text}"}
+            "new-heading": f"## Portable entry point\n\nPaths.\n\n{text}",
+            "moved-within": text.replace("line 2 of A.\n", "").replace("line 10 of A.\n", f"### New\n\n{WAVE}\n\n"
+                                                                       "line 10 of A.\nline 2 of A.\n")}
     for name, body in good.items():
         assert base_errors(OLD, doc(tmp_path, name, body)) == [], name
     section_a, section_b = text.split("## B\n")
-    bad = {"two-dropped": (text.replace("line 7 of A.\n", "").replace("line 12 of B.\n", ""),
-                           ["kept 18 of 20 lines"]),
-           "reworded": (text.replace("of A.", "in A."), ["kept 10 of 20 lines"]),
+    bad = {"one-dropped": (text.replace("line 7 of A.\n", ""), ["## A: kept 9 of 10 lines"]),
+           "two-dropped": (text.replace("line 7 of A.\n", "").replace("line 12 of B.\n", ""),
+                           ["## A: kept 9 of 10 lines", "## B: kept 9 of 10 lines"]),
+           "reworded": (text.replace("of A.", "in A."), ["## A: kept 0 of 10 lines"]),
            "commented": (text.replace("line 3 of A.", "<!-- line 3 of A.").replace("line 4 of A.", "line 4 of A. -->"),
-                         ["kept 18 of 20 lines"]),
+                         ["## A: kept 8 of 10 lines"]),
+           "crossed": (text.replace("line 2 of A.\n", "").replace("line 20 of B.\n", "line 20 of B.\nline 2 of A.\n"),
+                       ["## A: kept 9 of 10 lines"]),
+           "swapped": (section_a.replace("\n".join(OLD[3:13]), "\n".join(OLD[15:25])) + "## B\n"
+                       + section_b.replace("\n".join(OLD[15:25]), "\n".join(OLD[3:13])),
+                       ["## A: kept 0 of 10 lines", "## B: kept 0 of 10 lines"]),
            "renamed": (text.replace("## B", "## Bee"), ["heading '## B' occurs 0 times"]),
            "twice": (text + "\n## B\n", ["heading '## B' occurs 2 times"]),
            "order": (section_a.replace("## A\n", f"## B\n{section_b}\n## A\n"), ["base headings changed their order"]),
            "empty": ("", ["heading '# T' occurs 0 times", "heading '## A' occurs 0 times",
-                          "heading '## B' occurs 0 times", "kept 0 of 20 lines"])}
+                          "heading '## B' occurs 0 times"])}
     for name, (body, expected) in bad.items():
         assert base_errors(OLD, doc(tmp_path, name, body)) == expected, name
     assert base_errors(["# T", ""], doc(tmp_path, "no-content", "# T\n")) == ["kept 0 of 0 lines"]
-    assert base_errors(OLD, doc(tmp_path, "strict", text.replace("line 7 of A.\n", "")), percent=100) == [
-        "kept 19 of 20 lines"]
+    fences = ["## A", "```", "code", "```"]
+    assert base_errors(fences, doc(tmp_path, "one-fence", "## A\n```\ncode\n")) == ["## A: kept 2 of 3 lines"]
 
 
 @pytest.mark.parametrize("rel", IN_SCOPE)
-def test_adapted_file_keeps_its_base_headings_in_order_and_95_percent_of_its_lines(rel, monkeypatch):
-    # Regression guard (holds today: the files equal the task base); fails when the adaptation rewrites procedure
-    # instead of marking sections. SKILL.md's base is the body after the old gate.
+def test_adapted_file_keeps_every_base_heading_in_order_and_every_base_line_in_its_section(rel, monkeypatch):
+    # Regression guard (holds today: the files equal the task base); fails when the adaptation drops, rewrites or
+    # moves procedure across base sections instead of marking them. SKILL.md's base is the body after the old gate.
+    # The adaptation only inserts headers, headings and markers, so no base line is exempt.
     monkeypatch.setattr(test_procedures_work, "GATED_COMMIT", BASE_COMMIT)
     assert base_errors(baseline_body(rel).splitlines(), SKILLS / rel) == []
 
