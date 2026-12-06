@@ -225,3 +225,27 @@
 - Rejected MEDIUM (Pat): `git show d2070148` in two tests; CI's autopilot job checks out with fetch-depth 0 and four other test files already read old commits (a history rewrite that drops them breaks all alike).
 - Rejected LOW (Pat rerun): "Current local facade" in README line 3 names an existing heading (README line 226).
 - Fixed LOW (Pat): README line 3 wording; ADDED needles bound to "reports helper"/"integrations helper"; the provenance test requires the receipt the map cites. Kept LOW: the duplicate codex-run facts (Added ships the runner, Fixed records the 00086 fix), the exit-gate file's regex weight, the re-pin comment without a row-level test.
+
+## 18: cycle-1 prose fixes (R1, R6, R8, R9, R11, R14, R16)
+
+- Orchestrator: `state.tasks` stays out of LIFECYCLE_TOKENS (the R6 finding asked for it); it matches 31 read-only lines across work/, plan-tasks and review-work-completion, and it is not a write token. `task-set-body` and `task-set-meta` flag exactly the four unmarked lines of the finding.
+- Orchestrator: Devon skipped as `skipped:prose`; the only non-`_prose.py` test change is the two-token tuple edit, which the prose file pins.
+- Orchestrator: split hygiene reported 13 UNUSED bindings in `procedure_checks.py`; false positive (a shared helper whose names other test modules import), no deletion dispatched.
+- Tess: the R8 staging pin reads the first paragraph that names `reports.stage_blind_inputs`; the gate pin requires "when Blake ran" in every clause that names the `blind_isolation` line; the R11 Carl section includes its `#### Controller row: carl` subsection.
+- Ivan: `map_slice.py relines` refused every skill in preview (ambiguous pre-existing edges), so a scratch script moved each row to the one new line with its HEAD text and updated seven asset digests; five rows were set by hand (fast-track SKILL.md 769/781/793 to the § Controller ledgers pointer lines 761/762, 627 to 622; review SKILL.md 343 to 345).
+- Ivan: the R16 one-liner writes its arguments as `<shell-quoted ...>` placeholders; the fast-track kinds list (`fast-track:tess` ... `fast-track:delta`) moved out of SKILL.md with the controller ledgers text and now lives only in the per-lane controller rows.
+
+## 19: codex-run.sh drain deadline (R12)
+
+- Tess: the upper bounds keep the 10 s TERM-to-KILL grace (timeout + 12) where codex itself hangs; a codex that already exited gets no grace, so its drain bound is timeout + 2. Late output from a holder that lets go before the deadline must reach the caller. Thread mode is not covered (its fake needs THREAD_BODY and the timeout behavior there is unspecified).
+- Devon broke the first tests 8 ways (fixed drain delay, drain restarted at codex exit, no end-of-output watch, lost or delayed output); Tess strengthened all 8.
+- Ivan: no source-map `destination_line` points into codex-run.sh, so only its asset digest changed; the main path's post-timeout reader kill was removed because the watchdog now kills the readers.
+- Pat: MEDIUM (watchdog could signal a reaped, reused pid) fixed with a `child_exited` marker; a tiny check-then-kill window remains. LOW (orphaned sleep) rejected: the watchdog's TERM trap kills its jobs.
+
+## 20: reports.py blind staging and byte split (R2, R3), and the cycle re-seal
+
+- Tess: a group of exactly 50000 bytes is allowed; above the cap with a higher caller limit, files pack into groups of at most 50000 bytes instead of raising; an artifact the prompt does not name never causes a basename clash; the `-O` probe uses `sys.executable -O`. Bodies for card, repo-tree and test-results are invented test text.
+- Devon broke the first tests 8 ways (limit honoured only at 45000/60000, one unchecked group, ignored fixed text, 2999 bytes of slack, first-row clash check, kind-limited resolved-path matching, hardcoded prompt name); Tess strengthened all 8.
+- Ivan: the clash check runs after the non-blind refusal; two map rows naming reports.py carry SKILL.md line numbers, so only the reports.py asset digest moved.
+- `test_procedures.py::test_a_limit_above_the_cap_still_never_returns_a_group_over_the_cap` pinned the old AssertionError; it now expects ValueError (the R3 contract).
+- Re-seal: `test_resource_closure` found that task 18 moved the fast-track item-row and count commands to lane-dispatch.md:381/389 without map edges. The SKILL.md rows (source lines 646, 658) are now `adapted-out` and two package-added rows (`source_line: null`) cover the new lines, the same form the lane-dispatch persona edges use. FROZEN `resource_edges` and OTHER_ASSETS_SHA were re-pinned; REFRESHED_STABLE did not change.
