@@ -40,9 +40,6 @@ Agent tool:
   prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-tests.txt> per § Dispatch prompts
 ```
 
-A local run sends the dispatch with no ledger row; the controller's row
-follows.
-
 ### Controller row: tess
 
 > Requires: `fast-track.record` (controller-required).
@@ -83,9 +80,6 @@ once per item. Its render takes the same shape with
 `--out docs/dev/tmp/fast-track-<item>-rework.txt` and
 `--set-file FAILING_TESTS=docs/dev/tmp/fast-track-<item>-findings.txt`, the
 confirmed findings standing in for the test files as the spec.
-
-A local run sends the dispatch with no ledger row; the controller's row
-follows.
 
 ### Controller row: ivan
 
@@ -140,9 +134,6 @@ Task tool:
   prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-consensus.txt> per § Dispatch prompts
 ```
 
-A local run sends the backend with no ledger row; the controller's rows
-follow.
-
 #### Controller rows: consensus
 
 > Requires: `fast-track.record` (controller-required).
@@ -173,9 +164,6 @@ Task tool:
   prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-blake.txt> per § Dispatch prompts
 ```
 
-A local run sends the dispatch with no ledger row; the controller's row
-follows.
-
 #### Controller row: blake
 
 > Requires: `fast-track.record` (controller-required).
@@ -199,9 +187,6 @@ Task tool:
   subagent_type: autopilot:eve
   prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-eve.txt> per § Dispatch prompts
 ```
-
-A local run sends the dispatch with no ledger row; the controller's row
-follows.
 
 #### Controller row: eve
 
@@ -242,9 +227,6 @@ exit) keeps the `general-purpose` substitute at the lens's assigned model and
 spends no retry, because codex itself is unavailable. Hand it the same rendered
 prompt and save its return as this lane's output.
 
-A local run sends the command with no ledger row; the controller's row
-follows.
-
 #### Controller row: bob
 
 > Requires: `fast-track.record` (controller-required).
@@ -264,9 +246,6 @@ Bash tool:
   run_in_background: true
   command: gemini-run.sh -f <absolute path of fast-track-<item>-gemini.txt> -o <absolute path of gemini-output-<item>.txt>
 ```
-
-A local run sends the command with no ledger row; the controller's row
-follows.
 
 #### Controller row: carl
 
@@ -300,9 +279,6 @@ Task tool:
 `refuted: false` confirms the finding, and it costs a rework. Uncertainty
 refutes: only a shown broken path confirms.
 
-A local run sends the dispatch with no ledger row; the controller's row
-follows.
-
 ### Controller row: victor
 
 > Requires: `fast-track.record` (controller-required).
@@ -329,9 +305,6 @@ Task tool:
   subagent_type: autopilot:eve
   prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-delta.txt> per § Dispatch prompts
 ```
-
-A local run sends the dispatch with no ledger row; the controller's row
-follows.
 
 ### Controller row: delta
 

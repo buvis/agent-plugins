@@ -231,9 +231,6 @@ git add <the test files>
 git commit -m "test(<scope>): add tests for <item>"
 ```
 
-A local run sends the test-author dispatch with no ledger row; the
-controller's row follows.
-
 ### Controller row: tests
 
 > Requires: `fast-track.record` (controller-required).
@@ -300,9 +297,6 @@ git commit -m "<type>(<scope>): <description>" -- <each path the footer names>
 
 The pathspec after `--` keeps the commit to those paths: every other index
 entry stays where it is, staged and uncommitted.
-
-A local run sends the implementor dispatch with no ledger row; the
-controller's row follows.
 
 ### Controller row: implement
 
@@ -515,9 +509,6 @@ settled-decisions ledger, so there is nothing to dismiss against. On a non-zero
 exit, fix the invocation and retry it once; if that also fails, group the
 findings by file yourself and say in the report that the table is model-side.
 
-A local run sends the roster with no ledger rows; the controller's rows
-follow.
-
 ### Controller rows: roster
 
 > Requires: `fast-track.record` (controller-required).
@@ -586,9 +577,6 @@ finding in the report and drop it. What survives is the confirmed set.
 Zero confirmed rows means zero victor, zero rework and zero delta: skip Rework
 and Delta and go straight to Exit. A clean item, one whose roster raised no
 CRITICAL or HIGH, never reaches victor either and spends none of the three rows.
-
-A local run sends each victor dispatch with no ledger row and keeps no
-deferred ledger; the controller's steps follow.
 
 ### Controller rows: verify
 
@@ -660,9 +648,6 @@ git commit -m "fix(<item>): address confirmed findings" -- <each path the footer
 A confirmed finding still standing after the delta review goes to the exit rule.
 The lane opens no second round.
 
-A local run sends the rework dispatch with no ledger row; the controller's row
-follows.
-
 ### Controller row: rework
 
 > Requires: `fast-track.record` (controller-required).
@@ -702,9 +687,6 @@ Task tool:
 Close the row when she returns. Each confirmed finding she reports unresolved
 survives, and any finding she raises on the rework diff joins the surviving
 set. The exit rule reads that set.
-
-A local run sends the delta dispatch with no ledger row; the controller's row
-follows.
 
 ### Controller row: delta
 
