@@ -2100,3 +2100,12 @@
 {"id":"8777f982","kind":"pat","task":"17","queued_at":1796561889,"prompt_bytes":4180}
 {"id":"8777f982","ended_at":1796561913,"elapsed_s":24,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1796563150,"phase":"review","prd":"00015-autopilot-workflow-parity-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1796565687,"phase":"review","prd":"00015-autopilot-workflow-parity-v1.md"}
+{"id":"c9036023","kind":"bob","task":"review-00015c1","queued_at":1796566360,"prompt_bytes":13198}
+{"id":"830e4736","kind":"carl","task":"review-00015c1","queued_at":1796566360,"prompt_bytes":6699}
+{"id":"c9036023","ended_at":1796566447,"elapsed_s":87,"outcome":"error","detail":"exit 1: input_too_large 1496349 chars"}
+{"id":"bcf44192","kind":"bob","task":"review-00015c1","queued_at":1796566449,"detail":"retry of c9036023"}
+{"id":"bcf44192","ended_at":1796566577,"elapsed_s":128,"outcome":"ok","detail":"retry"}
+{"id":"830e4736","ended_at":1796567305,"elapsed_s":945,"outcome":"ok","detail":null}
+{"id":"bcf44192","ended_at":1796567566,"elapsed_s":1117,"outcome":"ok","detail":null}
+{"id":"830e4736","ended_at":1796567566,"elapsed_s":1206,"outcome":"ok","detail":null}
