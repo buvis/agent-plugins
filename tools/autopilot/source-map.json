@@ -3055,45 +3055,45 @@
       "source_asset_id": "skills/run-autopilot/references/audit-log-format.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/audit-log-format.md",
       "source_blob_sha256": "85526d7627aba68bfbf9e781da3aa6eca9cb32ced25cdb5720142d9f998d48fb",
-      "destination_blob_sha256": "85526d7627aba68bfbf9e781da3aa6eca9cb32ced25cdb5720142d9f998d48fb",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "3353266d6240161aa684385805934ede8eacd7b706743c87d6f20b5473d8ede4",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: every section describes the run and takes the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "audit-log-format",
           "source_sha256": "85526d7627aba68bfbf9e781da3aa6eca9cb32ced25cdb5720142d9f998d48fb",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Policy reference: run-autopilot.run (controller-required); not executable here` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "rendering-mechanic--lives-in-the-cli",
           "source_sha256": "8c7e4cca2e3998a4b4d531e267509694927984f1fe5a89a58e1469580cad9a6d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "decision-sources",
           "source_sha256": "a442f1072a39c52dfa6750c0557fd1082085730d2a2bdc65276eebfa455d7598",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "decisionsmd-projection-judgment--stays-with-the-model",
           "source_sha256": "a28be17c9e0730617abed0e78e9c7ec2ba6225c7d741ffcf20b6e4b5d8db694c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "relationship-to-statejson",
           "source_sha256": "1b34acb2186754b0335f3556dc202a8faa86f6d15ed0a21d32dfe0b346876246",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -3120,45 +3120,45 @@
       "source_asset_id": "skills/run-autopilot/references/batch-report-format.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/batch-report-format.md",
       "source_blob_sha256": "0dc519c71281786d24fccd1ca57a6c64cf4c74dbd1a8dd8b07ba8949e7e3a7f1",
-      "destination_blob_sha256": "0dc519c71281786d24fccd1ca57a6c64cf4c74dbd1a8dd8b07ba8949e7e3a7f1",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "8ec10e52de6282600dbdc97ce48b042f8c864fc924094cc7d9bbd3398981d14d",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: the `## Wave summary report` section takes the `Policy reference:` form of `run-autopilot.wave` (ovcaq-required), every other section the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "batch-report-format",
           "source_sha256": "0dc519c71281786d24fccd1ca57a6c64cf4c74dbd1a8dd8b07ba8949e7e3a7f1",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Policy reference: run-autopilot.run (controller-required); not executable here` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "rendering-mechanic--lives-in-the-cli",
           "source_sha256": "822945a25d7cc22b123835b9cc0ab5fe981614741d88939f8377d84fc2449f1f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "what-the-batch-summary-carries-about-skips",
           "source_sha256": "aa2ff8a7d4b1e82719eaefbfb70504e1d48b0069f6456395cb1b3663e9865c09",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "what-a-completed-prd-section-carries",
           "source_sha256": "ceeddda6e51977c504b580d29d723b6655aa0806a700aa1f00a1d70f8d78a4db",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "wave-summary-report",
           "source_sha256": "d3f0db3f6bbaaf41da6909736d82c96804005a0eecde6c1fecccfe9d4781be17",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -3185,52 +3185,52 @@
       "source_asset_id": "skills/run-autopilot/references/dashboard-format.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/dashboard-format.md",
       "source_blob_sha256": "a97cb7737c5cc314cc71ff17eabb7006240f423b3820bd4a6d0ca9f34464988e",
-      "destination_blob_sha256": "a97cb7737c5cc314cc71ff17eabb7006240f423b3820bd4a6d0ca9f34464988e",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "5f3860cc0dc5454e16ff287f3ec084f2c402caf84de66482f27338d4f2ad7fb3",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: the `## State contract` section prescribes steps and takes the `Requires:` form of `run-autopilot.run` (controller-required); every other section describes the loop dashboard and takes the `Policy reference:` form of `run-autopilot.loop` (ovcaq-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "live-dashboard",
           "source_sha256": "a97cb7737c5cc314cc71ff17eabb7006240f423b3820bd4a6d0ca9f34464988e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "operator-keys-foreground-tracon",
           "source_sha256": "181bb5f9b59e4ea7f96864ef4086320b29bca376edd9676f43e784170fd92f47",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "loop-registry",
           "source_sha256": "7b3aa409a4be47e644b971ef152ce8565f32a0d9c002a8788851cd89765f2f73",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "what-tracon-shows",
           "source_sha256": "9352bde151c920b6113d7eae78e0aa37c59fef8bc104de9e5886e668fe40c90f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "state-contract",
           "source_sha256": "ecaaeef2e382272906e8cf3b2f491874fbe3abf4a982aeca957061e86b2d6203",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "fallback-render_stream",
           "source_sha256": "a568bca6aaef9de7589973ff68951bcdbdfeb0875caeb49cc8afe65145571a93",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -3257,108 +3257,108 @@
       "source_asset_id": "skills/run-autopilot/references/decision-framework.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/decision-framework.md",
       "source_blob_sha256": "fa06cd4adf8b505d088b5a655e9a848d408de536e5409d436d2ef2d1309623fa",
-      "destination_blob_sha256": "fa06cd4adf8b505d088b5a655e9a848d408de536e5409d436d2ef2d1309623fa",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "c9fc7c80b53bdfff71671bae6bf1d3324b362962f8d3ec6d8d29d8ab39c2b6b9",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a policy file other skills read keeps its prose: `## Autonomy in loop mode (hard rule)` takes the `Policy reference:` form of `run-autopilot.loop` (ovcaq-required); the four research protocols and `## Classification Process` prescribe steps and take the `Requires:` form of `run-autopilot.run` (controller-required); every other section takes the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "decision-framework",
           "source_sha256": "fa06cd4adf8b505d088b5a655e9a848d408de536e5409d436d2ef2d1309623fa",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Policy reference: run-autopilot.run (controller-required); not executable here` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "autonomy-in-loop-mode-hard-rule",
           "source_sha256": "d5c2b3c6b03baec394a27331d0640697f3e53139756ab6d384f0f20d76c951cd",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "auto-fix-proceed-without-asking",
           "source_sha256": "dece759f26b320239ce1e65415c78ea9df935dae33edf1fbf437c75170ac409a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "research-then-decide-conditional-autonomy",
           "source_sha256": "8e3c88ed04e98c7f7f33711001979644a5af54fd95b5e87e32ccf4b4340c0413",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "protocol-a-new-dependency",
           "source_sha256": "0f939c99973b68cd54a100c66b8b4d684b0f4a5229d748de441423761b1db28f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "protocol-b-recurring-issue",
           "source_sha256": "41ff8f0ea221be632415cea78ff4974a0af7b7408211c009f62e28ad38e0a1d6",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "protocol-c-high--data-model-change",
           "source_sha256": "26cf193bba8090daad274a746025b9de36fe1bfe5f9d29b35a3010e3775c7fae",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "protocol-d-high--public-api",
           "source_sha256": "fc1c382d21b4445923a2d097b61c15c5da9cbd52806e33d1bf34faa24a316f3c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "research-tool-requirements",
           "source_sha256": "221d157f8b444d96db63dce1819d5bb50ba5b019be116776120118e8a3f9aace",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "defer-to-batch-end-log-dont-pause",
           "source_sha256": "7e70e7e10915be87259722632acc7e616d6627c93cb6a15a2a2f26cbcfda4b3a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "pause-present-to-user-block-progress",
           "source_sha256": "ff5d34d198a4b17231eb11eaf520628873431a9f6165be8edd7149d6619b0bb4",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "classification-process",
           "source_sha256": "ddfc43fc3b54cd25f2ee0d49d6e06150fe45c16b8de0279731808599a0414806",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "decision-logging",
           "source_sha256": "7a80c54b0693d6e297c3bd0534e9ae8a4c970f4e1e52da387a657730abe384c9",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "presenting-escalated-issues",
           "source_sha256": "55bab097a0bd366a012f441d336babf930949a40fe83e86ba36d083fa5dc25ea",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -3385,129 +3385,129 @@
       "source_asset_id": "skills/run-autopilot/references/design-rationale.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/design-rationale.md",
       "source_blob_sha256": "a7522dc4b1ee73e25f23e8aa85cacbbb780197224ec57de1ff104e42722a6568",
-      "destination_blob_sha256": "a7522dc4b1ee73e25f23e8aa85cacbbb780197224ec57de1ff104e42722a6568",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "bc95284ec05ca1a216ab597316fcd5c9570f51770d06689c31c7b9567f6e0339",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a policy file other skills read keeps its prose: the three loop-mode incident sections (mid-turn questions, push failures, headless sessions) take the `Policy reference:` form of `run-autopilot.loop` (ovcaq-required); every other section takes the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "design-rationale-incident-history",
           "source_sha256": "a7522dc4b1ee73e25f23e8aa85cacbbb780197224ec57de1ff104e42722a6568",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Policy reference: run-autopilot.run (controller-required); not executable here` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "verified-moves-and-the-lifecycle-mkdir-warden-00011",
           "source_sha256": "22c5d6da14ce46c56f7836ce505314ce7a6a0d5de565afef542a31add21fd3cb",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "batch-identity-rollover-discriminator-stale-id-forensics",
           "source_sha256": "81473469240f1a077b6ffb16df4cf4b125ef5e073bf9aa33667903af1abe9da1",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "persisted-cycle-increment-warden-00020",
           "source_sha256": "76c937b4ec77a0666622b0cb1a213dce101817c6ce64ea6b73ab298fb1989bca",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "per-cycle-review-handoff-00067--extra-boots-are-cheap",
           "source_sha256": "9a65d11066ef7a9c220c8fb35d5a566d4e3dd7a284a23997d9d456460124b1a3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "no-mid-turn-questions-in-loop-mode-2026-06-15",
           "source_sha256": "766e75a328e4f1f576e66d5351e320c7458c9e83a59f4c0969ebd526f30173a7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "git-push-failures-defer-2026-06-15-locked-signing-agent",
           "source_sha256": "e9dcb3759068b929ff20e6626159c32b64d245bab2190df2e680a950acb0d143",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "headless-sessions-no-signal-file-prd-00014",
           "source_sha256": "f3d963e1142c8d9018adf75961659748293e95bd681eab9d9978df2405e4d766",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "de-slop-moved-into-the-review-roster",
           "source_sha256": "59e5deea2a7ffbf0c11d7f738f7699e86bf5de8bae5f8c368d7ddb7cab48fde3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "commit-history-left-as-is-phase-9",
           "source_sha256": "111ee58739862dc326f5f161e4d3dc3428996fee823d5e8c94d27a6b178babd5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "the-hand-off-is-a-hook-not-a-sentence-prd-00211",
           "source_sha256": "7b3f827e15be879bcdf4dbee9b6d051c23f43bfa44aaa1ba7ad46f47e2c74b05",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "rotation-scars-are-not-release-notes-prd-00202",
           "source_sha256": "d5e723ef2ba928661ff5329d673ac128f6b158badde795c582fbe6e442dc7b2b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "batch-catchup-cache-phase-1",
           "source_sha256": "0940eddc69377a32746731cbd66b777e3647ab16f87dd49488ea5529f3e3d7f7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "escalation-diagnosis-before-tier-bump-phase-6",
           "source_sha256": "24d99b21586ec81864243b4229a74bd946cc5fc13180cd513ca4ff5bb810aa6e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "review-file-gate-stays-on-stop-prd-00016",
           "source_sha256": "63bb631936d065a25a94ba90db52b35df7d53d72676ccbbadddb822bdf452f34",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "superpowers-deliberately-not-used",
           "source_sha256": "cca5271d1a5273cf12ea7c6ac5198e1567cdf02ebb9d4ac276fba4563b6d8d29",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "note-on-review-layering",
           "source_sha256": "c68b24846aae45996d414b99c148863527b760badb7027a727307afb2c0623e1",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -3534,59 +3534,59 @@
       "source_asset_id": "skills/run-autopilot/references/doubt-review-rubric.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/doubt-review-rubric.md",
       "source_blob_sha256": "b793ce17b0df1c9772d8899d5b24a554bdb8af2cb6318fd1caab92be73beadd0",
-      "destination_blob_sha256": "b793ce17b0df1c9772d8899d5b24a554bdb8af2cb6318fd1caab92be73beadd0",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "59e502a3829648a9e8f3a6b2c9404f35c1786ec4b5f07deabb5d6200065bdc03",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a policy file other skills read keeps its prose: every section takes the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "doubt-review-rubric",
           "source_sha256": "b793ce17b0df1c9772d8899d5b24a554bdb8af2cb6318fd1caab92be73beadd0",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Policy reference: run-autopilot.run (controller-required); not executable here` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "rules",
           "source_sha256": "3b286d4ca645d4a5ec5b3f7dd2d9e0b8cf887d3e5a1b0d088a4ddceae3b6e319",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "full-categorization",
           "source_sha256": "6b9de0dec566e4e6ad7d8e1ad6c260415427f08a4396aadd19a2ee08172466fe",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "fix-validity",
           "source_sha256": "b8f6df678839c5b44f6c7480cb88465842a4a700770189307f38aa91b96507a5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "verify-validity",
           "source_sha256": "54105e85ed8643942c0ea172646a6e32e9bbcf4fdf7078d7c9ad973bafb5bce8",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "known-validity",
           "source_sha256": "2fbf6110ea44acf9f2de10e8a25052ae5e02795f8af74a4d619f689d38ee0a1e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "count-conservation",
           "source_sha256": "2b3698a0ffa1302dcf9d0b63481dcc417267a48731b0fe0a2c4871efae469ae3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -3613,59 +3613,59 @@
       "source_asset_id": "skills/run-autopilot/references/hook-recovery.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/hook-recovery.md",
       "source_blob_sha256": "808680c87d19716526e602624a7adcc758b2ee5f6159c840a6d37632798aba78",
-      "destination_blob_sha256": "808680c87d19716526e602624a7adcc758b2ee5f6159c840a6d37632798aba78",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "836abf179a4ca7f3b61d8cd8be533aa0bbe9722b3626bf8af11270e7120edb90",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: the recovery steps prescribe steps and take the `Requires:` form of `run-autopilot.run` (controller-required); `### 3. Where hook stderr lands when hooks degrade` describes and takes the `Policy reference:` form of `run-autopilot.run` (controller-required), and `## Prevention wired into autoclaude` takes the `Policy reference:` form of `run-autopilot.loop` (ovcaq-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "hook-layer-recovery-runbook",
           "source_sha256": "808680c87d19716526e602624a7adcc758b2ee5f6159c840a6d37632798aba78",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Requires: run-autopilot.run (controller-required)` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "symptom-python3-is-broken-mise-upgrade-venv-drift-path-change",
           "source_sha256": "ae6b736a0300a8208c00630972d1a2aa8c7f2957ea596427d02bd9f64198eb4a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "1-confirm-it",
           "source_sha256": "67d5550b03379cde314536af1b731d2487e2386e264e3175ce02a942d72f2c42",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "2-work-without-hooks-recovery-only",
           "source_sha256": "357091cea8bdfc59faf9a490ca235bf9ddc28dcf9b47924bd36b1aff2e3d0d5d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "3-where-hook-stderr-lands-when-hooks-degrade",
           "source_sha256": "55bc2e022c5c7e0d4ad3764af2a6d35977a38e2b1a23e068657d92de2c59c95f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "prevention-wired-into-autoclaude",
           "source_sha256": "3cf1dade79cbac38df0e37fb4489718d32044fe22993c5f0cfb259d73ced34b5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "settingsjson-backup-before-edit-convention",
           "source_sha256": "6c597f51836df550a3dc0a5b4b85dfbaac6ce9d1939c8c6cf0f211cb8c05f354",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -3692,59 +3692,59 @@
       "source_asset_id": "skills/run-autopilot/references/lane-fast-track.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/lane-fast-track.md",
       "source_blob_sha256": "fc4bef75c21763c0ab53a7614617edcc153062f9d134176354a59f487f7af8c7",
-      "destination_blob_sha256": "fc4bef75c21763c0ab53a7614617edcc153062f9d134176354a59f487f7af8c7",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "b1bb16f491e1c1d0d5dbe294baf9470f9a91221322c60317d2944e0d59700bfe",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a runbook other skills read: every step takes the `Requires:` form of `run-autopilot.run` (controller-required), except `### Stall`, which takes the `Requires:` form of `run-autopilot.loop` (ovcaq-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "fast-track-lane-runbook",
           "source_sha256": "fc4bef75c21763c0ab53a7614617edcc153062f9d134176354a59f487f7af8c7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Requires: run-autopilot.run (controller-required)` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "1-render",
           "source_sha256": "d1f5f8cce52e1926bd47fc8b6b8eed2c6db4e86357ee9f000bda5584ce396854",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "2-mirror",
           "source_sha256": "1f73a14b5be1c1bf50ab70de07089a2fa22a5e033bff45d2bf7bed4a3722864b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "3-run",
           "source_sha256": "fa030892a647a401ac92189adfc7eca87b906efa5ecf3120a48e20b15170e8a4",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "stall",
           "source_sha256": "fbad633c3e577b786473932348909624cde9c5afe6591d21083d9767000755c8",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Requires form): gains a `Requires: run-autopilot.loop (ovcaq-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "4-consolidate",
           "source_sha256": "1999740773e26b52894c4a6352e178ae1257f3fa24d7ba4ebf0e2d4bb6bcbcef",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "5-close",
           "source_sha256": "cbf34acc409831f9dd33148d17e5a1608e5c6a8e88ee49812b019686232a6b3e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -3771,66 +3771,66 @@
       "source_asset_id": "skills/run-autopilot/references/lane-solo.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/lane-solo.md",
       "source_blob_sha256": "be8ca0dfcd3ae3dcc93577057bc7f3932d8b4cc627d612f96ea82ad0902c013e",
-      "destination_blob_sha256": "be8ca0dfcd3ae3dcc93577057bc7f3932d8b4cc627d612f96ea82ad0902c013e",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "cecce0c95ce6c50bfe419d7f69e1d15f32bfda7d0c44511cb13a6fe9855d5c72",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a runbook other skills read: every section prescribes steps and takes the `Requires:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "solo-lane-runbook",
           "source_sha256": "be8ca0dfcd3ae3dcc93577057bc7f3932d8b4cc627d612f96ea82ad0902c013e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Requires: run-autopilot.run (controller-required)` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "1-mirror",
           "source_sha256": "fc7aeda1169fc9b0dacb22c617319a8d2ae5617dc6a07c9149b3de8f3d049a15",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "2-implement",
           "source_sha256": "9c76b437a26a33152cd557b73762e5cb5381aafb80d8be2c6d3a47f638251ea9",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "3-suite",
           "source_sha256": "3d47748243efb5d45d3424637e752351c9a3ad5140c479333e119398b264a2f9",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "4-escalation-checks",
           "source_sha256": "4726114e2833be569de432d9c155445c09079e0f5f5e0d92b23ba7fa9d941581",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "5-review",
           "source_sha256": "146015a14d6fb2db51269605f24840c110424a7161a6f75d8ee4ec4a3ae4a99c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "disposition",
           "source_sha256": "50489d2cfb23fc19880631c31c7f8183e7914f0e2b8109dcc82c014dc95fbd56",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "6-close",
           "source_sha256": "300ebc79ece290a5ee47ec5741e9d48cb3ad99f77e10e4edcf57be8376c0d00a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -3857,101 +3857,101 @@
       "source_asset_id": "skills/run-autopilot/references/model-ladder.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/model-ladder.md",
       "source_blob_sha256": "ed801ff4b2a4a9e532e9b0a24c64bfc2ed343183510476efadbd3628eb395c0e",
-      "destination_blob_sha256": "ed801ff4b2a4a9e532e9b0a24c64bfc2ed343183510476efadbd3628eb395c0e",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "5ca98915f8586421c19c78f8bdf9a196052857b3f12cfef6036954f986c9be96",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a policy file other skills read keeps its prose: every section takes the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "model-escalation-ladder",
           "source_sha256": "ed801ff4b2a4a9e532e9b0a24c64bfc2ed343183510476efadbd3628eb395c0e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Policy reference: run-autopilot.run (controller-required); not executable here` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "rungs",
           "source_sha256": "2d8d34f1c9875c87fd4c6a61092994ec77f9b2253f4d3a5584232c3501e34c8c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "tier---backend-map",
           "source_sha256": "45581da4532ef1305b834273e41e55af649a9d202acb994d090a653ae2e4e53a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "per-rung-budgets",
           "source_sha256": "763563f98b5802cad77e03024a0434f1dffc04f4b3496c89c623065a3e61242f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "capability-ladders",
           "source_sha256": "ae04990f2a331e18c5646635842ed23493524d825b92347605f6cae50d84e32d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "fable-rescue",
           "source_sha256": "210b190bfe7424b692279ba9eadfc43026e8d59fd7ecbb17d8a14f284b6cf8ef",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "infra-vs-capability",
           "source_sha256": "428b3cb2082943547fb7707a423163a63cb7da4378c97b2f2490a685e65e99da",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "codex-rung",
           "source_sha256": "d02fa02ff48c30d7184785721ce95f3268680ab05ba47f4243481c9b25c9012e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "memory-gate",
           "source_sha256": "cd704e19b3cb5ca4a15bbaf659fc39e64b47e050c74f188696ff791f895eca50",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "ordering",
           "source_sha256": "634c5594f2ecc779737838ebe503e08a8a0a2171c1d4f26ef0ba7f0ea134c35f",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "kill-switches",
           "source_sha256": "2109a83a9b9335709fe2fe4128f76104f5d32d76bdcfbfeaf65ca75cdcce4538",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "tuning",
           "source_sha256": "1d4575ae5a4223a74012108dfd356fb7c6c69f588755328698a74a0c0a04ad07",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "decay",
           "source_sha256": "a89d21e6b28c2f9435f015454469fb392efc511b8da104e574974d10d810fb56",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -4597,38 +4597,38 @@
       "source_asset_id": "skills/run-autopilot/references/unattended-contract.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/unattended-contract.md",
       "source_blob_sha256": "839606add9e335b39870e526cf2fe74aa03ff2c8e371bfc43a88950d5ca07fdb",
-      "destination_blob_sha256": "839606add9e335b39870e526cf2fe74aa03ff2c8e371bfc43a88950d5ca07fdb",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "5dba1cc437b016195c8355e650ac388fa080bc129043b29b0b586599fb1d5858",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: every section describes the unattended loop contract and takes the `Policy reference:` form of `run-autopilot.loop` (ovcaq-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "unattended-session-contract",
           "source_sha256": "839606add9e335b39870e526cf2fe74aa03ff2c8e371bfc43a88950d5ca07fdb",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "detection",
           "source_sha256": "8b254cfac485f1b3728cd0212e71ba31157e2ab7333bd7f6e5cf1138c111b496",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "rules-unattended-sessions",
           "source_sha256": "623e01a61dcbd86d0e5b5508083842ac78601ed2c56696ba75b504dae0e2c974",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "for-skill-authors",
           "source_sha256": "e68326d775b98f2d1e6dc4c340583bba046f29990311af083dd7e66b0d00e197",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`, Policy reference form): gains a `Policy reference: run-autopilot.loop (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -4655,94 +4655,94 @@
       "source_asset_id": "skills/run-autopilot/references/waves.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/waves.md",
       "source_blob_sha256": "b7a39d6390c7a08f1afedd146f4188602951deb5e02f9b39bf06e565edc0b56d",
-      "destination_blob_sha256": "b7a39d6390c7a08f1afedd146f4188602951deb5e02f9b39bf06e565edc0b56d",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "9b5800697050383545de0e4b80406eebb7036e729259ffb22de6ecb7553874a9",
+      "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: the asset moves from preserved to adapted; every section describes the wave commands and takes the `Policy reference:` form of `run-autopilot.wave` (ovcaq-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "waves-parallel-lanes-over-one-backlog",
           "source_sha256": "b7a39d6390c7a08f1afedd146f4188602951deb5e02f9b39bf06e565edc0b56d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "autopilot-wave-plan---max-lanes-n",
           "source_sha256": "4d4dde464d9ba88a97c4afd50875554b26eda642662780b7becd2f6a0208ca06",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "autopilot-wave-launch",
           "source_sha256": "94c6ce30e111a4f9f3e8d1dfdbf67016e4ba73603b8e631e7ddcf9e318447544",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "autopilot-wave-status",
           "source_sha256": "04f5957d0f8b90908542fc7667420c40b6c67afafde7f1055c70589263ed482c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "autopilot-wave-abort",
           "source_sha256": "a798b618dbefdcbf2c0fbc722f105fd78666da46b4eaba87f1b95abc4ba72862",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "autopilot-wave-assemble",
           "source_sha256": "afa6431943cc19b6dcea7089a7fcc0a5be8a8768843e771d8d273ad9728c8434",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "what-a-lane-worktree-holds",
           "source_sha256": "f563dba5a77f3122ac089b9a7928dc62f13e34d49797694c966f0e4d13cac0b8",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "review-and-land",
           "source_sha256": "599396343190b436ff61243f868728d47c3aea8c6fa7bcf832576dc46f9e487e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "autopilot-wave-review",
           "source_sha256": "726dd1ece2462c39573782ed3946cf68f25a2ea8998e35f104a6ec9895331ea7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "autopilot-wave-land",
           "source_sha256": "8c609f64fe8fdab763955502adaf387dd5ea8920ee71096c0cd268224420cf1e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "wave-run",
           "source_sha256": "06ef2e18cd27afe3a33daa99ad7d825b9df208545ba11b6bccb5bd3f68586188",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "operator-notes",
           "source_sha256": "cee61668b0f0e83b254f6d5e3e47e500001f358b2a47904836c2c9315ad31a95",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
       "entry_point_gate": {
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "907630176994c665cc0a1c70e9d4c61d1290bcdd4137b59b45856fdc040bef2a",
+      "destination_blob_sha256": "4d53096a4e2294cd3db5c3e8392edad0315d866adcad9d1948074357c930f58a",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -275714,7 +275714,8 @@
       "reference": "references/phase-done.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 46
     },
     {
       "source_path": "skills/run-autopilot/references/dashboard-format.md",
@@ -275725,7 +275726,8 @@
       "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
       "capability": "Provide the live dashboard module",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 14
     },
     {
       "source_path": "skills/run-autopilot/references/dashboard-format.md",
@@ -275736,7 +275738,8 @@
       "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
       "capability": "Provide operator key reference, status legend and operational notes",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 36
     },
     {
       "source_path": "skills/run-autopilot/references/dashboard-format.md",
@@ -275746,7 +275749,8 @@
       "status": "unavailable",
       "capability": "Parse dashboard state tolerantly",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 59
     },
     {
       "source_path": "skills/run-autopilot/references/dashboard-format.md",
@@ -275756,7 +275760,8 @@
       "status": "unavailable",
       "capability": "Render headless stream events into operator summaries",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 78
     },
     {
       "source_path": "skills/run-autopilot/references/lane-fast-track.md",
@@ -275764,7 +275769,8 @@
       "reference": "references/phase-build.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 7
     },
     {
       "source_path": "skills/run-autopilot/references/lane-fast-track.md",
@@ -275773,7 +275779,8 @@
       "kind": "packaged-resource",
       "status": "available",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback."
+      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback.",
+      "destination_line": 106
     },
     {
       "source_path": "skills/run-autopilot/references/lane-fast-track.md",
@@ -275781,7 +275788,8 @@
       "reference": "references/phase-done.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 175
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -275789,7 +275797,8 @@
       "reference": "references/phase-build.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 7
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -275797,7 +275806,8 @@
       "reference": "references/state-schema.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 17
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -275806,7 +275816,8 @@
       "kind": "packaged-resource",
       "status": "available",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/output-formats.md",
-      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback."
+      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback.",
+      "destination_line": 160
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -275816,7 +275827,8 @@
       "status": "unavailable",
       "capability": "scripts/review_coverage_hook.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 249
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -275824,7 +275836,8 @@
       "reference": "references/phase-done.md",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Historical/source citation only; must not supply missing runtime content."
+      "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
+      "destination_line": 276
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -275833,7 +275846,8 @@
       "kind": "packaged-resource",
       "status": "available",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/state-schema.md",
-      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback."
+      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback.",
+      "destination_line": 106
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -275842,7 +275856,8 @@
       "kind": "packaged-resource",
       "status": "available",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback."
+      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback.",
+      "destination_line": 114
     },
     {
       "source_path": "skills/run-autopilot/references/phase-build.md",
@@ -276197,7 +276212,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/state-schema.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 11
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -276206,7 +276222,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 149
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
@@ -279966,7 +279983,8 @@
       "status": "unavailable",
       "capability": "Render the complete audit log from decision arrays",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 15
     },
     {
       "source_path": "skills/run-autopilot/references/batch-report-format.md",
@@ -279976,7 +279994,8 @@
       "status": "unavailable",
       "capability": "Render the batch report layout",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 20
     },
     {
       "source_path": "skills/run-autopilot/references/dashboard-format.md",
@@ -279986,7 +280005,8 @@
       "status": "unavailable",
       "capability": "Render one-shot state status",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 8
     },
     {
       "source_path": "skills/run-autopilot/references/dashboard-format.md",
@@ -279996,7 +280016,8 @@
       "status": "unavailable",
       "capability": "Render headless stream events into operator summaries",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 19
     },
     {
       "source_path": "skills/run-autopilot/references/dashboard-format.md",
@@ -280006,7 +280027,8 @@
       "status": "unavailable",
       "capability": "Launch and reattach the live operator dashboard",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 27
     },
     {
       "source_path": "skills/run-autopilot/references/dashboard-format.md",
@@ -280016,7 +280038,8 @@
       "status": "unavailable",
       "capability": "Detect usage limits from unchanged raw session logs",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 82
     },
     {
       "source_path": "skills/run-autopilot/references/design-rationale.md",
@@ -280025,7 +280048,8 @@
       "kind": "informational-provenance",
       "status": "unavailable",
       "runtime_rule": "Citation only; never read it to supply runtime content.",
-      "classification_reason": "Cites a regression test pinning lifecycle invariants; no test execution is prescribed here."
+      "classification_reason": "Cites a regression test pinning lifecycle invariants; no test execution is prescribed here.",
+      "destination_line": 24
     },
     {
       "source_path": "skills/run-autopilot/references/design-rationale.md",
@@ -280035,7 +280059,8 @@
       "status": "unavailable",
       "capability": "Record session leave for the reentry guard",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 121
     },
     {
       "source_path": "skills/run-autopilot/references/design-rationale.md",
@@ -280045,7 +280070,8 @@
       "status": "unavailable",
       "capability": "Block skill reentry after a session leave row",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 122
     },
     {
       "source_path": "skills/run-autopilot/references/design-rationale.md",
@@ -280054,7 +280080,8 @@
       "kind": "informational-provenance",
       "status": "unavailable",
       "runtime_rule": "Citation only; never read it to supply runtime content.",
-      "classification_reason": "Explains why a rotation-scar commit subject uses an accepted chore type; no validator invocation is prescribed here."
+      "classification_reason": "Explains why a rotation-scar commit subject uses an accepted chore type; no validator invocation is prescribed here.",
+      "destination_line": 131
     },
     {
       "source_path": "skills/run-autopilot/references/design-rationale.md",
@@ -280064,7 +280091,8 @@
       "status": "unavailable",
       "capability": "Validate review coverage and block incomplete done handoffs",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 161
     },
     {
       "source_path": "skills/run-autopilot/references/lane-fast-track.md",
@@ -280074,7 +280102,8 @@
       "status": "unavailable",
       "capability": "${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/cards_from_prd.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 28
     },
     {
       "source_path": "skills/run-autopilot/references/lane-fast-track.md",
@@ -280084,7 +280113,8 @@
       "status": "unavailable",
       "capability": "${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 57
     },
     {
       "source_path": "skills/run-autopilot/references/lane-fast-track.md",
@@ -280094,7 +280124,8 @@
       "status": "unavailable",
       "capability": "${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 73
     },
     {
       "source_path": "skills/run-autopilot/references/lane-fast-track.md",
@@ -280104,7 +280135,8 @@
       "status": "unavailable",
       "capability": "cli/transitions.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 171
     },
     {
       "source_path": "skills/run-autopilot/references/lane-fast-track.md",
@@ -280114,7 +280146,8 @@
       "status": "unavailable",
       "capability": "review_coverage_hook.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 173
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280124,7 +280157,8 @@
       "status": "unavailable",
       "capability": "${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 42
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280134,7 +280168,8 @@
       "status": "unavailable",
       "capability": "${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 56
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280144,7 +280179,8 @@
       "status": "unavailable",
       "capability": "${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/statectl.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 83
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280154,7 +280190,8 @@
       "status": "unavailable",
       "capability": "autopilot_context_cap_hook.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 88
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280164,7 +280201,8 @@
       "status": "unavailable",
       "capability": "consolidate_findings.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 167
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280174,7 +280212,8 @@
       "status": "unavailable",
       "capability": "${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/consolidate_findings.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 182
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280184,7 +280223,8 @@
       "status": "unavailable",
       "capability": "cli/gate.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 192
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280194,7 +280234,8 @@
       "status": "unavailable",
       "capability": "cli/transitions.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 271
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280203,7 +280244,8 @@
       "kind": "packaged-resource",
       "status": "available",
       "destination_path": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback."
+      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback.",
+      "destination_line": 153
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280212,7 +280254,8 @@
       "kind": "packaged-resource",
       "status": "available",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/rubric.md",
-      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback."
+      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback.",
+      "destination_line": 159
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280221,7 +280264,8 @@
       "kind": "packaged-resource",
       "status": "available",
       "destination_path": "plugins/autopilot/references/personas/alice.md",
-      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback."
+      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback.",
+      "destination_line": 161
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280230,7 +280274,8 @@
       "kind": "packaged-resource",
       "status": "available",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/review-coverage-format.md",
-      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback."
+      "failure_rule": "Refuse affected entry point if the packaged resource is unavailable; no source checkout fallback.",
+      "destination_line": 193
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -280240,7 +280285,8 @@
       "status": "unavailable",
       "capability": "review-fanout workflow backend",
       "failure_rule": "If the workflow backend is unavailable, use the source-prescribed Alice subagent fallback only when a supported adapter supplies it; otherwise refuse the affected entry point before execution.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 154
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280249,7 +280295,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh"
+      "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+      "destination_line": 21
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280259,7 +280306,8 @@
       "status": "unavailable",
       "capability": "fablectl.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 105
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280269,7 +280317,8 @@
       "status": "unavailable",
       "capability": "check_memory_pressure.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 181
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280279,7 +280328,8 @@
       "status": "unavailable",
       "capability": "block_working_document_redirects.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 186
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280289,7 +280339,8 @@
       "status": "unavailable",
       "capability": "validate_commit_msg.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 186
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280299,7 +280350,8 @@
       "status": "unavailable",
       "capability": "enforce_prd_location.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 187
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280309,7 +280361,8 @@
       "status": "unavailable",
       "capability": "gateguard-fact-force.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 187
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280319,7 +280372,8 @@
       "status": "unavailable",
       "capability": "block_force_push.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 189
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280329,7 +280383,8 @@
       "status": "unavailable",
       "capability": "block_poll_loops.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 189
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280339,7 +280394,8 @@
       "status": "unavailable",
       "capability": "prefer_tools.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 189
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280349,7 +280405,8 @@
       "status": "unavailable",
       "capability": "dispatch.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 190
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280359,7 +280416,8 @@
       "status": "unavailable",
       "capability": "${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_memory_pressure.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 203
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280369,7 +280427,8 @@
       "status": "unavailable",
       "capability": "cli/loop.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 218
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280378,7 +280437,8 @@
       "kind": "informational-provenance",
       "status": "informational",
       "classification_reason": "The source explicitly says this script does not read the documented no-op knob; this is a negative explanatory citation, not an invocation.",
-      "runtime_rule": "Explanatory citation only; must not supply runtime content or enable execution."
+      "runtime_rule": "Explanatory citation only; must not supply runtime content or enable execution.",
+      "destination_line": 284
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280388,7 +280448,8 @@
       "status": "unavailable",
       "capability": "skills/run-autopilot/scripts/tune_routing.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 304
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280398,7 +280459,8 @@
       "status": "unavailable",
       "capability": "cli/routing.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 319
     },
     {
       "source_path": "skills/run-autopilot/references/phase-build.md",
@@ -282732,7 +282794,8 @@
       "status": "unavailable",
       "capability": "Plan nonoverlapping PRD execution lanes.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 9
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282742,7 +282805,8 @@
       "status": "unavailable",
       "capability": "Launch, report, and abort concurrent PRD waves.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 9
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282752,7 +282816,8 @@
       "status": "unavailable",
       "capability": "Limit gathered review context to paths touched by wave lanes.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 204
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282762,7 +282827,8 @@
       "status": "unavailable",
       "capability": "Run wave orchestration through the operator CLI alias.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 270
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282771,7 +282837,8 @@
       "kind": "informational-provenance",
       "status": "planned",
       "reason": "Operator example of a repository path kept in a shared lane; no helper invocation or runtime content lookup.",
-      "runtime_rule": "Informational citation only; never supply runtime content from this reference."
+      "runtime_rule": "Informational citation only; never supply runtime content from this reference.",
+      "destination_line": 278
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282780,7 +282847,8 @@
       "kind": "informational-provenance",
       "status": "planned",
       "reason": "Operator example of a repository path kept in a shared lane; no runtime content lookup.",
-      "runtime_rule": "Informational citation only; never supply runtime content from this reference."
+      "runtime_rule": "Informational citation only; never supply runtime content from this reference.",
+      "destination_line": 277
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282789,7 +282857,8 @@
       "kind": "informational-provenance",
       "status": "planned",
       "reason": "Operator example of a repository path kept in a shared lane; no runtime content lookup.",
-      "runtime_rule": "Informational citation only; never supply runtime content from this reference."
+      "runtime_rule": "Informational citation only; never supply runtime content from this reference.",
+      "destination_line": 277
     },
     {
       "source_path": "skills/use-codex/SKILL.md",

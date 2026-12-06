@@ -1,9 +1,15 @@
 # Hook-layer recovery runbook
 
+## Overview
+
+> Requires: `run-autopilot.run` (controller-required).
+
 When the hook layer degrades, ~13 hooks fail at once and every one fails open
 (silently). This is the "python3 broke, now what" reference (PRD 00086 R1).
 
 ## Symptom: python3 is broken (mise upgrade, venv drift, PATH change)
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Every hook is `python3 <script>`; a broken interpreter fails all of them
 silently (they exit non-zero, the harness treats it as non-blocking). The
@@ -13,6 +19,8 @@ no cost rows.
 
 ### 1. Confirm it
 
+> Requires: `run-autopilot.run` (controller-required).
+
 ```bash
 python3 -c "print('ok')"
 ```
@@ -21,6 +29,8 @@ Non-zero or no output = the interpreter is the problem. `mise which python3`
 resolves the managed one; `mise reshim` if a shim is missing.
 
 ### 2. Work without hooks (recovery only)
+
+> Requires: `run-autopilot.run` (controller-required).
 
 ```bash
 claude --no-hooks
@@ -33,6 +43,8 @@ work. Re-enable by restarting `claude` without the flag once step 1 passes.
 
 ### 3. Where hook stderr lands when hooks degrade
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 - Per-hook stderr surfaces in the session's hook-error lines (the harness
   prints a `PreToolUse:... hook error` on a blocking failure; non-blocking
   failures are swallowed).
@@ -44,12 +56,16 @@ work. Re-enable by restarting `claude` without the flag once step 1 passes.
 
 ## Prevention wired into autoclaude
 
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
+
 `autoclaude` runs an interpreter preflight (`python3 -c 'print()'`) before the
 batch launch and refuses to start the loop if it fails, naming the fix
 (`mise reshim`). A batch never launches onto a broken interpreter that would
 silently disable every enforcement hook.
 
 ## settings.json backup-before-edit convention
+
+> Requires: `run-autopilot.run` (controller-required).
 
 `settings.json` drives every hook registration; a bad edit that leaves it
 unparseable disables the whole hook block. Before editing it — via

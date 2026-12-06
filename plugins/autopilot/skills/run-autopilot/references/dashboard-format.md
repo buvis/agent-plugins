@@ -1,5 +1,9 @@
 # Live Dashboard
 
+## Overview
+
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
+
 For a one-shot plain-text view (no tty, scripts, quick checks), run
 `autopilot status` (cli/status.py, PRD 00107) — it renders PRD, phase,
 cycle/cap, task counts, batch progress and any stall/pause flags straight
@@ -15,6 +19,8 @@ foreground. When any of those preconditions fails, `autoclaude` falls back to
 the `render_stream.py` pipe below with zero behavior change.
 
 ## Operator keys (foreground tracon)
+
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
 
 - `q` / `Ctrl-C` — detach: tracon exits, the loop keeps running, and the
   wrapper prints the reattach command
@@ -35,6 +41,8 @@ and diagnostics reach you even though tracon captured its output.
 
 ## Loop registry
 
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
+
 `autoclaude` writes `~/.claude/autopilot-loops/<pid>.json`
 (`{pid, root, ap_dir, started_at}`) at loop start and removes it on every exit
 path. Tracon reads it to badge a wrapper-alive loop (`⟳`) on the fleet row and
@@ -45,12 +53,16 @@ in a root that already has a live registered loop refuses to start.
 
 ## What tracon shows
 
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
+
 - Reads `docs/dev/project-management/autopilot/state.json` via the tolerant parser in
   `scripts/tracon/model.py` (missing or malformed fields degrade, never crash)
 - Phase, cycle vs rework cap, task counts, guard flags (stall, cap-pause)
 - Batch progress from the `batch` field; session cost from the raw log tail
 
 ## State contract
+
+> Requires: `run-autopilot.run` (controller-required).
 
 - Keep `docs/dev/project-management/autopilot/state.json` updated at phase transitions.
 - When writing the `tasks` snapshot, recompute `tasks_total` and
@@ -59,6 +71,8 @@ in a root that already has a live registered loop refuses to start.
 - `batch` needs no extra action - readers pick it up from state.
 
 ## Fallback: render_stream
+
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
 
 When tracon does not launch (no tty, no `uv`, or `_AUTOPILOT_TRACON=0`),
 `autoclaude` pipes the headless stream through `scripts/render_stream.py`

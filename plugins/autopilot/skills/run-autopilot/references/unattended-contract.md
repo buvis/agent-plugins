@@ -1,9 +1,15 @@
 # Unattended-Session Contract
 
+## Overview
+
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
+
 Shared contract for skills that may run headless (autopilot, cron, any
 `claude -p` launcher). Skills cite this file instead of restating the rules.
 
 ## Detection
+
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
 
 - Unattended = the environment variable `CLAUDE_UNATTENDED=1` is set. Nothing
   else counts: never infer unattendedness from a missing TTY, the session
@@ -15,6 +21,8 @@ Shared contract for skills that may run headless (autopilot, cron, any
   autoclaude sets both.
 
 ## Rules (unattended sessions)
+
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
 
 1. **Never ask.** Do not call `AskUserQuestion` or otherwise wait for a human.
 2. **Take the documented default.** Every decision point a skill marks with a
@@ -33,6 +41,8 @@ Shared contract for skills that may run headless (autopilot, cron, any
    never read as a clean success (`rules/operating-principles.md`).
 
 ## For skill authors
+
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
 
 Where your skill asks a question or retries a command, add one line:
 "Unattended (`CLAUDE_UNATTENDED=1`): follow

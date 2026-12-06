@@ -1,8 +1,14 @@
 # Decision Framework
 
+## Overview
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 Rules for classifying review findings as auto-fixable, research-then-decide, or requiring user escalation.
 
 ## Autonomy in loop mode (hard rule)
+
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
 
 When `$_AUTOPILOT_LOOP` is set (the unattended `autoclaude` loop), NEVER block the session on `AskUserQuestion`. Nobody is watching; a mid-session question strands the whole loop until a human returns (observed 2026-06-15: a task-abort question stalled the loop 31 min, a git-push-failure question stalled it 145 min). Every decision must resolve one of three ways (PRD 00017 — a single PRD may stall; the batch never stops to ask a question):
 
@@ -19,6 +25,8 @@ When `$_AUTOPILOT_LOOP` is set (the unattended `autoclaude` loop), NEVER block t
 
 ## Auto-fix (proceed without asking)
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 Proceed autonomously when ALL conditions hold:
 
 | Condition | Examples |
@@ -32,6 +40,8 @@ Proceed autonomously when ALL conditions hold:
 
 ## Research-then-decide (conditional autonomy)
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 These issues were previously always escalated. Now: run a research protocol, auto-proceed if all checks pass, escalate if any check fails.
 
 | Condition | Protocol | Auto-proceed if ALL pass | Escalate if ANY fail |
@@ -43,6 +53,8 @@ These issues were previously always escalated. Now: run a research protocol, aut
 
 ### Protocol A: New dependency
 
+> Requires: `run-autopilot.run` (controller-required).
+
 1. Identify package name and registry (npm, PyPI, crates.io, etc.)
 2. **License:** read package metadata or LICENSE file. Must be OSI-approved and compatible with project license (check project root for LICENSE, package.json, Cargo.toml, etc.)
 3. **Maintenance:** check repository via registry link or `WebSearch`. Last commit must be within 6 months. Issues/PRs should show activity.
@@ -52,6 +64,8 @@ These issues were previously always escalated. Now: run a research protocol, aut
 
 ### Protocol B: Recurring issue
 
+> Requires: `run-autopilot.run` (controller-required).
+
 1. Read `review_cycles[].recurring_issues` and `autonomous_decisions[]` from state to find what was tried before.
 2. Compare previous fix with current state. Identify why the fix didn't hold (wrong root cause? partial fix? reverted by later work?).
 3. Determine if a fundamentally different approach exists (not just retrying the same fix).
@@ -60,12 +74,16 @@ These issues were previously always escalated. Now: run a research protocol, aut
 
 ### Protocol C: High + data model change
 
+> Requires: `run-autopilot.run` (controller-required).
+
 1. Read the PRD file (path from `state.prd.path`).
 2. Search for explicit mention of schema, data model, database, type definition, or migration related to this finding.
 3. Compare proposed implementation against PRD specification.
 4. Record: relevant PRD excerpt (or "not found"), match assessment. BOTH explicit PRD mention AND implementation match must hold.
 
 ### Protocol D: High + public API
+
+> Requires: `run-autopilot.run` (controller-required).
 
 1. Read the PRD file.
 2. Search for explicit mention of the API endpoint, function signature, or interface change.
@@ -74,11 +92,15 @@ These issues were previously always escalated. Now: run a research protocol, aut
 
 ### Research tool requirements
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 - Protocols A needs `WebSearch`/`WebFetch`. If unavailable, skip research and escalate with check `{"check": "tools-unavailable", "result": "WebSearch not available", "pass": false}`.
 - Protocols B, C, D use only local file reads - always available.
 - Each protocol should complete in 1-3 tool calls. Don't deep-audit - quick checks.
 
 ## Defer to batch end (log, don't PAUSE)
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 Log and continue when ANY of these conditions hold:
 
@@ -90,6 +112,8 @@ Log and continue when ANY of these conditions hold:
 
 ## PAUSE (present to user, block progress)
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 PAUSE when ANY of these conditions hold:
 
 | Condition | Examples |
@@ -100,6 +124,8 @@ PAUSE when ANY of these conditions hold:
 | Data model choice all remaining work depends on | "If wrong, most work gets thrown out" |
 
 ## Classification Process
+
+> Requires: `run-autopilot.run` (controller-required).
 
 For each review finding:
 
@@ -115,6 +141,8 @@ For each review finding:
 
 ## Decision Logging
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 Every classification decision must be recorded in state:
 
 - **Auto-fix (no research):** add to `autonomous_decisions[]` with `issue`, `severity`, `consensus`, `action`, `reason`
@@ -123,6 +151,8 @@ Every classification decision must be recorded in state:
 - **Escalate (no research):** add to `deferred_decisions[]` with `issue`, `severity`, `consensus`, `reason`, `status`
 
 ## Presenting Escalated Issues
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 When pausing for user input, present each escalated issue as:
 
