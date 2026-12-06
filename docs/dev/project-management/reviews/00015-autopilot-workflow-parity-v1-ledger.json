@@ -222,5 +222,125 @@
     "issue": "`PRD fast-track` sends a consensus verdict mismatch: `integrations.OPTIONAL_INTEGRATIONS[\"gemini\"]` says \"skip the carl lane\", while capabilities.json says `use-gemini.run` falls back to `native-agent-same-model`. The two fallback rules for the same integration differ.",
     "file": "plugins/autopilot/contracts/capabilities.json:1",
     "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟠",
+    "issue": "F02. Blake can be in the roster with a `null` staged prompt. Step 4 calls `stage_blind_inputs` before step 5 handles that failure, so `Path(None)` aborts the review before the lens failure can be recorded.",
+    "file": "plugins/autopilot/skills/review-work-completion/SKILL.md:312",
+    "reason": "refuted by adversarial verification (cycle 2): review_stage.stage_review never returns a null prompt (persona preflight refuses the whole call, review_stage.py:641-644; every roster prompt is written or the call refuses, :553-569), and SKILL.md:281 and :345 already route a null prompt to the failed-reviewer path"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`stage_blind_inputs` now sorts named rows by path length at line 136, but the global longest-first sort at line 141 makes that sort redundant. It now only fixes the order of `files`. Iterate `named` directly, or drop the key if the order is not a contract.",
+    "file": "plugins/autopilot/scripts/reports.py:136",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Auth detection recognises only two strings, both from the sonnet runner (\"Failed to authenticate\", \"OAuth session expired\") (`plugins/autopilot/scripts/integrations.py:32-35`). The PRD says \"a provider runner that fails on authentication\". Codex and gemini lanes classify through the same function (`plugins/autopilot/skills/fast-track/SKILL.md:473`, `plugins/autopilot/skills/fast-track/references/lane-dispatch.md:252-256`), and their own login failures would not match. Those lanes would spend the retry and then count as failed instead of routing to the native agent.",
+    "file": "plugins/autopilot/scripts/integrations.py:32",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The same defect that task 4 fixes for fast-track is left in `review-work-completion`. `plugins/autopilot/skills/review-work-completion/SKILL.md:379` and :384 still call the consensus workflow by absolute `scriptPath` and say \"never by `name`\". Fast-track now calls it by `name: review-fanout` because the Workflow tool refuses `scriptPath`. The PRD's acceptance names only fast-track, so this is not a spec violation, but the two skills now contradict each other.",
+    "file": "plugins/autopilot/skills/review-work-completion/SKILL.md:379",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F03. Blind staging still uses substring matching. A staged path written with a redundant `./` segment escapes both forms of the check. A longer filename that starts with a non-blind artifact path can also trigger a false refusal.",
+    "file": "plugins/autopilot/scripts/reports.py:116",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F04. The basename check permits `Spec.md` and `spec.md`. On a case-insensitive volume, the second copy can overwrite the first, and both rewritten references then point to the same content.",
+    "file": "plugins/autopilot/scripts/reports.py:125",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F05. Carl’s new fallback omits the route evidence and the `failed: model_unavailable` outcome. When the host cannot run Carl’s assigned model, the procedure gives no instruction to record the incomplete review.",
+    "file": "plugins/autopilot/skills/fast-track/references/lane-dispatch.md:252",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F06. The byte pre-check now groups read-only tests and support files, then creates one implementation task per group. A group can contain only support files, or separate an implementation task from the tests it must pass.",
+    "file": "plugins/autopilot/skills/plan-tasks/SKILL.md:181",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F07. The moved fast-track instructions tell a local run to close rows it never opened. The paragraph immediately above says local runs open and close no rows.",
+    "file": "plugins/autopilot/skills/fast-track/references/lane-dispatch.md:330",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F08. The relined fast-track dispatch-close edge points to a prose pointer that contains no `record_dispatch.py` reference. The moved command lives in the marked lane-dispatch reference.",
+    "file": "tools/autopilot/source-map.json:277689",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The item-row section now holds two near-identical `record_item.py` forms: the usage line at line 363 and the concrete command added at line 381. Fold the added command into the usage line, or drop the usage line, so one form remains.",
+    "file": "plugins/autopilot/skills/fast-track/references/lane-dispatch.md:381",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`stage_blind_inputs` finds named artifacts by raw byte-substring match of the path in Blake's prompt (`plugins/autopilot/scripts/reports.py:116`). A bare relative path such as `x.md` also matches inside `prefix-x.md` and is rewritten there.",
+    "file": "plugins/autopilot/scripts/reports.py:116",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`next_action` only tests `retries_left == 0` (`plugins/autopilot/scripts/integrations.py:67`). A negative `retries_left` returns a retry that spends a retry, and the argument is not validated.",
+    "file": "plugins/autopilot/scripts/integrations.py:67",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "3 touched test(s) pass against the pre-change code: test_subprocess_that_releases_the_output_before_the_deadline_keeps_codex_code_and_output, test_codex_whose_subprocess_detaches_from_the_output_finishes_at_once_with_its_own_code",
+    "file": "tests/autopilot/test_codex_run_watchdog_drain.py",
+    "reason": "single-voice; the base-passing watchdog tests are no-regression guards for paths the fix must keep (Alice verified the bound fail-first tests exist)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "2 touched test(s) pass against the pre-change code: test_section_stops_at_level_two_or_three_headings_outside_fences_only, test_gate_failure_holds_no_task_set_write_outside_a_marked_section",
+    "file": "tests/autopilot/test_procedures_rework_c1_prose.py",
+    "reason": "single-voice; the base-passing prose tests are a helper boundary test and a scan that binds once procedure_checks.py carries the new tokens (Alice verified)"
   }
 ]
