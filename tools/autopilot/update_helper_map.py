@@ -661,22 +661,13 @@ def apply(
     later = helper_map_procedure.check_procedure_receipts(procedure, procedure_artifact, host_artifact)
     result = copy.deepcopy(document)
     result["helper_dispositions"] = build_dispositions(document)
-    unavailable = {
-        "status": "unavailable",
-        "artifact_id": None,
-        "artifact_sha256": None,
-        "tested_package_revision": None,
-    }
+    unavailable = {"status": "unavailable", "artifact_id": None, "artifact_sha256": None, "tested_package_revision": None}
     evidence = dict(unavailable)
     if receipts is not None and artifact is not None:
         evidence.update(status="passed", **artifact)
     for path in HELPER_PATHS:
         digest = hashlib.sha256((root / path).read_bytes()).hexdigest()
-        upsert(
-            result["assets"],
-            "destination_path",
-            asset_row(path, digest, dict(evidence)),
-        )
+        upsert(result["assets"], "destination_path", asset_row(path, digest, dict(evidence)))
         upsert(result["authored_file_owners"], "path", owner_row(path))
     revision = (receipts or {}).get("package_revision")
     refresh_shared_evidence(result["assets"], root, evidence, unavailable, revision)
