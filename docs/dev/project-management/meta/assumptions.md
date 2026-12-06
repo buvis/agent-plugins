@@ -173,3 +173,15 @@
 - Ivan: each phase file's H1 paragraph moves under a new marked `## Overview`; its H1 section_plan entry explains that.
 - Fixed LOW (Pat cycle 1): `### Batch preflight` is `run-autopilot.loop` (ovcaq-required) and is pinned in LOOP_SECTIONS.
 - Rejected LOW (Pat cycle 1): no review-batch marker on Batch-End Review, because it also runs at the end of every interactive run; no split of the Entry Points list, because its bullets must stay verbatim; QUEUE and BATCH are used by fixture tests.
+
+## 14: recovery, state-schema and the replan floor (D1-D3)
+
+- Orchestrator: the D1-D3 tests live in tests/autopilot/test_procedures_recovery.py, because test_procedures.py is at 790 of 800 lines.
+- Orchestrator: the task-13 pending test now compares skill_files with every run-autopilot Markdown file that is not pending, so each later adaptation task needs no edit to it; the PENDING literal stays the pin.
+- Tess: the replan text is checked only in recovery.md's work-phase abort section and the state-schema `replan_count` row; the 40K, `max(40000` and "30K overhead" bans apply to the whole file.
+- Tess: the loop stall section's two subsections inherit its `run-autopilot.loop` marker; the text under each H1 sits in a new marked section, with no coverage exemption.
+- Ivan: the re-split sentence sits inside step 3 of the Budget floor guard (design line 461), before the `replan_count > 5` rule, not after "Interactively, PAUSE:".
+- Ivan: the new section under each H1 is `## Overview`, as in the task-13 phase gates.
+- Fixed MEDIUM (Pat cycle 1): the replan directive's "Budget halves each replan attempt." now says `reports.replan_budget` sets the budget (75000, then 65000); no base halving line is exempt from the schedule scan.
+- Rejected LOW (Pat cycle 1): an explicit per-task file list in the pending test; it would make every adaptation task edit a task-13 test.
+- Deferred LOW (Pat cycle 1): test_procedures_recovery.py's overlapping scanners (replan_prose_errors and schedule_errors, BUDGET_ONLY and HALVE) and its imports of private helpers from other test files; move the shared scanners to procedure_checks.py and merge them.
