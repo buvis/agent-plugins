@@ -106,6 +106,19 @@ src/
 - **Location**: `src/app.py:12-20`, `dev/bin/release-checks`
 """
 
+DEEP_TREE_PRD = """- **Location**: `plugins/cli.sh`, `Makefile.am`
+### Repository Structure
+
+```
+plugins/
+├── core/
+│   ├── engine.rs
+│   └── deep/
+│       └── walker.go  # the walker
+└── cli.sh
+```
+"""
+
 
 # -- ported predicates ------------------------------------------------------------
 
@@ -113,6 +126,9 @@ src/
 def test_named_paths_reads_the_tree_and_location_lines_in_order(lane):
     assert lane.named_paths(TREE_PRD) == ("CHANGELOG.md", "src/app.py", "src/lib/util.py",
                                           "src/lib/extra.py", "dev/bin/release-checks")
+    assert lane.named_paths(DEEP_TREE_PRD) == ("plugins/cli.sh", "Makefile.am",
+                                               "plugins/core/engine.rs",
+                                               "plugins/core/deep/walker.go")
     assert lane.named_paths(prd(["src/a.py", "lib/b.py"])) == ("src/a.py", "lib/b.py")
     assert lane.named_paths("") == ()
     assert lane.named_paths("Location: `src/a.py`\n- **Owner**: `src/b.py`\n") == ()
@@ -132,7 +148,7 @@ def test_is_hook_path_matches_segment_basename_and_suffix(lane, path, hook):
     ("src/app.md.py", True), ("tests/test_app.py", False), ("src/test_app.py", False),
     ("README.md", False), ("docs/notes.TXT", False), ("guide.rst", False),
     ("plugin.json", False), ("pkg/pyproject.toml", False), ("x/.claude-plugin/a.json", False),
-    ("requirements-dev.txt", False),
+    ("requirements-dev.txt", False), ("web/app.js", True), ("dev/bin/release-checks", True),
 ])
 def test_is_production_path_excludes_tests_docs_and_packaging(lane, path, production):
     assert lane.is_production_path(path) is production
@@ -166,12 +182,15 @@ def test_security_triggered_reads_paths_and_changed_code_lines_only(lane):
     assert not lane.security_triggered(diff_of("README.md", "+password tips"), ["README.md"])
     assert not lane.security_triggered(diff_of("src/auth.py", "+x = 1"), [])  # header pair
     assert not lane.security_triggered(diff_of("src/app.py", "+tokenizer = 1"), ["src/app.py"])
+    two_files = diff_of("src/app.py", "+x = 1") + "\n" + diff_of("src/lib.py", "+token = 1")
+    assert lane.security_triggered(two_files, ["src/app.py", "src/lib.py"]) is True
 
 
 def test_plan_cards_splits_whole_two_phase_or_nothing(lane):
     assert len(lane.plan_cards(prd(["src/app.py", "src/util.py"]))) == 1
     assert len(lane.plan_cards(prd(["src/app.py"], phases=(21, 21)))) == 2
     assert lane.plan_cards(prd(["src/app.py"], phases=(14, 14, 14))) == []
+    assert lane.plan_cards(prd(["src/app.py"], items=42)) == []
     assert lane.plan_cards(prd(["src/*.py"])) == []
     assert lane.plan_cards(prd([])) == []
 
@@ -181,6 +200,9 @@ def test_plan_cards_splits_whole_two_phase_or_nothing(lane):
 
 @pytest.mark.parametrize(("text", "lane_name", "reason", "paths", "cards"), [
     (prd(["hooks/guard.py"], front=("lane: solo",)), "solo", "override", ("hooks/guard.py",), 1),
+    (prd(["README.md"], front=("lane: full",)), "full", "override", ("README.md",), 1),
+    (prd(["src/app.py"], front=("lane: fast-track", "design: skip")), "fast-track", "override",
+     ("src/app.py",), 1),
     (prd(["src/app.py"], front=("lane: turbo", "design: skip")), "fast-track", "card_sized",
      ("src/app.py",), 1),
     (prd(["src/app.py", "hooks/guard.py"]), "full", "hook", ("src/app.py", "hooks/guard.py"), 1),
@@ -237,6 +259,11 @@ def test_floor_follows_code_lane_without_escalation(lane, code_lane):
         assert lane.floor(work) == code_lane
 
 
+def test_floor_reads_code_lane_not_the_bound_lane(lane):
+    assert lane.floor({"lane": "solo", "code_lane": {"lane": "full", "cards": []}}) == "full"
+    assert lane.floor({"lane": "full", "code_lane": {"lane": "solo", "cards": []}}) == "solo"
+
+
 @pytest.mark.parametrize("code_lane", ["solo", "fast-track"])
 def test_floor_is_full_once_escalated(lane, code_lane):
     work = {"lane": "full", "code_lane": {"lane": code_lane, "cards": []},
@@ -260,6 +287,7 @@ def signal_after(lane, tmp_path: Path, files: dict[str, str]) -> str | None:
     ({"src/app.py": "x = 1\n"}, "unnamed_path"),
     ({"README.md": "readme\nmore words\n", "src/base.py": "c\n"}, "unnamed_path"),
     ({"lib/guard_hook.py": "x = 1\n"}, "unnamed_path"),
+    ({"src/app.sh": "echo hi\n"}, "unnamed_path"),
     ({"README.md": "readme\nmore words\n"}, None),
     ({"tests/test_app.py": "x = 1\n", "pyproject.toml": "[x]\nversion = 2\n"}, None),
 ])
@@ -271,6 +299,7 @@ def test_diff_signal_flags_hook_or_production_change(lane, tmp_path, files, expe
     ({"tests/test_app.py": 'token = "x"\n'}, "security_diff"),
     ({"pyproject.toml": '[x]\npassword = "y"\n'}, "security_diff"),
     ({"docs/auth.md": "plain notes\n"}, "security_diff"),
+    ({"README.md": "x\n", "tests/test_z.py": 'token = "x"\n'}, "security_diff"),
     ({"tests/test_app.py": "tokenizer = 1\n"}, None),
     ({"README.md": "readme\npassword rotation notes\n"}, None),
 ])
@@ -301,7 +330,8 @@ def test_diff_signal_reads_the_store_below_repo_root(lane, tmp_path, monkeypatch
 
 
 def test_diff_signal_sees_a_production_file_renamed_into_a_doc(lane, tmp_path):
-    repo = make_repo(tmp_path / "repo", {"README.md": "r\n", "src/app.py": SAME})
+    repo = make_repo(tmp_path / "repo", {"README.md": "r\n", "src/app.py": SAME,
+                                         "docs/other.md": "o\n"})
     start = git(repo, "rev-parse", "HEAD")
     git(repo, "mv", "src/app.py", "docs/app.md")
     commit(repo, "rename production code into a doc")
@@ -363,7 +393,8 @@ def test_every_solo_signal_escalates_solo_classified_fast_track(lane, signal):
 
 
 @pytest.mark.parametrize(("work_lane", "code_lane"), [
-    ("full", "solo"), ("full", "full"), ("fast-track", "fast-track"), ("fast-track", "full")])
+    ("full", "solo"), ("full", "full"), ("fast-track", "fast-track"), ("fast-track", "full"),
+    ("solo", "fast-track"), ("solo", "full")])
 def test_escalate_refuses_an_ineligible_lane(lane, work_lane, code_lane):
     with pytest.raises(ValueError):
         lane.escalate(workflow(work_lane, code_lane), "unnamed_path")
@@ -433,7 +464,7 @@ def test_bind_constants_are_the_contract(policy):
     assert policy.CYCLE_CAP_DEFAULT == {"fast-track": 1, "solo": 1}
 
 
-@pytest.mark.parametrize("phase", ["review", "done", "", None])
+@pytest.mark.parametrize("phase", ["review", "done", "", None, "plan", "BUILD", "build "])
 def test_bind_refuses_outside_the_build_phase(policy, protocol, phase):
     for lane_name in ("solo", "fast-track", "full"):
         assert refusal(policy, protocol, lane_name, "r", work(phase=phase)) == "bind_phase"
@@ -444,6 +475,8 @@ def test_bind_refuses_outside_the_build_phase(policy, protocol, phase):
     ("solo", work("fast-track")), ("solo", work("full")), ("fast-track", work("full")),
     ("solo", work("solo", lane_escalated={"from": "solo", "signal": "suite_red"})),
     ("fast-track", work("solo", lane_escalated={"from": "solo", "signal": "unnamed_path"})),
+    ("solo", {**work("fast-track"), "lane": "solo"}),
+    ("fast-track", {**work("full", cards=1), "lane": "fast-track"}),
 ])
 def test_bind_refuses_a_lane_below_the_floor(policy, protocol, lane_name, item):
     assert refusal(policy, protocol, lane_name, "override", item) == "lane_below_floor"
