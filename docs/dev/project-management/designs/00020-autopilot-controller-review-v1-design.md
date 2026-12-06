@@ -885,7 +885,8 @@ observed value.
   (`capacity_low`): the stage is also refused unless the state this
   operation commits is at most `actors.NORMAL_STATE_LIMIT - 4 MiB` as
   `actors.admit` encodes it (`actors.py:329-331`) and holds at most
-  `4094 - 256` receipts. The rows of one close are at most 322 * 4 KiB,
+  `4094 - 256` receipts. The rows of one close are at most 386 * 4 KiB
+  (`ENVELOPE_FINDINGS * ROSTER_MAX + 2`; a6-d1-5),
   so an ordinary review (at most 20 job rows, two requests each) closes
   inside that headroom. The kernel limit itself (`actors.admit`) stays
   the last backstop for every operation; a caller that burns the
@@ -1011,8 +1012,8 @@ Test `orphan_reviewer_session_forbidden`.
      64 artifacts and are the caller's to trim. So exits that were each
      accepted can always be closed together. Test
      `max_envelopes_close_with_critical`. These bounds also make the
-     deferral row bound and the grouping cost below hold, and five
-     envelopes at the limit fit the 2 MiB request of `review.close`
+     deferral row bound and the grouping cost below hold, and six
+     envelopes (`ROSTER_MAX`; a6-d1-5) at the limit fit the 2 MiB request of `review.close`
      (`protocol.py:15`).
   3. Shape and attribution, by the AP00012 helper on a wrapped record
      `W = {"schema_version": 1, "lane", "review_pass", "policy_binding":
@@ -1772,10 +1773,40 @@ rule stated here, and it binds like the rest of this design.
   (`evidence_shapes.py:16`) at `prd.enter` (`prd_name_invalid`). Test
   `prd_name_with_space_refused_at_entry`.
 
+Attempt-6 dispatch-1 items, bound to tasks 2026-12-06 (they stayed only
+in the Review log until then):
+
+- a6-d1-1 `review.after_exit` sets `review.stage.critical_exited = true`
+  when an accepted exit envelope holds a `critical` finding. `prd.stall`
+  with an open stage that has `critical_exited` opens the custody record
+  (site `cap_critical`) in the stall commit, at any cycle, so a stall
+  cannot drop a critical finding. Test
+  `stall_with_exited_critical_at_cap_opens_custody`.
+- a6-d1-3 `lifecycle.handoff` checks `phase` and `next_phase` against
+  `next_phase()` and runs the transition effect once, inside
+  `phase_complete`; the pre-check `apply` call (`lifecycle.py:473`) is
+  removed. Test `handoff_runs_transition_effect_once`.
+- a6-d1-5 the capacity figures are for `ROSTER_MAX = 6`: 386 rows per
+  close and six envelopes per `review.close` request (fixed in place).
+- a6-d1-q1 after a converged close, a PRD edit makes the
+  revoked-acceptance path fail its `prd_changed` precondition; `prd.stall` is the only
+  remedy (fail closed), and the re-entry records the new PRD identity.
+  The generation bump runs in `phase.handoff`, before any
+  `review.record_stage` check, so the new round has no `cycle_closed` or
+  terminal close. Test `prd_edit_after_converged_close_requires_stall`.
+- a6-d1-2 and a6-d1-4 are recorded limits under `## Risks & edge cases`.
+
 ## Risks & edge cases
 
 - Session proof is claimant-reported until AP00016: mitigated by exited
   jobs, adapter binding, forbidden sessions and hashed artifacts.
+  Forbidden reviewer and builder sessions of a stalled entry are not
+  carried across the stall into the re-entry (a6-d1-2); a re-entered
+  PRD therefore relies on the same claimant-reported limit for them.
+- New reducers hold the store's exclusive lock during bounded git and
+  read work, up to the 120 s `bounded.py` budget (a6-d1-4). A concurrent
+  request gets `revision_conflict`; the client re-reads the state and
+  retries, as for any other compare-and-set conflict.
 - Verification is caller-reported until PRD 00021 runs the gate (user
   decision 2026-12-05): a caller can supply a green artifact and log for a
   command that did not run. Mitigated by command constancy, code identity
