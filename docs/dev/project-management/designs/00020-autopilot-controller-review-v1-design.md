@@ -21,6 +21,14 @@ at the cap instead of judging regressions (`cap_unjudged`), and refuses
 legacy work (`legacy_work`). It answers the remaining v3-6..v3-9, v3-11
 and v3-13 below.
 
+Sixth attempt (2026-12-06, user option "split receipts out, then
+plan"): the fifth review's open items d3-1..d3-3 and the d2-12 limit move
+to PRD 00117 (saga receipt and replay recovery, for every saga) and are
+recorded limits here (`## Risks & edge cases`); d3-4 bounds `argv` at
+`verification.record`; d3-7 checks store links at both commits; d3-8 is
+a recorded claimant-reported limit; d3-5 and d3-6 keep their
+post-dispatch fixes. Tags "attempt 5 d3-N" refer to that review.
+
 Fifth attempt (2026-12-05). The fourth attempt (this file at commit
 `b4d4df0`, open items d3-1..d3-10 of that review) failed because each fix
 added a special case. This revision answers them by removing special
@@ -428,10 +436,13 @@ def store_only_between(repo_root: str, old: str, new: str, *, deadline: float) -
     """old == new, or `git merge-base --is-ancestor old new` exits 0 and
     every path of `git diff --no-ext-diff --no-textconv --name-only
     --no-renames -z old new` is under the STORE_PREFIX store root, and no
-    tracked symlink outside the store roots at `new` (`git ls-tree -r -z
-    new`, mode 120000, same 1024 and 4096 bounds) targets one of those
-    changed store paths or a directory above one (a store-only commit can
-    otherwise change a product file through a link)."""
+    tracked symlink outside the store roots at `old` OR at `new` (`git
+    ls-tree -r -z <commit>` for both commits, mode 120000, same 1024 and
+    4096 bounds each) targets one of those changed store paths or a
+    directory above one (a store-only commit can otherwise change a
+    product file through a link; attempt 5 d3-7: checking `new` only
+    misses a link that `old` had and the change removed). Test
+    `store_link_removed_between_commits_not_same_code`."""
 def same_code(repo_root: str, head: str, *, deadline: float) -> bool:
     """observe_tree(...).clean and store_only_between(head, HEAD)."""
 def current_row(workflow: dict) -> dict | None: ...
@@ -469,7 +480,10 @@ def accepted(workflow: dict, repo_root: str, *, deadline: float) -> str | None:
   read through `read_bounded` (16 MiB, 64 MiB) hash to the declared and the
   artifact's `log.sha256` digests (`artifact_bytes_mismatch`); keys equal
   `_ARTIFACT_KEYS`, `kind == KIND`, `schema_version == 1`, helper field
-  types (`invalid_artifact`); `head_moved` false and `dirty_paths == []`
+  types, and (attempt 5 d3-4) `argv` a list of 1 to 64 strings of at most
+  4096 UTF-8 bytes each and at most 16 KiB together, so the recorded
+  `argv` and every close that copies it stay small (`invalid_artifact`);
+  `head_moved` false and `dirty_paths == []`
   (`incomplete_run`). A run with `timed_out` or `output_limit_exceeded` is
   accepted only at the current code (`artifact.head_sha == HEAD`, never
   reused) and always records as `"failed"` (a hanging or flooding suite is a
@@ -972,6 +986,13 @@ Test `orphan_reviewer_session_forbidden`.
      output as a failed attempt, `lane-solo.md:153-163`; whether
      non-empty output is well-formed stays the claimant's report,
      `invalid_output` above). Test `empty_reviewer_output_refused`.
+     Recorded limit (attempt 5 d3-8, user decision 2026-12-06): the
+     controller ships no adapter output parser, so a non-empty but
+     malformed solo output (for example one newline) is accepted as the
+     claimant reports it, where the source would parse it and fail the
+     attempt (`lane-solo.md:152-165`). This is `claimant-reported` like
+     reviewer origin; AP00016's job credentials and a packaged parser are
+     the remedy, not this PRD.
 - Invalid output (d2-11, attempt 4 d3-3): a claimant whose output fails
   these checks cannot record a completed exit; it records the attempt as
   `failed` with reason `invalid_output`. That is an ordinary failed
@@ -1584,6 +1605,23 @@ review coordinator is bound at staging and rechecked at close.
   decision 2026-12-05): a caller can supply a green artifact and log for a
   command that did not run. Mitigated by command constancy, code identity
   and exit/summary consistency; every row is labelled so.
+- Saga receipt and replay recovery is PRD 00117 (user decision
+  2026-12-06; attempt 5 d3-1..d3-3 and d2-12). Recorded limits of this
+  PRD, shared with the AP00019 stall, park and defer sagas: (a) with the
+  receipt list at its normal limit, `record_receipt` after a committed
+  `prd.complete` fails on every retry (`protocol.py:470-486`,
+  `actors.py:327-335`); the state stays consistent (PRD done, marker
+  cleared) and only the receipt is missing; (b) another operation can
+  record a receipt under a pending completion's request id
+  (`protocol.py:228-265,302-317`), after which the completion retry
+  fails; (c) after an owner release removes the original actor, no
+  other actor matches the stored `request_digest`, so a sealed
+  completion waits for operator reconciliation (`owner.py:252-281`);
+  (d) `batch.last_complete` proves only the most recent completion
+  (d2-12). Each fails closed: no saga runs twice and no result changes;
+  the cost is a retry that cannot finish until PRD 00117 or the
+  operator reconciles. This PRD adds no new saga kind, so it widens none
+  of them.
 - Fail-closed gaps until the follow-ups land: a full loop review at the
   cap with only non-critical findings stalls (`cap_unjudged`, PRD 00114);
   AP00019 work cannot be reviewed (`legacy_work`, PRD 00114); a
