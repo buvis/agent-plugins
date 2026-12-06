@@ -232,13 +232,15 @@ capture_run() {
         # Codex, or a subprocess it left behind, can hold the fifos open; drop
         # the capture jobs instead of waiting for an EOF that may never come.
         kill "$out_tee" "$err_tee" "$out_cap" "$err_cap" 2>/dev/null || true
-        kill -TERM "$child" 2>/dev/null || true
+        # A reaped child's pid can be reused; never signal it after child_exited.
+        [ -f "$CAP_DIR/child_exited" ] || kill -TERM "$child" 2>/dev/null || true
         sleep 10 &
         wait
-        kill -KILL "$child" 2>/dev/null || true
+        [ -f "$CAP_DIR/child_exited" ] || kill -KILL "$child" 2>/dev/null || true
     ) < /dev/null > /dev/null 2>&1 &
     watchdog=$!
     wait "$child" || rc=$?
+    : > "$CAP_DIR/child_exited"
     # The watchdog stays armed until the capture jobs drain.
     wait "$out_tee" "$err_tee" "$out_cap" "$err_cap" || true
     kill "$watchdog" 2>/dev/null || true
