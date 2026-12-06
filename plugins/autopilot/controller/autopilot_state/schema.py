@@ -418,8 +418,6 @@ def _job(value: object) -> None:
 
 
 _WORKFLOW_ALLOWED = set(_WORKFLOW) | {"pause", "custody", "verification"}
-# The review keys are optional: a work record written before they existed
-# still validates, and a present value is always validated.
 _REVIEW_WORK_KEYS = {"prd_sha256", "code_lane", "consensus_engine", "doubt_reviewer",
                      "codex_implemented", "stage_seq", "lane_escalated", "gate_argv",
                      "build_coordinator", "build_sessions", "build_sessions_overflow"}
