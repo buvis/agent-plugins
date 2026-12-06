@@ -15,6 +15,9 @@ HOLD_STDERR = "sleep 20 >/dev/null &\n"
 DETACHED = "sleep 20 >/dev/null 2>&1 &\n"
 # The runner allows 10 s from TERM to KILL; the held output would end only after the 20 s sleep.
 GRACE = 10
+# Room for scheduling noise on a loaded host. An exited codex gets no TERM-to-KILL grace, so a run whose codex
+# already exited must end within this margin of the deadline (or of the moment its output closes).
+MARGIN = 2
 
 
 def timed_run(tmp_path, body: str, rc: int, timeout: int, args=()):
@@ -32,6 +35,9 @@ def test_watchdog_exits_124_when_an_exited_codex_leaves_a_subprocess_holding_its
     assert result.returncode == 124, (elapsed, stderr_lines(result))
     assert TIMEOUT_ERROR in stderr_lines(result)
     assert 2.5 <= elapsed < 3 + GRACE + 2, elapsed
+    assert b"before-exit" in result.stdout
+    if mode == "plain-o":
+        assert "before-exit" in (tmp_path / "out.txt").read_text()
     assert recorded_argv(logs, "codex") is not None
     assert list((tmp_path / "tmp").iterdir()) == []
 
@@ -41,7 +47,7 @@ def test_watchdog_exits_124_when_a_subprocess_holds_only_one_output_stream(tmp_p
     result, elapsed, _ = timed_run(tmp_path, body, 0, 3)
     assert result.returncode == 124, (elapsed, stderr_lines(result))
     assert TIMEOUT_ERROR in stderr_lines(result)
-    assert elapsed < 3 + GRACE + 2, elapsed
+    assert 2.5 <= elapsed < 3 + GRACE + 2, elapsed
     assert list((tmp_path / "tmp").iterdir()) == []
 
 
@@ -50,14 +56,34 @@ def test_drain_deadline_is_the_configured_timeout_not_a_fixed_delay(tmp_path, ti
     result, elapsed, _ = timed_run(tmp_path, HOLD_BOTH, 0, timeout)
     assert result.returncode == 124, (elapsed, stderr_lines(result))
     assert TIMEOUT_ERROR in stderr_lines(result)
-    assert timeout - 0.5 <= elapsed < timeout + GRACE + 2, elapsed
+    assert timeout - 0.5 <= elapsed < timeout + MARGIN, elapsed
+
+
+def test_drain_deadline_counts_from_codex_launch_not_from_codex_exit(tmp_path):
+    # Codex runs 4 s of a 5 s budget, then leaves a held output: the run ends near 5 s, not 4 + 5 s.
+    result, elapsed, _ = timed_run(tmp_path, "sleep 4\n" + HOLD_BOTH, 0, 5)
+    assert result.returncode == 124, (elapsed, stderr_lines(result))
+    assert TIMEOUT_ERROR in stderr_lines(result)
+    assert 4.5 <= elapsed < 5 + MARGIN, elapsed
+    assert list((tmp_path / "tmp").iterdir()) == []
+
+
+def test_subprocess_that_releases_the_output_before_the_deadline_keeps_codex_code_and_output(tmp_path):
+    result, elapsed, _ = timed_run(tmp_path, "(sleep 1; echo late-holder-output) &\n", 3, 5)
+    assert result.returncode == 3, (elapsed, stderr_lines(result))
+    assert TIMEOUT_ERROR not in stderr_lines(result)
+    assert b"late-holder-output" in result.stdout
+    assert 0.8 <= elapsed < 1 + MARGIN, elapsed
+    assert list((tmp_path / "tmp").iterdir()) == []
 
 
 @pytest.mark.parametrize("rc", [0, 3])
 def test_codex_whose_subprocess_detaches_from_the_output_finishes_at_once_with_its_own_code(tmp_path, rc):
-    result, elapsed, _ = timed_run(tmp_path, DETACHED + "echo detached-codex-output\n", rc, 20)
+    body = DETACHED + "echo detached-codex-output\necho detached-codex-stderr >&2\n"
+    result, elapsed, _ = timed_run(tmp_path, body, rc, 20)
     assert result.returncode == rc, (elapsed, stderr_lines(result))
     assert TIMEOUT_ERROR not in stderr_lines(result)
-    assert elapsed < 10, elapsed
+    assert elapsed < MARGIN, elapsed
     assert b"detached-codex-output" in result.stdout
+    assert b"detached-codex-stderr" in result.stderr
     assert list((tmp_path / "tmp").iterdir()) == []
