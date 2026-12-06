@@ -4355,94 +4355,94 @@
       "source_asset_id": "skills/run-autopilot/references/recovery.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
       "source_blob_sha256": "c1ac802b9f48ca3ccefcf8539e074a07810ca5af64c5236350cbe98148c6e3ed",
-      "destination_blob_sha256": "c1ac802b9f48ca3ccefcf8539e074a07810ca5af64c5236350cbe98148c6e3ed",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "dcb04648a6f163bb8fd9c334af70d48c4861bf509f2f004b5e79e36b9911be67",
+      "adaptation_reason": "AP00015 task 14: run-autopilot has no local command, so this reference becomes a controller template per design section 3: the `## Loop-mode stall procedure (PRD 00017)` section is marked ovcaq-required (`run-autopilot.loop`), every other section controller-required (`run-autopilot.run`), and the text under the H1 moves under a new marked `## Overview` heading; the Budget floor guard step of the replan procedure takes the D1-D3 schedule rewrite; every other body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "autopilot-recovery-procedures",
           "source_sha256": "c1ac802b9f48ca3ccefcf8539e074a07810ca5af64c5236350cbe98148c6e3ed",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Requires: run-autopilot.run (controller-required)` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "loop-mode-stall-procedure-prd-00017",
           "source_sha256": "a772476e101cb33458e3c94d10f20980ac216209488a3ba9c0c9a872f6adb7de",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked ovcaq-required (`run-autopilot.loop`): gains a `Requires: run-autopilot.loop (ovcaq-required)` marker as its first body line; body retained verbatim; its subsections inherit the marker.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "stall-site-slugs",
           "source_sha256": "014787de9417a86996a516b821a579559943ba796281efb027345433a3e7d4f8",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "systemic-park-breaker-interaction-batchparks_consecutive",
           "source_sha256": "ecf7379854cd6f5c2f5efb103afef5286df5f1ab7a09244ce2f806d0d2e295bf",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "cap-rotation",
           "source_sha256": "e1f40f8175a8b62f5e0938627441467b48038bd8b7f9eaa4be92017565a87c69",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "work-phase-abort-replan-procedure",
           "source_sha256": "f1474029442b60fdf886e59a55076782dce6ec2e7f1c7f3a44c27bd2bb7c5dfa",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim, except step 3 (Budget floor guard): the D1-D3 rewrite replaces only the schedule span: the old `max(40000, ...)` halving formula, the 40K floor and the 30K overhead give way to `reports.replan_budget(replan_count)` (floor 65000 = 55000 overhead + 10000 content), and the sentence \"On `subagent_prompt_overrun`, re-split the task by `reports.split_by_prompt_bytes` against 45000 bytes; do not only lower the token budget.\" is added; the `replan_count > 5` rule and the loop-mode `replan_exhausted` route stay verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "crash-recovery-escalation_exhausted-seen-at-phase-0",
           "source_sha256": "5471f181d0310caa53c57800b13bd83e9f0125d87fad9b7deadf84315c8a3acd",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "plan-tasks-stall-oversized-task",
           "source_sha256": "b7199622286c8f33196472b22ba626bb031c15e1132a16b37d9279dd2ae1fc62",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "rework-escalation-exhausted",
           "source_sha256": "fe7ce4ffe4994e30c79a48aa7a79a2f16aa38e19253c7ad8861728d073f3ba1d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "fable-rescue-gate-prd-00076",
           "source_sha256": "5487768c95db66bf10d8f9e0211edb8abf88dd5ac9f8a6551b1bc5be0db40f5b",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "stall-move",
           "source_sha256": "a100457acde63927b7083a3405ac60534b6c301531b3941e2e0464de4f7508c8",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "cap-pause-resume-handler",
           "source_sha256": "bc7a42aabbb07d4f56df8fa307f968d16261a3c0745a1b658f5c9d61c2fcf831",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         }
       ],
       "entry_point_gate": {
@@ -4469,108 +4469,108 @@
       "source_asset_id": "skills/run-autopilot/references/state-schema.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/state-schema.md",
       "source_blob_sha256": "6553091dfc905ec6e76934701eea0ab902551cf2f1fa73f6a3ef0b0915967b51",
-      "destination_blob_sha256": "6553091dfc905ec6e76934701eea0ab902551cf2f1fa73f6a3ef0b0915967b51",
-      "adaptation_reason": "Byte-identical pinned source asset.",
-      "disposition": "preserved",
+      "destination_blob_sha256": "f432dd2bf3008680f19ce69e62c67cb922034df84543591799ba4a635eff3ebf",
+      "adaptation_reason": "AP00015 task 14: run-autopilot has no local command, so this reference becomes a controller template per design section 3: every section controller-required (`run-autopilot.run`), and the text under the H1 moves under a new marked `## Overview` heading; the `replan_count` row of the field table takes the D1-D3 schedule rewrite; every other body line and semantic rule retained verbatim.",
+      "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
         {
           "source_anchor": "state-schema",
           "source_sha256": "6553091dfc905ec6e76934701eea0ab902551cf2f1fa73f6a3ef0b0915967b51",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): the text under the H1 moves verbatim under a new `## Overview` heading whose first body line is a `Requires: run-autopilot.run (controller-required)` marker, so no unmarked text precedes the first section.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "schema",
           "source_sha256": "053400ec812b91a0a55003ed5bf241bc76eafd6dcea817a88141e9bb5a914b86",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "field-descriptions",
           "source_sha256": "2e4b450cb191d53e15c7109da906f026583c0d1ead0438fcaaf845b988c649c3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim, except the `replan_count` row: the D1-D3 rewrite replaces only the schedule span: the old `max(40000, ...)` halving formula, the 40K floor and the 30K overhead give way to `reports.replan_budget(replan_count)` (floor 65000 = 55000 overhead + 10000 content), and the sentence \"On `subagent_prompt_overrun`, re-split the task by `reports.split_by_prompt_bytes` against 45000 bytes; do not only lower the token budget.\" is added; the `replan_count > 5` rule and the loop-mode `replan_exhausted` route stay verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "marker-files",
           "source_sha256": "4dabf2716975681d66be16dc7fed8e44fb36faa30195723814cb3916f5f3db66",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "custody-journal",
           "source_sha256": "4a171257e61f8df9964afb2d6bf829682f5caa7e1643e7655e29409d5ad221dc",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "attempt-ledger",
           "source_sha256": "24c112f69a322c7659c56aa9cf6f1ac69f304401b4a91fcc18cfe3a5fa45dc9a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "convergence-rows",
           "source_sha256": "4d0309855ce18ab9514639d76d4a80eeb772558310e73b7c15710565d26f92c3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "fable-rescue-ledger",
           "source_sha256": "4b84799a8c30247254e3b76eb05215481f61793c17f2e9a631e00229c9e30ef3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "fablectlpy---the-sole-writer",
           "source_sha256": "b3a22b6160cb0bd4d3599f8c67f7d8c066b11b363e3f141343af615a04311641",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "research-evidence-schema",
           "source_sha256": "77d627dd37e2002a78544eaee5e46bf9bca43f5058c4f431f5ded5435500557d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "batch-deferred-log",
           "source_sha256": "9cf65f0aaae8f89baf88b8eb5d47d3aacff2865547359ce9a47a91982e7a53e2",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "build-session-model-promotion-signals",
           "source_sha256": "5f07e00ab92ee3815a7b5c5dadd1dd2a47e34b594d44c6680feed267f0f2989d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "two-more-cli-verbs",
           "source_sha256": "3a1aea2573e32fba35305325fb922f8c644e3356651ed14b904643109c24d1c4",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         },
         {
           "source_anchor": "skip-logic",
           "source_sha256": "4e6c8c8b14ecdc2f3da25735ffa58071078886712232f5ac3d6ff0943ae6dfd5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Byte-identical pinned source asset."
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 14."
         }
       ],
       "entry_point_gate": {
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "4b643a90fe582e81c9f9ced270e1db86d4c81bd9d8cf421e82020e8cc84086d6",
+      "destination_blob_sha256": "907630176994c665cc0a1c70e9d4c61d1290bcdd4137b59b45856fdc040bef2a",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -276044,7 +276044,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/state-schema.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 50
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -276054,7 +276055,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-build.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 55
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -276064,7 +276066,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/lane-fast-track.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 89
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -276074,7 +276077,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-review.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 97
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -276084,7 +276088,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/model-ladder.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 270
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -276094,7 +276099,8 @@
       "status": "resolved",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "reason": "Runtime guidance for the task model, escalation, or solo-lane attempt semantics described in this schema row."
+      "reason": "Runtime guidance for the task model, escalation, or solo-lane attempt semantics described in this schema row.",
+      "destination_line": 197
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -276104,7 +276110,8 @@
       "status": "resolved",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-review.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "reason": "Runtime guidance for the task model, escalation, or solo-lane attempt semantics described in this schema row."
+      "reason": "Runtime guidance for the task model, escalation, or solo-lane attempt semantics described in this schema row.",
+      "destination_line": 197
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -276114,7 +276121,8 @@
       "status": "resolved",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/lane-solo.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "reason": "Runtime guidance for the task model, escalation, or solo-lane attempt semantics described in this schema row."
+      "reason": "Runtime guidance for the task model, escalation, or solo-lane attempt semantics described in this schema row.",
+      "destination_line": 198
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -276124,7 +276132,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/batch-report-format.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 232
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -276134,7 +276143,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-done.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 250
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -276144,7 +276154,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-build.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 266
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -276154,7 +276165,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/waves.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 268
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -276164,7 +276176,8 @@
       "status": "unavailable",
       "capability": "Tune dispatch routing from durable task-attempt ledger records.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 320
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -276174,7 +276187,8 @@
       "status": "unavailable",
       "capability": "Read convergence metrics for dispatch model analysis.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 356
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -281318,7 +281332,8 @@
       "status": "unavailable",
       "capability": "Park a stalled PRD with verified move, deduplicated deferral and atomic per-PRD reset.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 21
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281328,7 +281343,8 @@
       "status": "unavailable",
       "capability": "Rotate capped sessions, record cap rotations and reset only the in-flight task to pending.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 155
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281338,7 +281354,8 @@
       "status": "unavailable",
       "capability": "Atomically clear task records and synchronized task counters for replanning.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 179
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281348,7 +281365,8 @@
       "status": "unavailable",
       "capability": "Atomically clear task records and synchronized task counters for replanning.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 236
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281358,7 +281376,8 @@
       "status": "unavailable",
       "capability": "Show, request and consume single-use human-approved Fable rescue ledger entries.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 273
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281368,7 +281387,8 @@
       "status": "unavailable",
       "capability": "Show, request and consume single-use human-approved Fable rescue ledger entries.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 275
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281378,7 +281398,8 @@
       "status": "unavailable",
       "capability": "Show, request and consume single-use human-approved Fable rescue ledger entries.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 278
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281388,7 +281409,8 @@
       "status": "unavailable",
       "capability": "Send the Fable rescue request notification through the host notification service.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 283
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281398,7 +281420,8 @@
       "status": "unavailable",
       "capability": "Show, request and consume single-use human-approved Fable rescue ledger entries.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 288
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281408,7 +281431,8 @@
       "status": "unavailable",
       "capability": "Define the authoritative per-PRD reset fields, including stall_reason.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 227
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281418,7 +281442,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 227
     },
     {
       "source_path": "skills/run-autopilot/references/recovery.md",
@@ -281428,7 +281453,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/plan-tasks/SKILL.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 233
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281438,7 +281464,8 @@
       "status": "unavailable",
       "capability": "Map legacy blind and doubt phases to a complete review gate on resume.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 175
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281448,7 +281475,8 @@
       "status": "unavailable",
       "capability": "Total PRD spend since its budget timestamp and park PRDs exceeding the budget.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 177
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281458,7 +281486,8 @@
       "status": "unavailable",
       "capability": "Stamp the PRD budget window only for a newly selected PRD or an absent timestamp.",
       "failure_rule": "Refuse the affected entry point before execution while this capability is unavailable; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 177
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281469,7 +281498,8 @@
       "capability": "Classify PRD effort lanes from paths, frontmatter overrides, design requirements and card size.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row."
+      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row.",
+      "destination_line": 190
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281480,7 +281510,8 @@
       "capability": "Define which task and review state fields reset at each PRD transition.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row."
+      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row.",
+      "destination_line": 190
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281491,7 +281522,8 @@
       "capability": "Identify released effort lanes before selecting the effective lane.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row."
+      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row.",
+      "destination_line": 192
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281502,7 +281534,8 @@
       "capability": "Extract bounded task cards from a PRD and refuse uncardable input so the runbook selects the full lane.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row."
+      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row.",
+      "destination_line": 192
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281513,7 +281546,8 @@
       "capability": "Detect security-sensitive changes that require escalation to the full review gate.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row."
+      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row.",
+      "destination_line": 193
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281524,7 +281558,8 @@
       "capability": "Reset per-PRD escalation state at PRD transitions.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row."
+      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row.",
+      "destination_line": 193
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281535,7 +281570,8 @@
       "capability": "Classify task model tiers for plan-tasks step 4.7.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row."
+      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row.",
+      "destination_line": 197
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281546,7 +281582,8 @@
       "capability": "Inspect staged files for reflow violations and report affected paths and hunk counts.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row."
+      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row.",
+      "destination_line": 198
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281557,7 +281594,8 @@
       "capability": "Validate reviewer replies against the reporting contract and reject invalid output.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row."
+      "reason": "Active state-writing, lane-selection, or task verification dependency described by this schema row.",
+      "destination_line": 198
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281567,7 +281605,8 @@
       "status": "resolved",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "reason": "Work step 4 defines the dispatch boundary for the latched no-edit probe."
+      "reason": "Work step 4 defines the dispatch boundary for the latched no-edit probe.",
+      "destination_line": 198
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281577,7 +281616,8 @@
       "status": "resolved",
       "destination_path": "plugins/autopilot/skills/work/references/rework-mode.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "reason": "Defines the post-edit ceiling recorded by the micro-lane attempt field."
+      "reason": "Defines the post-edit ceiling recorded by the micro-lane attempt field.",
+      "destination_line": 198
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281587,7 +281627,8 @@
       "status": "resolved",
       "destination_path": "plugins/autopilot/skills/work/references/subagent-dispatch.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "reason": "Defines foreground command budgets recorded by the verification field."
+      "reason": "Defines foreground command budgets recorded by the verification field.",
+      "destination_line": 198
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281597,7 +281638,8 @@
       "status": "resolved",
       "destination_path": "plugins/autopilot/skills/work/references/attempt-logging.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "reason": "Defines attempt field semantics, atomic writes and row ownership."
+      "reason": "Defines attempt field semantics, atomic writes and row ownership.",
+      "destination_line": 198
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281607,7 +281649,8 @@
       "status": "unavailable",
       "capability": "Classify task tiers and preserve planning reasons.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 206
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281617,7 +281660,8 @@
       "status": "unavailable",
       "capability": "Validate task descriptions and dependency identifiers.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 207
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281627,7 +281671,8 @@
       "status": "unavailable",
       "capability": "Validate task descriptions and dependency identifiers.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 208
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281637,7 +281682,8 @@
       "status": "unavailable",
       "capability": "Record task timing and rotate or stall at the context cap.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 209
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281647,7 +281693,8 @@
       "status": "unavailable",
       "capability": "Validate carry findings against task references and review cycles.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 210
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281657,7 +281704,8 @@
       "status": "unavailable",
       "capability": "Record task timing and rotate or stall at the context cap.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 213
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281667,7 +281715,8 @@
       "status": "unavailable",
       "capability": "Check Codex hook health and report broken or unreadable configuration.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 221
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281677,7 +281726,8 @@
       "status": "unavailable",
       "capability": "Dispatch Qwen work and report infrastructure failures.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 222
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281687,7 +281737,8 @@
       "status": "unavailable",
       "capability": "Record task timing and rotate or stall at the context cap.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 223
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281697,7 +281748,8 @@
       "status": "unavailable",
       "capability": "Stop the CLI loop and surface unresolved pause details.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 225
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281705,7 +281757,8 @@
       "reference": "/autopilot:plan-tasks",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/plan-tasks/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 206
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281713,7 +281766,8 @@
       "reference": "references/phase-review.md",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-review.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 210
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281721,7 +281775,8 @@
       "reference": "references/recovery.md",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 210
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281729,7 +281784,8 @@
       "reference": "/autopilot:work",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 212
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281737,7 +281793,8 @@
       "reference": "/autopilot:work",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 213
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281745,7 +281802,8 @@
       "reference": "recovery.md",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 214
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281753,7 +281811,8 @@
       "reference": "/autopilot:work",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 215
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281761,7 +281820,8 @@
       "reference": "SKILL.md",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 215
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281769,7 +281829,8 @@
       "reference": "/autopilot:run-autopilot",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 218
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281777,7 +281838,8 @@
       "reference": "/autopilot:work",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 218
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281785,7 +281847,8 @@
       "reference": "/autopilot:work",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 219
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281793,7 +281856,8 @@
       "reference": "/autopilot:work",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 220
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281801,7 +281865,8 @@
       "reference": "/autopilot:work",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 221
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281809,7 +281874,8 @@
       "reference": "work/references/codex-implementor.md",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/references/codex-implementor.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 221
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281817,7 +281883,8 @@
       "reference": "/autopilot:work",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 222
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281825,7 +281892,8 @@
       "reference": "/autopilot:plan-tasks",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/plan-tasks/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 223
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281833,7 +281901,8 @@
       "reference": "/autopilot:work",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 223
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281841,7 +281910,8 @@
       "reference": "/autopilot:run-autopilot",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 223
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281849,7 +281919,8 @@
       "reference": "recovery.md",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 224
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281857,7 +281928,8 @@
       "reference": "recovery.md",
       "kind": "packaged-resource",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 225
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281867,7 +281939,8 @@
       "status": "unavailable",
       "capability": "Persist carry reference unions and the associated review cycle in task metadata.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 210
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281877,7 +281950,8 @@
       "status": "unavailable",
       "capability": "Close reviews while validating carry references against current task metadata.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 210
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281887,7 +281961,8 @@
       "status": "unavailable",
       "capability": "Require the carry cycle and reference to match the current review cycle.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 211
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281897,7 +281972,8 @@
       "status": "unavailable",
       "capability": "Resolve the work-start commit, using the documented empty-tree sentinel when the repository is unborn.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 215
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281907,7 +281983,8 @@
       "status": "unavailable",
       "capability": "Resolve the work repository root for subsequent review diff and commit inspection.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 216
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281917,7 +281994,8 @@
       "status": "unavailable",
       "capability": "Resolve the work repository root, retaining an explicit git directory for bare repositories.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 217
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281927,7 +282005,8 @@
       "status": "unavailable",
       "capability": "Construct Git arguments for custody capture in repositories with an explicit git directory.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 217
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281937,7 +282016,8 @@
       "status": "unavailable",
       "capability": "Resolve custody using the recorded repository root and git directory.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 217
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281947,7 +282027,8 @@
       "status": "unavailable",
       "capability": "Clear the recorded git directory during the per-PRD state reset.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 217
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281957,7 +282038,8 @@
       "status": "unavailable",
       "capability": "Invalidate cached Qwen backend health after infrastructure failure or a lost dispatch.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 222
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281967,7 +282049,8 @@
       "status": "unavailable",
       "capability": "Create planned tasks and support rollback after a task creation failure.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 223
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281977,7 +282060,8 @@
       "status": "unavailable",
       "capability": "Write state with a retry and report persistent state-write failure through the failure marker.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 225
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281987,7 +282071,8 @@
       "status": "unavailable",
       "capability": "Restore state after repeated state-write failure before signaling the wrapper.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 225
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -281997,7 +282082,8 @@
       "status": "unavailable",
       "capability": "Collect interactive blocking-escalation or scope-alarm answers without pausing the batch.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 225
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282007,7 +282093,8 @@
       "status": "unavailable",
       "capability": "Create planned tasks and support rollback after a task creation failure.",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 218
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282017,7 +282104,8 @@
       "status": "unavailable",
       "capability": "Close review cycles and derive lens states from reported persona results",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 228
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282027,7 +282115,8 @@
       "status": "unavailable",
       "capability": "Validate newly added autonomous decision records before state transactions",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 229
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282037,7 +282126,8 @@
       "status": "unavailable",
       "capability": "Reinject the current contract card after within-session compaction",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 234
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282045,7 +282135,8 @@
       "reference": "autopilot_stop_hook.py",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Retired pre-00014 hook cited only to explain legacy state fields ignored by all consumers; must not supply runtime content."
+      "runtime_rule": "Retired pre-00014 hook cited only to explain legacy state fields ignored by all consumers; must not supply runtime content.",
+      "destination_line": 235
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282053,7 +282144,8 @@
       "reference": "autopilot_stop_hook.py",
       "kind": "informational-provenance",
       "status": "planned",
-      "runtime_rule": "Retired pre-00014 hook cited only to explain legacy state fields ignored by all consumers; must not supply runtime content."
+      "runtime_rule": "Retired pre-00014 hook cited only to explain legacy state fields ignored by all consumers; must not supply runtime content.",
+      "destination_line": 236
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282063,7 +282155,8 @@
       "status": "unavailable",
       "capability": "Dispatch the UI reviewer and report permanent unavailability with exit code 4",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 240
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282073,7 +282166,8 @@
       "status": "unavailable",
       "capability": "Complete a PRD and atomically append its batch summary",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 243
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282083,7 +282177,8 @@
       "status": "unavailable",
       "capability": "Select eligible PRDs and record skipped candidates",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 244
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282093,7 +282188,8 @@
       "status": "unavailable",
       "capability": "Halt the loop when installed enforcement plugin versions drift from the batch pin",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 248
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282103,7 +282199,8 @@
       "status": "unavailable",
       "capability": "Mint deduplicated triage stubs and accumulate their basenames in batch state",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 250
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282113,7 +282210,8 @@
       "status": "unavailable",
       "capability": "Halt on broken state transaction boundaries and write the state-write-failed marker",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 265
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282123,7 +282221,8 @@
       "status": "unavailable",
       "capability": "Maintain per-session tool-call and context counters for gate headroom checks",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 266
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282133,7 +282232,8 @@
       "status": "unavailable",
       "capability": "Deny pushes while critical custody entries remain pending",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 267
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282143,7 +282243,8 @@
       "status": "unavailable",
       "capability": "Assemble and land waves while atomically updating wave state",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 268
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282153,7 +282254,8 @@
       "status": "unavailable",
       "capability": "Launch and abort wave lanes while atomically updating wave state",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 268
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282163,7 +282265,8 @@
       "status": "unavailable",
       "capability": "Review assembled waves and atomically update review and landing state",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 268
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282173,7 +282276,8 @@
       "status": "unavailable",
       "capability": "Restrict nested review context to the review-paths allowlist",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 269
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282183,7 +282287,8 @@
       "status": "planned",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 242
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282193,7 +282298,8 @@
       "status": "planned",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-review.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 250
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282203,7 +282309,8 @@
       "status": "planned",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 265
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282213,7 +282320,8 @@
       "status": "planned",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 268
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282223,7 +282331,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "capability": "Refresh repository context and record the batch catchup timestamp and head",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 245
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282233,7 +282342,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "capability": "Reset per-PRD fields while preserving batch eligibility skip records",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 244
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282243,7 +282353,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "capability": "Preserve batch-scoped catchup probe state during per-PRD resets",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 247
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282253,7 +282364,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "capability": "Count reportable autonomous decisions consistently with the batch report",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 243
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282263,7 +282375,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "capability": "Exclude pending and deferred decisions from the completed PRD escalation count",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 243
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282273,7 +282386,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "capability": "Render skipped PRD counts and details in the batch report",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 244
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282283,7 +282397,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "capability": "Upsert pending critical custody entries under the marker lock",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 267
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282293,7 +282408,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "capability": "Plan waves without replacing partially cleaned existing wave state",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 268
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282303,7 +282419,8 @@
       "status": "unavailable",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "capability": "Validate wave and lane status values against the allowed state vocabulary",
-      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
+      "destination_line": 268
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282313,7 +282430,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 234
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282323,7 +282441,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 234
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282333,7 +282452,8 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/SKILL.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 234
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282343,7 +282463,8 @@
       "status": "unavailable",
       "capability": "Read installed enforcement plugin versions to pin and check batch consistency",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this capability and its source-prescribed failure behavior; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 248
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282353,7 +282474,8 @@
       "status": "unavailable",
       "capability": "Append attempt ledger rows atomically during PRD completion.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 299
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282363,7 +282485,8 @@
       "status": "unavailable",
       "capability": "Complete PRDs with durable attempt ledger writes.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 299
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282373,7 +282496,8 @@
       "status": "unavailable",
       "capability": "Append review convergence metrics after review sessions.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 328
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282383,7 +282507,8 @@
       "status": "unavailable",
       "capability": "Parse review frontmatter reviewers for convergence metrics.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 352
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282393,7 +282518,8 @@
       "status": "unavailable",
       "capability": "Read and mutate the rescue ledger with locking and transition checks.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 395
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282403,7 +282529,8 @@
       "status": "unavailable",
       "capability": "Read and mutate the rescue ledger with locking and transition checks.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 408
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282413,7 +282540,8 @@
       "status": "unavailable",
       "capability": "Read and mutate the rescue ledger with locking and transition checks.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 410
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282423,7 +282551,8 @@
       "status": "unavailable",
       "capability": "Read and mutate the rescue ledger with locking and transition checks.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 412
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282432,7 +282561,8 @@
       "kind": "informational-provenance",
       "status": "planned",
       "reason": "Comparison of locking or backup idioms; this passage does not invoke the sibling helper.",
-      "runtime_rule": "Informational citation only; never supply runtime content from this reference."
+      "runtime_rule": "Informational citation only; never supply runtime content from this reference.",
+      "destination_line": 412
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282442,7 +282572,8 @@
       "status": "unavailable",
       "capability": "Create durable rescue requests under an exclusive ledger lock.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 415
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282452,7 +282583,8 @@
       "status": "unavailable",
       "capability": "Approve or reject rescue requests using legal state transitions.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 416
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282462,7 +282594,8 @@
       "status": "unavailable",
       "capability": "Consume approved rescue requests under an exclusive ledger lock.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 417
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282472,7 +282605,8 @@
       "status": "unavailable",
       "capability": "Display the durable rescue request for a PRD.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 418
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282481,7 +282615,8 @@
       "kind": "informational-provenance",
       "status": "planned",
       "reason": "Comparison of locking or backup idioms; this passage does not invoke the sibling helper.",
-      "runtime_rule": "Informational citation only; never supply runtime content from this reference."
+      "runtime_rule": "Informational citation only; never supply runtime content from this reference.",
+      "destination_line": 428
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282491,7 +282626,8 @@
       "status": "unavailable",
       "capability": "Read and mutate the rescue ledger with locking and transition checks.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 436
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282501,7 +282637,8 @@
       "status": "unavailable",
       "capability": "Approve a rescue request through the documented manual fallback.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 439
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282511,7 +282648,8 @@
       "status": "unavailable",
       "capability": "Select build session models from overrides and promotion signals.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 541
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282521,7 +282659,8 @@
       "status": "unavailable",
       "capability": "Select build session models from overrides and promotion signals.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 543
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282531,7 +282670,8 @@
       "status": "unavailable",
       "capability": "Classify review regressions against the previous review commit.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 573
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282540,7 +282680,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-done.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 299
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282549,7 +282690,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 406
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282558,7 +282700,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/lane-solo.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 545
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282567,7 +282710,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-review.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 573
     },
     {
       "source_path": "skills/run-autopilot/references/state-schema.md",
@@ -282577,7 +282721,8 @@
       "status": "unavailable",
       "capability": "Load review convergence event rows for report rendering.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 356
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",

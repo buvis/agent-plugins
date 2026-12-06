@@ -1,8 +1,14 @@
 # State Schema
 
+## Overview
+
+> Requires: `run-autopilot.run` (controller-required).
+
 State file location: `docs/dev/project-management/autopilot/state.json`
 
 ## Schema
+
+> Requires: `run-autopilot.run` (controller-required).
 
 ```json
 {
@@ -161,6 +167,8 @@ State file location: `docs/dev/project-management/autopilot/state.json`
 
 ## Field Descriptions
 
+> Requires: `run-autopilot.run` (controller-required).
+
 | Field | Type | Description |
 |-------|------|-------------|
 | `prd` | string | PRD filename (with `.md` extension), e.g. `"00004-feature-x.md"`. Resolves to `docs/dev/project-management/prds/wip/<prd>` while active, or `docs/dev/project-management/prds/hold/<prd>` after a Phase 2 (`oversized_task`) or Phase 6 (`escalation_exhausted`) stall move. Phase 0's `subagent_prompt_overrun` replan handler does NOT move the PRD — it replans in place (PRD stays in `wip/`); a context-cap fire rotates (also in place, no move). Written by Phase 0 step 6 at PRD selection. The dashboard derives `name` by stripping the extension. |
@@ -203,7 +211,7 @@ State file location: `docs/dev/project-management/autopilot/state.json`
 | `tasks[].carry_cycle` | int? | The review cycle whose `carry_refs` union is current — set alongside `carry_refs` on every write, always `state.cycle` at write time. `autopilot review-close` requires `carry_cycle == state.cycle` in addition to the ref match (a stale cycle's union does not back a later cycle's carry row). Absent on a task never re-queued by a review flag. |
 | `task_aborts` | object[] | Per-task abort log: `{"task_id": string, "turn": int, "total_input_tokens": int, "cause": "subagent_prompt_overrun"}`. One writer: `/autopilot:work` Subagent Dispatch Budget appends a `cause: "subagent_prompt_overrun"` entry when an assembled subagent prompt exceeds 50K after one trim pass. (The context cap no longer writes here — it ROTATES, appending to `cap_rotations`.) Sets `turn: -1` when the actual turn is unknown (the assembly carries no turn counter). Empty array on fresh state. **`task_aborts[]` is ephemeral per-PRD state — Phase 9 step 10 clears it on PRD completion.** |
 | `cap_rotations` | object[]? | Context-cap rotation log: `{"task_id": string, "cycle": int, "phase": "build"\|"review"}` (`phase` since PRD 00196; entries written before it carry none and were all build rotations). Appended by `autopilot_context_cap_hook.py` when a Work turn during `build`, or during review-phase rework (`rework_task_ids` non-empty), exceeds the hard usage cap (`USAGE_CAP`, 500K) or the 450-call tripwire — a ROTATION, not a replan: the hook also sets `next_phase` to the phase it left and resets the in-flight task's status from `in_progress` to `pending` (so the fresh session's `/autopilot:work`, which iterates pending tasks, re-attempts it as the first non-completed task; a review session resumes at Phase 6 via Phase 4's third skip). The Stop hook then writes the `next` signal on STOP (the model writes no signal). Apart from the one in-flight task's `status`, leaves `tasks`, `phases_completed`, and `replan_count` untouched; writes no `stall_reason` and no `replan-context.md`. **Livelock guard:** if the last entry already names the in-flight task in the same phase, a second consecutive fire on the same task sets `stall_reason.stalled == "oversized_task"` (and `next_phase` to that phase) instead of appending another rotation (one oversized task costs at most two rotations before a loud stall); a build-era entry never counts against the task's fresh attempt in review. Ephemeral per-PRD state — Phase 9 step 10 clears it. Absent on fresh state and on plans created before this field existed. |
-| `replan_count` | int? | Number of replans applied to the current PRD after Phase 0 saw a `subagent_prompt_overrun` stall (the one surviving replan trigger; a context-cap fire rotates instead and leaves `replan_count` unchanged). Incremented by Phase 0's replan procedure before each retry. Each replan tightens the per-task budget by halving (floored at 40K) — see `recovery.md` "Budget floor guard" for the `target_budget = max(40000, int(75000 / (2 ** (replan_count - 1))))` schedule. Phase 0 PAUSEs only when `replan_count > 5` AND the same task keeps aborting (genuinely execution-overflowing, not capability-bound). Reset to 0 by Phase 9 step 10 when the PRD completes. Absent or 0 means the current PRD has not been replanned. |
+| `replan_count` | int? | Number of replans applied to the current PRD after Phase 0 saw a `subagent_prompt_overrun` stall (the one surviving replan trigger; a context-cap fire rotates instead and leaves `replan_count` unchanged). Incremented by Phase 0's replan procedure before each retry. Each replan sets the per-task budget to `reports.replan_budget(replan_count)` (floor 65000 = 55000 overhead + 10000 content) - see `recovery.md` "Budget floor guard". On `subagent_prompt_overrun`, re-split the task by `reports.split_by_prompt_bytes` against 45000 bytes; do not only lower the token budget. Phase 0 PAUSEs only when `replan_count > 5` AND the same task keeps aborting (genuinely execution-overflowing, not capability-bound). Reset to 0 by Phase 9 step 10 when the PRD completes. Absent or 0 means the current PRD has not been replanned. |
 | `work_start_sha` | string? | Git `HEAD` SHA captured at Phase 3 start, immediately before `/autopilot:work` is dispatched. Bounds the commit range `work_start_sha..HEAD` produced by this PRD's `/autopilot:work` dispatches — read by Phase 8 to scope the codex doubt review's diff (`<work_start_sha>..HEAD`). Captured once per PRD; in a multi-PRD batch each PRD overwrites it with current HEAD at Phase 3 start, so ranges never overlap. **Empty-tree fallback (PRD 00084):** when `git rev-parse HEAD` fails at capture (unborn branch / no commits yet), this is set to the git empty-tree sentinel `4b825dc642cb6eb9a060e54bf8d69288fbee4904` so the review range spans the whole tree instead of being undefined (core `SKILL.md` § Phase 3 invariants). Cleared by Phase 9 step 10 on PRD-to-PRD reset. Optional: absent on plans created before this field was introduced, and on PRDs where Phase 3 has not yet run. |
 | `repo_root` | string? | Absolute path to the git repo containing the work commits (`git rev-parse --show-toplevel`), captured at Phase 3 start alongside `work_start_sha`. Usually equals the project root; differs when the work repo is nested under a non-git project root (e.g. `${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot` under `~/.claude`). Read by the review session to run `git` (diff gathering, `head_sha` capture) in the right repo. Cleared by Phase 9 step 10 on PRD-to-PRD reset. Optional: absent on older plans; consumers fall back to the project root. |
 | `git_dir` | string? | The `--git-dir` value the Phase 3 "Capture `repo_root`" step had to pass for a bare-repo-backed project root (`~/.buvis` → `/Users/<you>/.buvis`), captured at Phase 3 start alongside `repo_root`; left unset when a plain `git rev-parse --show-toplevel` worked. Read by the cap_critical custody capture (`cli/custody.git_argv`, which builds `git --git-dir <git_dir> --work-tree <repo_root>`) and by `autopilot custody resolve`. Cleared by Phase 9 step 10 on the PRD-to-PRD reset (`records.PER_PRD_RESET_FIELDS`, right after `repo_root`). Absent on plans created before this field existed and on plain-repo projects. |
@@ -245,6 +253,8 @@ State file location: `docs/dev/project-management/autopilot/state.json`
 
 ## Marker files
 
+> Requires: `run-autopilot.run` (controller-required).
+
 The wrapper↔skill hand-off uses touch-file markers in `docs/dev/project-management/autopilot/`, never `state.json` edits (state surgery stays in-skill). Each is consumed at a session boundary:
 
 | Marker | Writer | Consumer | Content |
@@ -270,6 +280,8 @@ The wrapper↔skill hand-off uses touch-file markers in `docs/dev/project-manage
 
 ## Custody journal
 
+> Requires: `run-autopilot.run` (controller-required).
+
 File: `docs/dev/project-management/autopilot/ledger/custody.jsonl` (PRD 00187) - the durable journal behind the `critical-on-master` marker (§ Marker files). One JSON object per line, three events: `{"event": "recorded", **entry}` appended by `do_stall` step 4b (`custody.append_journal`) with the full marker entry as payload; `{"event": "resolving", "op_id", "choice", "head_before"}` appended by `autopilot custody resolve` right before it runs git (`head_before` is the HEAD a rerun reconciles against, counting a target as reverted only when a commit in `head_before..HEAD` carries the line `This reverts commit <sha>.`); `{"event": "resolved", "op_id", "prd", "choice", "at"}` appended once the batch-ledger resolution record has landed.
 
 It lives in the tracked `ledger/` directory as the durable restore and audit source: `custody.pending()` is marker entries ∪ journal `recorded` rows without a later `resolved` row (last row per op_id wins), deduped by op_id with the marker copy winning, so the push guard, Phase 0 and `autopilot custody list` still see an entry after the marker file is removed. A corrupt line or an unreadable file raises `CustodyError` rather than reading as an empty pending set: `custody list` exits 9 and the push guard denies with `policy hook degraded: guard_push_on_critical: unreadable <path>`.
@@ -279,6 +291,8 @@ It lives in the tracked `ledger/` directory as the durable restore and audit sou
 Locator: step 4b also runs `git config --local autopilot.custodyMarker <abs marker path>` in the work repo (`custody.git_argv`, with `--git-dir`/`--work-tree` for a bare-repo home) so the push guard can find the marker from an unrelated cwd (`git -C /other push`, or an explicit `--git-dir`/`--work-tree` pair); `autopilot custody resolve` runs `git config --local --unset autopilot.custodyMarker` once no entry for that `repo_root` remains (an already-absent key is fine).
 
 ## Attempt ledger
+
+> Requires: `run-autopilot.run` (controller-required).
 
 File: `docs/dev/project-management/autopilot/ledger/attempts.jsonl` (PRD 00143) - the durable per-repo record of every task attempt, written so that attempt outcomes outlive the per-PRD reset that drops `tasks[]` at PRD close. It sits in the same GC-exempt `ledger/` dir as `loop-metrics.jsonl`'s mirror and `fable-requests.json`, so it survives batch end and the 14d purge, and it is on the core `SKILL.md` § Retention durable list.
 
@@ -306,6 +320,8 @@ One JSON object per line:
 **Readers** (audit-qwen outside this plugin; `scripts/tune_routing.py`, PRD 00170, inside it) read the ledger instead of live state; an absent file means "no closed PRDs yet" and is never an error.
 
 ## Convergence rows
+
+> Requires: `run-autopilot.run` (controller-required).
 
 File: `docs/dev/project-management/autopilot/loop-metrics.jsonl` and its GC-exempt mirror `docs/dev/project-management/autopilot/ledger/loop-metrics.jsonl` (PRD 00188) - the `review_converged` event row that records, per PRD, how many review cycles it took to converge and under which cap, build models, attempt tiers and task counts. It shares the file with the per-session rows.
 
@@ -348,6 +364,8 @@ Each count is one `(cap, models, outcome)` triple; divided by its `(cap, models)
 Stalled PRDs never emit the row: they exit review to `paused`/`build`, not `done`.
 
 ## Fable rescue ledger
+
+> Requires: `run-autopilot.run` (controller-required).
 
 File: `docs/dev/project-management/autopilot/ledger/fable-requests.json` (PRD 00076) - the durable, single source of truth for the Fable rescue. The tracked `ledger/` directory survives batch end; no cleanup process traverses `docs/dev/project-management/`.
 
@@ -437,6 +455,8 @@ This is the successor to PRD 00076's "manual state edit" fallback: the acceptanc
 
 ## Research Evidence Schema
 
+> Requires: `run-autopilot.run` (controller-required).
+
 When a decision is made through the research-then-decide path, the `research` field is added to the decision entry (in either `autonomous_decisions` or `deferred_decisions`):
 
 | Field | Type | Description |
@@ -449,6 +469,8 @@ When a decision is made through the research-then-decide path, the `research` fi
 **Rule:** If ANY check has `"pass": false`, verdict MUST be `"escalate"`. Inconclusive counts as fail.
 
 ## Batch Deferred Log
+
+> Requires: `run-autopilot.run` (controller-required).
 
 File: `docs/dev/project-management/autopilot/deferred/{batch_id}-deferred.json` - persists across PRD sessions, not reset between PRDs.
 
@@ -514,6 +536,8 @@ Each entry preserves the full `research` field when available, so evidence is re
 
 ## Build-Session Model Promotion Signals
 
+> Requires: `run-autopilot.run` (controller-required).
+
 Governs which model launches a `build` (or empty, first-launch) phase session. Source: `build_model` in `cli/routing.py` (moved out of the bash wrapper by PRD 00106), called from the CLI loop's per-phase launch routing. This closes the promotion-signal half of the PRD's Phase 0 acceptance criterion "Define `fable_request` and promotion-signal fields in state-schema.md" (see § Fable rescue ledger above for the `fable_request` half).
 
 **Precedence.** The `_AUTOPILOT_MODEL_BUILD` env override wins over everything: it is a kill switch — `route()` in `cli/routing.py` returns it without ever calling `build_model`, so no signal below can fire. Absent an override, any promotion signal firing launches `claude-opus-5[1m]`; with no override and no signal, the launch is `claude-sonnet-5[1m]`. Review-phase sessions always launch `claude-opus-5[1m]` at `xhigh` effort, and done-phase sessions always launch `claude-sonnet-5[1m]` at `medium` effort - separate branches of the same routing table, untouched by this per-PRD logic.
@@ -542,11 +566,15 @@ promoting on the next relaunch by construction.
 
 ## Two more CLI verbs
 
+> Requires: `run-autopilot.run` (controller-required).
+
 - `autopilot group-rework --findings <path>` — regroup rework tasks by file (see Phase 6 rework grouping).
 - `autopilot review-stage --cycle-id <id> --gate-command <cmd> [--state <state.json>]` — stage a finished review file for the decision gate.
 - `autopilot cap-check --review-file <path> [--previous <path>] [--repo-root <path>]` — classify a review file's HIGH/CRITICAL findings as regressions introduced by the rework range between `--previous`'s `head_sha` and `--review-file`'s `head_sha` (`cli/cap_check.py`, PRD 00310). Prints one JSON line per classified row (`ref`, `severity`, `file`, `line`, `regression`, `commit`). Exit 1 when any row classifies `regression: true`, exit 0 otherwise (including when `--previous` is omitted or does not exist, or when no HIGH/CRITICAL row survives), exit 2 (`CapCheckError`, reason on stderr) on an unreadable file, a missing or malformed `head_sha`, or a git failure. Invoked by the loop-mode cap-out branch (`references/phase-review.md` Cap check) before a cap-overflow deferral.
 
 ## Skip Logic
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Used to determine which phases to skip:
 

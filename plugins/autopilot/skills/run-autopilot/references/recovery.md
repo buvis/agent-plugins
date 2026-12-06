@@ -1,8 +1,14 @@
 # Autopilot Recovery Procedures
 
+## Overview
+
+> Requires: `run-autopilot.run` (controller-required).
+
 Rare-path handlers extracted from the autopilot skill (core `SKILL.md` + the `phase-*.md` gate files) so the happy-path flow stays compact. Each section is reached via a one-line pointer at the originating phase. None of these run in normal operation.
 
 ## Loop-mode stall procedure (PRD 00017)
+
+> Requires: `run-autopilot.loop` (ovcaq-required).
 
 The uniform "a single PRD may stall; the batch never stops to ask a question"
 procedure. Every loop-mode failure site references THIS section instead of
@@ -144,6 +150,8 @@ breaker could never reach 2.
 
 ## Cap rotation
 
+> Requires: `run-autopilot.run` (controller-required).
+
 Reached from **Phase 0** when `state.cap_rotations` gained an entry but no `stall_reason` is set. A Work turn during `build` exceeded the context cap; `autopilot_context_cap_hook.py` appended `{task_id, cycle, phase}` to `state.cap_rotations`, reset the in-flight task's status to `pending`, and set `next_phase` to the phase it left (`build` here; a review-phase rework rotation sets `review` and lands on the review gate's Phase 4 third skip instead, PRD 00196) — a ROTATION, not a replan. The session then ends its turn and the loop wrapper relaunches on the non-empty `next_phase`. There is nothing to do here: the rotation is lossless and needs no handler.
 
 The fresh session resumes `build` by artifact: capsule fresh → skip catchup; `state.tasks` non-empty → skip planning; `/autopilot:work` continues at the first non-completed task. Because the in-flight task was reset to `pending`, it is that first non-completed task: its uncommitted partial attempt is discarded and re-attempted. Only the in-flight task's status changes (`in_progress → pending`); other `state.tasks` and `phases_completed` are untouched; `replan_count` is unchanged; no `replan-context.md` is written.
@@ -152,11 +160,13 @@ The fresh session resumes `build` by artifact: capsule fresh → skip catchup; `
 
 ## Work-phase abort: replan procedure
 
+> Requires: `run-autopilot.run` (controller-required).
+
 Reached from **Phase 0** when `state.stall_reason.stalled` is `"subagent_prompt_overrun"` (`/autopilot:work`'s Subagent Dispatch Budget aborted a task whose assembled prompt exceeded 50K after one trim pass). This is the ONE surviving replan path — the context-cap response is rotation (see "Cap rotation" above), not replan. The previous session's work aborted from a hook. **The PRD is not broken — one of its tasks produced an oversized subagent prompt.** Instead of stalling the PRD, replan it with smaller tasks and resume.
 
 1. The aborted PRD filename is `state.prd`. Identify the aborted task from `state.task_aborts[-1]` (most recent abort): `task_id`, `cause`.
 2. Read `state.replan_count` (default 0 if absent). Increment in memory.
-3. **Budget floor guard:** compute `target_budget = max(40000, int(75000 / (2 ** (replan_count - 1))))`. This halves the per-task budget on each replan attempt, floored at 40K — the structural minimum for any single-file task (30K overhead + small file + PRD slice). Progression: replan 1 → 75K, replan 2 → 40K (floor), replan 3+ → 40K (floor). If `replan_count > 5` AND the same task keeps aborting, the task is genuinely too execution-heavy for a single agent turn. **In loop mode (`$_AUTOPILOT_LOOP` set): do NOT pause — the five replans were the retries; follow the "Loop-mode stall procedure" above with `site: "replan_exhausted"` and continue the batch.** Interactively, PAUSE:
+3. **Budget floor guard:** compute `target_budget = reports.replan_budget(replan_count)` (floor 65000 = 55000 overhead + 10000 content): replan 1 → 75000, replan 2 and later → 65000. On `subagent_prompt_overrun`, re-split the task by `reports.split_by_prompt_bytes` against 45000 bytes; do not only lower the token budget. If `replan_count > 5` AND the same task keeps aborting, the task is genuinely too execution-heavy for a single agent turn. **In loop mode (`$_AUTOPILOT_LOOP` set): do NOT pause — the five replans were the retries; follow the "Loop-mode stall procedure" above with `site: "replan_exhausted"` and continue the batch.** Interactively, PAUSE:
    ```
    ── AUTOPILOT ── PRD: {prd-name} ── PAUSED ──────────────────────────
    ── {replan_count} replans, task still execution-overflowing ───────
@@ -212,9 +222,13 @@ If `stall_reason.stalled` is anything else (or absent), return to Phase 0's Norm
 
 ## Crash recovery: escalation_exhausted seen at Phase 0
 
+> Requires: `run-autopilot.run` (controller-required).
+
 `escalation_exhausted` is owned inline by Phase 6 — the rework path is inside the autopilot flow, so it does its own stall move + clear before signaling. Phase 0 should never see `escalation_exhausted` in normal operation. This handler covers the legacy crash-landed-between-`mv`-and-clear case: a session killed between Phase 6's `mv` and its `stall_reason` clear leaves the PRD already in `docs/dev/project-management/prds/hold/` while state still points at it. If it does, treat it as corrupt-state crash recovery: log a warning, do NOT re-run the move (Phase 6 already moved the PRD), and run `autopilot reset-prd` (one call; `cli/records.PER_PRD_RESET_FIELDS` is the single authoritative list — it already includes `stall_reason`, so no separate clear is needed) — then fall through to Phase 0's Normal PRD selection so the next PRD gets picked cleanly. A stall performed via `autopilot stall` instead leaves a `state.stall_op` intent on crash, which is reconciled by `autopilot park` (SKILL.md Gate Dispatch's `stall_op` row) or by re-running the stall — not by this handler.
 
 ## plan-tasks stall: oversized task
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Reached from **Phase 2** when `/autopilot:plan-tasks` exits non-zero and writes `state.stall_reason` because a task cannot be split below the per-task budget (150K standard, or the dynamic budget from `replan-context.md` in replan mode — see `plan-tasks/SKILL.md` "Stall behavior" and "Detect replan mode").
 
@@ -238,6 +252,8 @@ Reached from **Phase 2** when `/autopilot:plan-tasks` exits non-zero and writes 
    Then continue: if `$_AUTOPILOT_LOOP` is set, end the turn — the wrapper reads `next_phase: "build"` and relaunches (same mechanism as the Phase 9 PRD-to-PRD transition). Otherwise jump back to Phase 0 in this same session to pick the next PRD.
 
 ## Rework escalation exhausted
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Reached from **Phase 6** when a review-flagged task's last attempt was already at tier `"opus"` (or at `"fable"`, when a rescue attempt was already spent) — the `haiku → sonnet → opus` chain has no higher tier the skill may pick on its own, so the task cannot be reworked automatically. The one exception is the human-gated Fable rescue gate below.
 
@@ -300,6 +316,8 @@ On exit 0, print:
 Then continue: if `$_AUTOPILOT_LOOP` is set, end the turn — the wrapper reads `next_phase: "build"` and relaunches. Otherwise jump back to Phase 0 in this same session to pick the next PRD.
 
 ## Cap-Pause Resume Handler
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Reached from **Phase 0** when `state.phase == "paused"` AND `state.cap_pause_reason` is set — Phase 5's cap-pause behavior fired in a prior INTERACTIVE session because the review-rework cap was hit (`state.cycle >= state.rework_cap`). (Loop-mode runs never cap-pause — PRD 00017: they defer ≤high findings and stall on unresolved CRITICALs instead; this handler serves interactive runs only.) The PRD is still in `docs/dev/project-management/prds/wip/` and was not advanced. This handler presents the recorded findings to the user and branches on resume or abandon. It is the ONLY consumer of `cap_pause_reason`; it MUST clear the field on resume.
 
