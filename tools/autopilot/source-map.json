@@ -63,7 +63,7 @@
       "source_asset_id": "README.md",
       "destination_path": "plugins/autopilot/README.md",
       "source_blob_sha256": "de15bf433269ecd2b2a670ae694d8ab1176831e15c415a9117bc507fbae48b70",
-      "destination_blob_sha256": "5cd3f49749af13a533c14101b316e67e0f96755ac32e95768529c6b8a06f311e",
+      "destination_blob_sha256": "749f48b044c890823c88d25e7e4cd26368f0605249362f773bcc818bd4414741",
       "adaptation_reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
       "disposition": "adapted",
       "planned_disposition": "adapted",

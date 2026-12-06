@@ -1,6 +1,6 @@
 # autopilot
 
-**Current package: gated foundation, version 0.10.0.** No host execution, host support, certification, or publication is claimed. Every quoted block below is historical documentation from pinned source revision `7e17947b948375ac43c2ea6aacf4a2ec3a25d42a`; its commands and runtime claims are unavailable in this package. Do not execute those examples. Only the two local facade operations documented at the end and the skill commands that the Skill command capabilities section marks `local` are current; that section also names the commands that need the AP controller or the OVCAQ runtime.
+**Current package: gated foundation, version 0.10.0.** No host execution, host support, certification, or publication is claimed. Every quoted block below is historical documentation from pinned source revision `7e17947b948375ac43c2ea6aacf4a2ec3a25d42a`; its commands and runtime claims are unavailable in this package. Do not execute those examples. Only the two local facade operations under Current local facade and the skill commands that the Skill command capabilities section marks `local` are current; that section also names the commands that need the AP controller or the OVCAQ runtime.
 
 <!-- Historical source body begins. -->
 > 
