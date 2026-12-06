@@ -163,3 +163,13 @@
 - Rejected LOW (Pat cycle 1): naming `_AUTOPILOT_LOOP` in the unmarked precondition; the flag is controller state and a plain host has no loop session.
 - Rejected LOW (Pat cycle 1): placeholders for `gemini-run.sh` and `consolidate_findings.py`; the CLI-lane guard keeps the base gemini dispatch block, and the prose beside each command gives the by-hand route.
 - Deferred LOW (Pat cycle 1): test_procedures_fast_track.py word-list heuristics and line-wrap-dependent KEPT_RULES needles (whitespace-normalise the match); the design test-plan row (line 900) still names test_procedures.py for parts (1), (2), (4).
+
+## 13: run-autopilot and its phase gates
+
+- Orchestrator: run-autopilot has no local command, so the adaptation marks every section with its command and keeps every base body line verbatim in its section; Devon's correct `base` variant (scratchpad gen13.py) was the starting point.
+- Tess: `# Autopilot`'s two-line summary is exempt from coverage; `.wave` and `.review-batch` may use the Policy reference form, `.run` and `.status` must use Requires; `### Batch-End Review` may carry `.review-batch` but need not.
+- Ivan: the compatibility line names no file path and says run, status and review-batch print the controller action while loop and wave need OVCAQ; the review-batch marker uses the Requires form.
+- Ivan: SKILL.md edges are placed by a computed base-to-new line mapping (difflib blocks, verbatim-line check); one new edge for `../../scripts/autopilot.py` on the header, none for `../../contracts/capabilities.json`, as in the other ungated skills.
+- Ivan: each phase file's H1 paragraph moves under a new marked `## Overview`; its H1 section_plan entry explains that.
+- Fixed LOW (Pat cycle 1): `### Batch preflight` is `run-autopilot.loop` (ovcaq-required) and is pinned in LOOP_SECTIONS.
+- Rejected LOW (Pat cycle 1): no review-batch marker on Batch-End Review, because it also runs at the end of every interactive run; no split of the Entry Points list, because its bullets must stay verbatim; QUEUE and BATCH are used by fixture tests.
