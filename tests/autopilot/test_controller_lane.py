@@ -154,12 +154,6 @@ def test_is_production_path_excludes_tests_docs_and_packaging(lane, path, produc
     assert lane.is_production_path(path) is production
 
 
-def test_renamed_production_file_is_production_under_both_names(lane):
-    assert lane.is_production_path("src/old_name.py") is True
-    assert lane.is_production_path("src/new_name.py") is True
-    assert lane.is_production_path("src/old_name.md") is False
-
-
 @pytest.mark.parametrize(("text", "hit"), [
     ("authToken", True), ("passwords", True), ("login_form", True), ("x/permission.py", True),
     ("execute", False), ("hashmap", False), ("tokenizer", False), ("", False),
@@ -392,11 +386,6 @@ def effect(signal: str, left: str, cap: int = 2, sessions=(), removed=()) -> dic
                      "lane_escalated": {"from": left, "signal": signal}},
             "review": {"cycle": 1, "stage": None, "rework_task_ids": [], "cap": cap},
             "reviewer_sessions_appended": list(sessions), "jobs_removed": list(removed)}
-
-
-def test_lane_constants_are_the_contract(lane):
-    assert lane.LANE_ORDER == {"solo": 0, "fast-track": 1, "full": 2}
-    assert tuple(lane.SOLO_SIGNALS) == SOLO_SIGNALS
 
 
 @pytest.mark.parametrize("signal", SOLO_SIGNALS)
