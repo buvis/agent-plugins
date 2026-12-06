@@ -124,16 +124,18 @@ class LaneRouteTest(unittest.TestCase):
 
 class PolicyBindTest(unittest.TestCase):
     def test_binds_each_known_lane(self) -> None:
-        for lane in ("solo", "fast-track", "full"):
+        for lane, cap in (("solo", 1), ("fast-track", 1), ("full", 2)):
             with self.subTest(lane=lane):
-                self.assertEqual(policy.bind(lane, "card_sized"),
-                                 {"lane": lane, "lane_reason": "card_sized"})
+                work = {"phase": "build", "code_lane": {"lane": lane, "cards": ["00020-x#card-1"]}}
+                self.assertEqual(policy.bind(lane, "card_sized", work),
+                                 {"lane": lane, "lane_reason": "card_sized", "review_cap": cap})
 
     def test_rejects_unknown_lane_as_rejected_evidence(self) -> None:
+        work = {"phase": "build", "code_lane": {"lane": "solo", "cards": []}}
         for lane in ("turbo", "", None, "FULL"):
             with self.subTest(lane=lane):
                 with self.assertRaises(protocol.ProtocolError) as caught:
-                    policy.bind(lane, "override")
+                    policy.bind(lane, "override", work)
                 self.assertEqual(caught.exception.code, "rejected_evidence")
 
 

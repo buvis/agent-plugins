@@ -346,7 +346,7 @@ def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
     if operation == "policy.bind":
         if workflow["work"] is None:
             raise ProtocolError("rejected_evidence")
-        bound = policy.bind(payload["lane"], payload["reason"])
+        bound = policy.bind(payload["lane"], payload["reason"], workflow["work"])
         workflow["work"].update(bound)
         return bound
     if operation == "job.plan":

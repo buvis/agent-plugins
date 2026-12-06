@@ -373,7 +373,6 @@ def test_review_policy_equivalence_solo_signals_all_escalate_to_full():
     assert "review_invalid" not in SOURCE_SOLO_SIGNALS
 
 
-@pytest.mark.xfail(strict=True, reason=f"autopilot_state.lane does not exist yet; {LANE_TASK}")
 def test_review_policy_equivalence_controller_solo_signals_and_lane_order():
     from autopilot_state import lane
 
