@@ -1,20 +1,48 @@
-"""Bootstrap, snapshot, parsing and replay through the public controller CLI."""
+"""Bootstrap, snapshot, parsing and replay through the public controller CLI,
+plus in-process tests of the lock-free inspections a concurrent bootstrap races."""
 
 from __future__ import annotations
 
 import concurrent.futures
+import errno
 import fcntl
 import json
 import os
+import stat
 import subprocess
 import sys
+import tempfile
+import threading
 import unittest
+from collections.abc import Callable
 from pathlib import Path
+from unittest import mock
 
 from controller_cli_support import (
-    CONTRACT, MAIN, ControllerCLITest, canonical, cli, existing_request,
-    fresh_request, private_path, project_id, strict_json, tree,
+    CONTRACT,
+    MAIN,
+    ControllerCLITest,
+    canonical,
+    cli,
+    existing_request,
+    fresh_request,
+    private_path,
+    project_id,
+    strict_json,
+    tree,
 )
+
+sys.path.insert(0, str(MAIN.parent))
+
+# Fix-only names (StateLinkCountError, retry_link_count) are reached through
+# `store` at call time, so this module still collects on the pre-fix code and
+# a fail-first replay shows the race tests red there.
+from autopilot_state import actors, paths, store
+from autopilot_state.store import StateIOError
+
+# Longer than the fixed one-second retry window this replaced, so the CLI
+# replay test proves the wait follows the writer's lock rather than a timer.
+WRITER_HOLD_SECONDS = 1.5
 
 
 class ControllerBootstrapTest(ControllerCLITest):
@@ -412,6 +440,342 @@ class ControllerBootstrapTest(ControllerCLITest):
             self.assertNotIn(b"SENTINEL-UNTRUSTED-ARGUMENT",
                              completed.stdout + completed.stderr)
             self.assertEqual(tree(self.root), {})
+
+
+    def bootstrapped_state(self) -> Path:
+        self.response(self.apply(fresh_request(self.root)), revision=0)
+        return private_path(self.root) / "state.json"
+
+    def hold_lock_while_linked(self) -> tuple[Path, object]:
+        """Act as a winner mid-publish: hold LOCK_EX on state.json.lock and
+        give state.json a second name; return the alias and the lock handle.
+
+        Interleaving: the winner holds LOCK_EX on state.json.lock in
+        protocol.apply and reaches StateStore._initialize_locked (via
+        actors.finish_bootstrap). Its create-only StateStore._replace_bytes
+        does os.link(temp, state.json) and only then os.unlink(temp), so
+        st_nlink is 2 in between. A
+        loser runs resolve_project_root and PrivateLayout.__enter__ lock-free
+        at the top of protocol.apply (protocol.py:609-610). Before the fix it
+        saw st_nlink 2 at paths._inspect_path (paths.py:49 stat, paths.py:62
+        fstat), at the re-check in paths._resolve_project_root_once
+        (paths.py:98), or at actors.PrivateLayout._regular (actors.py:179),
+        raised StateIOError, and protocol.execute (protocol.py:697) mapped it
+        to recovery_required."""
+        state = private_path(self.root) / "state.json"
+        alias = state.with_name(".state.json.autopilot-transient.tmp")
+        handle = state.with_name("state.json.lock").open("rb")
+        self.addCleanup(handle.close)
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        os.link(state, alias)
+        return alias, handle
+
+    def finish_publish_when_seen(self, alias: Path, handle: object) -> list:
+        """The first time the reader's probe finds the writer, unlink the
+        alias and then release the lock, in the order a real publication
+        does. Return the list that records that probe, so a test proves the
+        reader waited on the writer rather than racing a timer."""
+        real = store.share_lock_unless_writer
+        seen: list = []
+
+        def probe(lock: Path) -> int | None:
+            result = real(lock)
+            if result is None and not seen:
+                seen.append(lock)
+                alias.unlink()
+                fcntl.flock(handle, fcntl.LOCK_UN)
+            return result
+
+        patcher = mock.patch.object(store, "share_lock_unless_writer", probe)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return seen
+
+    def spy_on_probe(self) -> mock.MagicMock:
+        """Record every lock probe; a probe runs only after an inspection
+        raised StateLinkCountError."""
+        patcher = mock.patch.object(store, "share_lock_unless_writer",
+                                    wraps=store.share_lock_unless_writer)
+        spy = patcher.start()
+        self.addCleanup(patcher.stop)
+        return spy
+
+    def report_two_links_once(self, name: str,
+                              matches: Callable[[tuple, dict], bool]) -> list:
+        """Patch os.<name> so its first matching call on state.json's inode
+        reports st_nlink 2, as a concurrent create-only publish would.
+        Return the list that records the injected call."""
+        inode = (private_path(self.root) / "state.json").stat().st_ino
+        real = getattr(os, name)
+        injected: list = []
+
+        def fake(*args: object, **kwargs: object) -> os.stat_result:
+            info = real(*args, **kwargs)
+            if not injected and info.st_ino == inode and matches(args, kwargs):
+                injected.append(args)
+                values = list(info)
+                values[stat.ST_NLINK] = 2
+                return os.stat_result(values)
+            return info
+
+        patcher = mock.patch.object(os, name, fake)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return injected
+
+    def test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root(
+            self) -> None:
+        """A loser's lock-free root inspection waits for the publishing writer
+        (see hold_lock_while_linked), however long it holds the lock."""
+        self.bootstrapped_state()
+        alias, handle = self.hold_lock_while_linked()
+        seen = self.finish_publish_when_seen(alias, handle)
+        self.assertEqual(paths.resolve_project_root(self.root), self.root.resolve())
+        self.assertEqual(len(seen), 1)
+        self.assertFalse(alias.exists())
+
+    def test_bootstrap_race_never_reports_recovery_required_in_private_layout(
+            self) -> None:
+        """A loser's lock-free private layout check waits for the publishing
+        writer (see hold_lock_while_linked)."""
+        self.bootstrapped_state()
+        alias, handle = self.hold_lock_while_linked()
+        seen = self.finish_publish_when_seen(alias, handle)
+        with actors.PrivateLayout(self.root.resolve()) as layout:
+            self.assertIn(layout.private, layout.directories)
+        self.assertEqual(len(seen), 1)
+        self.assertFalse(alias.exists())
+
+    def test_cli_replay_waits_for_a_publishing_writer(self) -> None:
+        """End to end: a second CLI caller of the accepted bootstrap request,
+        started while a writer holds the lock mid-publish, replays the first
+        response instead of answering recovery_required."""
+        request = fresh_request(self.root)
+        original = self.response(self.apply(request), revision=0)
+        path = self.write_request(request)
+        arguments = [sys.executable, str(MAIN), "--json", "apply",
+                     "--project-root", str(self.root), "--request", str(path)]
+        alias, handle = self.hold_lock_while_linked()
+        process = subprocess.Popen(arguments, stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE)
+        try:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                process.communicate(timeout=WRITER_HOLD_SECONDS)
+            alias.unlink()
+            fcntl.flock(handle, fcntl.LOCK_UN)
+            stdout, stderr = process.communicate(timeout=30)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate(timeout=30)
+        replay = self.response(subprocess.CompletedProcess(
+            arguments, process.returncode, stdout, stderr), revision=0)
+        self.assertEqual(replay, original)
+
+    def test_transient_link_count_at_open_is_retried(self) -> None:
+        """The fstat check after opening state.json (paths.py:62) retries."""
+        self.bootstrapped_state()
+        injected = self.report_two_links_once("fstat", lambda args, kwargs: True)
+        probe = self.spy_on_probe()
+        self.assertEqual(paths.resolve_project_root(self.root), self.root.resolve())
+        self.assertEqual(len(injected), 1)
+        probe.assert_called_once()
+
+    def test_transient_link_count_at_final_recheck_is_retried(self) -> None:
+        """The path re-check after every open (paths.py:98) retries; it is the
+        only stat of state.json made without dir_fd."""
+        self.bootstrapped_state()
+        injected = self.report_two_links_once(
+            "stat", lambda args, kwargs: kwargs.get("dir_fd") is None)
+        probe = self.spy_on_probe()
+        self.assertEqual(paths.resolve_project_root(self.root), self.root.resolve())
+        self.assertEqual(len(injected), 1)
+        probe.assert_called_once()
+
+    def test_state_without_lock_still_requires_recovery(self) -> None:
+        """PRD error case: a state file with no lock and no running winner is
+        not replayed; it answers recovery_required and changes nothing."""
+        state = self.bootstrapped_state()
+        (state.parent / "state.json.lock").unlink()
+        before = tree(self.root)
+        self.response(self.apply(fresh_request(self.root)), error="recovery_required")
+        self.assertEqual(tree(self.root), before)
+
+    def test_persistent_extra_link_to_state_is_still_refused(self) -> None:
+        """With no writer holding the lock, an extra link is refused at once."""
+        state = self.bootstrapped_state()
+        os.link(state, state.with_name("state-alias.json"))
+        with mock.patch.object(store.time, "sleep",
+                               side_effect=AssertionError("waited with no writer")):
+            with self.assertRaises(store.StateLinkCountError):
+                paths.resolve_project_root(self.root)
+            with self.assertRaises(store.StateLinkCountError), \
+                    actors.PrivateLayout(self.root.resolve()):
+                pass
+        completed = cli(["--json", "snapshot", "--project-root", str(self.root)],
+                        cwd=self.base)
+        self.response(completed, error="recovery_required")
+
+    def test_inspection_under_its_own_state_lock_does_not_wait_on_itself(self) -> None:
+        """A caller that holds the store lock is never told a writer holds it."""
+        state = self.bootstrapped_state()
+        os.link(state, state.with_name("state-alias.json"))
+        raised: list = []
+
+        def inspect_under_lock() -> None:
+            with store.StateStore(state)._locked(exclusive=True):
+                try:
+                    paths.resolve_project_root(self.root)
+                except StateIOError as error:
+                    raised.append(error)
+
+        worker = threading.Thread(target=inspect_under_lock, daemon=True)
+        worker.start()
+        worker.join(timeout=5)
+        self.assertFalse(worker.is_alive(), "inspection waited on its own lock")
+        self.assertEqual(len(raised), 1)
+
+
+class RetryLinkCountTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.lock = Path(self.enterContext(tempfile.TemporaryDirectory())) / "lock"
+
+    def test_wrong_count_without_a_writer_gets_one_more_run_then_raises(self) -> None:
+        calls = []
+
+        def action() -> None:
+            calls.append(None)
+            raise store.StateLinkCountError(f"call {len(calls)}")
+
+        with self.assertRaisesRegex(store.StateLinkCountError, "call 2"):
+            store.retry_link_count(action, self.lock, delay=0)
+        self.assertEqual(len(calls), 2)
+
+    def test_retries_while_a_writer_holds_the_lock(self) -> None:
+        self.lock.touch()
+        handle = self.lock.open("rb")
+        self.addCleanup(handle.close)
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        calls = []
+
+        def action() -> str:
+            calls.append(None)
+            if len(calls) < 5:
+                raise store.StateLinkCountError("transient")
+            return "settled"
+
+        self.assertEqual(store.retry_link_count(action, self.lock, delay=0), "settled")
+        self.assertEqual(len(calls), 5)
+
+    def test_probe_shares_the_lock_unless_a_writer_holds_it(self) -> None:
+        self.lock.touch()
+        handle = self.lock.open("rb")
+        self.addCleanup(handle.close)
+        fcntl.flock(handle, fcntl.LOCK_SH)
+        descriptor = store.share_lock_unless_writer(self.lock)
+        self.assertGreaterEqual(descriptor, 0)
+        os.close(descriptor)
+        fcntl.flock(handle, fcntl.LOCK_UN)
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        self.assertIsNone(store.share_lock_unless_writer(self.lock))
+        self.assertEqual(store.share_lock_unless_writer(self.lock.with_name("absent")), -1)
+
+    def test_no_writer_can_publish_during_the_final_run(self) -> None:
+        """The run that settles a wrong count holds LOCK_SH, so a writer that
+        arrives after the probe cannot link state.json during it."""
+        self.lock.touch()
+        writer = self.lock.open("rb")
+        self.addCleanup(writer.close)
+        calls = []
+
+        def action() -> str:
+            calls.append(None)
+            if len(calls) == 1:
+                raise store.StateLinkCountError("transient")
+            with self.assertRaises(BlockingIOError):
+                fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return "settled"
+
+        self.assertEqual(store.retry_link_count(action, self.lock, delay=0), "settled")
+        self.assertEqual(len(calls), 2)
+        fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_holding_one_state_lock_does_not_hide_a_writer_on_another(self) -> None:
+        """An inspection made under project A's store lock still waits while a
+        writer holds project B's lock."""
+        own = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        os.chmod(own, 0o700)
+        self.lock.touch()
+        writer = self.lock.open("rb")
+        self.addCleanup(writer.close)
+        fcntl.flock(writer, fcntl.LOCK_EX)
+        calls = []
+
+        def action() -> str:
+            calls.append(None)
+            if len(calls) < 4:
+                raise store.StateLinkCountError("transient")
+            return "settled"
+
+        with store.StateStore(own / "state.json")._locked(exclusive=True):
+            self.assertEqual(store.retry_link_count(action, self.lock, delay=0), "settled")
+        self.assertEqual(len(calls), 4)
+
+    def test_probe_failure_other_than_absence_is_a_state_io_error(self) -> None:
+        not_a_directory = self.lock.with_name("file")
+        not_a_directory.touch()
+
+        def action() -> None:
+            raise store.StateLinkCountError("transient")
+
+        with self.assertRaisesRegex(StateIOError, "state lock") as raised:
+            store.retry_link_count(action, not_a_directory / "lock", delay=0)
+        self.assertNotIsInstance(raised.exception, store.StateLinkCountError)
+
+    def test_lock_probe_error_other_than_contention_is_a_state_io_error(self) -> None:
+        self.lock.touch()
+
+        def action() -> None:
+            raise store.StateLinkCountError("transient")
+
+        def flock(descriptor: int, operation: int) -> None:
+            raise OSError(errno.ENOLCK, "no locks available")
+
+        with mock.patch.object(store.fcntl, "flock", flock), \
+                self.assertRaisesRegex(StateIOError, "state lock") as raised:
+            store.retry_link_count(action, self.lock, delay=0)
+        self.assertNotIsInstance(raised.exception, store.StateLinkCountError)
+
+    def test_only_lock_contention_counts_as_a_writer(self) -> None:
+        self.lock.touch()
+
+        def fstat(descriptor: int) -> os.stat_result:
+            raise BlockingIOError(errno.EAGAIN, "busy")
+
+        with mock.patch.object(store.os, "fstat", fstat), \
+                self.assertRaisesRegex(StateIOError, "state lock") as raised:
+            store.share_lock_unless_writer(self.lock)
+        self.assertIsInstance(raised.exception.__cause__, BlockingIOError)
+
+    def test_interrupted_probe_closes_its_descriptor(self) -> None:
+        self.lock.touch()
+        opened: list[int] = []
+        real_open = os.open
+
+        def tracking_open(*args: object, **kwargs: object) -> int:
+            opened.append(real_open(*args, **kwargs))
+            return opened[-1]
+
+        def flock(descriptor: int, operation: int) -> None:
+            raise KeyboardInterrupt
+
+        with mock.patch.object(store.os, "open", tracking_open), \
+                mock.patch.object(store.fcntl, "flock", flock), \
+                self.assertRaises(KeyboardInterrupt):
+            store.share_lock_unless_writer(self.lock)
+        self.assertEqual(len(opened), 1)
+        with self.assertRaises(OSError):
+            os.fstat(opened[0])
 
 
 if __name__ == "__main__":
