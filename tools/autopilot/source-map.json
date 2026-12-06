@@ -2865,7 +2865,7 @@
       "source_asset_id": "skills/run-autopilot/SKILL.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "source_blob_sha256": "8e327f1e91c8190626bed6dbe29adcaa0cec49e8683b1fa8420fb3e2ee473ce1",
-      "destination_blob_sha256": "9cb0a6342707ffe3417cc0a07524913fccd745b9a1cea3d6880d5ce83f9d4460",
+      "destination_blob_sha256": "6a79204e661bb944512d139e550f23fdaed29a03747114e25eaa160c80774e81",
       "adaptation_reason": "AP00015 task 13: the old refusal gate replaced by the portable header; run-autopilot has no local command, so every section is marked as a controller template per design section 3 (run, status and review-batch controller-required; loop and wave ovcaq-required); body lines retained verbatim, only moved into new marked subsections; every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -2895,7 +2895,7 @@
           "source_anchor": "entry-points",
           "source_sha256": "610d32505a6dbd1edbc660d2e47bed7e7d160c82cbc44a2946b7277f4457af61",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required: the command list keeps a `Requires: run-autopilot.run (controller-required)` marker; the entry paragraphs move verbatim into new subsections: `### Status` (`Requires: run-autopilot.status (controller-required)`), `### Review batch` (`Requires: run-autopilot.review-batch (controller-required)`) and `### Batch preflight` (`Requires: run-autopilot.run (controller-required)`).",
+          "reason": "Marked controller-required: the command list keeps a `Requires: run-autopilot.run (controller-required)` marker; the entry paragraphs move verbatim into new subsections: `### Status` (`Requires: run-autopilot.status (controller-required)`), `### Review batch` (`Requires: run-autopilot.review-batch (controller-required)`) and `### Batch preflight` (`Requires: run-autopilot.loop (ovcaq-required)`: it only prepares an unattended batch launch).",
           "delivery_note": "Adapted in AP00015 task 13."
         },
         {

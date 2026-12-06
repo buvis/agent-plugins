@@ -99,7 +99,7 @@ If invoked with `review-batch`, load the newest `docs/dev/project-management/aut
 
 ### Batch preflight
 
-> Requires: `run-autopilot.run` (controller-required).
+> Requires: `run-autopilot.loop` (ovcaq-required).
 
 Preflight for a batch rooted at `~/.claude`: the launching shell must `export _AUTOPILOT_WRITE_SCOPE_EXTRA="$HOME/.config/bash:$HOME/.codex:$HOME/.local/bin"`, or the write-scope fence (`hooks/enforce_write_scope.py`) false-denies edits under those roots and the task parks; `_AUTOPILOT_WRITE_SCOPE=off` disarms the fence for the batch.
 

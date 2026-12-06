@@ -31,11 +31,13 @@ PENDING = frozenset(f"run-autopilot/references/{name}.md" for name in (
     "doubt-review-rubric", "hook-recovery", "lane-fast-track", "lane-solo", "model-ladder", "recovery",
     "state-schema", "unattended-contract", "waves"))
 # Base headings (rg -n "^#" at BASE_COMMIT) whose text names the session loop, a wave or unattended runs. All three
-# are in SKILL.md; no phase-gate heading names one.
+# are in SKILL.md; no phase-gate heading names one. `### Batch preflight` is the adaptation's split of the entry
+# section: its text only prepares the launch of an unattended batch (the write-scope fence is armed unattended).
 LOOP_SECTIONS = {
     "## Session Loop": "run-autopilot.loop",
     "### Loop Detection": "run-autopilot.loop",
     "### Operator runbook (unattended batches)": "run-autopilot.loop",
+    "### Batch preflight": "run-autopilot.loop",
 }
 OVCAQ_IDS = ("run-autopilot.loop", "run-autopilot.wave")
 # (text that opens the entry point's paragraph, its command, the other entry command it must not sit under)
