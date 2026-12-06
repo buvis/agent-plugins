@@ -377,13 +377,13 @@ def diff_signal(repo_root: str, start: str, *, deadline: float) -> str | None:
                  "--no-relative")
     try:
         toplevel = bounded.git(repo_root, "rev-parse", "--show-toplevel",
-                               deadline=deadline).decode("utf-8").removesuffix("\n")
+                               deadline=deadline).decode("utf-8", "surrogateescape").removesuffix("\n")
         prefix = bounded.git(repo_root, "rev-parse", "--show-prefix",
-                             deadline=deadline).decode("utf-8").removesuffix("\n")
+                             deadline=deadline).decode("utf-8", "surrogateescape").removesuffix("\n")
         excludes = [f":(exclude,top){prefix}{root}" for root in STORE_ROOTS]
-        names = bounded.git(toplevel, *diff_args, "--name-only", span, "--", *excludes,
+        names = bounded.git(toplevel, *diff_args, "--name-only", "-z", span, "--", *excludes,
                             deadline=deadline).decode("utf-8", "surrogateescape")
-        changed = [line.strip() for line in names.splitlines() if line.strip()]
+        changed = [name for name in names.split("\0") if name]
         if any(is_hook_path(path) or is_production_path(path) for path in changed):
             return "unnamed_path"
         diff = bounded.git(toplevel, *diff_args, span, "--", *excludes,
@@ -392,7 +392,22 @@ def diff_signal(repo_root: str, start: str, *, deadline: float) -> str | None:
         return "check_failed"
     if security_triggered(diff, changed):
         return "security_diff"
+    non_doc = [path for path in changed if not path.lower().endswith(_DOC_SUFFIXES)]
+    if any(_unreadable_patch(diff, path) for path in non_doc):
+        return "check_failed"
     return None
+
+
+def _unreadable_patch(diff: str, path: str) -> bool:
+    """True when `path`'s own `diff --git` section carries no readable hunk
+    (for example a `Binary files ... differ` line) rather than real text."""
+    marker = f"diff --git a/{path} b/{path}\n"
+    start = diff.find(marker)
+    if start == -1:
+        return True
+    end = diff.find("\ndiff --git a/", start + len(marker))
+    section = diff[start:] if end == -1 else diff[start:end]
+    return "Binary files" in section or "@@" not in section
 
 
 def escalate(workflow: dict, signal: str) -> dict:

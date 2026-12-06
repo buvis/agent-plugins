@@ -351,6 +351,23 @@ def test_diff_signal_fails_toward_check_failed(lane, tmp_path):
     assert lane.diff_signal(str(repo), head, deadline=stale) == "check_failed"
 
 
+def test_color_ui_always_still_escalates(lane, tmp_path):
+    repo = make_repo(tmp_path / "repo", {"README.md": "readme\n", "src/base.py": "b\n"})
+    git(repo, "config", "color.ui", "always")
+    start = git(repo, "rev-parse", "HEAD")
+    write(repo, {"src/app.py": "x = 1\n"})
+    commit(repo, "production change under color.ui=always")
+    assert lane.diff_signal(str(repo), start, deadline=deadline()) == "unnamed_path"
+
+
+def test_diff_signal_escalates_on_an_unreadable_non_doc_patch(lane, tmp_path):
+    repo = make_repo(tmp_path / "repo", {"README.md": "readme\n", "src/base.py": "b\n"})
+    start = git(repo, "rev-parse", "HEAD")
+    write(repo, {"tests/fixture.bin": "\x00\x01binary\x00data"})
+    commit(repo, "add a binary test fixture")
+    assert lane.diff_signal(str(repo), start, deadline=deadline()) == "check_failed"
+
+
 # -- escalate ---------------------------------------------------------------------
 
 
