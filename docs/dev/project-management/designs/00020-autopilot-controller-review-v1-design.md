@@ -2040,3 +2040,33 @@ Dispatch 2 non-blockers (recorded, not fixed):
   check durable replay proof first (PRD 00117 area).
 
 dispatch 2 (codex): cardinal-sin 0, blocker 9, non-blocker 3, question 0
+
+Dispatch 3 (codex, `-y`, verification pass; `git status` clean and the
+three sha256 unchanged). Open blockers (not fixed; attempt failed):
+- a6-d3-1 (a6-d2-4) exact grants deny the fast-track delta reviewer the
+  prior findings it must verify (`skills/fast-track/SKILL.md:566-572`).
+- a6-d3-2 (a6-d2-5) `work.build_sessions` checks only the coordinator;
+  an earlier build owner can still report as Blake.
+- a6-d3-3 (a6-d2-2) re-entry at an older commit picks the merge base and
+  hides a production file present only in the original base.
+- a6-d3-4 re-entry loses a committed solo-to-full escalation
+  (`files.py:335-337`).
+- a6-d3-5 (a6-d2-8) shipped `SKILL.md` files still count as docs-only.
+- a6-d3-6 a product symlink to a store file: a committed store-only
+  change bypasses escalation and the docs-only waiver.
+- a6-d3-7 (a6-d2-7) absolute link targets are compared with relative
+  paths (`dirty_tree.py:175-184`, `test_local_paths.py:400-419`).
+- a6-d3-8 (a6-d2-9) hidden index flags inside a submodule are not
+  checked.
+- a6-d3-9 a reviewer retry can reuse the failed attempt's session
+  (`review_evidence.py:430-445`).
+- a6-d3-10 receiptless park replay recomputes `systemic_halt` from the
+  current count, so replay can change the result
+  (`files.py:558-566,627-631`); this contradicts the Risks claim that
+  limits (a)-(d) never change a result.
+
+dispatch 3 (codex): cardinal-sin 0, blocker 10, non-blocker 0, question 0
+
+No dispatch was weak (every dispatch cited sections or `file:line`).
+
+result: failed (open cardinal sins/blockers)
