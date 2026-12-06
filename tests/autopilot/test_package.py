@@ -386,7 +386,10 @@ class TargetPackageTest(unittest.TestCase):
             with self.subTest(edge=edge["reference"], source=edge.get("source_path", edge.get("source_behavior_id"))):
                 if edge["kind"] == "packaged-resource":
                     path = self.target / edge["destination_path"]
-                    self.assertTrue(path.is_file())
+                    if edge["reference"].endswith("/"):  # a packaged directory, e.g. references/personas/
+                        self.assertTrue(path.is_dir() and any(p.is_file() for p in path.iterdir()))
+                    else:
+                        self.assertTrue(path.is_file())
                     self.assertTrue(path.resolve().is_relative_to(self.package.resolve()))
                     self.assertTrue(edge["failure_rule"].strip())
                 elif edge["kind"] == "external-capability":
