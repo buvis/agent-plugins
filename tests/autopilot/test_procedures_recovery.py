@@ -18,7 +18,7 @@ import test_procedures_work
 from procedure_checks import SKILLS, marker_of, reports, skill_files
 from test_procedures_run_autopilot import (
     IN_SCOPE, LOOP, RUN, STATUS, WAVE, base_errors, coverage_errors, doc, kept_errors, line_no)
-from test_procedures_work import NEGATION, STALE, baseline_body, heading_levels, marker_rows, sections
+from test_procedures_work import NEGATION, STALE, baseline_body, heading_levels, marker_rows, sections, spans
 
 SKILL = SKILLS / "run-autopilot"
 BASE_COMMIT = "2049f9c32ed577595b75d2c60c47cc0ff340a71c"  # task 14 base: both references before adaptation
@@ -81,6 +81,20 @@ KEPT_RULES = {
         "never edit `fable-requests.json` directly",
         "which is exactly what the one-approval-per-PRD latch depends on"),
 }
+# The rewritten line keeps the base line verbatim before the first cut and from the second cut on (only the schedule
+# between them changes), and holds the budget call as a whole backticked span.
+SPLICES = {RECOVERY: ("max(40000", "If `replan_count > 5`", "`target_budget = reports.replan_budget(replan_count)`"),
+           STATE_SCHEMA: ("Each replan tightens", "Phase 0 PAUSEs", "`reports.replan_budget(replan_count)`")}
+# Every budget number the replan text affirms is a replan_budget value or an estimator, plan or cap constant.
+ALLOWED = ({reports.replan_budget(count) for count in range(1, 7)}
+           | {reports.ESTIMATOR_OVERHEAD_TOKENS, reports.MIN_CONTENT_TOKENS, reports.PROMPT_PLAN_BYTES,
+              reports.PROMPT_CAP_BYTES})
+NUMBER = re.compile(r"(?<![\w.])(?<!\d,)(\d{1,3}(?:,\d{3})+|\d{4,}|\d+K)(?!\w|,\d)", re.I)
+HALVE = re.compile(r"\bhalv", re.I)
+MIN_MAX = re.compile(r"\b(?:min|max)\s*\(")
+BUDGET_ONLY = re.compile(r"(?<!not )\bonly\s+lowers?\s+the\s+(?:token\s+)?budget\b|\b(?:never|not|no)\s+re-?split", re.I)
+SENTENCE = re.compile(r"(?<=[.!?])\s+")
+LEAD = re.compile(r"\s*(?:\d+\.|[a-z]\.|[-*+|])?\s*")
 
 
 def affirmed_clauses(text: str) -> list[str]:
@@ -120,9 +134,60 @@ def replan_prose_errors(path: Path, anchor: str) -> list[str]:
     return errors
 
 
+def number_of(text: str) -> int:
+    return int(text[:-1]) * 1000 if text[-1] in "Kk" else int(text.replace(",", ""))
+
+
+def live_resplit(line: str) -> bool:
+    """The re-split sentence opens its line, list item or cell, or follows a plain sentence with no negation or
+    staleness word; the sentence after it is not stale."""
+    at = line.index(RESPLIT)
+    before, after = line[:at], line[at + len(RESPLIT):]
+    last = SENTENCE.split(before.strip())[-1]
+    opens = LEAD.fullmatch(before) or (before.rstrip().endswith((".", "!")) and not (NEGATION.search(last)
+                                                                                      or STALE.search(last)))
+    return bool(opens) and not STALE.search(SENTENCE.split(after.strip())[0])
+
+
+def schedule_errors(path: Path, anchor: str, base: set[str]) -> list[str]:
+    """The scoped replan text affirms only ALLOWED numbers, never halves the budget outside its base lines, never
+    caps it with min or max, keeps every re-split sentence live and never says to only lower the budget."""
+    lines = scoped_lines(path, anchor)
+    numbers = {number_of(match.group(1)) for line in lines for clause in affirmed_clauses(line)
+               for match in NUMBER.finditer(clause)}
+    errors = [f"replan text states {value}" for value in sorted(numbers - ALLOWED)]
+    if any(HALVE.search(clause) for line in lines if line not in base for clause in affirmed_clauses(line)):
+        errors.append("replan text halves the budget")
+    if any(MIN_MAX.search(line) for line in lines):
+        errors.append("replan text caps the budget with min or max")
+    if not all(live_resplit(line) for line in lines if RESPLIT in line):
+        errors.append("re-split sentence sits in dead text")
+    if any(BUDGET_ONLY.search(line.replace(RESPLIT, "")) for line in lines):
+        errors.append("replan text keeps the budget-only rule")
+    return errors
+
+
+def rewrite_errors(path: Path, old: str, prefix: str, cut: tuple[str, str, str]) -> list[str]:
+    """The one line starting with `prefix` equals the base line `old` outside the schedule span (from cut[0] up to
+    cut[1]) and holds the budget span cut[2]."""
+    hits = [line for _, line, _ in marker_rows(path) if line.startswith(prefix)]
+    if len(hits) != 1:
+        return [f"{prefix} occurs {len(hits)} times"]
+    head, tail, line = old[:old.index(cut[0])], old[old.index(cut[1]):], hits[0]
+    kept = line.startswith(head) and line.endswith(tail) and len(line) >= len(head) + len(tail)
+    return ([] if kept else ["base text outside the schedule changed"]) + ([] if cut[2] in line else
+                                                                            [f"lacks {cut[2]}"])
+
+
+def route_name(markers: list[str]) -> str:
+    got = marker_of(markers[-1]) if markers else None
+    return f"{got[0]} ({got[1]})" if got else "nothing"
+
+
 def route_table_errors(path: Path, table: dict[str, tuple[str, str]], loop_heading: str | None) -> list[str]:
     """Each heading occurs once and its innermost marker (own or a parent's) names its command; the loop heading
-    carries its own loop marker; every other marker line is the run-autopilot.run Requires form."""
+    carries its own loop marker and every non-blank line in its span routes to run-autopilot.loop by its innermost
+    marker; every other marker line is the run-autopilot.run Requires form."""
     rows = marker_rows(path)
     lines = [line for _, line, _ in rows]
     levels, errors, own_loop = heading_levels(lines), [], None
@@ -139,6 +204,10 @@ def route_table_errors(path: Path, table: dict[str, tuple[str, str]], loop_headi
             first = next((at for at in range(found[0] + 1, len(lines)) if lines[at].strip()), None)
             if first is not None and marker_of(lines[first]) == LOOP_PAIR:
                 own_loop = first
+                end = next(stop for start, stop, _ in spans(lines) if start == found[0])
+                errors += [f"line {rows[at][0]}: {heading} span routes to {route_name(rows[at][2])}"
+                           for at in range(found[0], end) if lines[at].strip()
+                           and (not rows[at][2] or marker_of(rows[at][2][-1]) != LOOP_PAIR)]
             else:
                 errors.append(f"{heading} has no own run-autopilot.loop marker")
     return errors + [f"line {rows[index][0]}: marker is not the run-autopilot.run Requires form"
@@ -224,6 +293,74 @@ def test_replan_text_uses_replan_budget_with_the_65000_floor_and_the_byte_respli
     assert replan_prose_errors(SKILLS / rel, SCOPES[rel]) == []
 
 
+STATES = "replan text states {}".format
+HALVES, CAPPED = "replan text halves the budget", "replan text caps the budget with min or max"
+DEAD, BUDGET_ONLY_RULE = "re-split sentence sits in dead text", "replan text keeps the budget-only rule"
+MIN_STEP = GOOD.replace("`target_budget = reports.replan_budget(replan_count)`",
+                        "`target_budget = min(20000, reports.replan_budget(replan_count))`")
+
+
+def after(extra: str) -> str:
+    return GOOD.replace(f"{RESPLIT}\n", f"{RESPLIT}\n{extra}\n")
+
+
+def test_schedule_scan_rejects_a_contradicting_schedule_a_cap_and_a_dead_resplit_sentence(tmp_path):
+    # Fixture test of the scan.
+    assert schedule_errors(doc(tmp_path, "good", GOOD), RECOVERY_ANCHOR, set()) == []
+    assert schedule_errors(doc(tmp_path, "row", ROW), ROW_ANCHOR, set()) == []
+    halving = "Budget halves each replan attempt."
+    assert schedule_errors(doc(tmp_path, "base-halving", after(halving)), RECOVERY_ANCHOR, {halving}) == []
+    bad = {"schedule": (after("Progression: replan 2 → 32000, replan 4 → 8K tokens (halve on every replan)."),
+                        [STATES(8000), STATES(32000), HALVES]),
+           "comma": (after("Replan 2 → 32,000 tokens."), [STATES(32000)]),
+           "halving": (after(halving), [HALVES]),
+           "min": (MIN_STEP, [STATES(20000), CAPPED]),
+           "max": (GOOD.replace("`target_budget = reports", "`target_budget = max(reports"), [CAPPED]),
+           "superseded": (GOOD.replace(RESPLIT, f"Superseded, not to be followed: {RESPLIT}"), [DEAD]),
+           "negated-before": (GOOD.replace(RESPLIT, f"Do not apply this. {RESPLIT}"), [DEAD]),
+           "stale-after": (GOOD.replace(RESPLIT, f"{RESPLIT} (historical)"), [DEAD]),
+           "only-lower": (after("On overrun, only lower the token budget."), [BUDGET_ONLY_RULE]),
+           "never-resplit": (after("Never re-split the task."), [BUDGET_ONLY_RULE]),
+           "only-lowers": (after("The replan only lowers the token budget."), [BUDGET_ONLY_RULE])}
+    for name, (text, expected) in bad.items():
+        assert schedule_errors(doc(tmp_path, name, text), RECOVERY_ANCHOR, set()) == expected, name
+    fine = {"negated-number": after("The old 32000 schedule no longer applies."),
+            "other-section": GOOD.replace("Text.", "Halve it to 8000 with min(8000, x).")}
+    for name, text in fine.items():
+        assert schedule_errors(doc(tmp_path, name, text), RECOVERY_ANCHOR, set()) == [], name
+    dead_row = ROW.replace("floored at 65000.", "floored at 65000. Historical (do not apply).")
+    assert schedule_errors(doc(tmp_path, "dead-row", dead_row), ROW_ANCHOR, set()) == [DEAD]
+
+
+OLD_LINE = f"{OLD_STEP} If `replan_count > 5` AND the same task keeps aborting, PAUSE."
+STEP_PREFIX = REWRITTEN[RECOVERY]
+
+
+def test_rewrite_scan_keeps_the_base_line_outside_the_schedule_and_the_whole_budget_span(tmp_path):
+    # Fixture test of the scan.
+    cut = SPLICES[RECOVERY]
+    assert rewrite_errors(doc(tmp_path, "good", GOOD), OLD_LINE, STEP_PREFIX, cut) == []
+    changed = ["base text outside the schedule changed"]
+    bad = {"tail": (GOOD.replace("If `replan_count > 5`", "If `replan_count >= 1`"), changed),
+           "head": (GOOD.replace("compute `target_budget", "set `target_budget"), changed),
+           "appended": (GOOD.replace("keeps aborting, PAUSE.", "keeps aborting, PAUSE. Never reset."), changed),
+           "min": (MIN_STEP, [f"lacks {cut[2]}"]),
+           "two": (GOOD + f"\n{STEP}\n", [f"{STEP_PREFIX} occurs 2 times"]),
+           "empty": ("", [f"{STEP_PREFIX} occurs 0 times"])}
+    for name, (text, expected) in bad.items():
+        assert rewrite_errors(doc(tmp_path, name, text), OLD_LINE, STEP_PREFIX, cut) == expected, name
+
+
+@pytest.mark.parametrize("rel", FILES)
+def test_rewritten_replan_line_keeps_its_base_rules_and_states_only_the_replan_budget_schedule(rel, monkeypatch):
+    # Red today: the base line holds the max(40000 ...) schedule and halves the budget.
+    monkeypatch.setattr(test_procedures_work, "GATED_COMMIT", BASE_COMMIT)
+    old = baseline_body(rel).splitlines()
+    line = next(text for text in old if text.startswith(REWRITTEN[rel]))
+    assert rewrite_errors(SKILLS / rel, line, REWRITTEN[rel], SPLICES[rel]) == []
+    assert schedule_errors(SKILLS / rel, SCOPES[rel], set(old)) == []
+
+
 # --- D1-D3 behaviour: the stated numbers against reports ---
 
 def test_stated_number_scan_reads_affirmative_floor_and_limit_in_the_replan_scope_only(tmp_path):
@@ -301,10 +438,18 @@ def test_route_table_scan_pins_each_heading_to_its_innermost_marker_and_the_run_
     status = MARKED.replace(f"## Gate\n\n{RUN}", f"## Gate\n\n{STATUS}")
     late = MARKED.replace(f"{LOOP}\n\nStall.", f"Stall.\n\n{LOOP}")
     avail = MARKED.replace(LOOP, LOOP.replace("ovcaq", "controller"))
+    split = MARKED.replace("Stall.\n\n", f"### Steps\n\n{RUN}\n\nStall.\n\n")
+    span = "## Loop span routes to run-autopilot.run (controller-required)"
     bad = {"loop-run": (loop_run, ["## Loop routes to run-autopilot.run (controller-required)",
                                    "## Loop has no own run-autopilot.loop marker",
                                    "### Slugs routes to run-autopilot.run (controller-required)"]),
-           "slugs-run": (slugs_run, ["### Slugs routes to run-autopilot.run (controller-required)"]),
+           "slugs-run": (slugs_run, [f"line {line_no(slugs_run, '### Slugs')}: {span}",
+                                     f"line {slugs_run.splitlines().index(RUN, line_no(slugs_run, '### Slugs')) + 1}: "
+                                     f"{span}", f"line {line_no(slugs_run, 'List.')}: {span}",
+                                     "### Slugs routes to run-autopilot.run (controller-required)"]),
+           "split": (split, [f"line {line_no(split, '### Steps')}: {span}",
+                             f"line {split.splitlines().index(RUN, line_no(split, '### Steps')) + 1}: {span}",
+                             f"line {line_no(split, 'Stall.')}: {span}"]),
            "slugs-loop": (slugs_loop, [f"line {slugs_loop.splitlines().index(LOOP, line_no(slugs_loop, LOOP)) + 1}: "
                                        f"{form}"]),
            "policy": (policy, [f"line {line_no(policy, POLICY_RUN)}: {form}"]),
