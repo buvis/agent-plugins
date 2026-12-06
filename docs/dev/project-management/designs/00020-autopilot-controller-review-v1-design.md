@@ -379,6 +379,20 @@ the grants and the docs-only check comes from the same repository as every
 later observation (a GitError leaves `start_commit` None, as today, and
 `record_stage` then refuses).
 
+Review base across re-entry (attempt 6 d2-2): the first `prd.enter` of a
+PRD in the workflow also records `batch.prd_bases[<prd>] = start_commit`
+(a map, never reset by a PRD transition, at most 256 entries; `prd.enter`
+of a PRD not yet in a full map is refused `bases_full`, remedy operator
+reconciliation). A later `prd.enter` of the same PRD (after `prd.stall`
+or `prd.park` and a return from hold) sets `work.start_commit` to the
+recorded base when it is an ancestor of HEAD (`git merge-base
+--is-ancestor`), else to the merge base of the two (`git merge-base`),
+so commits the PRD made before the stall stay inside the solo diff check,
+the grants and the docs-only check. A completed PRD's entry is kept
+(PRD ids are not reused). Test `reentry_keeps_pre_stall_production_commit`
+(solo PRD, production commit, stall, re-enter with the commit at HEAD,
+review must escalate to full).
+
 ### Helper loader
 
 `review.helpers() -> types.SimpleNamespace` imports once, lazily, the
@@ -414,8 +428,19 @@ def observe_tree(repo_root: str, *, deadline: float) -> dict:
     live under a store root (the helper itself excuses its own untracked
     files anywhere, `verification.py:76-87`; this controller has no such
     exception): one outside makes the tree unclean and the call is refused
-    (`dirty_tree`). clean = all three hold:
-    (1) every record of `git status --porcelain=1 -z --untracked-files=all`
+    (`dirty_tree`). Scope (attempt 6 d2-7, d2-9): every git listing in
+    this module runs at the git toplevel (`git rev-parse
+    --show-toplevel`), never at a nested project root, with `ls-tree
+    --full-tree` and toplevel-relative paths, so a sibling product link
+    into a nested project's store is seen; status and diff pass
+    `--ignore-submodules=none`, and any submodule (gitlink, mode 160000)
+    outside the store roots whose `git -C <path> status --porcelain=1 -z
+    --untracked-files=all` (same bounds) is non-empty makes the tree
+    unclean, whatever `submodule.<name>.ignore` says. Tests
+    `sibling_link_into_nested_store`, `dirty_submodule_ignore_dirty`.
+    clean = all three hold:
+    (1) every record of `git status --porcelain=1 -z --untracked-files=all
+        --ignore-submodules=none`
         (_iter_porcelain_z_records, rename sources included) is in
         store_roots (_dirty_path_is_in_store);
     (2) hidden-flag dirt, port of _hidden_flag_edits (:213-235): no entry of
@@ -441,8 +466,12 @@ def store_only_between(repo_root: str, old: str, new: str, *, deadline: float) -
     4096 bounds each) targets one of those changed store paths or a
     directory above one (a store-only commit can otherwise change a
     product file through a link; attempt 5 d3-7: checking `new` only
-    misses a link that `old` had and the change removed). Test
-    `store_link_removed_between_commits_not_same_code`."""
+    misses a link that `old` had and the change removed), and (attempt 6
+    d2-6) neither `old` nor `new` has any tracked mode-120000 entry under
+    a store root (the observe_tree rule (3) applied to both commits, so a
+    removed intermediate store directory link cannot break a product link
+    unseen). Tests `store_link_removed_between_commits_not_same_code`,
+    `intermediate_store_dir_link_removed_not_same_code`."""
 def same_code(repo_root: str, head: str, *, deadline: float) -> bool:
     """observe_tree(...).clean and store_only_between(head, HEAD)."""
 def current_row(workflow: dict) -> dict | None: ...
@@ -875,7 +904,12 @@ observed value.
   `per_job[J]` contains `prd:docs/dev/project-management/prds/wip/<work.prd>`;
   when `"diff"` is not in J's `input_exclusions`, also
   `diff:<B>..<HEAD>`; for fast-track, `card:<ref>` for every
-  card ref. Extra grants are allowed; the helper rejects excluded kinds.
+  card ref. No extra grants (attempt 6 d2-4): `per_job[J]` must EQUAL
+  that computed set (`grant_not_allowed`), because the helper checks only
+  a ref's kind prefix and manifest membership
+  (`review_evidence.py:140-158`), so a second `prd:` ref could hand a
+  blind reviewer an earlier review file. Test
+  `blind_second_prd_ref_refused`.
 - `context_valid` and `not context_invalid` must hold
   (`context_invalid`).
 - Jobs: per roster job J one row `review_job_id(seq, J, 1)` via
@@ -1081,7 +1115,13 @@ Test `orphan_reviewer_session_forbidden`.
      allowed only when `workflow.verification` holds no row for this PRD
      and every path of `git diff --no-ext-diff --no-textconv --no-relative
      --name-only --no-renames -z work.start_commit HEAD` is under a store
-     root or ends in `.md`, `.txt` or `.rst`.
+     root, or (attempt 6 d2-8: positive documentation only) ends in
+     `.md` or `.rst` and is none of `lane.is_production_path`,
+     `lane.is_hook_path`, `lane.is_packaging_path` or
+     `lane.is_test_path` (so skill files, packaged docs and test inputs
+     still need a gate run). `.txt` is never exempt (it can be a build
+     input, `tools/autopilot/requirements-test.txt`). Test
+     `requirements_txt_change_needs_verification`.
   4. Dispositions (attempt 4 d3-4). `dismissed` and
      `deferred_finding_ids` name two disjoint sets of findings of
      `evidence.findings`, medium or low only (`disposition_invalid`). `U`,
@@ -1189,6 +1229,14 @@ Test `orphan_reviewer_session_forbidden`.
   | solo | delta | `converged` (`R` deferred) |
 
   `converged` also requires no pending custody for `work.prd`.
+  Delta convergence needs a complete initial roster (attempt 6 d2-1): a
+  `delta` close (fast-track or solo) may end `converged` only when the
+  `initial` close of the same generation and lane had `X` empty (every
+  initial roster job, the blind one included, produced a completed
+  result). Otherwise the delta close ends `park_required` (fast-track)
+  or `escalated` (`review_failed`, solo), so a lens the delta roster
+  omits can never be skipped by exhausting it first. Test
+  `exhausted_blind_initial_blocks_delta_convergence`.
   Exhaustion in this table (attempt 4 d3-6, d3-7): with a critical item
   in `R` (a sibling reviewer's finding or `doubt-unmet`) an exhausted
   roster is judged like a complete one, so below the cap the PRD reworks
@@ -1242,7 +1290,11 @@ Test `orphan_reviewer_session_forbidden`.
   `review.closes` with outcome `rework` and the same `generation` and
   `lane` as the stage now closing (each close row stores its
   `revision`; after a lane escalation the earlier lane's rework rows
-  stay, because no review of that lane judged them); those findings were reworked and the
+  stay, because no review of that lane judged them), and only when the
+  stage now closing has `X` empty (attempt 6 d2-3: every roster job
+  produced a completed result; an exhaustion close such as
+  `reviewer_unavailable` judged nothing, so it removes nothing; test
+  `unavailable_close_keeps_rework_findings`); those findings were reworked and the
   review now closing has judged the result, and what it still finds is
   retained as its own rows. `review.closes` is reset by a stall, so the
   rows of a stalled entry are never removed. This is the only removal
@@ -1320,6 +1372,19 @@ Test `orphan_reviewer_session_forbidden`.
   reaches review with an unbound or invalid lane. It also records
   `work.build_coordinator = owner.native_session_id` (None without an
   owner) for the fresh-coordinator rule in `review.record_stage`.
+- Build sessions (attempt 6 d2-5): every committed workflow operation
+  (reducer or saga) while `work.phase == "build"` adds the current
+  owner's non-null `native_session_id` to `work.build_sessions` (a set
+  kept as a sorted list, at most 64 entries; a 65th distinct session
+  sets `work.build_sessions_overflow = true` instead). The
+  fresh-coordinator rule in `review.record_stage` then refuses an owner
+  whose session is in `work.build_sessions` (`coordinator_not_fresh`),
+  and refuses every stage while `build_sessions_overflow` is set
+  (`coordinator_unknown`, remedy `prd.stall`), so a build coordinator
+  that released the lease before `tasks_done` and reacquired it cannot
+  coordinate the review. `work.build_coordinator` stays (it is in this
+  set). Test `build_owner_returns_after_handoff_refused` (A builds,
+  releases, B runs `tasks_done`, A reacquires and stages).
 - `("done", "more_prds")` is refused whenever `work` is active
   (`work_active`; v3-11 and dispatch 2: today it resets the still-active
   PRD and drops its tasks, jobs and builder exits, `lifecycle.py:57-68,112`,
@@ -1942,3 +2007,36 @@ Dispatch 1 question:
   the `cycle_closed` and terminal checks?
 
 dispatch 1 (claude): cardinal-sin 0, blocker 0, non-blocker 5, question 1
+
+Dispatch 2 (codex, `-y`; `git status` clean and the design, PRD 00020 and
+PRD 00117 sha256 unchanged before and after). Fixed:
+- a6-d2-1 a fast-track delta could converge after the blind initial job
+  exhausted: delta convergence needs an initial close with `X` empty.
+- a6-d2-2 re-entry lost the original review base: `batch.prd_bases`
+  keeps the first entry's base across stall and park.
+- a6-d2-3 an exhaustion close removed prior rework findings: removal only
+  when the closing stage has `X` empty.
+- a6-d2-4 extra grants could hand Blake review history: `per_job[J]`
+  must equal the computed set (`grant_not_allowed`).
+- a6-d2-5 a build coordinator could return as review coordinator:
+  `work.build_sessions` records every owner session of the build.
+- a6-d2-6 a removed intermediate store directory link: no store-root
+  symlink allowed at either commit of `store_only_between`.
+- a6-d2-7 nested projects missed sibling links: every listing runs at
+  the git toplevel with `--full-tree`.
+- a6-d2-8 `.txt` build inputs waived verification: docs-only is `.md` or
+  `.rst` outside production, hook, packaging and test paths.
+- a6-d2-9 a dirty submodule with `ignore = dirty` kept acceptance:
+  `--ignore-submodules=none` and a per-submodule status check.
+
+Dispatch 2 non-blockers (recorded, not fixed):
+- a6-d2-10 two reviewers can bind different bytes at one output path;
+  give each attempt its own artifact directory.
+- a6-d2-11 an empty `argv` element can bind a gate that no review
+  evidence can match (`evidence_shapes.py:197-210`); refuse it at the
+  first `verification.record`.
+- a6-d2-12 the new custody precondition on `prd.stall` can refuse the
+  replay of a receiptless `cap_critical` stall after another PRD enters;
+  check durable replay proof first (PRD 00117 area).
+
+dispatch 2 (codex): cardinal-sin 0, blocker 9, non-blocker 3, question 0
