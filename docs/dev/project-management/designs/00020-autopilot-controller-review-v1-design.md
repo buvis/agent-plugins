@@ -21,6 +21,18 @@ at the cap instead of judging regressions (`cap_unjudged`), and refuses
 legacy work (`legacy_work`). It answers the remaining v3-6..v3-9, v3-11
 and v3-13 below.
 
+Fifth attempt (2026-12-05). The fourth attempt (this file at commit
+`b4d4df0`, open items d3-1..d3-10 of that review) failed because each fix
+added a special case. This revision answers them by removing special
+cases: one reviewer envelope bound at exit (d3-2, d3-3), unresolved
+findings derived instead of partitioned (d3-4), every capacity reserved
+before the review starts (d3-5), exhaustion judged by the normal outcome
+table (d3-6, d3-7), review rows identified by the controller's own id
+namespace (d3-8), one freeze rule after convergence (d3-9), the summary
+searched in the hashed log (d3-10) and one read rule for the package
+(d3-1). Tags `d3-N` below that carry "attempt 4" refer to that review;
+older untagged `d3-N` marks refer to the pre-split review.
+
 ## Architecture fit
 
 Targets `plugins/autopilot/controller/autopilot_state/`, the controller kernel
@@ -124,16 +136,30 @@ Edited files:
   whose `depends_on` rows have no exit fact; `job.plan` refuses a caller
   spec whose `job_id` starts with `review-` or whose role is `reviewer`
   (the namespace is the controller's); the `job.record_exit` branch of
-  `validate_reducer_payload` (`protocol.py:160`) accepts the exit-fact
-  keys `{"outcome", "native_session_id"}` plus optional `"provider"` and
-  `"adapter"` (each non-empty text), and `workflow-v1.json`
-  `$defs/job_exit_payload` gets the same two optional properties, so a
-  builder exit without them still validates and a review exit with them is
-  well-formed; `job.record_exit` calls
-  `review.after_exit` for review rows, inside the same reducer, so a refused
-  exit commits nothing; task-derived specs get `role: "builder"` in every
-  phase; `public_contract()` lists grow.
-- `tasks.py` - phase guards (below).
+  `validate_reducer_payload` (`protocol.py:157-163`) accepts the payload
+  keys `{"job_id", "exit_fact"}` plus optional `"envelope"` (an object),
+  and the exit-fact keys `{"outcome", "native_session_id"}` plus optional
+  `"provider"`, `"adapter"` (each non-empty text of at most 512 UTF-8
+  bytes), `"reason"` (null, or such text) and `"envelope_sha256"` (null
+  or hex64); a review-row exit must carry all six keys, null where a key
+  does not apply, so one fact has one encoding (d1-q2 of attempt 5);
+  `workflow-v1.json` `$defs/job_exit_payload` (`workflow-v1.json:828-863`)
+  gets the same optional properties (attempt 4 d3-2: the closed wire
+  schema must admit them), so an exit of a non-review row without them
+  still validates and a review exit with them is well-formed;
+  `job.record_exit` calls `review.after_exit` for review rows, inside the
+  same reducer, so a refused exit commits nothing; `_resource_digest`
+  (`protocol.py:375-382`) reads the PRD through `bounded.read_bounded`
+  (Shared rules, file reads); `job.plan` applies the freeze (Shared
+  rules); task-derived specs get `role: "builder"` in every phase (a
+  label only; no rule in this PRD reads a caller-supplied role);
+  `public_contract()` lists grow.
+- `tasks.py` - phase guards and the freeze (below).
+- `scope.py` - `read_scope` reads under a 1 MiB limit (Shared rules, file
+  reads); `lifecycle.select_eligible` reads backlog PRDs through
+  `bounded.read_bounded`. The PRD's file list does not name `bounded.py`,
+  `policy.py`, `files.py` or `scope.py`; planning must add them to the
+  PRD's Repository Structure before the plan gate checks module drift.
 - `schema.py` - `workflow.review` gains optional keys; optional
   `workflow.custody`, `workflow.verification`; optional work keys (below);
   optional `batch.review_deferrals`; one `_workflow_result` branch per new
@@ -173,12 +199,16 @@ Edited files:
   `tools/autopilot/source-map.json`. In the source map, CLI-121..125 get
   `delivery_prd: "00111"`, CLI-119, CLI-120, CLI-177..184 and BEH-398
   (custody journal) get `delivery_prd: "00116"`, and CLI-066..070
-  (`autopilot cap-check`, the regression check) get `delivery_prd:
-  "00114"` (d1-3), all staying `planned`;
+  (`autopilot cap-check`, the regression check) and BEH-377 (tail
+  sweep; review.close, "No tail sweep") get `delivery_prd: "00114"`
+  (d1-3, attempt 5 d2-13), all staying `planned`;
   `tests/autopilot/test_helper_provenance_real.py:251` allows `"00111"`,
-  `"00114"` and `"00116"`. The same test pins the digest of the whole `behaviors` array
+  `"00114"` and `"00116"` (the PRD task asks for this; that assertion
+  covers `regression_cases` rows only, `:242-251`, so it does not guard
+  the moved rows, which are `behaviors` rows). The guard for the move is
+  this: the same test pins the digest of the whole `behaviors` array
   (`test_helper_provenance_real.py:41-43,264-267`); the reseal task first
-  asserts that exactly those twenty-one rows changed (owner field
+  asserts that exactly those twenty-two rows changed (owner field
   only, status still `planned`, every other behavior byte-identical), then
   updates that pin, so the aggregate check still catches unrelated drift.
   Archived receipts stay byte-identical.
@@ -209,10 +239,53 @@ Tests: new `tests/autopilot/test_controller_review.py`,
 - While `workflow.pause` is set or recovery is active, `review.*` and
   `verification.record` are refused.
 - Collection bounds (refuse, never drop, unless a row says otherwise):
-  `review.closes` 16 per PRD, `review.reviewer_sessions` 256 per PRD,
+  `review.closes` 16 per PRD, `review.reviewer_sessions` 512 per PRD
+  (a duplicate-free list; room is reserved at `review.record_stage`),
   `workflow.verification` 16 (oldest dropped; only the newest row is ever
   consulted), `workflow.custody` 64, `batch.review_deferrals` 1024,
-  `review.close` evidence at most 256 artifacts and 512 findings.
+  `review.close` evidence at most 256 artifacts, one reviewer envelope at
+  most 64 findings and 256 KiB. Every row a close can need is reserved
+  before the review starts (the custody slot at `prd.enter`, job rows,
+  session rows and deferral rows at `review.record_stage`), so a valid
+  close is never
+  refused for a capacity this PRD adds (attempt 4 d3-5).
+- File reads (attempt 4 d3-1, fixed as a class): no module of
+  `autopilot_state` reads a repository file without a byte limit. PRD
+  files are read only through `bounded.read_bounded` with a 1 MiB limit:
+  `lifecycle.py:277` (`select_eligible`), `:392` (`_verify_entered`),
+  `:446` (`enter`) and `protocol.py:378` (`_resource_digest`, the
+  task-derived `job.plan`); a larger file is refused (`prd_too_large`;
+  `select_eligible` treats it like an unreadable PRD, as today).
+  `scope.read_scope` (`scope.py:62-63`) reads at most 1 MiB + 1 bytes in
+  binary mode, raises `ScopeError` above 1 MiB, then decodes UTF-8. Test `no_unbounded_reads` parses
+  every module of the package with `ast` and fails on an attribute call
+  named `read_bytes` or `read_text`, and on a zero-argument `.read()`
+  call whose receiver is not the name `store` (`StateStore.read`,
+  `store.py:123`, is the state API and reads under its own limit),
+  outside `bounded.py`, `store.py`, `actors.py` (these read under
+  explicit limits) and `files._read_ledger` (the private deferred ledger;
+  its capacity is PRD 00116's, v3-5). The test has a positive control: a
+  planted module with one unbounded read must be reported. Test `prd_enlarged_after_entry_refused`: a wip PRD
+  grown to 2 MiB after entry makes a task-derived `job.plan` fail
+  `prd_too_large` through `main.py apply`.
+- Review rows and non-review rows (attempt 4 d3-8): `review.is_review_row
+  (row)` is `row["spec"]["job_id"].startswith("review-")`. Only
+  `review.record_stage` and `review.after_exit` create such ids; `job.plan`
+  refuses them from a caller and `task.replace` refuses task ids with that
+  prefix. Every other job row is a non-review row, whatever its `role`
+  says. The session, settlement and freeze rules below read this
+  provenance, never the caller's role label.
+- Freeze after convergence (attempt 4 d3-9): `review.frozen(workflow)` is
+  true when `work.phase == "done"`, or the last close of the current round
+  `(generation, lane, cycle)` is `converged`. While frozen, `job.plan` (any
+  row), `task.replace`, `task.start`, `task.finish` and `task.attempt` are
+  refused (`acceptance_frozen`). So no task fact that feeds the roster
+  (`codex_present`) and no non-review job can change after an accepting
+  close; a reopened review (`review_required`, or the revoked-acceptance
+  path in `review.record_stage`) starts a new generation, which is not
+  frozen. Test `late_codex_attempt_refused`: a full close without Eve,
+  handoff to `done`, then `task.attempt` with implementor `codex` is
+  refused and `prd.complete` succeeds.
 
 ### bounded.py (d3-2)
 
@@ -248,7 +321,12 @@ def run(argv: list[str], cwd: str, *, deadline: float,
 def git(repo_root: str, *args: str, deadline: float, ok: tuple[int, ...] = (0,)) -> bytes:
     """run(["git", "-c", "core.fsmonitor=false", "-c",
     "core.untrackedCache=false", "-c", "core.hooksPath=/dev/null", "-c",
-    "diff.external=", *args]); a return code outside `ok` raises GitError
+    "diff.external=", "-c", "diff.relative=false", *args]) (attempt 5
+    d2-8: with `diff.relative=true` and a `repo_root` below the toplevel,
+    a name-only diff hides every path outside that directory; all diff
+    paths in this PRD are toplevel-relative, as `store_roots` expects;
+    test `nested_project_sees_outside_change`); a return code outside
+    `ok` raises GitError
     carrying stderr. Every `git diff` this PRD runs also passes
     `--no-ext-diff --no-textconv`, so repository or global config cannot
     run a command or change the text read. Bare-repo-backed projects (git
@@ -340,7 +418,12 @@ def observe_tree(repo_root: str, *, deadline: float) -> dict:
         store_roots whose target (`git cat-file -p <blob>`, at most 4096
         bytes, resolved against the link's directory) names a dirty store
         path from (1) or a directory above one; at most 1024 such symlinks
-        are read, more is not clean."""
+        are read, more is not clean; and no tracked mode-120000 entry
+        UNDER a store root at all (attempt 5 d2-9: a product link could
+        otherwise reach changed store bytes through a store link, which
+        the direct-target comparison here and in store_only_between does
+        not follow; test `store_symlink_makes_tree_unclean` with the
+        two-link case)."""
 def store_only_between(repo_root: str, old: str, new: str, *, deadline: float) -> bool:
     """old == new, or `git merge-base --is-ancestor old new` exits 0 and
     every path of `git diff --no-ext-diff --no-textconv --name-only
@@ -361,16 +444,20 @@ def accepted(workflow: dict, repo_root: str, *, deadline: float) -> str | None:
     _changed): when the close recorded verification_revision R, the newest
     verification row has revision R, or is passed with code_identity ==
     close head_sha; when the close was docs-only not-applicable, no
-    verification row exists; and (d2-8) builders_settled: every builder
-    job row in workflow.jobs has an exit fact and no builder exit
-    native_session_id is in review.reviewer_sessions
-    (builders_unsettled, session_conflict). Because handoff and
-    prd.complete both call this predicate, a builder planned, claimed or
-    exited after a converged close blocks completion. In addition
-    job.plan refuses any builder row while the current round's last close
-    is converged or the phase is done (acceptance_frozen). Test
-    `late_builder_blocks_completion` runs plan -> claim -> exit after a
-    converged close through prd.complete."""
+    verification row exists; and (d2-8, attempt 4 d3-8) jobs_settled:
+    every non-review job row in workflow.jobs (review.is_review_row is
+    False, whatever its role label) has an exit fact and no such row's
+    exit native_session_id is in review.reviewer_sessions
+    (builders_unsettled, session_conflict); and (attempt 5 d2-5) every
+    review row has an exit fact too, so a claimed row of a dropped or
+    replaced stage cannot still be running when the PRD completes. The
+    freeze (Shared rules) stops new rows after a converged close; this
+    predicate catches a row planned before the close and still
+    unexited. Test
+    `relabelled_job_blocks_completion`: a caller job with role
+    "implementor", planned before the close and unexited, blocks the
+    accepting close and prd.complete; the same plan after a converged
+    close is refused (acceptance_frozen)."""
 ```
 
 `verification.record` -> `workflow.verification.v1`.
@@ -404,7 +491,13 @@ def accepted(workflow: dict, repo_root: str, *, deadline: float) -> str | None:
   interleaves stdout and stderr, `scripts/verification.py:111-143,245-253`,
   so a merged-log parse would disagree with the helper on real runs).
   Proof of the actual run is PRD 00021's controller-run gate (CLI-074),
-  which will write rows with `"proof": "controller-run"`.
+  which will write rows with `"proof": "controller-run"`. Ownership (user
+  decision 2026-12-05): this PRD owns `verification.record`, its rows and
+  `workflow.verification.v1`; PRD 00021 extends the operation with the
+  `last-verification.json` projection the skills read and with the
+  controller-run gate. This PRD does not write `last-verification.json`;
+  until 00021 lands, the skills keep the file their own helper writes
+  today.
 - Outcome (d3-7), first match wins:
   1. `timed_out` -> `"failed"`, `exit_code = 124`; `output_limit_exceeded`
      -> `"failed"`, `exit_code = 125` (the helper writes `exit_code: null`
@@ -412,24 +505,51 @@ def accepted(workflow: dict, repo_root: str, *, deadline: float) -> str | None:
      `ran` shape needs an integer that is non-zero exactly when failed;
      the row keeps the helper value as `raw_exit_code`).
   2. `exit_code != 0` -> `"failed"`, with or without a summary.
-  3. `exit_code == 0` with `artifact.summary` a dict, `failed == 0` and
-     `summary.exit_code == 0` and a non-empty log -> `"passed"`.
-  4. Any other `exit_code == 0` (no summary, or a summary with failures or
-     another exit), or (d2-10) an empty log (`log` size 0) with a non-null
-     summary (the helper writes every stdout byte it parses into the log,
-     `scripts/verification.py:132-139`, and returns no summary without a
-     matching line, `:245-253`, so the pair is impossible), is refused
-     (`unproven_green`; negative fixture `empty_log_with_summary` with a
-     correctly hashed empty log): the run contradicts
-     itself, and the AP00012 rule `exit_code == 0 iff passed`
-     (`review_evidence.py:458`) leaves no valid row for it.
+  3. `exit_code == 0` with
+     `scripts_verification._reusable_shape(artifact, work.gate_argv)`
+     true (`scripts/verification.py:518-544`: green summary and the
+     helper's own `reusable` verdict, for a first record at the current
+     HEAD too) and the summary found in the log (below) -> `"passed"`.
+     Attempt 5 d2-10: the helper sets `reusable: false` when its
+     post-run dirt probe fails, with `dirty_paths == []`
+     (`scripts/verification.py:270-276`), so `dirty_paths` alone does not
+     prove a clean run. Test `failed_dirt_probe_not_passed`.
+  4. Any other `exit_code == 0` (no summary, a summary with failures or
+     another exit, a run the helper did not mark reusable, or a summary
+     the log does not hold) is refused
+     (`unproven_green`): the run contradicts itself, and the AP00012 rule
+     `exit_code == 0 iff passed` (`review_evidence.py:458`) leaves no
+     valid row for it.
+- Summary in the log (d2-10, attempt 4 d3-10): the helper parses the last
+  `PASS n FAIL n SKIP n EXIT n` line of stdout
+  (`scripts/verification.py:33,245-253`) and writes every stdout byte it
+  parses into the log (`:132-138`), so the log of a real run holds that
+  line. In every non-null `artifact.summary`, each of the four values
+  must be an integer in `0..10**9 - 1` (`invalid_artifact`). For row 3
+  (the only row that records `"passed"`; a failed row keeps its summary
+  as information only), the log bytes already read for the hash must match
+  `verification.summary_pattern(summary)`, the bytes regex
+  `PASS 0*<passed> FAIL 0*<failed> SKIP 0*<skipped> EXIT 0*<exit_code>(?![0-9])`
+  (`re.search`, literal single spaces); no match is `unproven_green`.
+  The check is one-sided on purpose: it does not find the last line or
+  separate stdout from stderr, so it never disagrees with the helper
+  about which line won; it only proves the claimed numbers exist in the
+  hashed bytes. Known fail-closed gap: a stderr chunk interleaved inside
+  the summary line (the helper reads the pipes in 64 KiB chunks,
+  `:127`), or non-ASCII digits, makes a real run fail the search; the
+  remedy is a new gate run. Negative fixtures `empty_log_with_summary`
+  and `one_byte_log_with_summary` (correctly hashed logs without the
+  line); positive fixture `summary_with_interleaved_stderr` (stderr lines
+  before and after the summary line).
 - Effect: append `{"code_identity": HEAD, "ran_at": artifact.head_sha,
   "reused", "argv", "exit_code", "raw_exit_code", "summary",
   "output_path": log.path, "output_sha256": log.sha256, "outcome",
   "proof": "caller-reported", "revision"}`. Lane `"solo"` with outcome `"failed"` in phase `review`
   also runs `lane.escalate(workflow, "suite_red")`; in phase `build` a red
   row only records (the source fixes red in the build session first,
-  `lane-solo.md` step 3), and the review stage then needs a later row.
+  `lane-solo.md` step 3); a row that is still the newest and still
+  failed when the solo review is staged escalates there
+  (`review.record_stage`, solo check).
 - Result: `{"code_identity": hex40, "outcome": "passed"|"failed",
   "reused": bool, "escalated": bool}`.
 
@@ -478,11 +598,16 @@ def escalate(workflow: dict, signal: str) -> dict:
     work.code_lane.lane == "solo" (d2-4), only a SOLO_SIGNALS value:
     work.lane = "full", work.lane_reason = f"escalated:{signal}",
     work.lane_escalated = {"from": <the lane left>, "signal": signal}, review.cycle = 1, review.stage =
-    None, review.rework_task_ids = [], review.cap = work.rework_cap or 2."""
+    None, review.rework_task_ids = [], review.cap = min(work.rework_cap
+    or 2, 8) (d1-q1: the 8-cycle bound holds on every path to full).
+    Before the stage is dropped, the exit native_session_id of every
+    exited row of that stage is appended to review.reviewer_sessions
+    (d1-9), and its unclaimed rows are removed from workflow.jobs."""
 ```
 
-PRD reads are bounded (d2-1): `prd.enter` replaces both whole-file reads
-(`lifecycle.py:392` after the backlog rename and `lifecycle.py:446`) with
+PRD reads are bounded (d2-1; every site is listed under Shared rules, file
+reads): `prd.enter` replaces both whole-file reads (`lifecycle.py:392`
+after the backlog rename and `lifecycle.py:446`) with
 `bounded.read_bounded(path, 1 MiB)`, before any decode, classification or
 move; a larger PRD is refused (`prd_too_large`) and nothing is renamed. The
 post-rename check uses the same call. Test `oversized_prd_refused`: a 2 MiB
@@ -518,16 +643,22 @@ lane (`lane_invalid`).
 cannot be promoted into an empty or multi-card fast-track scope. Sets `review.cap`: full -> `work.rework_cap` or 2;
 fast-track and solo -> the lane's `rework_policy.cycle_cap_default`.
 `review.cap` is at most 8: a larger frontmatter `rework_cap` is refused at
-bind (`rework_cap_too_large`), so the closes of one PRD (at most 8 per
-generation, plus one solo close before escalation) fit the 16-close bound
-for one reopened generation; a second reopening past 16 closes is refused
-with `closes_full` (remedy `prd.stall`).
+bind (`rework_cap_too_large`), so one generation holds at most 9 closes
+(8 cycles plus one solo close before escalation). The 16-close bound is
+not sized to hold two full generations (d1-8): a stage or reopening that
+would pass it is refused with `closes_full` (remedy `prd.stall`), fail
+closed.
 
 ### tasks.py guards
 
 - `task.replace`: refused unless `work.phase == "build"`.
 - `task.start`/`finish`/`attempt` in phase `review`: only ids in
-  `review.rework_task_ids`.
+  `review.rework_task_ids` (empty from the `(review, rework)` handoff
+  until the next `rework` close, so no task fact changes while a stage is
+  open).
+- Every task operation is refused while `review.frozen(workflow)` (Shared
+  rules; this covers phase `done`, where `tasks.py:104-110` today still
+  appends attempts).
 - `task.attempt` with `implementor.casefold() == "codex"` sets
   `work.codex_implemented = True`.
 
@@ -576,8 +707,35 @@ def binding_defects(context, evidence, stage_rows, artifact_bytes,
     they run through check_evidence with their own policy and context and
     must reproduce each case's expected outcome; separate cases build stage
     rows, exit facts and bytes for every binding defect."""
+def is_review_row(row: dict) -> bool:
+    return row["spec"]["job_id"].startswith("review-")
+def frozen(workflow: dict) -> bool:
+    """Shared rules, freeze after convergence."""
+ENVELOPE_LIMIT = 256 * 1024      # canonical bytes of one envelope
+ENVELOPE_FINDINGS = 64           # findings in one envelope
+ENVELOPE_ARTIFACTS = 32          # artifact rows in one envelope
+ENVELOPE_ARTIFACT_BYTES = 24 * 1024 * 1024  # file bytes behind them
+ROSTER_MAX = 6                   # roster jobs in one stage (policy: 5)
+FINDING_LIMIT = 3072             # canonical bytes of one finding row
+DEFERRALS_MAX = 1024             # rows in batch.review_deferrals
+def envelope_of(evidence: dict, result_id: str) -> dict:
+    """The one canonical per-attempt record (attempt 4 d3-2). Exactly
+    {"result": <the reviewer_results row with that result_id>,
+     "findings": [<findings rows with that result_id>, by finding_id],
+     "rubric_verdicts": [<rubric_verdicts rows with that result_id>, by
+                         (namespace, rule_id)],
+     "artifacts": [<artifacts rows with that result_id>, by artifact_id]}.
+    Severity, verdicts and artifact hashes are inside it, so its digest
+    binds them; the reviewer_result row alone holds only ids
+    (review-evidence-v1.json:90-121)."""
+def envelope_sha256(envelope: dict) -> str:
+    return evidence_shapes.digest(envelope)
+def exhausted(policy, stage: dict, jobs: list[dict]) -> set[str]:
+    """Roster jobs J of the stage whose rows all have an exit fact with
+    outcome failed or unavailable and for which allowed_attempts over
+    those rows is empty. Controller rows only."""
 def record_stage(workflow, payload, repo_root, *, owner, deadline) -> tuple[dict, dict]: ...
-def after_exit(workflow, job_id, policy) -> dict: ...
+def after_exit(workflow, job_id, payload, policy, repo_root, *, deadline) -> dict: ...
 def close(workflow, payload, repo_root, *, owner, revision, deadline) -> tuple[dict, dict]: ...
 ```
 
@@ -632,11 +790,43 @@ observed value.
   reservation. `job.plan` applies this bound, and
   `task.replace` refuses task ids starting with `review-` (task-derived job
   ids reuse task ids, `protocol.py:402`).
+- Deferral reservation (attempt 4 d3-5), checked after the roster is
+  resolved: a roster of more than `ROSTER_MAX` jobs is refused
+  (`roster_too_large`; the close budgets under `review.after_exit`
+  check 2 are sized for it); the stage is refused (`deferrals_full`) unless
+  `len(batch.review_deferrals) + ENVELOPE_FINDINGS * len(roster) + 2 <=
+  DEFERRALS_MAX`. One close retains at most that many rows: a roster job
+  has at most one completed attempt (a retry is planned only after
+  `failed` or `unavailable`), a completed attempt holds at most 64
+  findings, a finding attributed to an unsuccessful attempt is a defect
+  (`unsuccessful_result_mismatch`, helper attribution), and there are two
+  synthetic items. Only `review.close`
+  appends to the list, so a close of this stage always has room. A
+  refused stage has reviewed nothing, so nothing is lost; the PRD leaves
+  through `prd.stall` or `prd.park`. Session rows the same way
+  (`sessions_full`): refused unless `len(review.reviewer_sessions) + sum
+  over roster jobs J of max_attempts(J) <= 512`; one stage adds at most
+  one session per row. Byte and receipt headroom
+  (`capacity_low`): the stage is also refused unless the state this
+  operation commits is at most `actors.NORMAL_STATE_LIMIT - 4 MiB` as
+  `actors.admit` encodes it (`actors.py:329-331`) and holds at most
+  `4094 - 256` receipts. The rows of one close are at most 322 * 4 KiB,
+  so an ordinary review (at most 20 job rows, two requests each) closes
+  inside that headroom. The kernel limit itself (`actors.admit`) stays
+  the last backstop for every operation; a caller that burns the
+  headroom between staging and close is the operator, who can also stall
+  without closing (Risks).
 - Solo diff check first (computed before the coordinator precondition
   above): `work.code_lane.lane == "solo"` and `work.lane != "full"` (d2-4:
   a solo-classified one-card PRD bound to fast-track is checked too) and
-  `lane.diff_signal(repo_root, work.start_commit)` non-None -> effective
-  lane `full`. Test `solo_promoted_to_fast_track_escalates`. When the coordinator precondition then
+  a signal -> effective lane `full`. The signal is
+  `lane.diff_signal(repo_root, work.start_commit)` when non-None, else
+  `"suite_red"` when `verification.current_row(workflow)` exists with
+  outcome `"failed"` (attempt 5 d2-11: a suite that stays red goes to
+  the full lane, `lane-solo.md:92-94,128`; without this a red build row
+  became one synthetic `high` and a solo rework). Tests
+  `solo_promoted_to_fast_track_escalates`,
+  `red_build_row_escalates_solo_at_staging`. When the coordinator precondition then
   passes for `full`, `lane.escalate` and the `full` stage commit together
   and `stage.coordinator` is bound. When it fails, the operation commits
   only `lane.escalate` (an accepted, partial effect, result `{"escalated":
@@ -659,7 +849,7 @@ observed value.
   "prior_evidence_sha256": <last close evidence_sha256 for delta, else
   None>}`; `resolved_roster`, `excluded_jobs`; `allowed_inputs`;
   `session_identities = {"builder_session_refs": sorted(payload refs ∪
-  exit native_session_id of every builder job row - {None}),
+  exit native_session_id of every non-review job row - {None}),
   "independent_contexts_required": lane.independent_contexts}`.
 - Review base `B` (d2-5, AP00012 contract
   `00012-autopilot-package-contract-v1-design.md:516-521`): for
@@ -686,35 +876,116 @@ observed value.
   "required_jobs": [str], "escalated": bool, "staged": true}`; the
   escalate-only result above carries `"staged": false` and no stage keys.
 
-`review.after_exit(workflow, job_id, policy)` (d3-5), for a row of the open
-stage, only when `job.record_exit` changed the row:
+`review.after_exit(workflow, job_id, payload, policy, repo_root, *,
+deadline)` (d3-5), for a row of the open stage, only when
+`job.record_exit` changed the row. The row is attempt `n` of roster job
+`J`.
 
-- The exit fact must be `{"outcome": clean|findings|failed|unavailable|invalid,
-  "provider": str, "adapter": str, "native_session_id": str|None,
-  "result_sha256": hex64|None}`, and
-  `(provider, adapter)` must be in `allowed_attempts(...)` computed over the
-  earlier rows of J (`adapter_not_allowed`); else the exit is refused.
-  `result_sha256` (d2-6) is required for `clean` and `findings` and null
-  otherwise: `evidence_shapes.digest` of the reviewer's own terminal
-  result object as review-evidence-v1 defines one result (outcome,
-  findings, rubric verdicts, `received_input_refs`, output artifact refs
-  with their sha256), submitted by the authenticated claimant at exit, so
-  a later close caller cannot change what the reviewer reported.
-- Output validated at exit (d2-11): a `clean` or `findings` exit carries
-  the result object itself in the `job.record_exit` payload
-  (`"result"`, at most 1 MiB, not stored; only its digest is), and
-  `after_exit` runs the single-result checks of
-  `review_evidence.check_evidence` on it plus the `read_bounded` byte
-  check of its output artifacts. When they fail, the row's exit outcome
-  is recorded as `invalid` instead (with `result_sha256` null), and
-  `invalid` counts as a failed attempt for `allowed_attempts`, which
-  applies the policy's invalid-output retry
-  (`review-policy-v1.json:465-467`: solo retries once). When no attempt
-  remains, the exhaustion close applies (solo -> `escalated`,
-  `review_failed`). The exit fact outcome set becomes
-  `clean|findings|failed|unavailable|invalid`. Test
-  `solo_invalid_output_retries_then_escalates`.
-- On `failed`/`unavailable`/`invalid`, when `allowed_attempts` over the history
+A review row that is no longer part of the open stage (its stage was
+dropped by `lane.escalate` or replaced while the row was claimed) can
+still exit: the exit fact is stored, a non-null `native_session_id` is
+appended to `review.reviewer_sessions`, any `envelope` is ignored and
+nothing is planned. So that session stays forbidden for later stages.
+Test `orphan_reviewer_session_forbidden`.
+
+- Exit fact, stored exactly as submitted (so the kernel's
+  identical-replay rule, `jobs.py:99-102`, is unchanged): `{"outcome":
+  clean|findings|failed|unavailable, "provider": str, "adapter": str,
+  "native_session_id": str|None, "reason": str|None, "envelope_sha256":
+  hex64|None}`. The outcome set is AP00012's
+  (`review-evidence-v1.json:119`); there is no `invalid` outcome and the
+  controller never rewrites what the claimant reported (attempt 4 d3-3).
+  `(provider, adapter)` must be in `allowed_attempts(...)` computed over
+  the earlier rows of J (`adapter_not_allowed`); else the exit is refused.
+- Completed exit (`clean` or `findings`; attempt 4 d3-2): the payload
+  carries `"envelope"`, the per-attempt record `envelope_of` defines, and
+  the exit fact carries its digest. The envelope is checked and not
+  stored; its digest is stored. The exit is refused (`invalid_envelope`,
+  nothing committed) unless all of these hold:
+  1. `envelope_sha256(envelope) == exit_fact.envelope_sha256`;
+     `native_session_id` is non-null; `reason` is null. The envelope is
+     in canonical form: exactly the four keys, its three lists sorted as
+     `envelope_of` sorts them, so the digest taken here equals the digest
+     `review.close` recomputes from the evidence. Test
+     `unsorted_envelope_refused`.
+  2. Size: the canonical envelope (`actors.canonical`) is at most
+     `ENVELOPE_LIMIT` bytes; at most `ENVELOPE_FINDINGS` findings; every
+     finding row at most `FINDING_LIMIT` canonical bytes; every `file`,
+     `title` and `task_ref` at most 512 UTF-8 bytes; every `finding_id`
+     and `artifact_id` at most 128; at most `ENVELOPE_ARTIFACTS`
+     artifact rows, whose files total at most `ENVELOPE_ARTIFACT_BYTES`
+     (check 5). The close budget is the sum of these per-envelope
+     budgets (attempt 5 d2-4): a stage holds at most `ROSTER_MAX` jobs
+     (`roster_too_large` at `review.record_stage`) with one completed
+     attempt each, so reviewer rows need at most 192 of the 256
+     evidence artifacts and 144 MiB of the 256 MiB `ReadBudget`; the
+     rows the close caller adds (`result_id` null: the verification
+     log, at most 64 MiB, and the shared review file) are limited to
+     64 artifacts and are the caller's to trim. So exits that were each
+     accepted can always be closed together. Test
+     `max_envelopes_close_with_critical`. These bounds also make the
+     deferral row bound and the grouping cost below hold, and five
+     envelopes at the limit fit the 2 MiB request of `review.close`
+     (`protocol.py:15`).
+  3. Shape and attribution, by the AP00012 helper on a wrapped record
+     `W = {"schema_version": 1, "lane", "review_pass", "policy_binding":
+     {"policy_digest", "execution_profile"}, "source_bindings",
+     "reviewer_results": [envelope.result], "artifacts":
+     envelope.artifacts, "findings": envelope.findings, "groups": [],
+     "rubric_verdicts": envelope.rubric_verdicts, "verification":
+     {"status": "not-applicable", "reason": "exit"}}`, the first four
+     values taken from the stage context: `evidence_shapes.evidence_valid
+     (W)` holds, and `review_evidence.duplicate_defects(W)`,
+     `attribution_defects(W)`, `input_session_defects(policy, context, W,
+     lane)` and `rubric_output_defects(policy, W, lane) -
+     {"missing_required_artifact"}` are all empty (that one defect is
+     about the whole record, not one attempt). So J's required rubric set
+     is complete and a `reviewer-output` artifact exists
+     (`review_evidence.py:391-409`).
+  4. Identity: `result.result_id == job_id` (the row's own id, unique
+     in the workflow), and every `finding_id` and `artifact_id` of the
+     envelope starts with `job_id + "/"`. The controller owns the id
+     namespace, so isolated reviewers, who cannot coordinate ids, can
+     never collide in the merged record (`duplicate_defects`,
+     `review_evidence.py:217-232`), and no reviewer id can equal a
+     synthetic id (`verification`, `doubt-unmet`). Row ids the close
+     caller chooses (group ids, the verification-log artifact id) are
+     bound by no digest, so a collision there is the caller's to rename.
+     Test
+     `same_local_ids_from_two_reviewers_close`: Alice and Blake both
+     use the local name `F1`; both exits are accepted and the close
+     succeeds; an unprefixed id is refused at exit.
+     `result.job_ref == J`; `result.attempt == n`;
+     `result.role_id` is J's role in `policy.reviewer_jobs`;
+     `result.outcome`, `provider` and `adapter` equal the exit fact;
+     `result.native_session_ref == exit_fact.native_session_id`;
+     `result.source_binding_digest == evidence_shapes.digest
+     (context.source_bindings)`; every finding, verdict and artifact row
+     of the envelope carries `result.result_id`; `set(result.artifact_ids)`
+     equals the envelope's artifact ids; `set(result.received_input_refs)
+     == set(per_job[J])` (d3-4).
+  5. Bytes: every envelope artifact, read through `read_bounded` under
+     the operation's `ReadBudget`, hashes to its `sha256`; the files
+     total at most `ENVELOPE_ARTIFACT_BYTES`; and every artifact of kind
+     `reviewer-output` is non-empty (attempt 5 d2-12: an empty output
+     file has a valid digest, and the source treats empty reviewer
+     output as a failed attempt, `lane-solo.md:153-163`; whether
+     non-empty output is well-formed stays the claimant's report,
+     `invalid_output` above). Test `empty_reviewer_output_refused`.
+- Invalid output (d2-11, attempt 4 d3-3): a claimant whose output fails
+  these checks cannot record a completed exit; it records the attempt as
+  `failed` with reason `invalid_output`. That is an ordinary failed
+  attempt, so the policy's retry applies
+  (`review-policy-v1.json:465-467`: solo retries once) and the evidence
+  row for it is a valid AP00012 `failed` result. Test
+  `solo_invalid_output_retries_then_escalates`: refused completed exit,
+  `failed` exit, retry row planned, second failure, close `escalated`.
+  Tests `invalid_then_clean_closes` and `unavailable_then_clean_closes`
+  run through public `review.close`.
+- Unsuccessful exit (`failed` or `unavailable`): no `envelope` key,
+  `envelope_sha256` null, `reason` non-empty; `native_session_id` may be
+  null.
+- On `failed` or `unavailable`, when `allowed_attempts` over the history
   including this row is non-empty, plan the next attempt row
   (`depends_on` = this row). The next attempt may use any listed pair, so
   native Alice after an unavailable `review-fanout-workflow` is planned
@@ -725,61 +996,59 @@ stage, only when `job.record_exit` changed the row:
 - Payload: `{"evidence": <review-evidence-v1 record>, "rework_group_ids":
   [str], "rework_tasks": [{"group_id", "id", "subject"}],
   "deferred_finding_ids": [str], "dismissed": [{"finding_id", "reason"}]}`.
-- Exhaustion close (checked first, non-accepting, needs no valid evidence):
-  when some roster job J of the open stage has every row exited with
-  outcome `failed`, `unavailable` or `invalid` and `allowed_attempts` over those rows
-  is empty, `review.close` commits without evaluating `evidence` (it may be
-  any review-evidence-v1 record; it is not stored as acceptance): lane solo
-  -> outcome `escalated` (`review_failed`); full and fast-track -> terminal
-  outcome `reviewer_unavailable` (policy rule `reviewer_failed_after_retry
-  -> mark_unavailable`), which accepts nothing and exits only through
-  `prd.stall` (site `reviewer_unavailable`) or `prd.park`. The decision uses
-  controller rows only, so a missing `reviewer-output` artifact cannot block
-  it, and no lens is waived. Exception (d2-3): when the exhausted job is
-  the doubt voice the policy's doubt constraint requires
-  (`review-policy-v1.json:198-200`, `doubt_constraint_unmet ->
-  treat_as_critical`), the close is not `reviewer_unavailable`. It is
-  judged like a close whose `R` holds one synthetic `critical` item
-  `{"finding_id": "doubt-unmet", "title": "doubt_constraint_unmet",
-  "file": null}` and no other findings: full lane below the cap ->
-  `rework` with one task `{"group_id": "doubt", "id", "subject"}` whose subject is
-  re-running the doubt voice (the next cycle stages the full roster
-  again); at the cap -> `cap_critical` with that item in custody, as
-  `e960ef1:skills/run-autopilot/references/phase-review.md:170` routes it;
-  solo -> `escalated` (`critical_finding`); fast-track initial ->
-  `rework`, delta -> `park_required`. Test `doubt_exhausted_at_cap`
-  opens custody; `doubt_exhausted_below_cap` closes `rework`.
+- No separate exhaustion close (attempt 4 d3-6). `X = exhausted(policy,
+  stage, workflow.jobs)`. An exhausted job changes two things only: which
+  helper defect check 2 tolerates, and the outcome rows that name `X`.
+  The findings the other reviewers returned are validated, judged and
+  retained like any others; a missing lens is never waived (`converged`
+  needs `X` empty).
 - Checks, in order:
   1. An open stage for the current round `(generation, lane, cycle)`; PRD identity;
      `observe_tree` clean with `HEAD == stage head`.
-  2. `check_staged_evidence(...) == []`, with binding defects:
+  2. Evidence: `check_staged_evidence(...)` must return `[]`, except that
+     with `X` non-empty the helper defect `required_job_failed` is
+     tolerated (`review_evidence.py:320-324` reports it for exactly this
+     case), and `missing_required_artifact` too when no roster job has a
+     completed row. Binding defects are never tolerated:
      `attempt_history_mismatch` (results of J are exactly one per row of
      `stage.jobs[J]`, attempts `1..n`); `reviewer_not_finished` (a row
      without an exit fact, so a planned retry blocks the close);
-     `exit_outcome_mismatch`, `exit_adapter_mismatch` (result outcome,
-     provider or adapter differ from the row's exit fact);
-     `session_not_bound` (`native_session_ref != exit native_session_id`);
-     `result_not_bound` (d2-6: the digest of the evidence's result for
-     that row differs from the row's exit `result_sha256`); finding
-     coverage (d2-6): every finding of every accepted result appears in
-     `evidence.findings` with the same severity (the AP00013 coverage
-     rule, `review_close.py:535-550`), else `findings_not_covered`;
-     `session_forbidden` (d3-16: a session in the builder sessions known
-     AT CLOSE, meaning the staged list plus the exit `native_session_id`
-     of every builder job row in `workflow.jobs` now, so a builder exit
-     recorded after staging still counts; `owner.native_session_id`;
+     `result_not_bound` (attempt 4 d3-2: for a completed row,
+     `envelope_sha256(envelope_of(evidence, result_id))` differs from the
+     row's exit `envelope_sha256`; the envelope holds the result, its
+     findings with their severity, its verdicts and its artifact hashes,
+     so this one comparison binds them all and covers outcome, provider,
+     adapter, session and finding coverage for completed rows);
+     `unsuccessful_result_mismatch` (attempt 4 d3-3: for a `failed` or
+     `unavailable` row, the result's `result_id` is not the row's job id,
+     its `outcome`, `provider`, `adapter`, `native_session_ref` or
+     `reason` differs from the exit fact, or its `finding_ids` is not
+     empty; no digest is compared for these rows, and
+     verdict or artifact rows attributed to them carry no acceptance
+     weight because the helper reads only the highest completed attempt,
+     `review_evidence.py:391-396`);
+     `session_forbidden` (d3-16: a session in the forbidden set known AT
+     CLOSE, meaning the staged list plus the exit `native_session_id` of
+     every non-review job row in `workflow.jobs` now, so an exit recorded
+     after staging still counts; `owner.native_session_id`;
      `work.build_coordinator`; or `review.reviewer_sessions` of earlier
      stages of this PRD); `coordinator_changed` (v3-9: when the stage bound
      `stage.coordinator`, the current owner's `actor_id`, `lease_epoch` and
      `native_session_id` must equal it; a lease change after staging needs a
      new stage, which replaces the open one only while none of its rows is
      claimed, else the remedy is `prd.stall`); `builders_unsettled` (v3-8,
-     accepting outcomes only: every builder job row in `workflow.jobs` must
-     have an exit fact, so no builder can exit after an accepting close with
-     a session that conflicts with a reviewer); `inputs_not_received` (d3-4: a result's
-     `received_input_refs` set differs from `per_job[J]`);
-     `artifact_bytes_mismatch` (artifact files read through
-     `read_bounded` under the operation's `ReadBudget`).
+     attempt 5 d2-5, accepting outcomes only: every job row in
+     `workflow.jobs` must have an exit fact, non-review rows and review
+     rows of dropped or replaced stages alike; an orphaned reviewer
+     therefore reports its session, which joins
+     `review.reviewer_sessions`, before any accepting close, and
+     `session_forbidden` compares against it whatever the exit order;
+     test `live_orphan_blocks_accepting_close`);
+     `artifact_bytes_mismatch` (every evidence
+     artifact read through `read_bounded` under the operation's
+     `ReadBudget`). Tests `changed_severity_refused`,
+     `changed_verdict_refused` and `changed_artifact_hash_refused` each
+     alter one envelope part between exit and close.
   3. Verification `G` = `evidence.verification` (d3-8): either `ran` and
      matching `row = current_row(workflow)`, which must have `code_identity
      == stage head`: `G.argv == row.argv`, `G.exit_code ==
@@ -789,68 +1058,109 @@ stage, only when `job.record_exit` changed the row:
      row.output_sha256` (`verification_not_bound`); or `not-applicable`
      with reason in the lane's `verification_not_applicable_reasons`,
      allowed only when `workflow.verification` holds no row for this PRD
-     and every path of `git diff --no-ext-diff --no-textconv --name-only
-     --no-renames -z work.start_commit HEAD` is under a store root or ends
-     in `.md`, `.txt` or `.rst`.
-  4. Dispositions: rework groups, deferred ids and dismissed ids partition
-     `evidence.findings`; dismissed and deferred hold only medium/low;
-     `rework_tasks` has one row per rework group, plus one with `group_id:
-     "verification"` when `G` failed; ids unique, new, and not starting with
-     `review-`. Order (d2-2): the outcome is computed from `R` by the
-     outcome table below BEFORE any grouping; when it is not `rework`,
-     `rework_group_ids` and `rework_tasks` must be empty
-     (`grouping_mismatch`) and no grouping or task-capacity check runs.
+     and every path of `git diff --no-ext-diff --no-textconv --no-relative
+     --name-only --no-renames -z work.start_commit HEAD` is under a store
+     root or ends in `.md`, `.txt` or `.rst`.
+  4. Dispositions (attempt 4 d3-4). `dismissed` and
+     `deferred_finding_ids` name two disjoint sets of findings of
+     `evidence.findings`, medium or low only (`disposition_invalid`). `U`,
+     the unresolved findings, is every other finding. `U` is derived,
+     never submitted, so a critical or high finding always has a legal
+     place on every outcome. `R = U` plus the synthetic items below. The
+     outcome is computed from `R` and `X` by the table below BEFORE any
+     grouping (d2-2).
+     When the table says `rework`, the controller decides overflow from
+     its own numbers, never from the payload (attempt 5 d2-7): it
+     computes the groups itself (below) and `required` = the number of
+     groups, plus one when `G` failed, plus one for the `doubt-unmet`
+     item. With more than 64 distinct non-critical file keys in `U`, or
+     `len(workflow.tasks) + required > 256` (the tasks maxItems), the
+     final outcome is the terminal `rework_overflow` (no tasks are
+     added; exit through `prd.stall`); otherwise it is `rework`.
+     Only when the final outcome is `rework`: the groups of
+     `evidence.groups` named by `rework_group_ids` must partition `U`,
+     and `rework_tasks` has one row per group, plus one with `group_id:
+     "verification"` when `G` failed and one with `group_id: "doubt"`
+     for the `doubt-unmet` item; ids unique, new, and not starting with
+     `review-`. For every other final outcome, `rework_overflow`
+     included, `rework_group_ids` and `rework_tasks` must be empty
+     (`grouping_mismatch`), and the outcome's own effect disposes of `U`
+     (Effects). So every state has exactly one legal payload shape. Test
+     `task_overflow_closes_with_empty_rework_fields` (256 tasks, one
+     group).
      Grouping is the controller's, not the caller's: it runs the
-     packaged `rework_groups.group` (`rework_groups.py:102`, pure) over the
-     rework findings, mapped as severity critical/high/medium/low ->
+     packaged `rework_groups.group` (`rework_groups.py:102`, pure) over
+     `U`, mapped as severity critical/high/medium/low ->
      🔴/🟠/🟡/⚪ and a null `file` -> `"N/A"`, and the set of finding-id sets
      of the payload's rework groups must equal the set the helper returns
      (`grouping_mismatch`): each critical finding alone, at most four
-     non-critical groups. Input bound (before any grouping call): every
-     finding's `file`, `title` and `task_ref` must be at most 512 UTF-8
-     bytes, else the close is refused (`finding_field_too_long`), because
-     `rework_groups.file_key` applies `_LINE_SUFFIX` (`rework_groups.py:24`,
-     loop at `:30-39`) whose leading `\s*\(` backtracks quadratically over
-     a whitespace run, and pure code under the state lock never checks the
-     operation deadline. At 512 bytes one key costs well under a
-     millisecond. Test `long_finding_field_refused`: a `file` of 20,000
-     spaces plus `x` is refused before `file_key` runs. Grouping budget (v3-13): the helper's `_cap`
+     non-critical groups. Input bound (d1-2): `file`, `title` and
+     `task_ref` are at most 512 UTF-8 bytes because exit check 2 refused
+     longer ones, so `rework_groups.file_key` (`_LINE_SUFFIX`,
+     `rework_groups.py:24`, loop at `:30-39`, quadratic over a whitespace
+     run) costs well under a millisecond per key. Test
+     `long_finding_field_refused`: an exit whose finding `file` is 20,000
+     spaces plus `x` is refused. Grouping budget (v3-13): the helper's `_cap`
      scans every pair per merge (`rework_groups.py:54-98`), so the
-     controller calls it only when the rework findings have at most 64
+     controller calls it only when `U` has at most 64
      distinct non-critical file keys (`rework_groups.file_key`); with more,
-     the outcome becomes the terminal `rework_overflow` without grouping (at
+     the outcome is `rework_overflow` without grouping, as above (at
      most 64 keys means at most about 60 merges of at most 2016 pairs each,
-     a few hundred thousand comparisons). Capacity: when the outcome would be `rework` and
-     `len(workflow.tasks) + len(rework_tasks) > 256` (the tasks maxItems),
-     the outcome becomes the terminal `rework_overflow` instead (no tasks
-     are added; exit through `prd.stall`), so valid evidence never leaves
-     the stage unclosable.
+     a few hundred thousand comparisons).
 - Derived: `session_mode = "loop"` iff `owner.mode == "supervised"`, else
-  `"interactive"`. `R` = rework findings plus a synthetic `high`
-  `verification` item when `G` failed.
+  `"interactive"`. Synthetic items, each a finding row `{"finding_id",
+  "result_id": None, "severity", "title", "file": None, "task_ref": None,
+  "evidence": <the title>}`: `verification` (`high`, title
+  `verification_failed`) when `G` failed; `doubt-unmet` (`critical`, title
+  `doubt_constraint_unmet`) when the doubt constraint is unmet, meaning
+  all three hold: the lane's `rework_policy.escalation_rules` hold the
+  signal `doubt_constraint_unmet` (`review-policy-v1.json:198-200`, the
+  full lane), `codex_present(workflow)`, and `eve` is in `X`. This is the
+  source's "constraint UNMET" case, where neither Eve nor her fallback
+  produced output (`skills/review-work-completion/SKILL.md:410`); Eve's
+  fallback adapter is part of her profile binding, so `allowed_attempts`
+  has offered it before she counts as exhausted.
 - No regression judgment in this PRD (v3-1..v3-4, v3-12 moved to PRD
   00114): a full-lane loop review at the cap with a non-empty,
   non-critical `R` ends `cap_unjudged`, a terminal stall, where the source
   would defer the findings when none regressed. This fails toward the
   stall the source itself takes on an indeterminate regression
   (`cap_check.py:7-8`). No git blame, no `cap_check` import or child.
-  `doubt_constraint_unmet -> treat_as_critical`: a roster that omits the
-  doubt job is a roster defect (`missing_required_job`) that
-  `check_evidence` refuses; a planned doubt job that exhausts its attempts
-  is the exhaustion-close exception above (d2-3).
+  A roster that omits the doubt job is a roster defect
+  (`missing_required_job`) that `check_evidence` refuses.
+- No tail sweep in this PRD (deliberate deviation, attempt 5 d1-2). After
+  a converged review the source turns the medium and low tail into work
+  tasks and finalizes without another review
+  (`skills/run-autopilot/references/phase-review.md:191-205`; source-map
+  row BEH-377, `tools/autopilot/source-map.json:55645-55672`, today
+  `delivery_prd: "00020"`). Here a `converged` close accepts
+  no rework tasks and the freeze stops task and job changes, so that tail
+  has one legal place: `deferred_finding_ids` (or `dismissed`), retained
+  in `batch.review_deferrals`. A commit after acceptance revokes it
+  (`verification.accepted`), which is the stricter result: no code
+  changes after the last review. The obligation moves with the row
+  (attempt 5 d2-13): the reseal task sets BEH-377 to `delivery_prd:
+  "00114"`, and PRD 00114 (the controller review follow-up that already
+  takes the cap regression rows) gains the feature "Tail sweep": tasks
+  created by the converged close, a freeze exemption for those task
+  ids, and an acceptance rule for their commits. Row OPT-031 (the
+  `--default-tier` option of the sweep's call, `:27543-27571`) stays
+  with AP00016. Pinned in `review_policy_equivalence` as a deviation.
 - Outcome (`c = review.cycle`, `K = review.cap`, severe = critical or high,
   first match wins, lane = `stage.lane`):
 
   | lane | condition | outcome |
   |---|---|---|
+  | solo | `X` non-empty | `escalated` (`review_failed`) |
   | solo | initial, a critical finding | `escalated` (`critical_finding`) |
   | solo | initial, a severe finding outside `work.code_lane.named_paths` | `escalated` (`high_unresolved`) |
   | solo | delta, severe in `R` | `escalated` (`high_unresolved`) |
-  | any | `R` empty | `converged` |
+  | any | `X` empty and `R` empty | `converged` |
+  | full, fast-track | `X` non-empty, no critical in `R` | `reviewer_unavailable` |
   | full | `c < K` | `rework` |
-  | full | critical in `R` | `cap_critical` |
   | full | interactive | `cap_pause` |
-  | full | loop | `cap_unjudged` (PRD 00114 adds the regression split) |
+  | full | critical in `R` | `cap_critical` |
+  | full | otherwise (loop, no critical) | `cap_unjudged` (PRD 00114 adds the regression split) |
   | fast-track | initial | `rework` |
   | fast-track | delta, severe in `R` | `park_required` |
   | fast-track | delta | `converged` (`R` deferred) |
@@ -858,49 +1168,92 @@ stage, only when `job.record_exit` changed the row:
   | solo | delta | `converged` (`R` deferred) |
 
   `converged` also requires no pending custody for `work.prd`.
+  Exhaustion in this table (attempt 4 d3-6, d3-7): with a critical item
+  in `R` (a sibling reviewer's finding or `doubt-unmet`) an exhausted
+  roster is judged like a complete one, so below the cap the PRD reworks
+  and the next cycle stages the full roster again; at the cap a loop
+  session opens custody (`cap_critical`) and an interactive session
+  pauses (`cap_pause`), as the source routes both
+  (`skills/run-autopilot/references/phase-review.md:59,66,170`; policy
+  signals `critical_unresolved_at_cap` and
+  `high_unresolved_at_cap_interactive`, `review-policy-v1.json:172-181`).
+  Without a critical item the close is `reviewer_unavailable` (policy
+  rule `reviewer_failed_after_retry -> mark_unavailable`), which accepts
+  nothing. Tests: `sibling_critical_with_exhausted_reviewer_at_cap`
+  (loop: custody; interactive: `cap_pause`),
+  `doubt_exhausted_at_cap_loop` (custody holds `doubt-unmet` and the
+  sibling findings), `doubt_exhausted_at_cap_interactive` (`cap_pause`),
+  `doubt_exhausted_below_cap` (`rework` with the `doubt` task),
+  `exhausted_without_critical` (`reviewer_unavailable`, findings
+  retained).
 - Effects, one commit: `stage.closed = True`; append to `review.closes`
-  `{"seq", "generation", "cycle", "lane", "outcome", "proof":
+  `{"seq", "revision", "generation", "cycle", "lane", "outcome", "proof":
   "claimant-reported", "evidence_sha256", "context_sha256",
   "prd_sha256", "head_sha", "tree_sha", "verification_revision": <row
   revision, or None for not-applicable>, "results": [{"job_ref",
   "attempt", "outcome", "native_session_ref"}], "custody_op_id"}`; append
-  every result session to `review.reviewer_sessions`; append every deferred
-  finding, meaning the `deferred_finding_ids` findings plus, on a
-  `converged (R deferred)` row (fast-track and solo delta), every finding of
-  `R`, stored as a
-  bounded copy (`evidence` cut to 2000 characters, `title`, `file`,
-  `task_ref`, `finding_id` and `result_id` cut to 512; at most about 5 KiB
-  per row, so 1024 rows stay far below the 14 MiB state admit limit,
-  `actors.py:23`), as `{"deferral_id": f"{prd_stem}-r{revision}-d-
-  {finding_id}", "prd", "close_seq", "finding"}` (`-d-` leaves room for
-  PRD 00116's custody ids; d3s-5: `revision` is the
-  revision this close commits, unique for the life of the workflow, so a
-  re-entered PRD whose `stage_seq` restarted cannot reuse an id) to
-  `batch.review_deferrals` (d3-11: batch-level, never reset by a PRD
-  transition, never removed in this PRD; moving rows to the deferred
-  ledger is PRD 00116). Bound (backpressure, not loss): a close that would
-  pass 1024 rows is refused (`deferrals_full`) and writes nothing; the
-  PRD leaves through `prd.stall` or `prd.park`, which stay available. At
-  about 5 KiB per row this is far more than one batch produces; PRD 00116's
-  drain removes the bound in practice. Then `rework` ->
-  pending task rows `{"id", "subject", "status": "pending", "depends_on":
-  [], "attempts": []}` and `review.rework_task_ids`; `cap_critical` ->
-  `custody.open_entry` (with this close's `seq` as the row's
-  `close_seq`); `escalated` -> `lane.escalate`, and (d2-9) every finding
-  of `R` (the severe findings that triggered it included) is appended to
-  `batch.review_deferrals` with `"disposition": {"outcome": "escalated"}`
-  in the same commit, and their deferral ids are stored in
-  `work.lane_escalated.finding_refs`, so the first full stage's
-  coordinator can read them and they survive a later stall (deferrals are
-  batch-level). Test `escalation_keeps_findings`. Every terminal outcome
-  with unresolved findings (`cap_pause`, `cap_unjudged`,
-  `park_required`, `rework_overflow`; for `cap_critical` the non-critical
-  part of `R`, the critical part going to custody) also appends every
-  finding of `R` to `batch.review_deferrals` in the same commit, each row
-  carrying `"disposition": {"outcome"}`, so the source rule "preserve every
-  unresolved finding before the stall"
+  every non-null result session not already listed to
+  `review.reviewer_sessions`.
+- Retention (one rule for every outcome; attempt 4 d3-4, d3-5, d3-6):
+  the close appends to `batch.review_deferrals` one row per retained
+  finding: the `deferred_finding_ids` findings (disposition `deferred`),
+  and every item of `R`, synthetic items included (disposition = the
+  close outcome), on EVERY outcome, `rework` included (attempt 5 d2-6:
+  the PRD keeps "deferred and unresolved findings durably in workflow
+  state", `prds/wip/00020-...-v1.md:33`, and a fresh rework worker must
+  find its findings in the snapshot, since the envelope is not stored).
+  So every outcome keeps every finding that was not dismissed, critical
+  ones included, and the source rule "preserve every unresolved finding
+  before the stall"
   (`e960ef1:skills/run-autopilot/references/phase-review.md:59`) holds
-  after the stall resets review history. After a terminal outcome the only exits
+  after the stall resets review history, also for a stall in the middle
+  of rework. Row: `{"deferral_id":
+  f"{prd_stem}-r{revision}-d{i}", "prd", "close_seq", "close_revision":
+  revision, "disposition": {"outcome", "task_id"}, "finding": <the whole
+  finding row>}`; `task_id` is the rework task of the finding's group on
+  a `rework` close (the `verification` and `doubt` tasks for the
+  synthetic items) and None otherwise, so the assignment of every
+  finding to its task is in state. Superseded rework rows: the same
+  commit first removes the rows that an earlier `rework` close of this
+  entry appended for its rework tasks, meaning rows whose own
+  disposition outcome is `rework` (never a `deferred` row of the same
+  close) and whose `(prd, close_revision)` equals a row of the current
+  `review.closes` with outcome `rework` and the same `generation` and
+  `lane` as the stage now closing (each close row stores its
+  `revision`; after a lane escalation the earlier lane's rework rows
+  stay, because no review of that lane judged them); those findings were reworked and the
+  review now closing has judged the result, and what it still finds is
+  retained as its own rows. `review.closes` is reset by a stall, so the
+  rows of a stalled entry are never removed. This is the only removal
+  from the list in this PRD; it never raises the row count the
+  reservation assumed. Test `rework_findings_in_snapshot_and_superseded`
+  (rework close, snapshot holds findings with task ids; next close
+  removes them; stall in between keeps them). `i` counts from 0 within
+  this close (d3s-5: `revision` is the
+  revision this close commits, unique for the life of the workflow, so a
+  re-entered PRD whose `stage_seq` restarted cannot reuse an id). The
+  finding is stored whole, never cut: exit check 2 bounds it to
+  `FINDING_LIMIT`, so one row is at most 4 KiB canonical and 1024 rows
+  stay far below the 14 MiB state admit limit (`actors.py:23`). The list
+  is batch-level (d3-11): never reset by a PRD transition and shortened
+  only by the superseded-rework rule above; moving rows to the deferred
+  ledger is PRD 00116.
+  Capacity was reserved at `review.record_stage`, so this append cannot
+  fail for row count; there is no `deferrals_full` close refusal. Test
+  `full_deferrals_cannot_drop_custody`: with the list filled to the
+  reservation limit, staging is refused and no review runs; one row
+  below it, an at-cap close with one critical and one high opens custody
+  and retains both.
+- Outcome effects, same commit: `rework` -> pending task rows `{"id",
+  "subject", "status": "pending", "depends_on": [], "attempts": []}` and
+  `review.rework_task_ids`; `cap_critical` -> `custody.open_entry`;
+  `escalated` -> `lane.escalate`, with the deferral ids of this close
+  stored in `work.lane_escalated.finding_refs` (d2-9), so the first full
+  stage's coordinator can read the findings that triggered it and they
+  survive a later stall. Test `escalation_keeps_findings`; test
+  `critical_closes_on_every_path`: one critical finding closes through
+  solo escalation, full-lane `cap_critical` and interactive `cap_pause`
+  with empty rework fields. After a terminal outcome the only exits
   are `prd.stall` (sites `cap_pause`, `cap_unjudged`, `cap_critical`,
   `fast_track_blocked`, `reviewer_unavailable`, `rework_overflow`) or
   `prd.park`.
@@ -908,9 +1261,12 @@ stage, only when `job.record_exit` changed the row:
   appends to `workflow["custody"]` (default `[]`) `{"op_id":
   f"{prd_stem}-r{revision}-custody", "prd", "site": "cap_critical",
   "commit_range": "<start_commit>..<stage head>", "branch": <git
-  symbolic-ref --short -q HEAD, or None>, "findings": [<bounded copies of
-  the critical findings>], "cycle", "close_seq": <this close's seq>,
-  "follow_up": None, "discharge": None}`. `custody.pending(workflow, prd)`
+  symbolic-ref --short -q HEAD, or None>, "cycle", "close_seq": <this
+  close's seq>, "close_revision": revision, "follow_up": None,
+  "discharge": None}`. The row holds no finding copies: its findings are
+  the `batch.review_deferrals` rows with the same `prd` and
+  `close_revision` (critical and other), so the row has a fixed small
+  size. `custody.pending(workflow, prd)`
   is every row with `discharge` None. Rows are never removed in this PRD.
   Capacity is reserved at admission, not checked at close (d2-2): a PRD
   can open at most one pending row (`cap_critical` is terminal and pending
@@ -922,8 +1278,9 @@ stage, only when `job.record_exit` changed the row:
   `custody_full` close outcome. A critical finding at the cap also takes
   precedence over the grouping and task-capacity limits: the outcome table
   is evaluated before the grouping call, and only the outcome `rework`
-  runs grouping or can become `rework_overflow`, so a critical finding can
-  never be turned into a plain stall without a custody row. Test
+  runs grouping or can become `rework_overflow`, so a critical finding
+  that a loop session closes at the cap can never become a plain stall
+  without a custody row. Test
   `custody_survives_stall`: an at-cap critical close with more than 64
   non-critical file keys opens custody, and after `prd.stall` the PRD is
   refused by `prd.enter` (`custody_pending`).
@@ -976,7 +1333,9 @@ stage, only when `job.record_exit` changed the row:
   `test_controller_recovery.py:354-374`):
   - `files.complete_prd` gains a required keyword `admit: Callable[[dict],
     dict]`. `lifecycle.complete` passes `verification.admit_completion`,
-    which returns the seal `{"close_seq", "prd_sha256", "head_sha"}` when
+    which returns the seal `{"close_seq", "prd_sha256", "head_sha",
+    "request_digest"}` (the digest of the request being served, passed in
+    by `lifecycle.complete`) when
     `accepted(...)` is None, else raises `PreconditionError` with the rule
     (deferrals stay in the batch; PRD 00116 may later require them
     drained).
@@ -1005,21 +1364,33 @@ stage, only when `job.record_exit` changed the row:
     `operation_id_factory` `run_saga` uses for stall, park and defer,
     `protocol.py:454-455`). `protocol.proven_replay` admits a stale
     `prd.complete` request in two cases: a pending complete marker whose op
-    id equals the request_id (resume), or `batch.last_complete == {"op_id":
-    request_id, "prd": ...}` (committed before its receipt). The complete
-    commit step writes `batch.last_complete = {"op_id", "prd"}` in the same
-    transaction that clears `work`, so the PRD name survives the reset.
-    (d2-12) That proof must not be lost to a later completion: the same
-    commit step also stores the completion's receipt (response `{"prd"}`,
-    with the request digest and authorizing actor exactly as
-    `record_receipt` writes them, `protocol.py:470-486`) in that
-    transaction, and the later `record_receipt` call becomes a no-op when
-    that receipt exists, so the receipt is durable
-    the moment `work` is cleared, and a retry of completion A after
-    completion B finds A's receipt by the receipt lookup (a) below rather
-    than by `batch.last_complete`. `batch.last_complete` stays only as the
-    fast path for the most recent completion. Test
-    `earlier_completion_replays_after_later_one`.
+    id equals the request_id (resume), or `batch.last_complete` with
+    `op_id == request_id` (committed before its receipt). The complete
+    commit step writes `batch.last_complete = {"op_id", "prd",
+    "request_digest"}` in the same transaction that clears `work`, so the
+    PRD name survives the reset.
+    The receipt is written after the saga, by the existing
+    `record_receipt` (`protocol.py:470-487`), exactly as for stall, park
+    and defer. It is NOT stored in the commit step (attempt 5 d2-1, d2-2:
+    the follow-up fix of attempt 4's d2-12 did that, and a crash before
+    the marker was cleared then made a retry return the cached receipt
+    with the marker still pending, `protocol.py:302-309`, and the receipt
+    needed capacity after the rename; both are gone with this revert).
+    d2-12 itself stays a recorded limit: `batch.last_complete` proves
+    only the most recent completion, so a completion whose receipt was
+    never recorded cannot be replayed after a later PRD completes; the
+    retry gets `rejected_evidence` while `batch.completed_prds` shows
+    the PRD done. A receipt that cannot be recorded for capacity leaves
+    the state consistent (marker cleared, PRD done) and the retry path
+    open.
+    Request binding (attempt 5 d2-3): the seal and `batch.last_complete`
+    both carry `"request_digest"`, the digest `record_receipt` stores
+    (`actors.digest(actors.canonical(request))`, which covers the actor
+    id). A resume or a committed replay is admitted only when the
+    request's digest equals the stored one (`invalid_request`
+    otherwise, as for a receipt, `protocol.py:306-307`), so another
+    actor reusing the request id cannot take over the completion or
+    its receipt. Test `foreign_actor_cannot_resume_completion`.
     Receipt shape (dispatch 2): `apply_unlocked` adds `"replayed": true` to
     a replayed saga result before storing the receipt
     (`protocol.py:521-524`), and the runtime validator accepts only known
@@ -1036,8 +1407,14 @@ stage, only when `job.record_exit` changed the row:
     listed once, covering every workflow operation result this controller
     stores (the existing AP00019 saga and
     reducer results, the `prd.complete` shapes above, and the new
-    `review.*` and `verification.record` results), and the stored-receipt
-    `result` becomes `anyOf: [core_result, workflow_result]`; an export
+    `review.*` and `verification.record` results). The edit is made in
+    `$defs/response`, which both a live response and a stored receipt
+    reach (`receipt.response -> core_response -> response`,
+    `workflow-v1.json:1054-1079`): its `properties.result` and the
+    `then.result` of its `ok` branch (`:954-963,997-1001`) both become
+    `anyOf: [core_result, workflow_result]` (plus null in `properties`,
+    as today). So the public response schema takes the union too; its
+    keys, error codes and `retryable` rule do not change. An export
     test validates a state holding every kind of receipt against the
     exported schema. So a fresh call, a resumed
     call and a committed replay all store a valid receipt and a second
@@ -1075,8 +1452,8 @@ stage, only when `job.record_exit` changed the row:
   the stored-receipt `workflow_result` union (above); one `$defs/<op>_payload`
   and one `request/allOf` entry per operation; operation enum and bundle
   `maxItems` updated; state `$defs` drop `cap const 2` and add the optional
-  keys; the response schema is unchanged (`retryable` stays `false` for
-  every new refusal, d3-18).
+  keys; the response schema changes only in its `result` union (above;
+  `retryable` stays `false` for every new refusal, d3-18).
 - `fixtures-v1.json`: one valid and one invalid request per operation, plus
   a scenario per named acceptance case.
 - Versioning: `protocol_major` stays 1; clients discover behavior through
@@ -1111,8 +1488,9 @@ stage, only when `job.record_exit` changed the row:
    observes facts, computes the context, escalates solo on a diff signal and
    plans `review-s<seq>-<job>-a1` rows. The caller stages the review from
    `snapshot`.
-5. Reviewers run isolated; each exit records provider, adapter and session;
-   the controller plans allowed retries.
+5. Reviewers run isolated; each exit records provider, adapter, session
+   and, for a completed attempt, the digest of its checked envelope; the
+   controller plans allowed retries.
 6. `review.close` validates and commits one outcome with its effects;
    deferrals land in `batch.review_deferrals` (drained by PRD 00116).
 7. `rework` -> rework tasks -> `phase.handoff (review, rework)`;
@@ -1211,7 +1589,31 @@ review coordinator is bound at staging and rechecked at close.
   AP00019 work cannot be reviewed (`legacy_work`, PRD 00114); a
   `cap_critical` PRD stays held with pending custody (PRD 00116);
   `batch.review_deferrals` and `workflow.custody` grow until PRD 00116
-  drains them, and refuse at 1024 rows and 64 pending rows.
+  drains them; staging is refused when a worst-case close would pass 1024
+  deferral rows (`deferrals_full`) and entry at 63 custody rows
+  (`custody_full`), always before a review runs, never at its close.
+- Kernel capacity is not this PRD's to guarantee: `actors.admit` refuses
+  any reducer commit above 14 MiB or 4094 receipts (AP00018). Staging
+  keeps 4 MiB and 256 receipts of headroom so an ordinary review closes;
+  a caller that fills that headroom between staging and close gets the
+  close refused, the same result as stalling without closing, which the
+  operator may always do. Custody exists only for a close the controller
+  accepted.
+- Custody is opened only by a loop-session `cap_critical` close. An
+  interactive session at the cap pauses (`cap_pause`) with every finding
+  retained and no custody row, as the source does
+  (`phase-review.md:66`); a critical finding below the cap is reworked.
+- No tail sweep: the medium and low tail of a converged review is
+  deferred, not fixed, until PRD 00114 delivers BEH-377 with a freeze
+  exemption (review.close, "No tail sweep").
+- The summary search in the log has a fail-closed gap (stderr interleaved
+  inside the summary line, non-ASCII digits): such a real green run is
+  refused and the gate must run again.
+- Not changed here, recorded for a follow-up: `lifecycle.evaluate`
+  (`lifecycle.py:234-244`, AP00019 eligibility commands) has a 30-second
+  timeout and no output cap, and `scope._git_path` (`scope.py:29-41`,
+  AP00085) runs git with a timeout outside `bounded.run`. Neither is on
+  an operation this PRD adds; both belong to PRD selection.
 - Full and fast-track reviews need an owner lease at `tasks_done` and at
   staging (fresh-coordinator rule); a build without an owner cannot reach
   an accepted full review (`coordinator_unknown`).
@@ -1227,7 +1629,12 @@ review coordinator is bound at staging and rechecked at close.
   runs reviewers elsewhere may differ until AP00016 host capabilities.
 - Semantic correctness of findings still needs independent reviewers.
 - A claimed job whose claimant dies blocks the stage; remedy `prd.stall`
-  and re-entry.
+  and re-entry. The same holds for a claimed reviewer row of a dropped
+  or replaced stage: it must exit before any accepting close.
+- `batch.last_complete` proves only the most recent completion
+  (attempt 4 d2-12, recorded): a completion whose receipt was lost
+  cannot be replayed after a later PRD completes; the state itself is
+  consistent.
 - A tracked symlink under the store makes the tree unclean (fail closed).
 - Rollback should also archive a pre-upgrade PRD bucket, basename and hash
   inventory with the private directory; PRD buckets are tracked in git, so
@@ -1242,7 +1649,10 @@ review coordinator is bound at staging and rechecked at close.
 - Phase 0 (`test_controller_review.py`, `review_policy_equivalence`):
   source lane table at both pins, transition rows, cap branches, solo
   signals, frozen as fixtures; each deliberate deviation (`cap_unjudged`,
-  multi-card full, withheld `accept`) pinned with its reason.
+  multi-card full, withheld `accept`, terminal `reviewer_unavailable`, no
+  tail sweep) pinned with its reason. Interactive and loop cap cases are pinned
+  separately: interactive at the cap is `cap_pause` for every `R`, a
+  critical or `doubt-unmet` item included, as in the source.
 - `test_controller_review.py`: `full_roster`, `fast_track_complete_roster`,
   `solo_requires_review`, `clean_review_results`, `cap_two`,
   `no_review_bypass` (converged handoff without close, second close in one
@@ -1252,16 +1662,39 @@ review coordinator is bound at staging and rechecked at close.
   after close, `more_prds` on an active PRD), rework13 xfail passing, Eve
   via one predicate, Carl excluded with observed value, per-adapter retry
   (native Alice after unavailable fanout; no fallback attempt for blake),
-  reviewer session reused across stages refused, builder exit after
+  reviewer session reused across stages refused, non-review job exit after
   staging refused as reviewer, accepting close refused with an unexited
-  builder, coordinator equal to the build coordinator refused, lease change
-  after staging refused at close, `inputs_not_received`, controller
+  non-review job (`relabelled_job_blocks_completion`), coordinator equal
+  to the build coordinator refused, lease change
+  after staging refused at close, exit with wrong `received_input_refs`
+  refused, controller
   grouping (merged critical pair and five groups refused, 65 file keys ->
-  `rework_overflow`), exhaustion close with no artifacts, retry capacity at
+  `rework_overflow`), envelope binding (`changed_severity_refused`,
+  `changed_verdict_refused`, `changed_artifact_hash_refused`,
+  `invalid_then_clean_closes`, `unavailable_then_clean_closes`,
+  `solo_invalid_output_retries_then_escalates`,
+  `long_finding_field_refused`, `unsorted_envelope_refused`,
+  `same_local_ids_from_two_reviewers_close`,
+  `orphan_reviewer_session_forbidden`,
+  `live_orphan_blocks_accepting_close`,
+  `empty_reviewer_output_refused`, `max_envelopes_close_with_critical`,
+  `roster_too_large`), retention
+  (`rework_findings_in_snapshot_and_superseded`,
+  `task_overflow_closes_with_empty_rework_fields`), solo staging
+  (`red_build_row_escalates_solo_at_staging`), dispositions
+  (`critical_closes_on_every_path`, `escalation_keeps_findings`),
+  exhaustion (`sibling_critical_with_exhausted_reviewer_at_cap`,
+  `doubt_exhausted_at_cap_loop`, `doubt_exhausted_at_cap_interactive`,
+  `doubt_exhausted_below_cap`, `exhausted_without_critical`, exhausted
+  solo reviewer with no artifacts escalates), retry capacity at
   256 with a `job.plan` in between, `cap_unjudged` with findings kept in
-  the deferrals, `cap_critical` custody row with `close_seq`, `prd.enter` refused
+  the deferrals, `cap_critical` custody row with `close_seq` and
+  `close_revision`, `prd.enter` refused
   `custody_full` at 63 rows, `custody_survives_stall`,
-  `deferrals_full` refusal, legacy work refused, code change between
+  `full_deferrals_cannot_drop_custody`, `capacity_low` staging refusal,
+  the freeze (`late_codex_attempt_refused`, `job.plan` after a converged
+  close), `no_unbounded_reads`, `prd_enlarged_after_entry_refused`, legacy
+  work refused, code change between
   converged close and handoff opens a new generation, `review_required`
   only after review.
 - `test_controller_lane.py`: `solo_escalates` (each signal; renamed file;
@@ -1270,7 +1703,8 @@ review coordinator is bound at staging and rechecked at close.
   bind floor, fast-track with zero or two cards routes full, `rework_cap: 9`
   refused.
 - `test_controller_custody.py` (core custody only): a `cap_critical` close
-  opens one pending row with bounded findings and `close_seq`; pending
+  opens one pending row with `close_seq` and `close_revision`, and its
+  findings are the deferral rows of that close; pending
   custody refuses that PRD's converged close, handoff, completion and
   re-entry; `prd.stall site cap_critical` requires the matching row;
   `custody.record` and `custody.discharge` stay reserved and unavailable.
@@ -1278,7 +1712,11 @@ review coordinator is bound at staging and rechecked at close.
   `stale_prd_same_policy_rejected`, `evidence_cannot_choose_context`,
   `blind_input_rejected`, artifact byte mismatch, every row
   `caller-reported`, first record cannot reuse, non-zero exit without
-  summary records failed, zero exit without summary refused, changed gate
+  summary records failed, zero exit without summary refused,
+  `empty_log_with_summary` and `one_byte_log_with_summary` refused,
+  `summary_with_interleaved_stderr` passes,
+  `failed_dirt_probe_not_passed`, `store_symlink_makes_tree_unclean`,
+  `nested_project_sees_outside_change`, changed gate
   command, docs-only not-applicable refused after a failed row,
   `bounded.run` kills on deadline and output cap, FIFO and symlink-swap
   artifact paths refused, all 55 AP00012 cases through the helper and a
@@ -1287,7 +1725,7 @@ review coordinator is bound at staging and rechecked at close.
 - Completion (`test_controller_review.py` and `test_controller_recovery.py`
   updates): crash at each complete boundary resumed through `main.py
   apply`, including the rename-landed case and a committed completion whose
-  receipt was lost; seal mismatch after a fresh rename refuses before
+  receipt was lost; `foreign_actor_cannot_resume_completion`; seal mismatch after a fresh rename refuses before
   bookkeeping; every stored receipt validates against the exported
   `workflow_result` union; budget error on `prd.complete` returns a JSON
   response.
@@ -1297,130 +1735,140 @@ review coordinator is bound at staging and rechecked at close.
 - All roots temporary; git tests use `git init`; no test reads this batch's
   state. Gates: `tests/autopilot` suite, `scripts/validate.py`,
   `test_package.py` and `test_helper_provenance_real.py` against resealed
-  bytes (twenty-one source-map rows moved, `behaviors` pin updated).
+  bytes (twenty-two source-map rows moved, `behaviors` pin updated).
 
 ## Review log
 
-Fourth attempt (core design after the 2026-12-05 split). The draft was
-written by an earlier session; this run executed the review step on it.
+Earlier attempts. Pre-split, split attempts 1 and 2: see the three
+archived design files named at the top. Attempt 4 (this file at commit
+`b4d4df0`, where its full log lives): three dispatches found 2, 11 and 10
+serious items and ended failed with d3-1..d3-10 open. Attempt 5 revised
+the design for those ten items before its own review; each is marked
+"attempt 4 d3-N" where it is answered.
 
-Dispatch 1 (claude). Fixed blockers:
-- d1-1 solo-to-full escalation in `review.record_stage` skipped the full
-  lane's fresh-coordinator rule: precondition now uses the effective lane,
-  escalate-only commit when the owner is not fresh.
-- d1-2 `rework_groups.file_key` is quadratic on long whitespace `file`
-  strings under the state lock: 512-byte input bound before grouping
-  (`finding_field_too_long`).
-
-Dispatch 1 non-blockers (recorded, not fixed):
-- d1-3 source-map rows CLI-066..070 (`autopilot cap-check`) still say
-  `delivery_prd: "00020"` although the regression check moved to PRD
-  00114; decide owner at the reseal task (also check BEH-398 and the
-  deferral-drain rows against 00116).
-- d1-4 `job.plan` can add a builder row after an accepting close
-  (v3-8 half closed); refuse builder rows after an accepting close or
-  recheck sessions in `verification.accepted`.
-- d1-5 lease bump strands claimed builder rows, so `builders_unsettled`
-  can block acceptance forever; check builders settled at
-  `(build, tasks_done)` and record the relaunch-means-stall consequence.
+Carried from attempt 4, recorded and not fixed:
+- d1-5 a lease bump strands claimed non-review job rows, so
+  `builders_unsettled` can block acceptance; the remedy is `prd.stall`.
 - d1-6 `execution_profile` is caller-chosen per stage;
   `implementor_diversity_guard` and `implementor_providers` (AP00012
   design :363-365, :925) are not consumed.
-- d1-7 git hardening overstated: `.gitattributes` filter drivers run on
-  status/diff; `diff.relative` hides paths; pass `--no-relative`.
-- d1-8 16-close bound arithmetic: worst case is 17-18, not 16
-  (`closes_full` still fails closed).
-- d1-9 red `verification.record` in review drops an open solo stage
-  without adding its sessions to `review.reviewer_sessions`.
+- d1-7 git hardening is partial: `.gitattributes` filter drivers from the
+  repository's own config still run on status and diff.
 - d1-10 `work.gate_argv` is bound by the first caller record with no
   rebind; PRD 00021 will run that command.
-
-Dispatch 1 questions:
-- d1-q1 does the `rework_cap <= 8` bind bound cover solo and fast-track,
-  and `lane.escalate`?
 - d1-q2 which rule name do saga-path refusals (`lifecycle.handoff`,
-  `lifecycle.complete`, `lifecycle.py:479-480`, `:506-507`) report?
+  `lifecycle.complete`) report?
 - d1-q3 what `native_session_id` does a native-subagent reviewer report?
 
-dispatch 1 (claude): cardinal-sin 0, blocker 2, non-blocker 8, question 3
+Fixed after attempt 4 and first reviewed in attempt 5: d1-3 (source-map
+owners, twenty-one rows then), d2-12 (receipt stored in the complete
+commit step; reverted in attempt 5, see dispatch 2 below, so d2-12 is a
+recorded limit again), d2-13 (`anyOf` of distinct result shapes), d1-8 (close-bound
+wording), d1-9 (`lane.escalate` keeps reviewer sessions), d1-q1
+(`review.cap` at most 8 on escalation), and the verification ownership
+paragraph (user decision 2026-12-05).
 
-Dispatch 2 (codex, run with `-y` because the read-only sandbox cannot
-start under Seatbelt, intake 00115; tree verified unchanged). It judged the
-d1-1 fix correct and raised d1-4 to a blocker (d2-8). Fixed:
-- d2-1 (cardinal sin) `prd.enter` read the PRD unbounded
-  (`lifecycle.py:392,446`): bounded 1 MiB read, `prd_too_large`.
-- d2-2 capacity limits could drop the custody obligation: custody slot
-  reserved at `prd.enter` (refused at 63 rows), outcome computed before
-  grouping, no `custody_full` close outcome.
-- d2-3 an exhausted mandatory doubt voice ended `reviewer_unavailable`:
-  now judged as a synthetic critical (`rework` below the cap,
-  `cap_critical` at it).
-- d2-4 a solo-classified PRD bound to fast-track skipped the diff check:
-  check runs while `code_lane.lane == "solo"` and the lane is below full.
-- d2-5 delta review bound to `work.start_commit`: base is the prior
-  close's head for a delta pass.
-- d2-6 close caller could rewrite an exited reviewer's result: exit binds
-  `result_sha256`; close checks `result_not_bound` and finding coverage.
-- d2-7 operator could stage or close for a fresh owner: caller must be the
-  owner actor at the current lease (`coordinator_not_caller`).
-- d2-8 (d1-4 raised) late builder after convergence: `accepted()` checks
-  builders settled and session conflicts; `job.plan` refuses builder rows
-  after a converged close (`acceptance_frozen`).
-- d2-9 solo escalation lost its triggering findings: appended to
-  `batch.review_deferrals` (`escalated`) and referenced from
-  `work.lane_escalated.finding_refs`.
-- d2-10 empty log with a passing summary accepted: `passed` needs a
-  non-empty log; fixture `empty_log_with_summary`.
-- d2-11 invalid solo output had no retry: output validated at exit,
-  `invalid` outcome counts as a failed attempt.
+Attempt 5 (2026-12-05 and 2026-12-06).
 
-Dispatch 2 non-blockers (recorded, not fixed):
-- Fixed after the review (follow-up pass, 2026-12-05): d1-3 (CLI-066..070
-  to 00114, BEH-398 to 00116, twenty-one rows), d2-12 (receipt stored in
-  the complete commit step), d2-13 (`anyOf` of distinct shapes). These
-  edits are unreviewed until the next design review.
-- d2-12 `batch.last_complete` keeps one completion; a later completion can
-  erase replay proof for an earlier one whose receipt never published.
-- d2-13 receipt `oneOf` branches per operation overlap where results share
-  a shape (`job.claim`/`job.record_exit`, three task operations); use one
-  branch per distinct shape.
+dispatch 1 (claude): cardinal-sin 0, blocker 2, non-blocker 5, question 3
 
-dispatch 2 (codex): cardinal-sin 1, blocker 10, non-blocker 2, question 0
+Dispatch 1 blockers, fixed:
+- d1-1 isolated reviewers could pick the same finding or artifact id, so
+  the merged record failed `duplicate_id` with envelopes that could no
+  longer change: the controller owns the id namespace (`result_id` is the
+  row's job id, finding and artifact ids carry that prefix).
+- d1-2 the freeze removed the source's tail sweep without recording it:
+  recorded as a deliberate deviation (review.close, "No tail sweep"),
+  pinned in Phase 0 (owner corrected by d2-13 below).
 
-Dispatch 3 (codex verification, `-y`; `git status` clean and the design
-and PRD sha256 unchanged before and after). Open, not fixed (ceiling
-reached):
-- d3-1 (cardinal sin, d2-1 incomplete) task-derived `job.plan` still
-  reads the whole WIP PRD under the reducer lock
-  (`protocol.py:375-382,385-405,409-418`).
-- d3-2 (d2-6 wrong) the AP00012 reviewer result holds only finding and
-  artifact ids; severity, rubric verdicts and artifact hashes live in
-  separate records (`review-evidence-v1.json:90-121,142-176,189-198`), so
-  the digest does not bind them; the wire schema (`workflow-v1.json:
-  828-862`) also lacks `result` and `result_sha256`. Needs one canonical
-  per-attempt envelope.
-- d3-3 (d2-11 wrong) AP00012 has no `invalid` outcome
-  (`review-evidence-v1.json:119`), and null digests on unsuccessful
-  attempts break the per-attempt check; use `failed` with a controller
-  reason and specify unsuccessful-attempt binding separately.
-- d3-4 (d2-2/d2-9) the partition rule leaves a critical finding no legal
-  disposition on `cap_critical` and `escalated` closes; derive
-  unresolved findings as all minus dismissals and deferrals.
-- d3-5 (d2-2 incomplete) `deferrals_full` can still refuse an at-cap
-  critical close, and stall then leaves no custody row.
-- d3-6 (d2-3) exhaustion discards findings sibling reviewers already
-  returned; at-cap critical from a sibling can end `reviewer_unavailable`.
-- d3-7 (d2-3) interactive doubt exhaustion at the cap must be `cap_pause`,
-  not `cap_critical` (`phase-review.md:170`).
-- d3-8 (d2-8) builder identity trusts the caller's role label
-  (`workflow-v1.json:687-695,723-729`); use controller-owned provenance.
-- d3-9 (new) `task.attempt` stays callable in `done` (`tasks.py:104-110`);
-  a late Codex attempt can activate a required lens after convergence.
-- d3-10 (d2-10 incomplete) a one-byte log still passes; the summary parser
-  must run on identifiable log bytes.
+Dispatch 1 non-blockers and questions. Fixed because the fix was one
+rule each (unreviewed until dispatch 2): d1-3 `no_unbounded_reads`
+matched `StateStore.read()` (exact match and positive control); d1-4
+unsorted envelope (canonical form required at exit); d1-5 completion
+receipt capacity (moot: the receipt left the commit step in dispatch 2's
+fixes); d1-6 exit of an orphaned
+review row (session kept forbidden); d1-7 `reviewer_sessions` not
+reserved (512, reserved at staging); d1-q1 which schema definition takes
+the result union (`$defs/response`); d1-q2 null or omitted `reason`
+(all six keys, nullable). Recorded, not fixed:
+- d1-q3 the `test_helper_provenance_real.py:251` widening is inert for
+  the moved `behaviors` rows; kept because the PRD task names it, and
+  the design now says which assertion guards the move.
 
-dispatch 3 (codex): cardinal-sin 1, blocker 9, non-blocker 0, question 0
+dispatch 2 (codex): cardinal-sin 0, blocker 13, non-blocker 1, question 0
 
-result: failed (open cardinal sins/blockers). Pattern across four
-attempts: rounds found 18, 16, 13 and now 12-11-10 serious items; each
-fix opens new edges in result binding, capacity and exhaustion.
+(Codex's own count line said 12 blockers; its list holds 13. No file
+changed during the dispatch: design and PRD sha256 equal before and
+after, `git status` unchanged.)
+
+Dispatch 2 blockers, all verified against the code and fixed:
+- d2-1 a receipt stored in the complete commit step could strand the
+  recovery marker, and d2-2 it needed capacity after the rename: the
+  receipt is written after the saga again, as for every other saga
+  (lifecycle.py edits). Both came from the post-attempt-4 fix of d2-12.
+- d2-3 a pending completion did not identify its request: the seal and
+  `batch.last_complete` carry the request digest.
+- d2-4 exits accepted one by one could exceed the close budget:
+  per-envelope artifact and byte caps, `ROSTER_MAX`.
+- d2-5 an orphaned reviewer could still run at an accepting close:
+  every job row must have exited (`builders_unsettled`, `accepted`).
+- d2-6 a `rework` close kept no findings: every outcome retains them,
+  with the task id; superseded rework rows are removed at the next close.
+- d2-7 task overflow had no legal payload: the controller decides
+  overflow from its own group count.
+- d2-8 relative diff output could hide product changes:
+  `diff.relative=false` in `bounded.git`.
+- d2-9 the store-symlink refusal named in Risks was not specified:
+  `observe_tree` refuses tracked symlinks under a store root.
+- d2-10 a run the helper marked not reusable could record as passed:
+  a passed row needs `_reusable_shape`.
+- d2-11 a red build row did not escalate solo at staging: `suite_red`
+  signal in the solo check.
+- d2-12 an empty reviewer output counted as completed: non-empty check.
+- d2-13 the tail-sweep deviation named the wrong source-map row:
+  BEH-377 moves to PRD 00114, which gains the feature and its task
+  (PRDs 00020 and 00114 edited; twenty-two rows).
+
+Dispatch 2 non-blocker, fixed (one word): d2-14 the scope-file limit
+counted characters, not bytes.
+
+dispatch 3 (codex): cardinal-sin 0, blocker 8, non-blocker 0, question 0
+
+Dispatch 3 was a verification pass on the dispatch 2 fixes. It confirmed
+d2-1, d2-5, d2-7, d2-8, d2-10, d2-11, d2-13 and d2-14 as correct. No
+file changed during the dispatch (sha256 of design and both PRDs equal
+before and after). Open after dispatch 3 (the review ends failed):
+- d3-1 (d2-2 open) a completed move can lack a receipt for good: with
+  the receipt list at its normal limit, `record_receipt` after the saga
+  fails on every retry (`protocol.py:470-486`, `actors.py:327-335`).
+  Author's note: the stall, park and defer sagas of AP00019 have the
+  same property; it is kernel capacity, but the design does not say so.
+- d3-2 (d2-3) another operation (`workflow.open`) can record a receipt
+  under the pending completion's request id, and the completion retry
+  then fails on that receipt (`protocol.py:228-265,302-317`).
+- d3-3 (d2-3, new) the request digest strands a pending completion
+  after an owner release: the original actor is gone from the registry
+  and no other actor matches the digest (`owner.py:252-281`,
+  `protocol.py:310-317`). The digest binding needs a rule for who may
+  finish a sealed completion after a lease change.
+- d3-4 (d2-4) the close request can still pass 2 MiB: five full
+  envelopes plus a large recorded `argv` (`protocol.py:15`); `argv` has
+  no size bound at `verification.record`.
+- d3-5 (d2-6, new) the superseded-rework rule also removed rows a mixed
+  close had explicitly deferred. Fixed after the dispatch, unverified:
+  only rows with disposition `rework` are removed.
+- d3-6 (d2-6, new) a lane escalation during rework let the next close
+  remove rework rows whose tasks never finished. Fixed after the
+  dispatch, unverified: removal needs the same generation and lane.
+- d3-7 (d2-9) verification reuse does not check the OLD commit for
+  tracked store symlinks, so removing a store directory link between
+  the verified commit and HEAD can break a product link unseen.
+- d3-8 (d2-12) a non-empty but malformed solo output (one newline)
+  still completes as `clean`; the source parses the output
+  (`lane-solo.md:152-165`). Author's note: the controller has no
+  adapter output parser; this needs either a packaged pure parser or a
+  recorded claimant-reported limit.
+
+No dispatch was weak (every dispatch cited sections or `file:line`).
+
+result: failed (open cardinal sins/blockers)

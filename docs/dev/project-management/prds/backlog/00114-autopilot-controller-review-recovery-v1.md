@@ -31,6 +31,15 @@ Loop-mode cap outcomes match the source's regression rule; AP 00019 work reaches
 - **Outputs**: A verdict per finding (`true`, `false`, `indeterminate`); the close outcome `cap_regression` or `converged (R deferred)`.
 - **Behavior**: Keep the helper's range checks (40-hex heads, distinct heads, ancestry). Pass plain validated paths after `--` from the toplevel, `--no-textconv` to blame, and check blob size before blame so git memory stays bounded; anything unbounded or failed is `indeterminate`, which blocks convergence. Persist each finding's own verdict with its deferral row. A parity test pins the port to the helper.
 
+### Capability: Tail sweep
+
+#### Feature: Sweep the medium and low tail after convergence
+- **Source**: source-map row BEH-377 (`skills/run-autopilot/references/phase-review.md`, "Tail sweep"), assigned here by AP 00020's reseal on 2026-12-06. AP 00020 does not deliver it: its converged close defers the tail to `batch.review_deferrals` and freezes tasks and jobs.
+- **Description**: Let a converged review turn its actionable medium and low findings into work tasks that are fixed before the PRD finalizes, without another review cycle, as the source does.
+- **Inputs**: A converged `review.close` and its deferred medium and low findings.
+- **Outputs**: Sweep task rows bound to that close; an acceptance that still holds after the sweep commits.
+- **Behavior**: The converged close creates the sweep tasks in its own commit. The AP 00020 freeze exempts those task ids only. Acceptance after the sweep requires every sweep task completed and a passed verification at the new HEAD; any other commit still revokes it. Findings a sweep task fixed leave `batch.review_deferrals`; the rest stay.
+
 ### Capability: Legacy adoption
 
 #### Feature: Adopt AP 00019 work
@@ -54,9 +63,9 @@ plugins/autopilot/README.md
 ```
 
 ### Module: Review recovery
-- **Maps to capability**: Cap regression and Legacy adoption
+- **Maps to capability**: Cap regression, Tail sweep and Legacy adoption
 - **Responsibility**: Replace AP 00020's fail-closed paths with judged outcomes.
-- **Exports**: Per-finding regression verdicts; legacy adoption and recovery transitions.
+- **Exports**: Per-finding regression verdicts; the tail sweep path; legacy adoption and recovery transitions.
 New symbols: `tests/autopilot/test_controller_review_recovery.py`
 
 ## Dependency Graph
@@ -82,12 +91,13 @@ AP 00020 completed (bounded git runner, review close, `cap_unjudged`). Temporary
 **Tasks**:
 - [ ] Implement bounded per-finding regression verdicts. (depends on: Phase 0) — Acceptance: regression_parity, regression_equal_heads_refused, regression_divergent_refused, regression_large_blob_indeterminate, regression_textconv_ignored.
 - [ ] Implement legacy adoption and recovery transitions. (depends on: Phase 1 task 1) — Acceptance: legacy_fast_track_raised, legacy_codex_attempt_adds_eve, legacy_review_gets_coordinator, legacy_done_review_required.
+- [ ] Implement the tail sweep after a converged close. (depends on: Phase 1 task 1) — Acceptance: tail_sweep_tasks_created_by_converged_close, tail_sweep_commit_keeps_acceptance, non_sweep_commit_revokes_acceptance, tail_sweep_needs_passed_verification.
 
 **Exit Criteria**: Named task scenarios pass.
 
 ### Phase 2: Integration
 **Tasks**:
-- [ ] Refresh delivery evidence for final package bytes, including source-map rows CLI-066..070 (`autopilot cap-check`, assigned here by AP 00020's reseal) and the `behaviors` digest pin. (depends on: Phase 1) — Acceptance: tests/autopilot/test_helper_provenance_real.py and tests/autopilot/test_package.py pass against current bytes.
+- [ ] Refresh delivery evidence for final package bytes, including source-map rows CLI-066..070 (`autopilot cap-check`) and BEH-377 (tail sweep), both assigned here by AP 00020's reseal, and the `behaviors` digest pin. (depends on: Phase 1) — Acceptance: tests/autopilot/test_helper_provenance_real.py and tests/autopilot/test_package.py pass against current bytes.
 
 **Exit Criteria**: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot -q` and `python3 scripts/validate.py` pass.
 
