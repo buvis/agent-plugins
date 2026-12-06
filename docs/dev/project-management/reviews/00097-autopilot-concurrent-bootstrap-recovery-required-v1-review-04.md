@@ -146,3 +146,18 @@ R13: pass
 
 Verdict: 7 findings
 Tests: 3282 passed, 0 failed, 1 skipped, 1 xfailed (suite run this cycle: autopilot pytest 2678 passed, 1 skipped, 1 xfailed; engram, specflow and validator unittest 604 OK; validate.py, marketplace, rule inventory and release boundary OK)
+
+## Outcome (2026-12-06, rework after review 04)
+
+The lead applied the assessment above under the standing authorization. Every fix row is fixed. R3 and R7 are in the ledger with their reasons. The review recorded no 🔴 or 🟠, so by the autopilot bar this cycle converges, and this rework is the tail sweep.
+
+- R4, R5: fixed in `4119c29`. In `share_lock_unless_writer`, only a `BlockingIOError` from `flock` returns None. An `fstat` failure is a `StateIOError` with its cause. A `finally` closes the descriptor on every path that does not return it. Two new tests, red first at `b83f4b2` on behavior: `test_only_lock_contention_counts_as_a_writer` ("StateIOError not raised") and `test_interrupted_probe_closes_its_descriptor` ("OSError not raised": the descriptor stayed open). After the fix the bootstrap module has 38 passed.
+- R1, R6: fixed in `4119c29`. The test docstring names `_replace_bytes` without `store.py` line numbers. The PRD Resolution record gives the 1.5 s hold to the CLI test only, and says that the fail-first logs ran the earlier `a7fc867` test file.
+- Pins re-sealed in `8cc5a8b`: the 00018 receipt pins `4119c29` with 106, 75, 48 and 79 passed (each task run on its own). The 00014 receipt supersedes it, and the source map is regenerated. `update_helper_map --check` and `export-controller-contract --check` pass. The provenance successor and real tests: 68 passed, 1 skipped.
+- R2: fixed. `run_metric.py` and `bootstrap_race.py` were copied unchanged into `00097-evidence/8cc5a8b/` and run at `8cc5a8b` (Python 3.15.2). Result: 100 of 100 runs passed, each with `1 passed`. The eight stress copies ran 5740 loops (22960 CLI calls) with zero `RUN` lines. The PRD success metric records it, and the `5df8621` logs stay as they were.
+- Pat (codex `gpt-6.2-astra`, the fix was Claude-written) reviewed `b83f4b2..4119c29`: R1, R4, R5 and R6 are resolved, NO FINDINGS.
+- Ruff on the two changed Python files: no new findings. The six old findings (import order, Python 3.10 syntax) are unchanged.
+- Full gate at `8cc5a8b` (with the uncommitted PRD and evidence edits of this outcome, no code): autopilot pytest 2680 passed, 1 skipped, 1 xfailed; engram, specflow and validator unittest 604 OK; `validate.py`, marketplace, rule inventory and release boundary OK (exit 0).
+- R3, R7: no change, for the reasons in the lead assessment and the ledger.
+
+No review 05 is needed: this cycle had no 🔴 or 🟠, the sweep got its Pat review, and the gate is green. The PRD can move toward close-out: completion boxes, PR, and merge (the user decides the merge).

@@ -170,6 +170,8 @@ Measured 2026-12-05 at `7df431e` (macOS arm64, Python 3.15.2). `test_concurrent_
 
 Re-measured 2026-12-05 at `5df8621` (code of `a7fc867`, lock-aware wait; macOS arm64, Python 3.15.2) with `00097-evidence/run_metric.py`. The script started 8 copies of `00097-evidence/bootstrap_race.py`, ran the test 100 consecutive times under that load, and stopped the load only after the last run. Result: 100 passed, 0 failed (`metric-runs.log`). The stress copies ran 4115 loops (16460 CLI calls) and printed zero `RUN` lines (`stress-1.log` to `stress-8.log`, totals in `summary.txt`).
 
+Re-measured 2026-12-06 at `8cc5a8b` (code of `4119c29`: shared lock through the final check, per-lock skip, probe fixes of reviews 03 and 04; macOS arm64, Python 3.15.2), because `5cd26f1` changed the lock held during the final inspection (review 04 R2). The two scripts were copied unchanged into `00097-evidence/8cc5a8b/` and run there, so the `5df8621` logs above stay as they were. Result: 100 passed, 0 failed, and each run reports `1 passed` (`8cc5a8b/metric-runs.log`). The eight stress copies each ran 710 to 725 loops (5740 loops, 22960 CLI calls) and printed zero `RUN` lines (`8cc5a8b/stress-1.log` to `stress-8.log`, totals in `8cc5a8b/summary.txt`).
+
 ### Scope deviation
 
 The Structural Decomposition lists `protocol.py`, `actors.py`, `owner.py` and `lifecycle.py`, and says to edit only the file that holds the site. The sites are in `paths.py` and `actors.py`, and the shared retry helper and error class are in `store.py`. So the fix edits `store.py`, `paths.py` and `actors.py`, and does not edit `protocol.py`, `owner.py` or `lifecycle.py`. The premise allows another file when the site is elsewhere.
