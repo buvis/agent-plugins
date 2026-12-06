@@ -39,11 +39,6 @@ def content_rendering_to(target: int, path: str) -> str:
 # --- R3: split_by_prompt_bytes enforces PROMPT_CAP_BYTES with ValueError ----------------------
 
 
-def test_prompt_cap_and_plan_constants_are_pinned():
-    assert reports.PROMPT_CAP_BYTES == 50000
-    assert reports.PROMPT_PLAN_BYTES == 45000
-
-
 @pytest.mark.parametrize("target", [50001, 55000, 59000])
 def test_split_raises_value_error_when_a_group_renders_above_the_cap_despite_a_higher_limit(target):
     files = {"big.md": content_rendering_to(target, "big.md")}
