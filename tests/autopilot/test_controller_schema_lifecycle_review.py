@@ -9,6 +9,8 @@ import unittest
 from collections.abc import Callable
 from pathlib import Path
 
+from jsonschema import Draft202012Validator
+
 from controller_test_support import frozen_state
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -104,6 +106,32 @@ def custody_row(index: int) -> dict:
             "follow_up": None, "discharge": None}
 
 
+def verification_row(index: int) -> dict:
+    """A design row (verification.record effect): even rows passed, odd rows killed and failed."""
+    if index % 2:
+        return {"code_identity": "1" * 40, "ran_at": "1" * 40, "reused": False,
+                "argv": ["make", "check"], "exit_code": 124, "raw_exit_code": None,
+                "summary": None, "output_path": "docs/dev/tmp/gate.log",
+                "output_sha256": "2" * 64, "outcome": "failed",
+                "proof": "caller-reported", "revision": index}
+    return {"code_identity": "e" * 40, "ran_at": "b" * 40, "reused": True,
+            "argv": ["make", "check"], "exit_code": 0, "raw_exit_code": 0,
+            "summary": {"passed": 3, "failed": 0, "skipped": 0, "exit_code": 0},
+            "output_path": "docs/dev/tmp/gate.log", "output_sha256": "3" * 64,
+            "outcome": "passed", "proof": "caller-reported", "revision": index}
+
+
+def deferral_row(index: int) -> dict:
+    """A design row of batch.review_deferrals (review.close retention)."""
+    return {"deferral_id": f"00020-x-r{index}-d0", "prd": "00020-x.md", "close_seq": 3,
+            "close_revision": index, "disposition": {"outcome": "rework",
+                                                     "task_id": "review-fix-1"},
+            "finding": {"finding_id": f"f-{index}", "result_id": "result-1",
+                        "severity": "high", "title": "Unchecked input",
+                        "file": "src/app.py", "task_ref": None,
+                        "evidence": "src/app.py:7 reads input unchecked"}}
+
+
 def without(record: dict, field: str) -> dict:
     return {key: value for key, value in record.items() if key != field}
 
@@ -165,7 +193,9 @@ class ReviewWorkKeysSchemaTest(SchemaCase):
                     code_lane=without(code_lane, field))))
         for bad in ({**code_lane, "unknown": None}, {**code_lane, "lane": "turbo"},
                     {**code_lane, "lane": "solo-extra"}, {**code_lane, "cards": "card-1"},
-                    {**code_lane, "named_paths": "docs/guide.md"}, "solo", []):
+                    {**code_lane, "named_paths": "docs/guide.md"}, {**code_lane, "reason": 7},
+                    {**code_lane, "named_paths": [7]}, {**code_lane, "cards": [None]},
+                    "solo", []):
             with self.subTest(code_lane=bad):
                 self.assert_invalid(state_with(work=review_work(code_lane=bad)))
 
@@ -182,6 +212,7 @@ class ReviewWorkKeysSchemaTest(SchemaCase):
                     lane_escalated={"from": "solo", "signal": signal})))
         for bad in ({"from": "solo"}, {"signal": "reentry"}, "reentry",
                     {"from": "turbo", "signal": "reentry"},
+                    {"from": "full", "signal": "reentry"},
                     {"from": "solo", "signal": "reentry", "unknown": None}):
             with self.subTest(lane_escalated=bad):
                 self.assert_invalid(state_with(work=review_work(lane_escalated=bad)))
@@ -195,7 +226,7 @@ class ReviewWorkKeysSchemaTest(SchemaCase):
 
 class ReviewStateKeysSchemaTest(SchemaCase):
     def test_review_coordinator_sessions_hold_at_most_cap_plus_one_entries(self) -> None:
-        for cap in (2, 3):
+        for cap in (2, 3, 5, 8):
             sessions = [f"session-{index:02d}" for index in range(cap + 2)]
             with self.subTest(cap=cap):
                 self.assert_valid(state_with(review={"cap": cap}))
@@ -204,7 +235,8 @@ class ReviewStateKeysSchemaTest(SchemaCase):
                     "cap": cap, "coordinator_sessions": sessions[:cap + 1]}))
                 self.assert_invalid(state_with(review={
                     "cap": cap, "coordinator_sessions": sessions}))
-        for bad in ("session-00", [7], [""], ["session-00", None], {}):
+        for bad in ("session-00", [7], [""], ["session-00", None], {},
+                    ["session-00", "session-00"]):
             with self.subTest(coordinator_sessions=bad):
                 self.assert_invalid(state_with(review={"cap": 2, "coordinator_sessions": bad}))
 
@@ -220,6 +252,30 @@ class ReviewStateKeysSchemaTest(SchemaCase):
                     "cap": 2, "cycle": 1, "stage": stage(critical_exited=bad)}))
         self.assert_invalid(state_with(review={
             "cap": 2, "cycle": 1, "stage": stage(critical_exited_extra=True)}))
+        coordinator = stage()["coordinator"]
+        bad_stage = {
+            "seq": ["x", -1, True, None],
+            "cycle": ["x", -1, True, None],
+            "context_sha256": ["C" * 64, "c" * 63, "", None],
+            "context": ["context", [], 7, None],
+            "jobs": [None, [], "review-2-doubt-1", {"doubt": "review-2-doubt-1"},
+                     {"doubt": [7]}],
+            "closed": [None, "false", 0, 1],
+            "coordinator": ["owner-synthetic", [], 7, {}, without(coordinator, "actor_id"),
+                            {**coordinator, "actor_id": ""},
+                            {**coordinator, "lease_epoch": -1},
+                            {**coordinator, "lease_epoch": "0"},
+                            {**coordinator, "unknown": None}],
+        }
+        for field, values in bad_stage.items():
+            for bad in values:
+                with self.subTest(stage_field=field, bad=bad):
+                    self.assert_invalid(state_with(review={
+                        "cap": 2, "cycle": 1, "stage": stage(**{field: bad})}))
+        for bad in (-1, "1", True, 1.5):
+            with self.subTest(review_cycle=bad):
+                self.assert_invalid(state_with(review={
+                    "cap": 2, "cycle": bad, "stage": stage()}))
 
     def test_batch_accepts_review_keys_and_each_one_stays_optional(self) -> None:
         self.assert_valid(state_with(batch={"completed_prds": [], "parks_consecutive": 0}))
@@ -237,11 +293,25 @@ class ReviewStateKeysSchemaTest(SchemaCase):
                         {**entry, "base": "B" * 40}, {**entry, "legacy": 0},
                         {**entry, "codex_implemented": "true"},
                         {**entry, "verification_required": None},
-                        {**entry, "gate_argv": "make check"}, "b" * 40, None]
+                        {**entry, "gate_argv": "make check"}, {**entry, "gate_argv": [7]},
+                        {**entry, "gate_argv": ["make", None]}, "b" * 40, None]
         for bad in bad_entries:
             with self.subTest(prd_base=bad):
                 self.assert_invalid(state_with(batch=review_batch(
                     prd_bases={"00011-a.md": prd_base(1), "00012-b.md": bad})))
+        self.assert_invalid(state_with(batch=review_batch(
+            prd_bases={"00011-a.md": prd_base(1), "": prd_base(0)})))
+        deferral = deferral_row(0)
+        bad_deferrals = [[7], [None], [7, None], [deferral, None], ["deferral"], [{}],
+                         [{**deferral, "unknown": None}]]
+        bad_deferrals += [[without(deferral, field)] for field in deferral]
+        for bad in bad_deferrals:
+            with self.subTest(review_deferrals=bad):
+                self.assert_invalid(state_with(batch=review_batch(review_deferrals=bad)))
+        rows = [deferral_row(index) for index in range(1025)]
+        self.assert_valid(state_with(batch=review_batch(review_deferrals=rows[:1])))
+        self.assert_valid(state_with(batch=review_batch(review_deferrals=rows[:1024])))
+        self.assert_invalid(state_with(batch=review_batch(review_deferrals=rows)))
         last = review_batch()["last_complete"]
         bad_last = [without(last, field) for field in last]
         bad_last += [{**last, "extra": None}, {**last, "request_digest": "F" * 64},
@@ -276,9 +346,34 @@ class ReviewStateKeysSchemaTest(SchemaCase):
             with self.subTest(missing=field):
                 self.assert_invalid(state_with(custody=[without(row, field)]))
         for field, bad in (("unknown", None), ("op_id", ""), ("cycle", -1),
-                           ("close_seq", "1"), ("close_revision", True), ("branch", 7)):
+                           ("close_seq", "1"), ("close_revision", True), ("branch", 7),
+                           ("site", ""), ("site", 7), ("site", None),
+                           ("commit_range", "b" * 40), ("commit_range", ""),
+                           ("commit_range", 7), ("commit_range", None),
+                           ("commit_range", f"{'B' * 40}..{'e' * 40}"),
+                           ("commit_range", f"{'b' * 40}...{'e' * 40}"),
+                           ("commit_range", f"{'b' * 39}..{'e' * 40}"),
+                           ("prd", ""), ("prd", 7), ("prd", None)):
             with self.subTest(field=field, bad=bad):
                 self.assert_invalid(state_with(custody=[{**row, field: bad}]))
+        verified = [verification_row(index) for index in range(17)]
+        self.assert_valid(state_with(verification=verified[:2]))
+        self.assert_valid(state_with(verification=verified[:16]))
+        self.assert_invalid(state_with(verification=verified))
+        passed = verification_row(0)
+        bad_rows = [without(passed, field) for field in passed]
+        bad_rows += [{**passed, "unknown": None}, {**passed, "outcome": "banana"},
+                     {**passed, "outcome": ""}, {**passed, "outcome": None},
+                     {**passed, "code_identity": "E" * 40},
+                     {**passed, "code_identity": "e" * 39}, {**passed, "ran_at": 7},
+                     {**passed, "reused": 0}, {**passed, "argv": "make check"},
+                     {**passed, "argv": [7]}, {**passed, "exit_code": "0"},
+                     {**passed, "output_sha256": "A" * 64}, {**passed, "output_path": 7},
+                     {**passed, "summary": "PASS 3"}, {**passed, "revision": -1},
+                     {**passed, "proof": ""}, 7, None, "row"]
+        for bad in bad_rows:
+            with self.subTest(verification_row=bad):
+                self.assert_invalid(state_with(verification=[bad]))
 
 
 REVIEW_RESULTS = {
@@ -340,8 +435,13 @@ class ReviewReceiptResultTest(unittest.TestCase):
                 {**verified, "code_identity": "E" * 40},
                 {**verified, "code_identity": "e" * 64},
                 {**verified, "outcome": "passed-extra"}, {**verified, "outcome": "PASSED"},
-                {**verified, "outcome": "skipped"}, {**verified, "reused": 0},
-                {**verified, "escalated": "false"}]
+                {**verified, "outcome": "skipped"}, {**verified, "outcome": "error"},
+                {**verified, "outcome": "banana"}, {**verified, "outcome": ""},
+                {**verified, "outcome": None}, {**verified, "reused": 0},
+                {**verified, "escalated": "false"}, {**closed, "outcome": "banana"},
+                {**closed, "outcome": "Rework"}, {**staged, "cycle": -1},
+                {**staged, "cycle": "x"}, {**staged, "cycle": None},
+                {**closed, "outcome": "rework", "custody_op_id": "x"}]
         for result in bad:
             with self.subTest(result=result):
                 with self.assertRaises(schema.SchemaError):
@@ -382,9 +482,21 @@ class WorkflowContractMirrorTest(unittest.TestCase):
     def setUp(self) -> None:
         self.document = json.loads(CONTRACT.read_bytes())
         self.workflow = branch(self.document, self.document["$defs"]["workflow"], "object")
+        self.states = Draft202012Validator({**self.document, "$ref": "#/$defs/state"})
 
     def member(self, parent: dict, key: str, kind: str) -> dict:
         return branch(self.document, parent["properties"][key], kind)
+
+    def assert_contract_accepts(self, validator: Draft202012Validator, value: object) -> None:
+        self.assertEqual([error.message for error in validator.iter_errors(value)], [])
+
+    def assert_contract_rejects_each(self, key: str, build: Callable[..., dict],
+                                     bad_values: dict) -> None:
+        for field, values in bad_values.items():
+            for bad in values:
+                with self.subTest(key=key, field=field, bad=bad):
+                    self.assertFalse(self.states.is_valid(
+                        state_with(**{key: build(**{field: bad})})))
 
     def test_contract_work_and_batch_mirror_new_optional_keys_and_bounds(self) -> None:
         work = self.member(self.workflow, "work", "object")
@@ -405,6 +517,46 @@ class WorkflowContractMirrorTest(unittest.TestCase):
         self.assertEqual(set(entry["required"]), PRD_BASE_KEYS)
         self.assertEqual(set(entry["properties"]), PRD_BASE_KEYS)
         self.assertIs(entry["additionalProperties"], False)
+        origin = resolve(self.document, escalated["properties"]["from"])
+        self.assertEqual(set(origin["enum"]), {"solo", "fast-track"})
+
+    def test_contract_types_every_new_work_and_batch_value(self) -> None:
+        for value in (state_with(work=review_work()),
+                      state_with(work=review_work(gate_argv=None, build_coordinator=None,
+                                                  lane_escalated={"from": "fast-track",
+                                                                  "signal": "suite_red"})),
+                      state_with(batch=review_batch()),
+                      state_with(batch=review_batch(review_deferrals=[deferral_row(0)]))):
+            self.assert_contract_accepts(self.states, value)
+        code_lane = review_work()["code_lane"]
+        self.assert_contract_rejects_each("work", review_work, {
+            "prd_sha256": ["A" * 64, "a" * 63, 7, {}],
+            "code_lane": [{}, "solo", {**code_lane, "lane": "turbo"},
+                          {**code_lane, "reason": 7}, {**code_lane, "named_paths": [7]},
+                          {**code_lane, "cards": [None]}, {**code_lane, "unknown": None},
+                          without(code_lane, "cards")],
+            "lane_escalated": [{"from": "full", "signal": "reentry"},
+                               {"from": "solo", "signal": "banana"}, {"from": "solo"}, {}],
+            "consensus_engine": ["banana", 7], "doubt_reviewer": ["banana", 7],
+            "codex_implemented": [0, "true"], "stage_seq": [-1, "0"],
+            "gate_argv": [[7], "make check", {}],
+            "build_coordinator": ["", 7], "build_sessions": [[7], ["s-1", "s-1"], "s-1"],
+            "build_sessions_overflow": [0, "false"],
+        })
+        entry = prd_base(0)
+        last = review_batch()["last_complete"]
+        self.assert_contract_rejects_each("batch", review_batch, {
+            "last_complete": [{}, "complete-00011", {**last, "request_digest": "F" * 64},
+                              {**last, "op_id": ""}, {**last, "unknown": None}],
+            "prd_bases": [{"00012-b.md": bad} for bad in (
+                {**entry, "base": "B" * 40}, {**entry, "legacy": 0},
+                {**entry, "codex_implemented": "true"}, {**entry, "gate_argv": [7]},
+                {**entry, "gate_argv": "make check"}, {**entry, "verification_required": None},
+                without(entry, "base"), {**entry, "unknown": None}, None)]
+            + [{"": entry}, [entry]],
+            "review_deferrals": [[7], [None], ["deferral"], {},
+                                 [deferral_row(index) for index in range(1025)]],
+        })
 
     def test_contract_review_custody_and_verification_mirror_new_keys(self) -> None:
         self.assertEqual(set(self.workflow["required"]),
@@ -420,6 +572,44 @@ class WorkflowContractMirrorTest(unittest.TestCase):
         self.assertEqual(flag["type"], "boolean")
         self.assertNotIn("critical_exited", stage_node.get("required", []))
 
+    def test_contract_types_review_custody_and_verification_values(self) -> None:
+        self.assert_contract_accepts(self.states, state_with(
+            review={"cap": 8, "cycle": 1, "stage": stage(critical_exited=True),
+                    "coordinator_sessions": ["session-review"]},
+            custody=[custody_row(0), custody_row(1)],
+            verification=[verification_row(index) for index in range(16)]))
+        coordinator = stage()["coordinator"]
+        bad_stage = {"seq": ["x", -1], "cycle": ["x", -1], "context_sha256": ["C" * 64],
+                     "context": ["context", 7], "jobs": [None, [], {"doubt": [7]}],
+                     "closed": [None, "false"], "critical_exited": ["true"],
+                     "coordinator": ["owner-synthetic", {}, {**coordinator, "unknown": None},
+                                     {**coordinator, "lease_epoch": -1}]}
+        for field, values in bad_stage.items():
+            for bad in values:
+                with self.subTest(stage_field=field, bad=bad):
+                    self.assertFalse(self.states.is_valid(state_with(review={
+                        "cap": 2, "cycle": 1, "stage": stage(**{field: bad})})))
+        for review in ({"cap": 2, "cycle": -1}, {"cap": 2, "cycle": "1"},
+                       {"cap": 2, "coordinator_sessions": [7]},
+                       {"cap": 2, "coordinator_sessions": ["s-1", "s-1"]},
+                       {"cap": 2, "coordinator_sessions": "s-1"}):
+            with self.subTest(review=review):
+                self.assertFalse(self.states.is_valid(state_with(review=review)))
+        row = custody_row(0)
+        for field, bad in (("site", ""), ("site", 7), ("commit_range", "b" * 40),
+                           ("commit_range", 7), ("prd", ""), ("prd", 7), ("cycle", -1),
+                           ("unknown", None)):
+            with self.subTest(custody_field=field, bad=bad):
+                self.assertFalse(self.states.is_valid(state_with(custody=[{**row, field: bad}])))
+        passed = verification_row(0)
+        for bad in (without(passed, "outcome"), {**passed, "outcome": "banana"},
+                    {**passed, "code_identity": "E" * 40}, {**passed, "reused": 0},
+                    {**passed, "argv": [7]}, {**passed, "unknown": None}, 7,
+                    [verification_row(index) for index in range(17)]):
+            rows = bad if isinstance(bad, list) else [bad]
+            with self.subTest(verification=bad):
+                self.assertFalse(self.states.is_valid(state_with(verification=rows)))
+
     def test_contract_job_exit_payload_admits_optional_review_exit_keys(self) -> None:
         payload = branch(self.document, self.document["$defs"]["job_exit_payload"], "object")
         self.assertEqual(set(payload["required"]), {"job_id", "exit_fact"})
@@ -432,6 +622,32 @@ class WorkflowContractMirrorTest(unittest.TestCase):
                     for key in EXIT_FACT_KEYS}
         self.assertEqual(nullable, {"provider": False, "adapter": False,
                                     "reason": True, "envelope_sha256": True})
+        payloads = Draft202012Validator({**self.document, "$ref": "#/$defs/job_exit_payload"})
+        review_fact = {"outcome": "findings", "native_session_id": "session-r1",
+                       "provider": "anthropic", "adapter": "claude-code", "reason": None,
+                       "envelope_sha256": "a" * 64}
+        for value in ({"job_id": "job-1", "exit_fact": {"outcome": "clean",
+                                                        "native_session_id": None}},
+                      {"job_id": "review-2-doubt-1", "exit_fact": review_fact, "envelope": {}},
+                      {"job_id": "review-2-doubt-1", "exit_fact": {
+                          **review_fact, "outcome": "unavailable", "reason": "quota",
+                          "envelope_sha256": None}}):
+            with self.subTest(valid=value):
+                self.assert_contract_accepts(payloads, value)
+        bad_facts = [{**review_fact, "reason": 7}, {**review_fact, "reason": ""},
+                     {**review_fact, "envelope_sha256": "A" * 64},
+                     {**review_fact, "envelope_sha256": "a" * 63},
+                     {**review_fact, "envelope_sha256": 7},
+                     {**review_fact, "provider": ""}, {**review_fact, "provider": None},
+                     {**review_fact, "adapter": 7}, {**review_fact, "unknown": None}]
+        for fact_value in bad_facts:
+            with self.subTest(exit_fact=fact_value):
+                self.assertFalse(payloads.is_valid(
+                    {"job_id": "review-2-doubt-1", "exit_fact": fact_value}))
+        for value in ({"job_id": "review-2-doubt-1", "exit_fact": review_fact, "envelope": "x"},
+                      {"job_id": "review-2-doubt-1", "exit_fact": review_fact, "unknown": {}}):
+            with self.subTest(payload=value):
+                self.assertFalse(payloads.is_valid(value))
 
 
 if __name__ == "__main__":
