@@ -1,19 +1,17 @@
 # Spec Card Format
 
-> **Paths in this pack.** This pack's root is `${CLAUDE_PLUGIN_ROOT}`. That line
-> is substituted when the skill loads and never inside a reference like this
-> one, so swap the real directory in by hand when you meet the placeholder
-> here. Never hand the literal placeholder to a shell: it expands to the empty
-> string and the path silently becomes `/...`.
-
 One card is the whole input to `/autopilot:fast-track`. `card.py` is the only
 thing that reads it, and every rule below is one that parser enforces.
 
 Parse the card before anything else runs.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/card.py <card.md>
+<card parser> <card.md>
 ```
+
+`<card parser>` is the host helper `SKILL.md` § Dispatch prompts names. Without
+it, read the card against this format yourself: refuse it on the same rules,
+and hold the same fields.
 
 Exit 0 prints the parsed card as JSON. Exit 2 prints
 `card.py: <field>: <message>` on stderr and stops the lane there: fix that
