@@ -21,6 +21,18 @@ at the cap instead of judging regressions (`cap_unjudged`), and refuses
 legacy work (`legacy_work`). It answers the remaining v3-6..v3-9, v3-11
 and v3-13 below.
 
+Seventh attempt (2026-12-06, user option "refuse rare cases"): the
+sixth review's dispatch 3 blockers a6-d3-1..10 are closed by refusing
+unsupported shapes instead of handling them: any submodule and any
+tracked symlink into, under or out of the store, or with an absolute or
+escaping target, makes the tree unclean (`refused_shape`); re-entry
+refuses a diverged base and always reviews in the full lane; the
+docs-only waiver covers only `docs/**.md|.rst`; every reviewer attempt
+needs a session no other review row used; every build session is
+forbidden for review; the delta reviewer gets the prior findings
+(`sibling-findings:`); a receiptless park replay is refused. Tags
+"attempt 7" mark these edits.
+
 Sixth attempt (2026-12-06, user option "split receipts out, then
 plan"): the fifth review's open items d3-1..d3-3 and the d2-12 limit move
 to PRD 00117 (saga receipt and replay recovery, for every saga) and are
@@ -385,13 +397,18 @@ PRD in the workflow also records `batch.prd_bases[<prd>] = start_commit`
 of a PRD not yet in a full map is refused `bases_full`, remedy operator
 reconciliation). A later `prd.enter` of the same PRD (after `prd.stall`
 or `prd.park` and a return from hold) sets `work.start_commit` to the
-recorded base when it is an ancestor of HEAD (`git merge-base
---is-ancestor`), else to the merge base of the two (`git merge-base`),
-so commits the PRD made before the stall stay inside the solo diff check,
-the grants and the docs-only check. A completed PRD's entry is kept
-(PRD ids are not reused). Test `reentry_keeps_pre_stall_production_commit`
-(solo PRD, production commit, stall, re-enter with the commit at HEAD,
-review must escalate to full).
+recorded base, and is refused (`base_diverged`, remedy operator
+reconciliation) when that base is not an ancestor of HEAD (`git
+merge-base --is-ancestor`; attempt 7, a6-d3-3: no merge-base fallback,
+which could hide a file present only in the base). A re-entered PRD
+(any PRD already in `batch.prd_bases`) always reviews in the full lane:
+`prd.enter` sets `work.lane_escalated = {"from": <code lane>, "signal":
+"reentry"}` (attempt 7, a6-d3-4: an escalation committed before the
+stall is never lost, and no lane memory is kept). So commits the PRD made
+before the stall stay inside the diff, the grants and the docs-only
+check. A completed PRD's entry is kept (PRD ids are not reused). Tests
+`reentry_keeps_pre_stall_production_commit`,
+`reentry_at_older_commit_refused`, `reentry_reviews_full_lane`.
 
 ### Helper loader
 
@@ -432,46 +449,43 @@ def observe_tree(repo_root: str, *, deadline: float) -> dict:
     this module runs at the git toplevel (`git rev-parse
     --show-toplevel`), never at a nested project root, with `ls-tree
     --full-tree` and toplevel-relative paths, so a sibling product link
-    into a nested project's store is seen; status and diff pass
-    `--ignore-submodules=none`, and any submodule (gitlink, mode 160000)
-    outside the store roots whose `git -C <path> status --porcelain=1 -z
-    --untracked-files=all` (same bounds) is non-empty makes the tree
-    unclean, whatever `submodule.<name>.ignore` says. Tests
-    `sibling_link_into_nested_store`, `dirty_submodule_ignore_dirty`.
+    into a nested project's store is seen.
+    Unsupported shapes are refused, not handled (attempt 7, user decision
+    2026-12-06 "refuse rare cases"; a6-d3-6..8). Over a listing of
+    tracked entries (the index here, `ls-tree -r -z --full-tree <commit>`
+    in store_only_between), `refused_shape(listing)` names the first of:
+    - `submodule_unsupported`: any gitlink (mode 160000) anywhere;
+    - `store_link`: any mode-120000 entry under a store root, or whose
+      target (`git cat-file -p <blob>`, at most 4096 bytes) is absolute,
+      or, resolved against the link's directory and normalized, leaves
+      the toplevel, lies under a store root, or is a directory above a
+      store root (the toplevel itself included). At most 1024 symlinks
+      are read; more is `store_link`.
+    This is unconditional (it does not depend on which paths changed), so
+    a product link to a store file blocks staging, lane routing and the
+    docs-only waiver too, since `record_stage` and `review.close` require
+    `observe_tree` clean. This repository has no tracked symlink or
+    gitlink (checked 2026-12-06), so nothing here is refused; a later PRD
+    may lift a refusal with its own review. Tests
+    `product_link_to_store_file_refused`, `absolute_link_refused`,
+    `submodule_refused`, `intermediate_store_dir_link_refused`.
     clean = all three hold:
-    (1) every record of `git status --porcelain=1 -z --untracked-files=all
-        --ignore-submodules=none`
+    (1) every record of `git status --porcelain=1 -z --untracked-files=all`
         (_iter_porcelain_z_records, rename sources included) is in
         store_roots (_dirty_path_is_in_store);
     (2) hidden-flag dirt, port of _hidden_flag_edits (:213-235): no entry of
         `git ls-files -v -s -z` (run at the toplevel) outside store_roots has
         tag "S" or a lowercase tag (skip-worktree, assume-unchanged);
-    (3) symlink dirt, port of _store_symlink_hits (:155-185): no tracked
-        mode-120000 entry of `git ls-files -s -z --full-name` OUTSIDE
-        store_roots whose target (`git cat-file -p <blob>`, at most 4096
-        bytes, resolved against the link's directory) names a dirty store
-        path from (1) or a directory above one; at most 1024 such symlinks
-        are read, more is not clean; and no tracked mode-120000 entry
-        UNDER a store root at all (attempt 5 d2-9: a product link could
-        otherwise reach changed store bytes through a store link, which
-        the direct-target comparison here and in store_only_between does
-        not follow; test `store_symlink_makes_tree_unclean` with the
-        two-link case)."""
+    (3) `refused_shape(git ls-files -s -z --full-name)` is None."""
 def store_only_between(repo_root: str, old: str, new: str, *, deadline: float) -> bool:
     """old == new, or `git merge-base --is-ancestor old new` exits 0 and
     every path of `git diff --no-ext-diff --no-textconv --name-only
-    --no-renames -z old new` is under the STORE_PREFIX store root, and no
-    tracked symlink outside the store roots at `old` OR at `new` (`git
-    ls-tree -r -z <commit>` for both commits, mode 120000, same 1024 and
-    4096 bounds each) targets one of those changed store paths or a
-    directory above one (a store-only commit can otherwise change a
-    product file through a link; attempt 5 d3-7: checking `new` only
-    misses a link that `old` had and the change removed), and (attempt 6
-    d2-6) neither `old` nor `new` has any tracked mode-120000 entry under
-    a store root (the observe_tree rule (3) applied to both commits, so a
-    removed intermediate store directory link cannot break a product link
-    unseen). Tests `store_link_removed_between_commits_not_same_code`,
-    `intermediate_store_dir_link_removed_not_same_code`."""
+    --no-renames -z old new` is under the STORE_PREFIX store root, and
+    `refused_shape` is None for the full tree of `old` AND of `new` (a
+    store-only change can then reach no product file through a link, and
+    no submodule hides product bytes; attempt 5 d3-7, attempt 6 d2-6,
+    attempt 7). Test
+    `store_link_removed_between_commits_not_same_code`."""
 def same_code(repo_root: str, head: str, *, deadline: float) -> bool:
     """observe_tree(...).clean and store_only_between(head, HEAD)."""
 def current_row(workflow: dict) -> dict | None: ...
@@ -904,7 +918,14 @@ observed value.
   `per_job[J]` contains `prd:docs/dev/project-management/prds/wip/<work.prd>`;
   when `"diff"` is not in J's `input_exclusions`, also
   `diff:<B>..<HEAD>`; for fast-track, `card:<ref>` for every
-  card ref. No extra grants (attempt 6 d2-4): `per_job[J]` must EQUAL
+  card ref; for `review_pass == "delta"` and when `"sibling-findings"`
+  is not in J's `input_exclusions`, also
+  `sibling-findings:<prior_evidence_sha256>`, which names the retained
+  rework rows of that close in `batch.review_deferrals` (attempt 7,
+  a6-d3-1: the delta reviewer must see the findings it verifies,
+  `skills/fast-track/SKILL.md:566-572`; the blind job excludes the kind,
+  so it never gets them). Test `delta_reviewer_gets_prior_findings`.
+  No extra grants (attempt 6 d2-4): `per_job[J]` must EQUAL
   that computed set (`grant_not_allowed`), because the helper checks only
   a ref's kind prefix and manifest membership
   (`review_evidence.py:140-158`), so a second `prd:` ref could hand a
@@ -1006,7 +1027,14 @@ Test `orphan_reviewer_session_forbidden`.
      `result.job_ref == J`; `result.attempt == n`;
      `result.role_id` is J's role in `policy.reviewer_jobs`;
      `result.outcome`, `provider` and `adapter` equal the exit fact;
-     `result.native_session_ref == exit_fact.native_session_id`;
+     `result.native_session_ref == exit_fact.native_session_id`, and
+     (attempt 7, a6-d3-9) that non-null session is not the exit session
+     of any other review row of this PRD's workflow, failed attempts and
+     other jobs included (`session_reused`; the helper groups sessions by
+     job only, `review_evidence.py:430-445`); a replay of the same row is
+     unchanged and not compared. A claimant with a reused session records
+     the attempt `failed` with reason `session_reused`, as for
+     `invalid_output`. Test `retry_reusing_failed_attempt_session_refused`;
      `result.source_binding_digest == evidence_shapes.digest
      (context.source_bindings)`; every finding, verdict and artifact row
      of the envelope carries `result.result_id`; `set(result.artifact_ids)`
@@ -1086,7 +1114,10 @@ Test `orphan_reviewer_session_forbidden`.
      CLOSE, meaning the staged list plus the exit `native_session_id` of
      every non-review job row in `workflow.jobs` now, so an exit recorded
      after staging still counts; `owner.native_session_id`;
-     `work.build_coordinator`; or `review.reviewer_sessions` of earlier
+     `work.build_coordinator`; every session in `work.build_sessions`
+     (attempt 7, a6-d3-2: an earlier build owner cannot report as a
+     reviewer; test `earlier_build_owner_as_blake_refused`); or
+     `review.reviewer_sessions` of earlier
      stages of this PRD); `coordinator_changed` (v3-9: when the stage bound
      `stage.coordinator`, the current owner's `actor_id`, `lease_epoch` and
      `native_session_id` must equal it; a lease change after staging needs a
@@ -1115,13 +1146,13 @@ Test `orphan_reviewer_session_forbidden`.
      allowed only when `workflow.verification` holds no row for this PRD
      and every path of `git diff --no-ext-diff --no-textconv --no-relative
      --name-only --no-renames -z work.start_commit HEAD` is under a store
-     root, or (attempt 6 d2-8: positive documentation only) ends in
-     `.md` or `.rst` and is none of `lane.is_production_path`,
-     `lane.is_hook_path`, `lane.is_packaging_path` or
-     `lane.is_test_path` (so skill files, packaged docs and test inputs
-     still need a gate run). `.txt` is never exempt (it can be a build
-     input, `tools/autopilot/requirements-test.txt`). Test
-     `requirements_txt_change_needs_verification`.
+     root, or (attempt 7, a6-d3-5: known documentation location only)
+     is a toplevel-relative path under `docs/` that ends in `.md` or
+     `.rst`. Nothing else is exempt: not a shipped `SKILL.md` or
+     reference (runtime procedure), not a root `README.md`, not `.txt`
+     (a build input, `tools/autopilot/requirements-test.txt`). Tests
+     `requirements_txt_change_needs_verification`,
+     `skill_md_change_needs_verification`.
   4. Dispositions (attempt 4 d3-4). `dismissed` and
      `deferred_finding_ids` name two disjoint sets of findings of
      `evidence.findings`, medium or low only (`disposition_invalid`). `U`,
@@ -1686,7 +1717,16 @@ review coordinator is bound at staging and rechecked at close.
   (d2-12). Each fails closed: no saga runs twice and no result changes;
   the cost is a retry that cannot finish until PRD 00117 or the
   operator reconciles. This PRD adds no new saga kind, so it widens none
-  of them.
+  of them. (e) (attempt 7, a6-d3-10) the existing receiptless replay of
+  a park (`files._replay_committed`, `files.py:557-566`) recomputes
+  `systemic_halt` from the CURRENT `parks_consecutive`, so after a later
+  park it can return a different flag than the original. This PRD makes
+  that path fail closed: `_replay_committed` refuses a receiptless park
+  replay (`RecoveryConflictError`, reason `replay_unprovable`, remedy
+  operator reconciliation); stall and defer replays, whose result does
+  not depend on later state, are unchanged. PRD 00117 stores the
+  original flag and lifts the refusal. Test
+  `receiptless_park_replay_refused`.
 - Fail-closed gaps until the follow-ups land: a full loop review at the
   cap with only non-critical findings stalls (`cap_unjudged`, PRD 00114);
   AP00019 work cannot be reviewed (`legacy_work`, PRD 00114); a

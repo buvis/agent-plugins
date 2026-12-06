@@ -47,7 +47,7 @@ Every committed saga can be replayed to its original result by an authorized ret
 - **Description**: Every committed saga stays replayable until its receipt exists.
 - **Inputs**: Saga commits and receipts.
 - **Outputs**: A bounded per-request record of committed sagas without receipts.
-- **Behavior**: Replace the single `batch.last_complete` with one record per committed saga whose receipt is not yet written (bounded by the reserved receipt slots above); remove the record in the transaction that writes the receipt. Never store the receipt in the saga's commit step (attempt 5 d2-1, d2-2 of PRD 00020 showed that strands the recovery marker).
+- **Behavior**: Replace the single `batch.last_complete` with one record per committed saga whose receipt is not yet written (bounded by the reserved receipt slots above); remove the record in the transaction that writes the receipt. Never store the receipt in the saga's commit step (attempt 5 d2-1, d2-2 of PRD 00020 showed that strands the recovery marker). Store each park's original `systemic_halt` flag in its record, and lift the `replay_unprovable` refusal that PRD 00020 adds for receiptless park replays (its design, attempt 7 a6-d3-10).
 
 ## Structural Decomposition
 
@@ -97,7 +97,7 @@ AP 00020 completed (the sealed `prd.complete` saga and `batch.last_complete` it 
 ### Phase 1: Core
 **Tasks**:
 - [ ] Reserve receipt capacity at saga admission and own request ids for pending sagas. (depends on: Phase 0) — Acceptance: receipt_slot_reserved, saga_refused_without_slot, request_id_in_use_refused, same_request_replays.
-- [ ] Add the per-saga replay record and the recovery finish after a lease change. (depends on: Phase 1 task 1) — Acceptance: earlier_completion_replays_after_later_one, sealed_completion_finished_by_owner_after_release, recovery_finish_keeps_original_digest.
+- [ ] Add the per-saga replay record and the recovery finish after a lease change. (depends on: Phase 1 task 1) — Acceptance: earlier_completion_replays_after_later_one, sealed_completion_finished_by_owner_after_release, recovery_finish_keeps_original_digest, first_park_replays_original_halt_after_second_park.
 
 **Exit Criteria**: The Phase 0 scenarios now pass.
 
