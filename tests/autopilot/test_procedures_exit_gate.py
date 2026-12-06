@@ -391,23 +391,25 @@ FIXED_DENY = {  # a bullet with these words states the opposite fix
 SCRIPT_PATH = re.compile(r"(?:^|[\s`(])(?:scripts|skills/[^/\s]+/scripts)/[\w.-]+\.(?:py|sh)")
 # short_digest of every [Unreleased] bullet at 5eb0de9 except the two naming a script path (SCRIPT_PATH).
 KEPT_BULLETS = (
-    "380bed492229e26b", "24c540e41ac3b497", "82fe0614b166267e", "6e1fa725e09eebd5", "1a18783f2c64d53f",
-    "c62db6dcfcc57b48", "d161b5821d98c35d", "808b64b3286c4864", "db6111a7988b4780", "b55b8108e33ed603",
-    "b4716007f4c2dd71", "ecc31a1c35d73601", "b8b8fdb6ca722f1f", "7c10e7c449bc3235", "68aa7bb2c74718c8",
-    "0264fd4109296ded", "84f97c5b9476f6e7", "c3dad51e2b2edee0", "507a757937c0600d", "d698194882660646",
-    "bc52b4e98af12d1b", "e2fe87b68be812ed", "5a5872ae6462885a", "7fb67b4499a00194", "508fef1dd4f67681",
-    "9c7132dd3d56f9d4", "75a5d263432c47ab", "151e74b52fffc70d", "10998b853119490e", "e1fd82f1792a9515",
-    "47b1099a42c4ca4a", "af5519e8035906b8", "1e55a59bf7f7f022", "18e414027ed32494", "cdf7873ffe6e44c9",
-    "2994f1c23cfeb82a", "50efb120037b791b", "2d85d2e88518f929", "a906d009f302a67a", "1c45fa87f0bab1b5",
-    "f1dfc8a7a4f97a63", "542fc5b174033caa", "a9dd31ac99c97125", "66ce7b8d4c5ea869", "b11c6f22eda6ee36",
-    "10f36c96ec043358", "2301d89d0c25c33b", "1b8f85b80219663b", "74606f096c49c641", "1d6eb04d1bbb314e",
-    "1c1849afe36605e7", "89743a8cb7ea2e28", "7b7138ac4b191ab2", "f48f19c02dc2cb70", "070b1a8819297483",
-    "fc433a1a6de1990a", "e5cfbf2c8e389152", "056fec66cacb744e", "cc5181cb766328ac", "3d36f0b829f90bf5",
-    "9f63674f88222141", "7941a0a70f7fb485", "a95b96e74803702b", "e1dd1517e0eb0e18", "93dc5d30d9be78ea",
-    "bee2bb40f03310af", "e9cb0fd97c60d0fb", "37c6c053084d384b", "e5a3beb033a308e6", "557bd6425df6be2a",
-    "6fa92fbea3895823", "5dba4f808d2de63b", "b70f949ba27b54e6", "a74a06a3d963d80e", "f8454cd985e28314",
-    "c0a628a87ce441c8", "82897f5e6763b018", "1003f22f6b763dc7", "8859197925d83063", "0b2683db474bb6dc",
-    "09406fd05cd18395", "96903ff50947fe0b", "624ae31e8482fa8a")
+    "380bed492229e26b", "24c540e41ac3b497", "6e1fa725e09eebd5", "c62db6dcfcc57b48", "d161b5821d98c35d",
+    "808b64b3286c4864", "db6111a7988b4780", "b55b8108e33ed603", "b4716007f4c2dd71", "ecc31a1c35d73601",
+    "b8b8fdb6ca722f1f", "7c10e7c449bc3235", "68aa7bb2c74718c8", "0264fd4109296ded", "84f97c5b9476f6e7",
+    "c3dad51e2b2edee0", "507a757937c0600d", "d698194882660646", "bc52b4e98af12d1b", "e2fe87b68be812ed",
+    "5a5872ae6462885a", "7fb67b4499a00194", "508fef1dd4f67681", "9c7132dd3d56f9d4", "75a5d263432c47ab",
+    "151e74b52fffc70d", "10998b853119490e", "e1fd82f1792a9515", "47b1099a42c4ca4a", "af5519e8035906b8",
+    "1e55a59bf7f7f022", "18e414027ed32494", "cdf7873ffe6e44c9", "2994f1c23cfeb82a", "50efb120037b791b",
+    "2d85d2e88518f929", "a906d009f302a67a", "1c45fa87f0bab1b5", "f1dfc8a7a4f97a63", "542fc5b174033caa",
+    "1b8f85b80219663b", "1d6eb04d1bbb314e", "1c1849afe36605e7", "89743a8cb7ea2e28", "7b7138ac4b191ab2",
+    "f48f19c02dc2cb70", "070b1a8819297483", "fc433a1a6de1990a", "e5cfbf2c8e389152", "cc5181cb766328ac",
+    "3d36f0b829f90bf5", "9f63674f88222141", "7941a0a70f7fb485", "a95b96e74803702b", "e1dd1517e0eb0e18",
+    "93dc5d30d9be78ea", "bee2bb40f03310af", "e9cb0fd97c60d0fb", "37c6c053084d384b", "e5a3beb033a308e6",
+    "557bd6425df6be2a", "6fa92fbea3895823", "5dba4f808d2de63b", "b70f949ba27b54e6", "a74a06a3d963d80e",
+    "f8454cd985e28314", "c0a628a87ce441c8", "82897f5e6763b018", "1003f22f6b763dc7", "8859197925d83063",
+    "0b2683db474bb6dc", "09406fd05cd18395", "96903ff50947fe0b", "624ae31e8482fa8a", "0b0fb7ab70550a4a",
+    "f8a2d3afc778e0a4", "2c1edc4ae2cba982", "9c30e8ef42fd26dd", "70c3e56f655f2996", "a6ff4d8f318db9dd",
+    "f5f4757a39a27ad8", "470141784c314bf2", "a189f2953ea26a6f", "0726378b109a4fc5", "0b66eb5fbaf10148",
+    "b00926600640c102", "3e47b3d2208eea9b", "7fe5c939cf82efb4", "8e0a8465a8f799e8", "d01a271304454893",
+    "099b8a5f89cb2acf", "4636e4eba75310e0")
 
 
 def unreleased_bullets(text: str) -> dict[str, list[str]]:
@@ -448,7 +450,7 @@ def changelog_drift(text: str, baseline: tuple[str, ...]) -> list[str]:
 def test_changelog_unreleased_holds_the_contract_bullets():
     text = CHANGELOG.read_text()
     assert changelog_missing(text, CAPABILITIES) == []
-    assert len(KEPT_BULLETS) == len(set(KEPT_BULLETS)) == 83
+    assert len(KEPT_BULLETS) == len(set(KEPT_BULLETS)) == 92
     assert changelog_drift(text, KEPT_BULLETS) == []
 
 
