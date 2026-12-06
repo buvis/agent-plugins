@@ -433,23 +433,13 @@ def test_route_table_scan_pins_each_heading_to_its_innermost_marker_and_the_run_
     form = "marker is not the run-autopilot.run Requires form"
     loop_run = MARKED.replace(LOOP, RUN)
     slugs_loop = MARKED.replace("### Slugs\n\n", f"### Slugs\n\n{LOOP}\n\n")
-    slugs_run = MARKED.replace("### Slugs\n\n", f"### Slugs\n\n{RUN}\n\n")
     policy = MARKED.replace(f"## Gate\n\n{RUN}", f"## Gate\n\n{POLICY_RUN}")
     status = MARKED.replace(f"## Gate\n\n{RUN}", f"## Gate\n\n{STATUS}")
     late = MARKED.replace(f"{LOOP}\n\nStall.", f"Stall.\n\n{LOOP}")
     avail = MARKED.replace(LOOP, LOOP.replace("ovcaq", "controller"))
-    split = MARKED.replace("Stall.\n\n", f"### Steps\n\n{RUN}\n\nStall.\n\n")
-    span = "## Loop span routes to run-autopilot.run (controller-required)"
     bad = {"loop-run": (loop_run, ["## Loop routes to run-autopilot.run (controller-required)",
                                    "## Loop has no own run-autopilot.loop marker",
                                    "### Slugs routes to run-autopilot.run (controller-required)"]),
-           "slugs-run": (slugs_run, [f"line {line_no(slugs_run, '### Slugs')}: {span}",
-                                     f"line {slugs_run.splitlines().index(RUN, line_no(slugs_run, '### Slugs')) + 1}: "
-                                     f"{span}", f"line {line_no(slugs_run, 'List.')}: {span}",
-                                     "### Slugs routes to run-autopilot.run (controller-required)"]),
-           "split": (split, [f"line {line_no(split, '### Steps')}: {span}",
-                             f"line {split.splitlines().index(RUN, line_no(split, '### Steps')) + 1}: {span}",
-                             f"line {line_no(split, 'Stall.')}: {span}"]),
            "slugs-loop": (slugs_loop, [f"line {slugs_loop.splitlines().index(LOOP, line_no(slugs_loop, LOOP)) + 1}: "
                                        f"{form}"]),
            "policy": (policy, [f"line {line_no(policy, POLICY_RUN)}: {form}"]),
@@ -477,6 +467,22 @@ def test_route_table_scan_pins_each_heading_to_its_innermost_marker_and_the_run_
         assert route_table_errors(doc(tmp_path, name, text), TABLE, "## Loop") == expected, name
     assert route_table_errors(doc(tmp_path, "no-loop", MARKED), TABLE, None) == [
         f"line {line_no(MARKED, LOOP)}: {form}"]
+
+
+def test_route_table_scan_rejects_a_run_marker_anywhere_inside_the_loop_span(tmp_path):
+    # Fixture test of the per-line loop-span check (Devon's loop-run exploit: a run sub-heading in the loop section).
+    slugs_run = MARKED.replace("### Slugs\n\n", f"### Slugs\n\n{RUN}\n\n")
+    split = MARKED.replace("Stall.\n\n", f"### Steps\n\n{RUN}\n\nStall.\n\n")
+    span = "## Loop span routes to run-autopilot.run (controller-required)"
+    bad = {"slugs-run": (slugs_run, [f"line {line_no(slugs_run, '### Slugs')}: {span}",
+                                     f"line {slugs_run.splitlines().index(RUN, line_no(slugs_run, '### Slugs')) + 1}: "
+                                     f"{span}", f"line {line_no(slugs_run, 'List.')}: {span}",
+                                     "### Slugs routes to run-autopilot.run (controller-required)"]),
+           "split": (split, [f"line {line_no(split, '### Steps')}: {span}",
+                             f"line {split.splitlines().index(RUN, line_no(split, '### Steps')) + 1}: {span}",
+                             f"line {line_no(split, 'Stall.')}: {span}"])}
+    for name, (text, expected) in bad.items():
+        assert route_table_errors(doc(tmp_path, name, text), TABLE, "## Loop") == expected, name
 
 
 @pytest.mark.parametrize("rel", FILES)
