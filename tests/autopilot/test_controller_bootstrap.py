@@ -453,8 +453,8 @@ class ControllerBootstrapTest(ControllerCLITest):
         Interleaving: the winner holds LOCK_EX on state.json.lock in
         protocol.apply and reaches StateStore._initialize_locked (via
         actors.finish_bootstrap). Its create-only StateStore._replace_bytes
-        does os.link(temp, state.json) (store.py:517) and only then
-        os.unlink(temp) (store.py:523), so st_nlink is 2 in between. A
+        does os.link(temp, state.json) and only then os.unlink(temp), so
+        st_nlink is 2 in between. A
         loser runs resolve_project_root and PrivateLayout.__enter__ lock-free
         at the top of protocol.apply (protocol.py:609-610). Before the fix it
         saw st_nlink 2 at paths._inspect_path (paths.py:49 stat, paths.py:62
@@ -745,6 +745,37 @@ class RetryLinkCountTest(unittest.TestCase):
                 self.assertRaisesRegex(StateIOError, "state lock") as raised:
             store.retry_link_count(action, self.lock, delay=0)
         self.assertNotIsInstance(raised.exception, store.StateLinkCountError)
+
+    def test_only_lock_contention_counts_as_a_writer(self) -> None:
+        self.lock.touch()
+
+        def fstat(descriptor: int) -> os.stat_result:
+            raise BlockingIOError(errno.EAGAIN, "busy")
+
+        with mock.patch.object(store.os, "fstat", fstat), \
+                self.assertRaisesRegex(StateIOError, "state lock") as raised:
+            store.share_lock_unless_writer(self.lock)
+        self.assertIsInstance(raised.exception.__cause__, BlockingIOError)
+
+    def test_interrupted_probe_closes_its_descriptor(self) -> None:
+        self.lock.touch()
+        opened: list[int] = []
+        real_open = os.open
+
+        def tracking_open(*args: object, **kwargs: object) -> int:
+            opened.append(real_open(*args, **kwargs))
+            return opened[-1]
+
+        def flock(descriptor: int, operation: int) -> None:
+            raise KeyboardInterrupt
+
+        with mock.patch.object(store.os, "open", tracking_open), \
+                mock.patch.object(store.fcntl, "flock", flock), \
+                self.assertRaises(KeyboardInterrupt):
+            store.share_lock_unless_writer(self.lock)
+        self.assertEqual(len(opened), 1)
+        with self.assertRaises(OSError):
+            os.fstat(opened[0])
 
 
 if __name__ == "__main__":

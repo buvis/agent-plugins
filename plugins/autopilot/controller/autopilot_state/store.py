@@ -86,19 +86,23 @@ def share_lock_unless_writer(lock: Path) -> int | None:
         return -1
     except OSError as error:
         raise StateIOError(f"cannot probe state lock {lock}: {error}") from error
+    held = False
     try:
-        opened = os.fstat(descriptor)
-        if (opened.st_dev, opened.st_ino) not in _HELD_LOCKS.get():
-            fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
-            return descriptor
-        outcome: int | None = -1
-    except BlockingIOError:
-        outcome = None
-    except OSError as error:
-        os.close(descriptor)
-        raise StateIOError(f"cannot probe state lock {lock}: {error}") from error
-    os.close(descriptor)
-    return outcome
+        try:
+            opened = os.fstat(descriptor)
+            if (opened.st_dev, opened.st_ino) in _HELD_LOCKS.get():
+                return -1
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return None
+        except OSError as error:
+            raise StateIOError(f"cannot probe state lock {lock}: {error}") from error
+        held = True
+        return descriptor
+    finally:
+        if not held:
+            os.close(descriptor)
 
 
 def retry_link_count[T](action: Callable[[], T], lock: Path, *,
