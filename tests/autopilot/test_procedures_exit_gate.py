@@ -369,8 +369,8 @@ def test_readme_surface_check_allows_only_the_section_the_gating_sentence_and_th
 
 ADDED = {
     "capabilities.json": (r"capabilities\.json",),
-    "integrations": (r"optional integration", r"same model"),
-    "reports": (r"UTF-8", r"blind"),
+    "integrations": (r"integrations helper", r"optional integration", r"same model"),
+    "reports": (r"reports helper", r"UTF-8", r"blind"),
     "codex runner": (r"AUTOPILOT_CODEX_TIMEOUT", r"sandbox"),
 }
 FLOOR_65 = r"\bfloor (?:of |at |to )?65,?000\b|\b65,?000 (?:tokens? )?(?:as (?:the|a) )?floor\b"
@@ -470,8 +470,8 @@ def test_changelog_drift_check_flags_script_paths_and_lost_bullets():
 
 def test_changelog_check_reads_only_the_unreleased_section_it_names():
     commands = [{"skill": "work", "availability": "local"}, {"skill": "use-sonnet", "availability": "unavailable"}]
-    added = ("- Add capabilities.json.\n- An optional integration falls back to the same model.\n"
-             "- Split by UTF-8 bytes; blind inputs.\n- Runner obeys AUTOPILOT_CODEX_TIMEOUT and the sandbox.\n"
+    added = ("- Add capabilities.json.\n- The integrations helper: an optional integration falls back to the same model.\n"
+             "- The reports helper splits by UTF-8 bytes; blind inputs.\n- Runner obeys AUTOPILOT_CODEX_TIMEOUT and the sandbox.\n"
              "- The `work` skill runs in a plain host.\n")
     fixed = ("- Replan floor 65,000.\n- Calls review-fanout.\n- Reads the rendered prompt file.\n"
              "- A cannot verify refusal goes to the inlined prompt retry.\n")
@@ -495,8 +495,8 @@ def test_changelog_check_reads_only_the_unreleased_section_it_names():
 
 def test_changelog_check_rejects_a_fixed_bullet_with_the_opposite_meaning_or_hidden():
     commands = [{"skill": "work", "availability": "local"}]
-    added = ("- Add capabilities.json.\n- An optional integration falls back to the same model.\n"
-             "- Split by UTF-8 bytes; blind inputs.\n- Runner obeys AUTOPILOT_CODEX_TIMEOUT and the sandbox.\n"
+    added = ("- Add capabilities.json.\n- The integrations helper: an optional integration falls back to the same model.\n"
+             "- The reports helper splits by UTF-8 bytes; blind inputs.\n- Runner obeys AUTOPILOT_CODEX_TIMEOUT and the sandbox.\n"
              "- The `work` skill runs in a plain host.\n")
     fixed = ("- Replan floor 65,000.\n- Calls review-fanout.\n- Reads the rendered prompt file.\n"
              "- A cannot verify refusal goes to the inlined prompt retry.\n")

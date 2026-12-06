@@ -415,13 +415,13 @@ def assert_refreshed_evidence(assets: dict, mapping: dict) -> None:
     successor = load_successor_receipt()
     host = load_host_receipt()
     procedure = load_procedure_receipt()
+    assert procedure is not None, f"{PROCEDURE_RECEIPTS} is missing, yet the map cites it"
     # Every other path the AP00015 receipt lists cites that receipt.
-    if procedure is not None:
-        listed = [path for path in procedure["paths"] if path not in REFRESHED[1:]]
-        for path, row in single_assets(mapping, listed).items():
-            assert row["evidence"] == procedure_evidence(procedure), path
+    listed = [path for path in procedure["paths"] if path not in REFRESHED[1:]]
+    for path, row in single_assets(mapping, listed).items():
+        assert row["evidence"] == procedure_evidence(procedure), path
     # autopilot.py cites AP00013 until a host or procedure receipt lists it.
-    if procedure is not None and REFRESHED[0] in procedure["paths"]:
+    if REFRESHED[0] in procedure["paths"]:
         assert assets[REFRESHED[0]]["evidence"] == procedure_evidence(procedure)
     elif host is not None and REFRESHED[0] in host["paths"]:
         assert assets[REFRESHED[0]]["evidence"] == host_evidence(host)
@@ -429,7 +429,7 @@ def assert_refreshed_evidence(assets: dict, mapping: dict) -> None:
         assert assets[REFRESHED[0]]["evidence"] == receipts_evidence
     for path in REFRESHED[1:]:
         # The latest receipt in the chain that lists the path certifies it.
-        if procedure is not None and path in procedure["paths"]:
+        if path in procedure["paths"]:
             latest = procedure
         elif host is not None and path in host["paths"]:
             latest = host
