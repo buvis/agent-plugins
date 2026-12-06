@@ -55,6 +55,9 @@ LOOP_HEADINGS = {RECOVERY: LOOP_HEADING, STATE_SCHEMA: None}
 SCOPES = {RECOVERY: "## Work-phase abort: replan procedure", STATE_SCHEMA: "| `replan_count` |"}
 # The base lines the D1-D3 fix rewrites; every other base line stays in its base section.
 REWRITTEN = {RECOVERY: "3. **Budget floor guard:**", STATE_SCHEMA: "| `replan_count` |"}
+# Base lines the D1-D3 fix may rewrite: the schedule line or row, and recovery's replan directive that halved the budget.
+ALLOWLISTED = {RECOVERY: (REWRITTEN[RECOVERY], "      runtime, so split fine-grained."),
+               STATE_SCHEMA: (REWRITTEN[STATE_SCHEMA],)}
 RESPLIT = ("On `subagent_prompt_overrun`, re-split the task by `reports.split_by_prompt_bytes` against 45000 bytes; "
            "do not only lower the token budget.")
 BANS = (("max(40000", re.compile(r"max\(\s*40000")),
@@ -215,12 +218,15 @@ def route_table_errors(path: Path, table: dict[str, tuple[str, str]], loop_headi
                      if marker_of(line) and line != RUN and index != own_loop]
 
 
-def allowlisted_base_errors(old: list[str], path: Path, prefix: str) -> list[str]:
-    """base_errors with the one base line that starts with `prefix` exempt (the D1-D3 rewrite)."""
-    hits = [line for line in old if line.startswith(prefix)]
-    if len(hits) != 1:
-        return [f"allowlisted line {prefix!r} occurs {len(hits)} times in the base"]
-    return base_errors([line for line in old if not line.startswith(prefix)], path)
+def allowlisted_base_errors(old: list[str], path: Path, prefixes: str | tuple[str, ...]) -> list[str]:
+    """base_errors with each base line that starts with one of `prefixes` exempt (the D1-D3 rewrite); each prefix
+    must name exactly one base line."""
+    prefixes = (prefixes,) if isinstance(prefixes, str) else prefixes
+    for prefix in prefixes:
+        hits = [line for line in old if line.startswith(prefix)]
+        if len(hits) != 1:
+            return [f"allowlisted line {prefix!r} occurs {len(hits)} times in the base"]
+    return base_errors([line for line in old if not line.startswith(prefixes)], path)
 
 
 # --- both references leave PENDING_ADAPTATION ---
@@ -358,7 +364,9 @@ def test_rewritten_replan_line_keeps_its_base_rules_and_states_only_the_replan_b
     old = baseline_body(rel).splitlines()
     line = next(text for text in old if text.startswith(REWRITTEN[rel]))
     assert rewrite_errors(SKILLS / rel, line, REWRITTEN[rel], SPLICES[rel]) == []
-    assert schedule_errors(SKILLS / rel, SCOPES[rel], set(old)) == []
+    # No base line is exempt from the halving ban: the base "Budget halves each replan attempt." directive would
+    # halve the budget below the 65000 floor (Pat, task 14), so the rewrite replaces it too.
+    assert schedule_errors(SKILLS / rel, SCOPES[rel], set()) == []
 
 
 # --- D1-D3 behaviour: the stated numbers against reports ---
@@ -408,7 +416,8 @@ def test_oversized_multibyte_prompt_is_resplit_by_the_stated_byte_limit_not_by_t
     assert limits == {reports.PROMPT_PLAN_BYTES}
     limit = limits.pop()
     whole = reports.render_dispatch(FIXED, OVERSIZED, CONTEXT)
-    assert len(whole) < limit < reports.PROMPT_CAP_BYTES < reports.rendered_bytes(whole)
+    characters = len(whole)  # a character count: under the byte limit, so only a byte measure sees the overrun
+    assert characters < limit < reports.PROMPT_CAP_BYTES < reports.rendered_bytes(whole)
     groups = reports.split_by_prompt_bytes(FIXED, OVERSIZED, CONTEXT, limit)
     assert len(groups) >= 2
     assert sorted(path for group in groups for path in group) == sorted(OVERSIZED)
@@ -525,7 +534,7 @@ def test_adapted_reference_keeps_every_base_heading_and_line_except_the_rewritte
     # Regression guard (holds today: the files equal the task base); fails when the adaptation drops, rewrites or
     # moves procedure across base sections beyond the one D1-D3 line.
     monkeypatch.setattr(test_procedures_work, "GATED_COMMIT", BASE_COMMIT)
-    assert allowlisted_base_errors(baseline_body(rel).splitlines(), SKILLS / rel, REWRITTEN[rel]) == []
+    assert allowlisted_base_errors(baseline_body(rel).splitlines(), SKILLS / rel, ALLOWLISTED[rel]) == []
 
 
 @pytest.mark.parametrize("rel", FILES)

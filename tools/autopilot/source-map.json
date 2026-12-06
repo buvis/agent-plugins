@@ -4355,7 +4355,7 @@
       "source_asset_id": "skills/run-autopilot/references/recovery.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
       "source_blob_sha256": "c1ac802b9f48ca3ccefcf8539e074a07810ca5af64c5236350cbe98148c6e3ed",
-      "destination_blob_sha256": "dcb04648a6f163bb8fd9c334af70d48c4861bf509f2f004b5e79e36b9911be67",
+      "destination_blob_sha256": "3f3f601dca89ae69e19c00077fd245990d62a470727297c9c0fec43618836623",
       "adaptation_reason": "AP00015 task 14: run-autopilot has no local command, so this reference becomes a controller template per design section 3: the `## Loop-mode stall procedure (PRD 00017)` section is marked ovcaq-required (`run-autopilot.loop`), every other section controller-required (`run-autopilot.run`), and the text under the H1 moves under a new marked `## Overview` heading; the Budget floor guard step of the replan procedure takes the D1-D3 schedule rewrite; every other body line and semantic rule retained verbatim.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -4399,7 +4399,7 @@
           "source_anchor": "work-phase-abort-replan-procedure",
           "source_sha256": "f1474029442b60fdf886e59a55076782dce6ec2e7f1c7f3a44c27bd2bb7c5dfa",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim, except step 3 (Budget floor guard): the D1-D3 rewrite replaces only the schedule span: the old `max(40000, ...)` halving formula, the 40K floor and the 30K overhead give way to `reports.replan_budget(replan_count)` (floor 65000 = 55000 overhead + 10000 content), and the sentence \"On `subagent_prompt_overrun`, re-split the task by `reports.split_by_prompt_bytes` against 45000 bytes; do not only lower the token budget.\" is added; the `replan_count > 5` rule and the loop-mode `replan_exhausted` route stay verbatim.",
+          "reason": "Marked controller-required (`run-autopilot.run`): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim, except step 3 (Budget floor guard): the D1-D3 rewrite replaces only the schedule span: the old `max(40000, ...)` halving formula, the 40K floor and the 30K overhead give way to `reports.replan_budget(replan_count)` (floor 65000 = 55000 overhead + 10000 content), and the sentence \"On `subagent_prompt_overrun`, re-split the task by `reports.split_by_prompt_bytes` against 45000 bytes; do not only lower the token budget.\" is added; the `replan_count > 5` rule and the loop-mode `replan_exhausted` route stay verbatim. The replan-context directive's 'Budget halves each replan attempt.' now says `reports.replan_budget` sets the budget (75000 on replan 1, then 65000), so it no longer halves below the floor.",
           "delivery_note": "Adapted in AP00015 task 14."
         },
         {

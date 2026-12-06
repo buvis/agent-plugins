@@ -199,7 +199,7 @@ Reached from **Phase 0** when `state.stall_reason.stalled` is `"subagent_prompt_
 
       Plan ONLY the remaining PRD scope (work not in "Completed work" above).
       Target ≤ {target_budget} tokens per task — the last attempt aborted at
-      runtime, so split fine-grained. Budget halves each replan attempt.
+      runtime, so split fine-grained. `reports.replan_budget` sets the budget: 75000 on replan 1, then 65000.
       ```
    d. Update state:
       - Set `state.replan_count` to the incremented value.
