@@ -158,3 +158,19 @@ R13: pass
 
 Verdict: 16 findings
 Tests: 3278 passed, 0 failed, 1 skipped, 1 xfailed (suite run this cycle: autopilot pytest 2674 passed, 1 skipped, 1 xfailed; engram, specflow and validator unittest 604 OK; validate.py, marketplace, rule inventory and release boundary OK)
+
+## Outcome (2026-12-05, rework after review 03)
+
+The lead applied the assessment above under the standing authorization. Every fix row is fixed. The rejected and accepted rows are in the ledger with their reasons.
+
+- R2, R3, R5: fixed in `5cd26f1`. `store.share_lock_unless_writer` replaces `writer_holds_lock`. When no writer holds the lock, it takes `LOCK_SH` without waiting, and `retry_link_count` holds it through the final inspection. `StateStore._locked` records the `(st_dev, st_ino)` of each lock that it holds, so only that lock skips the probe. A missing lock file means no writer. Every other probe failure is a `StateIOError` that names the lock.
+- R6 (in-process half), R7, R8: fixed in `5cd26f1`. The race tests release the writer from the probe, at the moment the reader first sees it, and assert that this happened once. The `fstat` and re-check tests assert that the probe ran. The persistent-alias test makes the retry sleep raise, and it has no time bound.
+- R14, R15: fixed in `5cd26f1`. The PRD Phase 0 line names `hold_lock_while_linked`. The CHANGELOG line and the PRD Resolution record describe the shared-lock final check.
+- Fail-first at `cff4385`: 9 failed, 27 passed. The R2 test ("BlockingIOError not raised"), the R3 test (the final run raised `StateLinkCountError`), and both R5 tests (a raw `OSError`, and a `StateLinkCountError` in place of the lock error) failed on behavior, not only on the new name. After the fix: 36 passed.
+- Mutation at `5cd26f1`, in a scratch worktree that the lead then removed: with the `fstat` guard (`paths.py:61-62`) deleted, `test_transient_link_count_at_open_is_retried` fails. With the re-check guard (`paths.py:97-99`) deleted, `test_transient_link_count_at_final_recheck_is_retried` fails. Both fail on "Expected 'share_lock_unless_writer' to have been called once. Called 0 times."
+- Pins re-sealed in `c29ab91`: the 00018 receipt pins `5cd26f1` with 104, 75, 48 and 79 passed (each task run on its own). The 00014 receipt supersedes it, and the source map is regenerated. `update_helper_map --check` and `export-controller-contract --check` pass. The provenance successor and real tests: 68 passed, 1 skipped.
+- Ruff on the two changed Python files: no new findings. The import order in `store.py` and the Python 3.10 syntax errors were there before this change (the `ruff.toml` target follow-up).
+- Full gate at `c29ab91`: autopilot pytest 2678 passed, 1 skipped, 1 xfailed; engram, specflow and validator unittest 604 OK; `validate.py`, marketplace, rule inventory and release boundary OK (exit 0). The first gate run failed two `test_helper_provenance_real.py` tests. Loupe had reformatted `store.py` and the test module on disk at an agent stop, after the commit. The lead reverted those bytes to `5cd26f1`, turned loupe off for this worktree, and ran the gate again. Nothing that was committed changed.
+- R1, R4, R9, R10, R11, R12, R13: no change, for the reasons in the lead assessment and the ledger.
+
+The incremental review 04 (`--since e4bc484130d831a8466f3f4f9459f56dfe6896f5`, Bob resuming thread `01a2460c-65e0-7260-9dfa-1d17ccc07eca`, prior findings from this table) runs in a fresh session.
