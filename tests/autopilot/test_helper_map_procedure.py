@@ -213,6 +213,18 @@ def test_procedure_flag_overrides_the_default_procedure_path(tmp_path: Path) -> 
     assert_unlisted_rows_unchanged(baseline, document, (SKILL,))
 
 
+def test_an_explicit_missing_procedure_receipt_is_refused_without_writing(tmp_path: Path) -> None:
+    # Only the default path may be absent; a named receipt that does not exist fails (Pat, task 16).
+    mapping = build_chain_repo(tmp_path, "missing")
+    write_host(tmp_path, HOST_REVISION)
+    assert refresh(tmp_path, mapping).returncode == 0
+    before = mapping.read_bytes()
+    result = refresh(tmp_path, mapping, "--procedure-receipts", tmp_path / OVERRIDE)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "update_helper_map failed" in result.stderr
+    assert mapping.read_bytes() == before
+
+
 BAD_PROCEDURES = {
     "lists-a-helper-target": lambda d: d["paths"].append(HELPER_TARGET),
     "lists-findings-py": lambda d: d["paths"].append("plugins/autopilot/scripts/findings.py"),
