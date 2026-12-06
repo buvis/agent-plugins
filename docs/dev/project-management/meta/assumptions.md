@@ -185,3 +185,16 @@
 - Fixed MEDIUM (Pat cycle 1): the replan directive's "Budget halves each replan attempt." now says `reports.replan_budget` sets the budget (75000, then 65000); no base halving line is exempt from the schedule scan.
 - Rejected LOW (Pat cycle 1): an explicit per-task file list in the pending test; it would make every adaptation task edit a task-13 test.
 - Deferred LOW (Pat cycle 1): test_procedures_recovery.py's overlapping scanners (replan_prose_errors and schedule_errors, BUDGET_ONLY and HALVE) and its imports of private helpers from other test files; move the shared scanners to procedure_checks.py and merge them.
+
+## 15: the remaining run-autopilot references
+
+- Orchestrator: the tests live in tests/autopilot/test_procedures_run_autopilot_refs.py; PENDING_ADAPTATION is now empty, and the task-14 pin of the scanned files became a subset check so later adaptations do not break it.
+- Tess: the loop-body check triggers on `autoclaude`, `_AUTOPILOT_LOOP`, `tracon`, "loop mode" and "the loop"; headless and unattended sections were pinned to loop by reading their bodies.
+- Tess: dashboard-format.md routes to `run-autopilot.loop` as a whole (tracon is the loop's front end), except `## State contract`, which is Requires run.
+- Tess: lane-fast-track and lane-solo are Requires files (both open with "The procedure Phase 0 step 5.5 follows"); waves.md uses the Policy reference form, as SKILL.md's wave marker does; `## Alice` / `## Blake` in the lane files sit inside code fences and are not sections.
+- Tess: the only new heading allowed is one `## Overview` directly after each H1; no section needed a split.
+- Deslop: 11 H3 markers that repeated their parent's marker were removed; those subsections inherit the parent's marker, and their map reasons say so.
+- Data note (Ivan): six waves.md edges record a source_line 3 lower than their reference in the package base 6c26674 (recorded lines 132, 181, 243, 248 twice, 249); they are placed by needle and their identity fields are unchanged. Task 17 checks them against the upstream source.
+- Fixed LOW (Pat cycle 1): audit-log-format's decisions.md projection and decision-framework's Decision Logging and Presenting Escalated Issues are Requires run, not prose; the pending test's name now says no file is pending.
+- Rejected LOW (Pat cycle 1): dashboard-format's `## Overview` stays loop (its `autopilot status` pointer is a cross-reference); `numbers` and `line_no` are both needed (every occurrence vs one).
+- Kept LOW (Pat cycle 1): test_a_loop_or_wave_reference_pins_the_command_of_every_section duplicates the route scan's pins for ovcaq files; it stays as a table self-check.
