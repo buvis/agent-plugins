@@ -211,3 +211,17 @@
 - Fixed LOW (Pat cycle 1): a test for the explicit missing receipt; the duplicate revision constant replaced by the existing inline pattern. Fixed LOW (rerun): the test comment states only the rule.
 - Rejected LOW (Pat cycle 1): the joined long lines in update_helper_map.py (at most 120 characters) keep the 800-line cap and apply() under 50 lines.
 - Deferred LOW (Pat cycle 1): validate_procedure_receipts repeats the schema, revision, tasks and real_host rules of validate_receipts (list return vs raise); merging them means list-returning shared helpers and a change to the AP00013 validator.
+
+## 17: capabilities docs, inventory, re-seal and exit gate
+
+- Tess: every test-strategy row was already covered except no_plugin_supervisor (new, in tests/autopilot/test_procedures_exit_gate.py) and the gated-skill allowances (removed: procedure_checks.adapted_skill_dir asserts, test_package drops the GATE_SIZE/GATE_SHA restore, closure_errors checks every SKILL.md header). optional_integrations_absent names each fallback; the Qwen, engram, catchup and notification outcomes have no code interface, so no outcome test was invented.
+- Tess: the supervisor scan is lexical; a claude -p argv built in a helper that a loop elsewhere calls is not detected.
+- Tess: the README and CHANGELOG baselines are digests from 5eb0de9 (README_SURFACE_SHA, HISTORICAL_BODIES, KEPT_BULLETS: 83 bullets, the two script-path bullets excluded). A later correct edit to the README outside the section or to an old [Unreleased] bullet must re-pin them (deferred to the PRD review, Pat LOW).
+- Ivan A: the `## Skill command capabilities` section sits at the end of the README so no README resource edge moves; controller rows drop the "local procedure only" half of their refusal, because "local" on a non-local row fails the availability check.
+- Orchestrator: five packaged-resource edges (tasks 11-12) name the references/personas/ directory; test_package now accepts a reference ending in / when its path is a non-empty directory inside the package (Pat LOW kept: members are not listed).
+- Ivan B: the receipt lists the 63 package files changed since 03cbea7 and records three real runs; it was re-minted at 09dca1f after the README line 3 fix (763, 312, 185 passed). Only the 63 rows' evidence changed in the map; FROZEN behaviors changed by 20 anchor-only rows plus 3 added (task-1 source re-pin), resource_edges by the relines destination_line work and 78 new null-source_line edges, regression_cases by 27 removed and 33 added re-pin rows; REFRESHED_STABLE unchanged.
+- Ivan B: six waves.md edges keep source_line values that count the pre-task-1 source pin (e960ef1); one is in frozen_edges.txt, so none was changed.
+- Pre-existing: test_resource_closure.py::test_dependency_mutations has no assertion (tautology detector); not this task's change.
+- Rejected MEDIUM (Pat): `git show d2070148` in two tests; CI's autopilot job checks out with fetch-depth 0 and four other test files already read old commits (a history rewrite that drops them breaks all alike).
+- Rejected LOW (Pat rerun): "Current local facade" in README line 3 names an existing heading (README line 226).
+- Fixed LOW (Pat): README line 3 wording; ADDED needles bound to "reports helper"/"integrations helper"; the provenance test requires the receipt the map cites. Kept LOW: the duplicate codex-run facts (Added ships the runner, Fixed records the 00086 fix), the exit-gate file's regex weight, the re-pin comment without a row-level test.
