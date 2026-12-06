@@ -47,8 +47,10 @@ FROZEN = {
     # reference the closure test discovers in that asset.
     # Re-pinned again for AP00015: adapted-file edges gain destination_line,
     # adapted-out and reclassified statuses, and the new header and
-    # packaged-resource edges with source_line null.
-    "resource_edges": "b13eb805948dda39453bdf815b5783e2749a42778020a6aa06d73403499e719b",
+    # packaged-resource edges with source_line null. Re-pinned for the AP00015
+    # cycle-1 rework: relined edges, and the fast-track item-row and count
+    # edges moved to lane-dispatch.md.
+    "resource_edges": "2f0afb5a25bbf4728c6f5343af3bf9849850a4fcaf74803380a0a6505f14327d",
     "evidence_policy": "661002b2cf3e89314a8da8c45cf8c9642a91a6e4429d24ff2ab349f8d8485339",
     "owner_bindings": "bbc225221cb8cdc514c1abddaa6e5cfd5aa69a5442103cd4b74f46b9f3b07e46",
     # Re-pinned for AP00015: only the source re-pin rows changed.
@@ -91,7 +93,7 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
     "tools/autopilot/probe-host.py",
     "tools/autopilot/build-compatibility.py",
 })
-OTHER_ASSETS_SHA = "29cc6f1a16c05fda5b0e0608282c09273430ae2d8608e2e2c56664f4949b2192"
+OTHER_ASSETS_SHA = "ede1916d2d0752bef89567c203735625598aa2f63d14c508256c561eabdffb95"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
