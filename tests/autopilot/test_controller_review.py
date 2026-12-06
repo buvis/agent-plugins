@@ -159,13 +159,46 @@ def test_review_policy_equivalence_policy_route_at_f40004a_equals_source(row):
     assert routed == {"lane": lane, "reason": reason}
 
 
-@pytest.mark.parametrize("evidence", [
-    {"design": "skip", "named_paths": "src/app.py", "plan_cards": 1},
-    {"design": "skip", "named_paths": ["src/app.py"], "plan_cards": True},
-    {"design": "skip", "named_paths": ["src/app.py"], "plan_cards": "1"},
-], ids=["paths_not_a_list", "cards_bool", "cards_text"])
-def test_review_policy_equivalence_policy_route_fails_toward_full(evidence):
-    assert policy.route(evidence)["lane"] == "full"
+# Each case changes one input of a card-sized base, so every signal is read
+# on its own: cards, production paths, a later path, and unseen paths.
+ROUTE_BASE = {"design": "skip", "named_paths": ["src/app.py"],
+              "production_paths": ["src/app.py"], "plan_cards": 1}
+
+
+@pytest.mark.parametrize("change,expected", [
+    ({}, ("fast-track", "card_sized")),
+    ({"plan_cards": 0}, ("full", "uncardable")),
+    ({"production_paths": []}, ("solo", "no_production_code")),
+    ({"production_paths": [], "plan_cards": 0}, ("solo", "no_production_code")),
+    ({"named_paths": ["src/login_token.py"],
+      "production_paths": ["src/login_token.py"]}, ("full", "security_path")),
+    ({"named_paths": ["pkg/foo_hook.py"], "production_paths": ["pkg/foo_hook.py"]},
+     ("full", "hook")),
+    ({"named_paths": ["src/app.py", "pkg/foo_hook.py"]}, ("full", "hook")),
+    ({"lane": "solo", "named_paths": ["pkg/foo_hook.py"]}, ("solo", "override")),
+], ids=["base", "no_cards", "no_production", "no_production_no_cards", "unseen_security",
+        "unseen_hook", "hook_not_first", "override_beats_hook"])
+def test_review_policy_equivalence_policy_route_reads_each_signal_on_its_own(change, expected):
+    lane, reason = expected
+    assert policy.route({**ROUTE_BASE, **change}) == {"lane": lane, "reason": reason}
+
+
+# A malformed field, its exact reason, and the well-formed neighbour (same
+# change in valid form) that must not run full.
+@pytest.mark.parametrize("malformed,reason,valid,valid_routed", [
+    ({"named_paths": "src/app.py"}, "unparsed",
+     {"named_paths": ["src/app.py"]}, ("fast-track", "card_sized")),
+    ({"plan_cards": True}, "uncardable", {"plan_cards": 1}, ("fast-track", "card_sized")),
+    ({"plan_cards": "1"}, "uncardable", {"plan_cards": 1}, ("fast-track", "card_sized")),
+    ({"production_paths": "", "plan_cards": 0}, "uncardable",
+     {"production_paths": [], "plan_cards": 0}, ("solo", "no_production_code")),
+], ids=["paths_not_a_list", "cards_bool", "cards_text", "production_not_a_list"])
+def test_review_policy_equivalence_policy_route_fails_toward_full(malformed, reason, valid,
+                                                                  valid_routed):
+    base = {"design": "skip", "named_paths": ["src/app.py"], "plan_cards": 1}
+    assert policy.route({**base, **malformed}) == {"lane": "full", "reason": reason}
+    lane, valid_reason = valid_routed
+    assert policy.route({**base, **valid}) == {"lane": lane, "reason": valid_reason}
     assert policy.route("not a mapping") == {"lane": "full", "reason": "unparsed"}
 
 
@@ -372,14 +405,30 @@ def test_review_policy_equivalence_review_required_reopens_review():
     assert lifecycle.TRANSITIONS[("done", "review_required")].next_phase == "review"
 
 
+def running(phase: str) -> dict:
+    return {"batch": {"completed_prds": [], "parks_consecutive": 0},
+            "work": {"prd": "00001-example", "phase": phase, "completed_phases": [],
+                     "lane": "full", "lane_reason": "design"},
+            "recovery": None, "tasks": [], "jobs": [], "review": {"cap": 2}}
+
+
+@pytest.mark.parametrize("row", TRANSITION_ROWS, ids=["-".join(row[0]) for row in TRANSITION_ROWS])
+def test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase(row):
+    (phase, outcome), next_phase = row
+    workflow = running(phase)
+    before = json.loads(json.dumps(workflow))
+    moved = lifecycle.apply(workflow, outcome)
+    # a drained row ends the batch ("" next phase) with the PRD record at done
+    assert moved["work"]["phase"] == (next_phase or "done")
+    assert lifecycle.next_phase(phase, outcome) == next_phase
+    assert workflow == before
+
+
 @pytest.mark.parametrize("phase,outcome", [
     ("build", "converged"), ("done", "rework"), ("review", "tasks_done"), ("review", "")])
 def test_review_policy_equivalence_unknown_transition_pairs_are_refused(phase, outcome):
-    workflow = {"batch": {"completed_prds": [], "parks_consecutive": 0},
-                "work": {"phase": phase}, "recovery": None, "tasks": [], "jobs": [],
-                "review": {"cap": 2}}
     with pytest.raises(lifecycle.UnknownTransition):
-        lifecycle.apply(workflow, outcome)
+        lifecycle.apply(running(phase), outcome)
 
 
 # -- AP00012 evidence fixtures: exact payloads, source outcomes -------------
@@ -394,6 +443,51 @@ def test_review_policy_equivalence_evidence_fixture_outcome_is_preserved(case):
     expect = case["expect"]
     assert result["ok"] is (expect["outcome"] == "accepted")
     assert sorted(result.get("defects", [])) == sorted(expect.get("defects", []))
+
+
+CLEAN = {case["name"]: case for case in CASES
+         if case["name"] in {"full-clean", "fast-track-clean", "solo-clean"}}
+
+
+def _changed_digest(evidence: dict) -> None:
+    evidence["policy_binding"]["policy_digest"] = "0" * 64
+
+
+def _dropped(key: str):
+    return lambda evidence: evidence.pop(key)
+
+
+# One change to an accepted case, and the defect the source names for it.
+MUTATIONS = {
+    "policy_digest_changed": (_changed_digest, ["policy_digest_mismatch"]),
+    "verification_dropped": (_dropped("verification"), ["schema_invalid"]),
+    "schema_version_dropped": (_dropped("schema_version"), ["schema_invalid"]),
+}
+
+
+@pytest.mark.parametrize("mutation", MUTATIONS)
+@pytest.mark.parametrize("name", sorted(CLEAN))
+def test_review_policy_equivalence_evidence_one_change_to_accepted_is_rejected(name, mutation):
+    case = CLEAN[name]
+    policy_doc = FIXTURES["policies"][case["policy"]]
+    evidence = json.loads(json.dumps(case["input"]))
+    assert review_evidence.check_evidence(policy_doc, case["expected_context"],
+                                          evidence)["ok"] is True
+    change, defects = MUTATIONS[mutation]
+    change(evidence)
+    result = review_evidence.check_evidence(policy_doc, case["expected_context"], evidence)
+    assert result["ok"] is False
+    assert result["defects"] == defects
+
+
+@pytest.mark.parametrize("evidence", [{}, "garbage", None, []],
+                         ids=["empty", "text", "none", "list"])
+def test_review_policy_equivalence_empty_or_garbage_evidence_is_rejected(evidence):
+    case = CLEAN["full-clean"]
+    result = review_evidence.check_evidence(
+        FIXTURES["policies"][case["policy"]], case["expected_context"], evidence)
+    assert result["ok"] is False
+    assert result["defects"] == ["schema_invalid"]
 
 
 def test_review_policy_equivalence_evidence_fixtures_cover_both_outcomes_and_policies():
