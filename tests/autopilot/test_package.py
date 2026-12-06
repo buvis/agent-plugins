@@ -31,8 +31,6 @@ PLUGINS_PYTHON = "3.15"
 INVENTORY_SHA = "486a439b8b6805737f1635c917e15093348be827baed24134f3450992fbd52c0"
 EDGE_SHA = "b10e71c1b359f953f028cf9d84b7063e826c5df51e4791c3b7f89aa388ca8a93"
 OWNER_SHA = "d7ded009798a6d0437bda8384b0e8ac02bdd258e17bda0d098611160ab30fa52"
-GATE_SIZE = 742
-GATE_SHA = "2ea4600b2ec6756640e2e23a8d761160afc889c0a3c6af0caa6fac6d0edaec75"
 AP00015_OWNED = frozenset({
     "plugins/autopilot/contracts/capabilities.json",
     "plugins/autopilot/scripts/integrations.py",
@@ -340,11 +338,6 @@ class TargetPackageTest(unittest.TestCase):
             with self.subTest(skill=row["destination_path"]):
                 data = (self.target / row["destination_path"]).read_bytes()
                 frontmatter_end = data.index(b"\n---\n", 4) + len(b"\n---\n")
-                if digest(data[frontmatter_end:frontmatter_end + GATE_SIZE]) == GATE_SHA:
-                    # Transition allowance for a skill not adapted yet; task 17 removes it.
-                    restored = data[:frontmatter_end] + data[frontmatter_end + GATE_SIZE:]
-                    self.assertEqual(digest(restored), row["source_blob_sha256"])
-                    continue
                 skill = Path(row["destination_path"]).parent.name
                 self.assertTrue(data[frontmatter_end:].decode().startswith(portable_header(skill)))
                 self.assertEqual(row["disposition"], "adapted")

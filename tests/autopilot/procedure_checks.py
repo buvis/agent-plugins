@@ -11,8 +11,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "plugins" / "autopilot" / "scripts"
 if str(SCRIPTS) not in sys.path:
@@ -338,8 +336,7 @@ def availability_contract_errors(commands: list[dict]) -> list[str]:
 
 
 def adapted_skill_dir(skill: str) -> Path:
-    if skill_is_gated(SKILLS / skill):
-        pytest.skip(f"{skill}: SKILL.md still starts with the old 742-byte gate (transition allowance, task 17)")
+    assert not skill_is_gated(SKILLS / skill), f"{skill}: SKILL.md still starts with the old 742-byte gate"
     return SKILLS / skill
 
 

@@ -126,7 +126,7 @@ def closure_errors(package: Path, edges: list[dict]) -> list[str]:
                 errors.append(f"{tag}: missing capability/failure")
             if gate is None or not gate.is_file() or gate.name != "SKILL.md":
                 errors.append(f"{tag}: missing/escaping gate")
-            elif not skill_is_gated(gate.parent):  # gated: transition allowance, task 17 removes it
+            else:
                 data = gate.read_bytes()
                 if not data[data.index(b"\n---\n", 4) + 5:].startswith(portable_header(gate.parent.name).encode()):
                     errors.append(f"{tag}: bad gate")
@@ -250,14 +250,12 @@ def test_reference_file_of_an_adapted_skill_matches_by_destination_line(tmp_path
     assert closure_errors(pkg, [header_edge(lines), by_source_line])
 
 
-def test_unadapted_file_edges_keep_source_line_after_gate_strip(tmp_path: Path) -> None:
-    gated = [path for path in sorted((ROOT / "plugins/autopilot/skills").glob("*/SKILL.md"))
-             if (data := path.read_bytes())
-             and hashlib.sha256(data[data.index(b"\n---\n", 4) + 5:][:GATE_SIZE]).hexdigest() == GATE_SHA]
-    if not gated:
-        pytest.skip("no skill still starts with the old gate; task 17 removes this allowance")
-    data = gated[0].read_bytes()
+def test_unadapted_file_edges_keep_source_line_but_an_old_gate_is_a_bad_gate(tmp_path: Path) -> None:
+    # No packaged skill keeps the old gate (task 17), so the gate bytes come from a commit before the adaptation.
+    gated = "d2070148ef3f7260ca19591d66518909f4c503aa:plugins/autopilot/skills/use-sonnet/SKILL.md"
+    data = subprocess.run(["git", "-C", str(ROOT), "show", gated], capture_output=True, check=True, timeout=60).stdout
     end = data.index(b"\n---\n", 4) + 5
+    assert hashlib.sha256(data[end:end + GATE_SIZE]).hexdigest() == GATE_SHA
     pkg = tmp_path / "plugins/p"
     skill = pkg / "skills/e/SKILL.md"
     skill.parent.mkdir(parents=True)
@@ -265,10 +263,11 @@ def test_unadapted_file_edges_keep_source_line_after_gate_strip(tmp_path: Path) 
     edge = {"source_path": "skills/e/SKILL.md", "source_line": 4, "reference": EXTERNAL,
             "kind": "external-capability", "capability": "test", "failure_rule": "stop",
             "gate_entry_point": "plugins/p/skills/e/SKILL.md"}
-    assert closure_errors(pkg, [edge]) == []
+    # The edge still matches by its gate-stripped source line, but the old gate no longer passes as a gate.
+    assert closure_errors(pkg, [edge]) == [f"skills/e/SKILL.md:4: {EXTERNAL}: bad gate"]
     raw_line = skill.read_text().splitlines().index(f"python3 {EXTERNAL}") + 1
     assert raw_line != 4
-    assert closure_errors(pkg, [edge | {"source_line": raw_line}])
+    assert f"skills/e/SKILL.md:4: {EXTERNAL}: edge count 0" in closure_errors(pkg, [edge | {"source_line": raw_line}])
 
 
 def test_null_destination_line_needs_adapted_out_status(tmp_path: Path) -> None:

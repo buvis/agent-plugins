@@ -643,16 +643,15 @@ def test_portable_header_check_accepts_the_exact_header_and_rejects_near_misses(
 
 
 def test_old_gate_skill_is_reported_as_gated_and_fails_the_header_check(tmp_path):
-    gated = [name for name in SKILL_NAMES if skill_is_gated(SKILLS / name)]
-    if not gated:
-        pytest.skip("no skill still starts with the old gate; task 17 removes this allowance")
-    data = (SKILLS / gated[0] / "SKILL.md").read_bytes()
+    assert [name for name in SKILL_NAMES if skill_is_gated(SKILLS / name)] == []
+    old = "d2070148ef3f7260ca19591d66518909f4c503aa:plugins/autopilot/skills/use-sonnet/SKILL.md"  # still gated
+    data = subprocess.run(["git", "-C", str(SKILLS), "show", old], capture_output=True, check=True, timeout=60).stdout
     end = data.index(b"\n---\n", 4) + len(b"\n---\n")
     skill_dir = tmp_path / "work"
     skill_dir.mkdir()
     (skill_dir / "SKILL.md").write_bytes(b"---\nname: work\n---\n" + data[end:end + OLD_GATE_SIZE] + b"\n## Steps\n")
     assert skill_is_gated(skill_dir)
-    assert header_errors(skill_dir)
+    assert header_errors(skill_dir) == ["work/SKILL.md: body does not start with the portable header"]
 
 
 def test_lifecycle_scan_accepts_tokens_under_either_marker_form(tmp_path):
