@@ -1,5 +1,9 @@
 # Done Gate (`phase: "done"`)
 
+## Overview
+
+> Requires: `run-autopilot.run` (controller-required).
+
 Routed here when `state.phase` is `"done"`. Finalizes the current PRD
 (Phase 9), then hands off to the next PRD or ends the batch. The Batch-End
 Review presentation at the bottom is also the target of the `/autopilot:run-autopilot
@@ -8,6 +12,8 @@ batch's deferred JSON — no state changes in that mode. Core `SKILL.md` (always
 loaded) carries the shared mechanics and the test-pinned invariants.
 
 ## Phase 9: Completion
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Write the `resume` handoff row first, best-effort: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py handoff --site done --edge resume --phase done --prd <state.prd>` (`work/references/subagent-dispatch.md` § Dispatch telemetry).
 

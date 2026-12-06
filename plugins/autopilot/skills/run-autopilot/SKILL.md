@@ -2,13 +2,28 @@
 name: run-autopilot
 description: Use when running a PRD end-to-end autonomously - catchup, plan, work, and a review-rework loop running consensus, blind, and doubt lenses every cycle. Triggers on "autopilot", "run autopilot", "autopilot status", "drain backlog".
 argument-hint: "[<prd-filename> | status]"
-compatibility: "Requires Bob personal Claude/autoclaude environment or equivalent host adapters for sub-agents, state, and review handoffs."
+compatibility: "run, status and review-batch print the packaged autopilot controller's action and stop; loop and wave need the OVCAQ runtime and refuse."
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `run-autopilot`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
+## Host notes
+
+> Requires: `run-autopilot.run` (controller-required).
 
 > **Paths in this pack.** This pack's root is `${CLAUDE_PLUGIN_ROOT}` - that line
 > is substituted when this skill loads, so what you just read is the real
@@ -34,6 +49,8 @@ Makes autonomous decisions backed by research (dependencies, recurring issues, A
 
 ## Dependencies
 
+> Requires: `run-autopilot.run` (controller-required).
+
 - Pack skills (invoked as phases): `design-solution`, `plan-tasks`, `work`,
   `review-work-completion`
 - Plugin skills: `git-ferry:catchup` (Phase 1, unless the PRD sets `catchup: skip`)
@@ -53,24 +70,42 @@ Makes autonomous decisions backed by research (dependencies, recurring issues, A
 
 ## Execution Model
 
+> Requires: `run-autopilot.run` (controller-required).
+
 **Run all phases in sequence without stopping.** After each phase completes, immediately update state and proceed to the next phase. Do not pause between phases, do not summarize progress, do not wait for user input - unless the phase explicitly says PAUSE or STOP. Completing a sub-skill invocation (`/git-ferry:catchup`, `/autopilot:plan-tasks`, `/autopilot:work`, `/autopilot:review-work-completion`, etc.) is NOT a stopping point. It is an intermediate step. Continue.
 
 Review sessions run on opus at xhigh in cycle 1 and at high on cycle 2 and later; _AUTOPILOT_EFFORT_REVIEW forces one effort for every cycle and _AUTOPILOT_EFFORT_REVIEW_RERUN sets the rerun value. A rework resume (the cycle's review file exists and `rework_task_ids` names an unfinished task) runs on the queued tasks' own tier instead, sonnet unless one is opus or fable (`references/model-ladder.md` § Review sessions, PRD 00207).
 
 ## Entry Points
 
+> Requires: `run-autopilot.run` (controller-required).
+
 - `/autopilot:run-autopilot` — auto-select PRD (wip first, then backlog), run full cycle
 - `/autopilot:run-autopilot <prd-filename>` — full cycle with specific PRD
 - `/autopilot:run-autopilot status` — print current dashboard, no action
 - `/autopilot:run-autopilot review-batch` — interactively review a finished batch's deferred items
 
+### Status
+
+> Requires: `run-autopilot.status` (controller-required).
+
 If invoked with `status`, read `docs/dev/project-management/autopilot/state.json`, print phase/cycle/task summary, and stop.
 
+### Review batch
+
+> Requires: `run-autopilot.review-batch` (controller-required).
+
 If invoked with `review-batch`, load the newest `docs/dev/project-management/autopilot/deferred/{batch_id}-deferred.json` and run the "Batch-End Review" presentation (`references/phase-done.md`) against it — chunked by PRD, wait for user decisions, execute "fix now" items. No state changes; the batch is already closed. Stop when all chunks are reviewed (or the user says stop).
+
+### Batch preflight
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Preflight for a batch rooted at `~/.claude`: the launching shell must `export _AUTOPILOT_WRITE_SCOPE_EXTRA="$HOME/.config/bash:$HOME/.codex:$HOME/.local/bin"`, or the write-scope fence (`hooks/enforce_write_scope.py`) false-denies edits under those roots and the task parks; `_AUTOPILOT_WRITE_SCOPE=off` disarms the fence for the batch.
 
 ## Gate Dispatch
+
+> Requires: `run-autopilot.run` (controller-required).
 
 The full per-phase instructions live in three gate reference files; this core deliberately carries only the shared contract plus the invariants below. After the entry-point checks, read `docs/dev/project-management/autopilot/state.json` and **Read the matching gate file now; do not execute a gate from memory**:
 
@@ -86,6 +121,8 @@ A state carrying `stall_op` runs `autopilot park` to reconcile before any gate f
 `status` and `review-batch` invocations do not dispatch a gate (see Entry Points).
 
 ## State Management
+
+> Requires: `run-autopilot.run` (controller-required).
 
 All autopilot artifacts live under `docs/dev/project-management/autopilot/`, organized by type:
 
@@ -131,6 +168,8 @@ Delete `state.pause_reason` from `state.json` if present — unconditional, on e
 
 ### Operator runbook (unattended batches)
 
+> Requires: `run-autopilot.loop` (ovcaq-required).
+
 All interaction with a running `autoclaude` batch happens at session boundaries — the only safe point. (Operator-shell commands for the human's own terminal, not for the model's Bash tool — `tail -f` would hang a session and pipes are hook-blocked.)
 
 - **Watch**: `tail -f docs/dev/project-management/autopilot/last-session.log` — the wrapper tees the live event log of the running headless turn there.
@@ -139,7 +178,6 @@ All interaction with a running `autoclaude` batch happens at session boundaries 
 - **Resume after a PAUSE** (`phase: "paused"` in `state.json`, "session paused" banner/ntfy): same take-over recipe, and it is the ONLY way forward — re-running `autoclaude` reads the paused state and exits again immediately. Interactively, the phase that paused re-runs with `AskUserQuestion` available, so the blockers that halted the loop are asked as decisions instead. Answer them, let the session hand off or finish the PRD, then re-run `autoclaude`.
 - **Un-park a sidelined PRD**: a PRD the loop parked (a `wrapper_died` death-park, or a loop-mode `design_gate` / `blocking_escalation` stall) sits in `docs/dev/project-management/prds/hold/` with its stall recorded in the batch deferred JSON; the batch kept draining without it. To resume it, `mv docs/dev/project-management/prds/hold/<00XXX-…>.md docs/dev/project-management/prds/backlog/` (keep the `00XXX-` prefix). Autopilot never reads `hold/`, so the next `/autopilot:run-autopilot` (or `autoclaude` relaunch) re-selects it from `backlog/` and re-enters the build gate, reusing its existing design doc via the Phase 1.5 artifact skip (a `design_gate` park then re-fires the gate interactively). Batch-end review lists every parked PRD (`{m} stalled`), so none is silently forgotten.
 - **Forensics**: `claude --resume <session-id>` (the id is in the init event at the top of `last-session.log`) reopens a finished headless conversation for questioning. Harmless by construction: sessions are disposable; `state.json` plus the artifacts are the only orchestration contract, so a resumed chat cannot fork the loop.
-- **Run a wave (parallel lanes)**: `autopilot wave plan`, then `autopilot wave launch`, `autopilot wave status` and `autopilot wave abort` — one detached loop per lane worktree, each over its own slice of the backlog. Full operator surface, including what is deferred: `references/waves.md`.
 - **Product QA (agoge)**: once a batch drains at least one PRD, the loop runs a single product-QA pass (`/run-agoge` over the repo), logging to `docs/dev/project-management/autopilot/reports/{batch}-agoge.log`. A batch that drained nothing skips it with a line saying so; a QA failure is recorded and swallowed, never turning a successful drain into a failed one. `_AUTOPILOT_AGOGE_CAP` (default 7200s) bounds a hung run.
 
 - **One loop per repo**: a second `autoclaude` on a repo that already has a live loop refuses to start, naming the incumbent loop's PID (both the tracon front-end and the plain/headless path check the loop registry via `scripts/tracon_wrapper_alive.py` before registering). This prevents two loops double-draining the backlog and racing `state.json` writes. If the refusal is wrong (the named PID is dead), the stale registry entry is pruned automatically on the next launch; force it by deleting `~/.claude/autopilot-loops/<pid>.json`.
@@ -149,6 +187,12 @@ A running headless turn is interrupted by the wrapper's wall-clock cap (`_AUTOPI
 A PRD whose session metrics ledger spend since `state.prd_budget_since` exceeds `_AUTOPILOT_PRD_BUDGET_USD` (float; default 300; `0` disables; an unparseable value keeps 300) is parked (`park_site: "budget"`) rather than left to burn further sessions unattended.
 
 The agoge run above arms the runtime-security lane by default, passing `--authorized autoclaude-drain`; `_AUTOPILOT_AGOGE_AUTHORIZED=0` is the kill switch, dropping just that flag so QA still runs, unarmed. Only the literal `0` disables it: anything else, including `false`, `no`, `off`, or `0` with a trailing space, leaves it armed, because a security brake should fail toward armed, not away from it. It brakes a default-on assertion; it is not a separate way to invoke one, since the assertion itself stays invocation-only.
+
+#### Waves
+
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
+
+- **Run a wave (parallel lanes)**: `autopilot wave plan`, then `autopilot wave launch`, `autopilot wave status` and `autopilot wave abort` — one detached loop per lane worktree, each over its own slice of the backlog. Full operator surface, including what is deferred: `references/waves.md`.
 
 ### Task Counts
 
@@ -172,6 +216,8 @@ Print a banner at each phase transition:
 ```
 
 ## Session Loop
+
+> Requires: `run-autopilot.loop` (ovcaq-required).
 
 Unattended mode runs each session headless: the `autoclaude` wrapper (in `~/.config/bash/plugins/development.plugin.bash`) hands off to `autopilot loop` — the CLI loop driver, `cli/loop.py` (PRD 00106) — which launches `claude -p "/autopilot:run-autopilot"`; the session runs exactly one turn, and the process exits at turn end. There is no signal file and no Stop-hook choreography — **`state.json` is the entire hand-off contract** (`references/design-rationale.md` § Headless sessions). For a single hand-off rather than a whole batch — the hybrid track's fresh-session review and finalize hops — run `autopilot review-once`: it runs the same preflights and one routed session for `state.next_phase`, then exits, never relaunching or parking, and refuses any phase but `review` or `done` before spawning. Export `_AUTOPILOT_WRITE_SCOPE_EXTRA` first when the project spans roots outside its repo (`~/.claude/AGENTS.md` § Toolchain), same as for a batch. Each launch passes `--strict-mcp-config --mcp-config <value>` so a loop session loads only the Context7 MCP server instead of every claude.ai connector on the account; `_AUTOPILOT_MCP_CONFIG=inherit` restores the unscoped launch, and any other value overrides the config verbatim (`mcp_config_for`, `cli/runner.py`).
 
@@ -200,6 +246,8 @@ For long **Bash** (builds, tests), still prefer the FOREGROUND with an explicit 
 
 ### Session handoff procedure (canonical — gate files invoke it by site name)
 
+> Requires: `run-autopilot.run` (controller-required).
+
 Every session handoff is the same three steps:
 
 1. **Apply the transition** with one `autopilot phase-done --outcome <outcome>` call (table below). It reads the current phase from `state.json`, looks the pair up in `cli/transitions.py`, and commits the next phase together with every field effect that transition mandates — in ONE transaction. There is no `--phase` flag and no per-effect flag: a caller cannot supply a mismatched phase, and cannot forget an effect.
@@ -218,6 +266,8 @@ Every session handoff is the same three steps:
 Writing any of these fields by hand with `statectl set` is a bug: it is how a mandatory effect gets dropped. The `cycle` increment is the one that has already cost a real batch — the Phase 5 cap gate reads it, and losing it once let a loop run past its cap.
 
 ### Contract card (compaction re-anchor)
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Within-session compaction can drop this skill's text mid-procedure, after which the session drifts off-contract with nothing to re-anchor it. To survive that, **at each gate transition write a compact contract card** — the current step, the active invariants, and the next gate:
 
@@ -253,6 +303,8 @@ autoclaude                 # bash: subcommands + tracon front-end, then
 
 ## Phase 0 invariants (selection — full procedure: `references/phase-build.md`)
 
+> Requires: `run-autopilot.run` (controller-required).
+
 Test-pinned invariants the build gate's Phase 0 references; they live here so every session carries them.
 
 `autopilot enter` is the first Bash call of a build session: it runs this whole step chain and prints one JSON line (`references/phase-build.md` § "Enter in one call").
@@ -281,15 +333,21 @@ to another PRD in the same batch; only a new batch tries a rejected Carl again.
 
 ## Phase 3 invariants (work — full procedure: `references/phase-build.md`)
 
+> Requires: `run-autopilot.run` (controller-required).
+
 **work_start_sha is stamped by autopilot enter.** The verb writes git rev-parse HEAD into state.work_start_sha when it moves a PRD into wip/, only if the field is unset, and the empty-tree sentinel 4b825dc642cb6eb9a060e54bf8d69288fbee4904 when HEAD is unborn; a resume keeps the value, so do NOT re-capture it on a cap-rotation or any other build re-entry. A project root git finds no work tree from (a bare-repo-backed root such as ~/.claude) stays unset: there, before dispatching /autopilot:work, capture it only if it is still unset, with git --git-dir=<bare-git-dir> --work-tree=<work-tree> rev-parse HEAD, the git context the repo_root step records. In a plain git work tree an empty value is a verb defect, so STOP and report it instead of guessing a range.
 
 ## Phase 9 invariants (completion — full procedure: `references/phase-done.md`)
+
+> Requires: `run-autopilot.run` (controller-required).
 
 **Verified finalize move.** The move of the PRD from `wip/` to `done/` keeps the `00XXX-` prefix and is verified: confirm the PRD now exists in `docs/dev/project-management/prds/done/`; on failure PAUSE per the verified-moves rule above (`site: "mv_verify"`) — never append to `completed_prds` or advance to the next PRD with the PRD in the wrong folder.
 
 **Report identity.** The batch report filename is built from the current `state.batch.id` — `reports/{state.batch.id}-report.md`; before appending, verify the target filename's id matches `state.batch.id`. Never glob `reports/*.md` to choose a file, and never append to a report whose id differs from `state.batch.id` — a mismatch is a batch-identity error; create a fresh `{state.batch.id}-report.md` instead.
 
 ## Design-gate invariant: empty-review-log gate (Phase 1.5 — full procedure: `references/phase-build.md`)
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Phase 1.5 must verify the design doc's `## Review log` actually holds at least one reviewer dispatch summary line — a silently-skipped review leaves it empty, and nothing else checks that the review ran. Run the gate on this success path (after a successful `/autopilot:design-solution` run) AND on this artifact-reuse path (when an existing design doc is reused); `design_mode == "skip"` bypasses the empty-review-log gate entirely (no doc exists by design). Inline the design-doc path from `state.design_doc` directly into this exact section-scoped check (one `awk`, no pipe, no shell variable — assignments break permission-prefix matching; exit-code based — it counts only pinned dispatch-summary lines that appear inside the `## Review log` section, so the design doc's own example lines in `## Interfaces & contracts` cannot false-pass it):
 
@@ -304,6 +362,8 @@ The check is deterministic (the pinned `awk` above), NOT a model judgment.
 
 ## Shell Command Rules
 
+> Requires: `run-autopilot.run` (controller-required).
+
 - Never call bash `head`, `tail`, `cat`, `grep`, or `find` - a hook blocks them. Use the Read tool (offset/limit), `rg`, or `rg --files` instead. Never pipe between heterogeneous commands and never combine an inspection (read, list, search, diff) with a test, lint or build invocation in one Bash call - run them as separate calls. Pass an explicit `timeout` on every Bash call: 60000 ms for an inspection, 300000 ms for a lint run or a narrow test run, 600000 ms for a full suite or a full build.
 - **Never chain commands** with `&&`, `|`, or `;` in a single Bash call. Use separate Bash tool calls instead.
 - **Never use redirections** like `2>/dev/null`. Handle missing files by checking existence or catching errors in the tool result.
@@ -311,6 +371,8 @@ The check is deterministic (the pinned `awk` above), NOT a model judgment.
 - Use `mkdir -p` in its own Bash call when creating directories.
 
 ## Error Handling
+
+> Requires: `run-autopilot.run` (controller-required).
 
 | Situation | Interactive | Loop mode (`$_AUTOPILOT_LOOP` set, PRD 00017) |
 |-----------|-------------|------------------------------------------------|
@@ -348,6 +410,8 @@ Rows 1–8 are the PRD 00066 Success-Metrics list; rows 9–10 are the two syste
 **Turn-ending PAUSE rows must set `state.phase = "paused"` (and `state.next_phase = "paused"`) before stopping, and must also write `state.pause_reason = {"site": "<slug>", "detail": "<one-line human string>"}`.** `pause_reason` is a durable marker so the loop halts even if the model forgets `phase="paused"`; unlike `phase` it is not overwritten by normal progression, so it must be cleared on resume (see `### Resuming` cleanup). Without it the wrapper — seeing a non-empty `next_phase` — would take its continue branch and relaunch the failed phase instead of stopping for you to intervene; a paused state is the wrapper's stop-and-notify branch (Session Loop branch 1), and the wrapper surfaces `pause_reason.detail` in its notification. This applies to "Sub-skill invocation fails outright" (`pause_reason.site = "sub_skill_fail"`), "Review produces no parseable output" (`"reviewer_fail"`), "All three reviewers fail" (`"reviewer_fail"`), and "statectl state-write fails" (`"statectl_fail"`). Exceptions that need no `phase` change: "State file corrupted" (delete it and restart from Phase 0 in the same session; the freshly-written state is what the wrapper reads at turn end) and "No PRDs anywhere" (see its row — the drained state write covers the loop). PAUSE sites that ask via `AskUserQuestion` mid-turn (Phase 1.5 design gate, Phase 2 clarification, Phase 5 blocking escalation and scope alarm) do NOT end the turn and need no `phase` change — **but only outside the loop. When `$_AUTOPILOT_LOOP` is set there is no human to answer, and (post-00066) none of these pause the batch: each takes its per-PRD path instead. The design gate and a blocking escalation run the Loop-mode stall procedure (`references/recovery.md`; `site: "design_gate"` recording the design doc path, `site: "blocking_escalation"` recording the blocking issue in the deferred JSON `detail`); a scope alarm defers-and-continues (a `scope-overflow` deferred record — the top-10 fixes proceed); a Phase 2 ambiguity is resolved by the simplest safe assumption, or stalls (`site: "clarification"`) under `pause_on_ambiguity: true`. None writes `phase: "paused"` — the batch keeps draining and a human resolves the parked PRD on the next manual `/autopilot:run-autopilot` (see `references/decision-framework.md` → "Autonomy in loop mode"). A mid-turn question on the unattended path has stranded the loop for hours (`references/design-rationale.md` § No mid-turn questions).**
 
 ## Reference Files
+
+> Requires: `run-autopilot.run` (controller-required).
 
 - `references/phase-build.md` — build gate (selection/aborts, catchup, design, planning, work)
 - `references/phase-review.md` — review gate (lenses, decision gate, cap, rework)

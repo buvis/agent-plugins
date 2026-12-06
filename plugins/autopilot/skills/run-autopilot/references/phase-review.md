@@ -1,5 +1,9 @@
 # Review Gate (`phase: "review"`)
 
+## Overview
+
+> Requires: `run-autopilot.run` (controller-required).
+
 Routed here when `state.phase` is `"review"` — or a legacy `"blind"`/`"doubt"`
 value from a pre-00015 state file, which maps to `review` on resume. Each review
 cycle runs in its own fresh session: review (Phase 4) → decision gate (Phase 5)
@@ -10,6 +14,8 @@ or the cap. Blind and doubt scrutiny are LENSES inside every review cycle, not
 separate phases. Core `SKILL.md` (always loaded) carries the shared mechanics.
 
 ## Phase 4: Review
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Read `docs/dev/project-management/autopilot/session-brief.md` if it exists (PRD 00201). Its Where section replaces the state reads below; open only the files its Read next section lists. When its phase disagrees with `state.json`, fall back to the state reads.
 
@@ -26,6 +32,8 @@ Invoke `/autopilot:review-work-completion` skill. Every cycle runs ALL lenses (i
 After completion, stay on `phase: "review"` and `next_phase: "review"` (the decision gate is part of the review surface).
 
 ## Phase 5: Decision Gate
+
+> Requires: `run-autopilot.run` (controller-required).
 
 ### Cap check — evaluate after reading review, before rework dispatch
 
@@ -227,6 +235,8 @@ The next session runs Phase 9 (`references/phase-done.md`), skipping Phases 4-6 
 
 ## Phase 6: Rework
 
+> Requires: `run-autopilot.run` (controller-required).
+
 **Session model:** Phase 6 runs in the same session as Phase 4 (the `review` surface) — one review cycle (Phase 4 → 5 → 6) per session. The per-task tier escalation in `/autopilot:work` step 3 (dispatching each task as a separate Agent call at `state.tasks[i].model`) means the actual rework implementation runs at the escalated tier (haiku/sonnet/opus) regardless of the outer session. No separate *within-cycle* rework handoff is needed: the review session handles review quality; per-task dispatch handles implementation correctness. (The **review → review** handoff to the *next* cycle's session happens after `/autopilot:work` returns — see "After /autopilot:work returns" below.)
 
 Two task kinds enter this phase:
@@ -339,5 +349,7 @@ Cycle-handoff banner (`{prd-name}` = `state.prd` minus `.md`). **Cycle derivatio
 Cross-references: `references/state-schema.md` (`rework_task_ids`, `tasks[].model`, `tasks[].attempts`, `stall_reason` shapes); `work/SKILL.md` Per-task model dispatch, Attempt logging, Rework-mode task filter.
 
 ## De-slop is part of the doubt lens
+
+> Requires: `run-autopilot.run` (controller-required).
 
 There is no separate between-session de-slop pass. De-slopping happens **inside every review cycle** — Bob (codex) carries the doubt + de-slop lens in the `review-work-completion` roster, with a Claude fallback when codex is unavailable, so the lens never silently drops. If you are checking how de-slop is wired, look at the review roster, not the `autoclaude` function. (Why the standalone wrapper pass was removed: `references/design-rationale.md` § De-slop.)

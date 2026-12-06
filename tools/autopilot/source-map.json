@@ -2865,8 +2865,8 @@
       "source_asset_id": "skills/run-autopilot/SKILL.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "source_blob_sha256": "8e327f1e91c8190626bed6dbe29adcaa0cec49e8683b1fa8420fb3e2ee473ce1",
-      "destination_blob_sha256": "9ebb0d5011b249b310e6782dcbbf31f0cd338c2d74219bfbcf4c3923a1659587",
-      "adaptation_reason": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly.",
+      "destination_blob_sha256": "9cb0a6342707ffe3417cc0a07524913fccd745b9a1cea3d6880d5ce83f9d4460",
+      "adaptation_reason": "AP00015 task 13: the old refusal gate replaced by the portable header; run-autopilot has no local command, so every section is marked as a controller template per design section 3 (run, status and review-batch controller-required; loop and wave ovcaq-required); body lines retained verbatim, only moved into new marked subsections; every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
       "section_plan": [
@@ -2874,162 +2874,162 @@
           "source_anchor": "autopilot",
           "source_sha256": "3c8e57e2aca8efb2f4e5f36b15b69d837476014d659e16177ef8c7a3b16ec442",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "The old 742-byte refusal gate is replaced by the portable header (availability contract, `../../scripts/autopilot.py --controller-action` route); the frontmatter `compatibility:` names the packaged controller for run, status and review-batch and the OVCAQ runtime for loop and wave, and claims no unshipped environment. The paths banner and the role-effort note move verbatim into a new `## Host notes` section marked `Requires: run-autopilot.run (controller-required)`; the one-paragraph summary under the H1 stays unmarked (it names no step).",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "dependencies",
           "source_sha256": "127cb2e105a3ae914a787b50f9eb01fb8293ec83e05598a97db2c294d4be0288",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "execution-model",
           "source_sha256": "9c39f579593abc98250f49914cfbe775bb51f95b9bacd060c7e8f461aab1f190",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "entry-points",
           "source_sha256": "610d32505a6dbd1edbc660d2e47bed7e7d160c82cbc44a2946b7277f4457af61",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: the command list keeps a `Requires: run-autopilot.run (controller-required)` marker; the entry paragraphs move verbatim into new subsections: `### Status` (`Requires: run-autopilot.status (controller-required)`), `### Review batch` (`Requires: run-autopilot.review-batch (controller-required)`) and `### Batch preflight` (`Requires: run-autopilot.run (controller-required)`).",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "gate-dispatch",
           "source_sha256": "a64d69080bd141c3c1fd77876fc89be4d318012de466a312ed961e2ea34e60f4",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "state-management",
           "source_sha256": "702cb272b83fafb226b84c8012d8b9316bf26d3d6ab77dd2d11161726f334ae4",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "retention",
           "source_sha256": "c440c9be5a57ce1f56f1a450b1e57ca14e75f3f51260074d2c9027351d095759",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "resuming",
           "source_sha256": "b142c9b04126807f322e8d23be700e3eaaa6463723b9ec452209427debb95145",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "operator-runbook-unattended-batches",
           "source_sha256": "abaf297d4d7342942cdba631ebf3e3c3449a631a5f3dfed33c64efbf77f06cdd",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked ovcaq-required: gains a `Requires: run-autopilot.loop (ovcaq-required)` marker; the `Run a wave` bullet (its `references/waves.md` reference included) moves verbatim into a new `#### Waves` subsection marked `Policy reference: run-autopilot.wave (ovcaq-required); not executable here`; every other line retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "task-counts",
           "source_sha256": "55ad4f9c8a975c0348bd10f00012bb74d058a5aafa5c69119d93b873f64c2374",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "live-dashboard",
           "source_sha256": "eaecb5cbf8fdad2dac85b1907fad1160fceea09ff5078fdfbb37b39fec8b39b8",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "phase-banners",
           "source_sha256": "7fabdef47c85d1207258a36ea2cfa8a4bde6abfbda66b71d1905cbbc9f12c027",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "session-loop",
           "source_sha256": "3d2a58df5724f76e242556f27036fa7d7e9cf8675b22830766d16d6692dfcdc6",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked ovcaq-required: gains a `Requires: run-autopilot.loop (ovcaq-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "session-handoff-procedure-canonical--gate-files-invoke-it-by-site-name",
           "source_sha256": "c6fd9d28a2870400678915f264885ccb2bd761ccf245c0e6e20666a1e807e04d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim. Its own marker splits the controller handoff steps from the enclosing session loop.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "contract-card-compaction-re-anchor",
           "source_sha256": "aec7ecfc2ea002fa5da006764bc8fb4d4010b8e9bfb7ed16e6d7b4e343b01fb0",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim. Its own marker splits the controller contract card from the enclosing session loop.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "loop-detection",
           "source_sha256": "78ac8794fd7374e290c1b23963dd7e3e824dcc67938e571135920b9ea837ec2a",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Retained verbatim; its parent section's marker covers it.",
+          "delivery_note": "Retained verbatim."
         },
         {
           "source_anchor": "phase-0-invariants-selection--full-procedure-referencesphase-buildmd",
           "source_sha256": "4039cccdbceea1f31a1fe30a03f9194bbace63957a936a96c79cc95d836e2663",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "phase-3-invariants-work--full-procedure-referencesphase-buildmd",
           "source_sha256": "2c779f8557aac7244e1b14a73cfad872dbce3e208c4262b09196aeda09e824a4",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "phase-9-invariants-completion--full-procedure-referencesphase-donemd",
           "source_sha256": "cc5f081b9934256c8702960d6a9321c029c4f0a0fb6f2b73802fa339305ff0ea",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "design-gate-invariant-empty-review-log-gate-phase-15--full-procedure-referencesphase-buildmd",
           "source_sha256": "37c1e2b2534b009d0987ed66b20dd726d530dec3435521a4c56f079241105d7d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "shell-command-rules",
           "source_sha256": "31c4d6d092526d7132fbe5d9c1c8f9c9ef279449cc6da9e89e89876a26e07414",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "error-handling",
           "source_sha256": "1e6fc72efb90800aed25054baaabed9090de9a86c7495babb29a728cbd36e135",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         },
         {
           "source_anchor": "reference-files",
           "source_sha256": "7c0f5d7700b39fa53bf5d9f31927ad88504b8068c5ca525483233f8b773441f4",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
-          "delivery_note": "Only an unconditional first-body refusal gate was inserted; all source bytes and compatibility metadata reconstruct exactly."
+          "reason": "Marked controller-required: gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line; body retained verbatim.",
+          "delivery_note": "Adapted in AP00015 task 13."
         }
       ],
       "entry_point_gate": {
@@ -275500,7 +275500,8 @@
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "classification_reason": "The source explicitly identifies this model-invoked CLI as the sole state writer.",
-      "capability": "Atomic, locked, schema-validated workflow state mutation"
+      "capability": "Atomic, locked, schema-validated workflow state mutation",
+      "destination_line": 65
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275511,7 +275512,8 @@
       "classification_reason": "This is the default frontend, with a conditional render_stream.py fallback; it is not merely a historical citation.",
       "capability": "Live dashboard frontend with detach, pause and stop controls",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution. A supported adapter may use the source-prescribed render_stream.py fallback when tracon is disabled or no tty/uv is available, but this package supplies neither renderer; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 69
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275520,7 +275522,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/model-ladder.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 77
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275529,7 +275532,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-done.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 98
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275538,7 +275542,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-build.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 116
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275547,7 +275552,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-review.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 117
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275556,7 +275562,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/state-schema.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 137
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275565,7 +275572,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/audit-log-format.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 145
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275577,7 +275585,8 @@
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "classification_reason": "The source identifies this as the re-export of the canonical runtime resume decision.",
-      "capability": "Resume routing compatibility shim"
+      "capability": "Resume routing compatibility shim",
+      "destination_line": 147
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275589,7 +275598,8 @@
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "runtime_rule": "Citation only; never read this reference to supply missing runtime content.",
-      "classification_reason": "The source cites a regression test importing the resume decision to explain drift detection; it never instructs this workflow to execute or read the test."
+      "classification_reason": "The source cites a regression test importing the resume decision to explain drift detection; it never instructs this workflow to execute or read the test.",
+      "destination_line": 147
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275598,7 +275608,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/waves.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 155
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275607,7 +275618,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/design-rationale.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 161
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275619,7 +275631,8 @@
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "classification_reason": "Both frontend and headless paths consult this runtime registry checker before registering.",
-      "capability": "Detect and reject concurrent live workflow loops"
+      "capability": "Detect and reject concurrent live workflow loops",
+      "destination_line": 183
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275628,7 +275641,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/dashboard-format.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 203
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275637,7 +275651,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/lane-solo.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 262
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275650,7 +275665,8 @@
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
       "runtime_rule": "Never read historical unavailable scripts to supply missing runtime content; refuse the owning skill before old-script invocation.",
       "classification_reason": "AP00012 has no controller or host implementation; scripts/autopilot.py is the only current public executable. This historical helper is outside the frozen required asset set and its owning skill is unconditionally gated. Preserve future behavior delivery and its frozen owners; this classification does not waive an asset or drop a capability.",
-      "capability": "Render headless stream events into operator summaries"
+      "capability": "Render headless stream events into operator summaries",
+      "destination_line": 293
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275659,7 +275675,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/recovery.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 392
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275668,7 +275685,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/decision-framework.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 410
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275677,7 +275695,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/batch-report-format.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 424
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -275686,7 +275705,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/doubt-review-rubric.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 426
     },
     {
       "source_path": "skills/run-autopilot/references/audit-log-format.md",
@@ -279296,7 +279316,8 @@
       "status": "unavailable",
       "capability": "Dispatch external Claude reviews with high effort.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 41
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279306,7 +279327,8 @@
       "status": "unavailable",
       "capability": "Keep the session alive while reviewer output is pending.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 58
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279316,7 +279338,8 @@
       "status": "unavailable",
       "capability": "Deliver run-autopilot workflow notifications.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 60
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279326,7 +279349,8 @@
       "status": "unavailable",
       "capability": "Provide the Phase 1 catchup plugin skill unless the PRD skips it.",
       "failure_rule": "Refuse this entry point until an adapter supplies this capability and prescribed fallback; never use source-checkout content.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 56
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279337,7 +279361,8 @@
       "status": "unavailable",
       "capability": "Unattended session loop driver",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 63
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279348,7 +279373,8 @@
       "status": "unavailable",
       "capability": "Headless or non-tty dashboard stream rendering",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution. A supported adapter may use the source-prescribed render_stream.py fallback when tracon is disabled or no tty/uv is available, but this package supplies neither renderer; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 69
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279359,7 +279385,8 @@
       "status": "unavailable",
       "capability": "Enforcement of unattended workflow filesystem write scope",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 104
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279370,7 +279397,8 @@
       "status": "unavailable",
       "capability": "Atomic, locked, schema-validated workflow state mutation",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 139
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279381,7 +279409,8 @@
       "status": "unavailable",
       "capability": "Resolve workflow state by walking up from the physical working directory",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 139
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279392,7 +279421,8 @@
       "status": "unavailable",
       "capability": "Schema-validated atomic workflow state transactions",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 139
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279403,7 +279433,8 @@
       "status": "unavailable",
       "capability": "Validate human-edited workflow state JSON and schema",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 141
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279414,7 +279445,8 @@
       "status": "unavailable",
       "capability": "Workflow state schema validation for human edits",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 141
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279425,7 +279457,8 @@
       "status": "unavailable",
       "capability": "Canonical artifact-aware resume routing and schema-version preflight",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 147
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279436,7 +279469,8 @@
       "status": "unavailable",
       "capability": "Headless or non-tty dashboard stream rendering",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution. A supported adapter may use the source-prescribed render_stream.py fallback when tracon is disabled or no tty/uv is available, but this package supplies neither renderer; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 203
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279447,7 +279481,8 @@
       "status": "unavailable",
       "capability": "Autoclaude operator shell wrapper that invokes the session loop",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 222
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279458,7 +279493,8 @@
       "status": "unavailable",
       "capability": "Unattended session loop driver",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 222
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279469,7 +279505,8 @@
       "status": "unavailable",
       "capability": "Headless session launch with scoped MCP configuration",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 222
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279480,7 +279517,8 @@
       "status": "unavailable",
       "capability": "Record context-cap rotation and reset the task for artifact-based resume",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 233
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279491,7 +279529,8 @@
       "status": "unavailable",
       "capability": "Watch expected reviewer output files until completion",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 241
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279502,7 +279541,8 @@
       "status": "unavailable",
       "capability": "Project catchup sub-skill invocation",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 75
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279513,7 +279553,8 @@
       "status": "unavailable",
       "capability": "Batch-end product QA with bounded runtime and recorded failure",
       "failure_rule": "Refuse the owning run-autopilot entry point before execution until a supported adapter provides this capability; no source checkout fallback.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 181
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279521,7 +279562,8 @@
       "reference": "rules/operating-principles.md",
       "kind": "informational-provenance",
       "classification_reason": "Supporting citation for diagnostic visibility; the complete marker and error-handling instructions are inline, with no runtime read of this rule file required.",
-      "runtime_rule": "Citation only; never read this reference to supply missing runtime content."
+      "runtime_rule": "Citation only; never read this reference to supply missing runtime content.",
+      "destination_line": 143
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279529,7 +279571,8 @@
       "reference": "references/design-rationale.md",
       "kind": "informational-provenance",
       "classification_reason": "The Headless sessions section is cited as design rationale for the handoff contract; this line does not direct a runtime read or obtain procedure from it.",
-      "runtime_rule": "Citation only; never read this reference to supply missing runtime content."
+      "runtime_rule": "Citation only; never read this reference to supply missing runtime content.",
+      "destination_line": 222
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279537,7 +279580,8 @@
       "reference": "~/.claude/AGENTS.md",
       "kind": "informational-provenance",
       "classification_reason": "Toolchain attribution for the export instruction stated inline; no runtime read of the original user configuration is required.",
-      "runtime_rule": "Citation only; never read this reference to supply missing runtime content."
+      "runtime_rule": "Citation only; never read this reference to supply missing runtime content.",
+      "destination_line": 222
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279546,7 +279590,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/plan-tasks/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 75
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279555,7 +279600,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 75
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279564,7 +279610,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/review-work-completion/SKILL.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 75
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279574,7 +279621,8 @@
       "classification_reason": "The source references this packaged procedure or contract for the described workflow behavior.",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/work/references/subagent-dispatch.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 153
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279583,7 +279631,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-done.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 118
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279592,7 +279641,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-build.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 119
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279601,7 +279651,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/state-schema.md",
-      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback."
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_line": 153
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279611,7 +279662,8 @@
       "status": "unavailable",
       "capability": "Atomically apply phase transition and mandated state effects",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 253
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279621,7 +279673,8 @@
       "status": "unavailable",
       "capability": "Provide record-store and ensure-store CLI operations",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 254
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279631,7 +279684,8 @@
       "status": "unavailable",
       "capability": "Write valid state and render session briefs or load contract cards",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 254
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279641,7 +279695,8 @@
       "status": "unavailable",
       "capability": "Append handoff dispatch telemetry",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 254
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279651,7 +279706,8 @@
       "status": "unavailable",
       "capability": "Block skill reentry after a session leave row",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 254
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279661,7 +279717,8 @@
       "status": "unavailable",
       "capability": "Record session leave for the reentry guard",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 254
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279671,7 +279728,8 @@
       "status": "unavailable",
       "capability": "Validate review coverage and block incomplete done handoffs",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 262
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279681,7 +279739,8 @@
       "status": "unavailable",
       "capability": "Write valid state and render session briefs or load contract cards",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 276
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279691,7 +279750,8 @@
       "status": "unavailable",
       "capability": "Reinject the contract card after compaction",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 283
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279701,7 +279761,8 @@
       "status": "unavailable",
       "capability": "Suppress loop session notifications",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 287
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279711,7 +279772,8 @@
       "status": "unavailable",
       "capability": "Validate saved review artifact shape",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 289
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279721,7 +279783,8 @@
       "status": "unavailable",
       "capability": "Validate review coverage and block incomplete done handoffs",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 289
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279731,7 +279794,8 @@
       "status": "unavailable",
       "capability": "Report invalid state immediately after editor writes",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 291
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279741,7 +279805,8 @@
       "status": "unavailable",
       "capability": "Drive session loop with memory, wall-clock and plugin-pin guards",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 293
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279751,7 +279816,8 @@
       "status": "unavailable",
       "capability": "Drive session loop with memory, wall-clock and plugin-pin guards",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 297
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279761,7 +279827,8 @@
       "status": "unavailable",
       "capability": "Provide record-store and ensure-store CLI operations",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 320
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279771,7 +279838,8 @@
       "status": "unavailable",
       "capability": "Provide the authoritative disposable-store ignore patterns",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 320
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279781,7 +279849,8 @@
       "status": "unavailable",
       "capability": "Reject editor writes outside the project-store keeper list",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 320
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279791,7 +279860,8 @@
       "status": "unavailable",
       "capability": "Block pushes with unresolved critical custody",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 387
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279801,7 +279871,8 @@
       "status": "unavailable",
       "capability": "Drive session loop with memory, wall-clock and plugin-pin guards",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 406
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279810,7 +279881,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-build.md",
-      "failure_rule": "Refuse the owning skill if the installed resource is missing or outside the plugin root; no source checkout fallback."
+      "failure_rule": "Refuse the owning skill if the installed resource is missing or outside the plugin root; no source checkout fallback.",
+      "destination_line": 259
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279819,7 +279891,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-review.md",
-      "failure_rule": "Refuse the owning skill if the installed resource is missing or outside the plugin root; no source checkout fallback."
+      "failure_rule": "Refuse the owning skill if the installed resource is missing or outside the plugin root; no source checkout fallback.",
+      "destination_line": 260
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279828,7 +279901,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/phase-done.md",
-      "failure_rule": "Refuse the owning skill if the installed resource is missing or outside the plugin root; no source checkout fallback."
+      "failure_rule": "Refuse the owning skill if the installed resource is missing or outside the plugin root; no source checkout fallback.",
+      "destination_line": 263
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279838,7 +279912,8 @@
       "status": "unavailable",
       "capability": "Provide the authoritative per-PRD state reset field list",
       "failure_rule": "Refuse the owning skill until a supported adapter supplies this capability; never use a source checkout.",
-      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md"
+      "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
+      "destination_line": 263
     },
     {
       "source_path": "skills/run-autopilot/SKILL.md",
@@ -279847,7 +279922,8 @@
       "kind": "packaged-resource",
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/state-schema.md",
-      "failure_rule": "Refuse the owning skill if the installed resource is missing or outside the plugin root; no source checkout fallback."
+      "failure_rule": "Refuse the owning skill if the installed resource is missing or outside the plugin root; no source checkout fallback.",
+      "destination_line": 283
     },
     {
       "source_path": "skills/run-autopilot/references/audit-log-format.md",
@@ -286218,6 +286294,16 @@
       "status": "resolved",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "destination_path": "plugins/autopilot/scripts/integrations.py"
+    },
+    {
+      "source_path": "skills/run-autopilot/SKILL.md",
+      "source_line": null,
+      "destination_line": 19,
+      "reference": "../../scripts/autopilot.py",
+      "kind": "packaged-resource",
+      "status": "resolved",
+      "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
+      "destination_path": "plugins/autopilot/scripts/autopilot.py"
     }
   ],
   "evidence_policy": "Assignments are planned, not certification. Missing assets, unavailable hosts and missing receipts remain incomplete; no source retirement or profile release is authorized by this map.",
