@@ -332,6 +332,25 @@ def _bookkeeping(operation: dict) -> Callable[[dict], None]:
             batch["parks_consecutive"] = 0
         if kind == "complete" and prd not in batch["completed_prds"]:
             batch["completed_prds"].append(prd)
+        work = workflow["work"]
+        if kind in ("stall", "park") and work is not None:
+            # Re-entry state (a7-d2-1..3): the same commit that clears `work`
+            # copies the fields a later `prd.enter` restores, so commits made
+            # before the stall stay inside the diff, the grants and the
+            # docs-only check.
+            batch.setdefault("prd_bases", {})[prd] = {
+                "base": work.get("start_commit"),
+                "legacy": "prd_sha256" not in work,
+                "codex_implemented": work.get("codex_implemented", False),
+                "gate_argv": work.get("gate_argv"),
+                "verification_required": bool(workflow.get("verification")),
+            }
+        if kind == "complete":
+            # a7-d1-5: `prd.complete` removes the PRD's base entry; PRD ids
+            # are never reused, so no later `prd.enter` can need it again.
+            prd_bases = batch.get("prd_bases")
+            if prd_bases is not None:
+                prd_bases.pop(prd, None)
         workflow["work"] = None
         workflow["tasks"] = []
         workflow["jobs"] = []

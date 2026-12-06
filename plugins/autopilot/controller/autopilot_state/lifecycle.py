@@ -15,6 +15,7 @@ the dispatcher.
 from __future__ import annotations
 
 import copy
+import hashlib
 import re
 import subprocess
 import time
@@ -23,7 +24,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import actors, bounded, files, schema, scope
+from . import actors, bounded, files, lane, schema, scope
 from .frontmatter import command_for, declarations, parse
 from .store import StateStore
 
@@ -352,28 +353,60 @@ def _require_in_wip(buckets: Path, prd: str) -> None:
 
 
 def _head_commit(repo_root: str) -> str | None:
-    """The HEAD commit git reports in `repo_root`, or None when git cannot answer."""
+    """The HEAD commit, via `bounded.git` under SAFE_ENV, or None when git cannot answer."""
     try:
-        completed = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root,
-                                   capture_output=True, text=True, timeout=30.0)
-    except (OSError, subprocess.SubprocessError):
+        out = bounded.git(repo_root, "rev-parse", "--verify", "HEAD^{commit}",
+                          deadline=time.monotonic() + 30)
+    except bounded.GitError:
         return None
-    commit = completed.stdout.strip()
-    return commit if completed.returncode == 0 and commit else None
+    commit = out.decode("utf-8", errors="replace").strip()
+    return commit or None
 
 
-def _work_metadata(text: str, repo_root: str) -> dict:
+_CONSENSUS_ENGINES = ("legacy", "workflow", "shadow")
+_DOUBT_REVIEWERS = ("fable", "codex")
+
+
+def _code_lane(text: str) -> dict:
+    """`lane.classify` adapted to the JSON-safe, schema-validated work shape.
+
+    `classify` returns `named_paths` as a tuple (not JSON data) and `cards`
+    as a plan-card count (`policy.lane_valid`'s `len(code_lane.cards) == 1`
+    expects a sized collection, matching `test_controller_lane.py`'s own
+    `work()` fixture). Card identity is not otherwise consumed today, so a
+    stand-in per-card string preserves the count contract.
+    """
+    classified = lane.classify(text)
+    return {"lane": classified["lane"], "reason": classified["reason"],
+            "named_paths": list(classified["named_paths"]),
+            "cards": [f"card-{index}" for index in range(1, classified["cards"] + 1)]}
+
+
+def _work_metadata(text: str, raw: bytes, repo_root: str) -> dict:
     """The entry metadata `workflow.work` persists for the entering PRD."""
     fields, _warnings = parse(text)
     declared = declarations(text)
+    consensus_engine = declared.get("consensus_engine")
+    if consensus_engine not in _CONSENSUS_ENGINES:
+        consensus_engine = "legacy"
+    doubt_reviewer = declared.get("doubt_reviewer")
+    if doubt_reviewer not in _DOUBT_REVIEWERS:
+        doubt_reviewer = "codex"
     return {"rework_cap": fields["rework_cap"],
             "start_commit": _head_commit(repo_root),
             "task_tier": declared.get("default_model") or None,
-            "plan_expansion": declared.get("plan_expansion") or None}
+            "plan_expansion": declared.get("plan_expansion") or None,
+            "prd_sha256": hashlib.sha256(raw).hexdigest(),
+            "code_lane": _code_lane(text),
+            "consensus_engine": consensus_engine,
+            "doubt_reviewer": doubt_reviewer,
+            "codex_implemented": False,
+            "stage_seq": 0}
 
 
 def _commit_entry(store: StateStore, current: dict, prd: str, source: str,
-                  guard: Callable[[], None], extra_work_fields: dict) -> dict:
+                  guard: Callable[[], None], extra_work_fields: dict,
+                  new_base_entry: dict | None = None) -> dict:
     def commit(state: dict) -> None:
         workflow = state["workflow"]
         require_recovery_idle(workflow)
@@ -381,6 +414,8 @@ def _commit_entry(store: StateStore, current: dict, prd: str, source: str,
             raise files.PreconditionError("another PRD is already active")
         if workflow["batch"] is None:
             workflow["batch"] = {"completed_prds": [], "parks_consecutive": 0}
+        if new_base_entry is not None:
+            workflow["batch"].setdefault("prd_bases", {})[prd] = new_base_entry
         workflow["work"] = {"prd": prd, "source": source, "entered_at": files._utc_now(),
                             "phase": "build", "completed_phases": [], "lane": None,
                             "lane_reason": None, **extra_work_fields}
@@ -405,7 +440,8 @@ def _verify_entered(move: files._Move, artifact: object, raw: bytes) -> None:
 
 
 def _enter_backlog(store: StateStore, current: dict, buckets: Path, prd: str,
-                   extra_work_fields: dict, raw: bytes) -> dict:
+                   extra_work_fields: dict, raw: bytes,
+                   new_base_entry: dict | None = None) -> dict:
     """Verified rename backlog/ -> wip/, then commit the entry under a guard."""
     with (files._open_directory(buckets / "backlog") as backlog_fd,
           files._open_directory(buckets / "wip", create=True) as wip_fd):
@@ -420,7 +456,87 @@ def _enter_backlog(store: StateStore, current: dict, buckets: Path, prd: str,
         artifact = files._identity(source)
         files._rename(move, artifact, None)
         return _commit_entry(store, current, prd, "backlog",
-                             lambda: _verify_entered(move, artifact, raw), extra_work_fields)
+                             lambda: _verify_entered(move, artifact, raw), extra_work_fields,
+                             new_base_entry)
+
+
+def _resolve_base(repo_root: str, bases: dict, prd: str, extra_work_fields: dict,
+                  revision: int) -> tuple[dict, dict | None]:
+    """Apply the base-map re-entry rules; return `(work_fields, new_base_entry)`.
+
+    A PRD already in `bases` is re-entering after a `prd.stall`/`prd.park`:
+    its recorded base must still be an ancestor of HEAD (else `base_diverged`,
+    a6-d3-3: no merge-base fallback), and its fields are restored instead of
+    the freshly-parsed ones. A first-time entrant with a real `start_commit`
+    gets a new entry (a7-d1-q2: never for a null `start_commit`), refused
+    `bases_full` once the map already holds 256 entries (design line 1402).
+    """
+    from . import protocol
+
+    reentry_entry = bases.get(prd)
+    if reentry_entry is None:
+        if extra_work_fields["start_commit"] is None:
+            return extra_work_fields, None
+        if len(bases) >= 256:
+            raise protocol.ProtocolError("bases_full", revision)
+        return extra_work_fields, {"base": extra_work_fields["start_commit"], "legacy": False,
+                                   "codex_implemented": False, "gate_argv": None,
+                                   "verification_required": False}
+    base = reentry_entry["base"]
+    if base is not None:
+        try:
+            code, _out, _err = bounded.run(["git", "merge-base", "--is-ancestor", base, "HEAD"],
+                                           repo_root, deadline=time.monotonic() + 30)
+        except bounded.BudgetError as error:
+            raise protocol.ProtocolError("base_diverged", revision) from error
+        if code != 0:
+            raise protocol.ProtocolError("base_diverged", revision)
+    if reentry_entry["legacy"]:
+        return {"rework_cap": extra_work_fields["rework_cap"], "start_commit": base,
+                "task_tier": extra_work_fields["task_tier"],
+                "plan_expansion": extra_work_fields["plan_expansion"]}, None
+    extra_work_fields["start_commit"] = base
+    extra_work_fields["codex_implemented"] = reentry_entry["codex_implemented"]
+    extra_work_fields["gate_argv"] = reentry_entry["gate_argv"]
+    code_lane_name = extra_work_fields["code_lane"]["lane"]
+    if code_lane_name != "full":
+        # A "full" code lane already reviews full on its own merit
+        # (lane.floor); _ESCALATION_SIGNALS only admits escalating a
+        # "solo"/"fast-track" code lane upward.
+        extra_work_fields["lane_escalated"] = {"from": code_lane_name, "signal": "reentry"}
+    return extra_work_fields, None
+
+
+def _select_candidate(workflow: Workflow, buckets: Path, prds: list, revision: int) -> tuple[str, str]:
+    """Validate `prds`, filter to eligible candidates, and pick one to enter."""
+    from . import protocol
+
+    try:
+        if not isinstance(prds, list) or not prds:
+            raise files.PreconditionError("prds must be a non-empty list")
+        for name in prds:
+            files._require_basename(name, "prd")
+    except files.PreconditionError as error:
+        raise protocol.ProtocolError("invalid_request", revision) from error
+    for name in prds:
+        # a7-d2-10: a PRD basename must match the input-ref grammar, which
+        # (like `_require_basename` above) refuses a bare "/" but, unlike it,
+        # also refuses embedded whitespace.
+        if any(character.isspace() for character in name):
+            raise protocol.ProtocolError("prd_name_invalid", revision)
+    completed = [] if workflow["batch"] is None else workflow["batch"]["completed_prds"]
+    pending_custody = {row["prd"] for row in (workflow.get("custody") or [])
+                       if row.get("discharge") is None}
+    candidates = [name for name in dict.fromkeys(prds)
+                 if name not in completed and name not in pending_custody]
+    if (not candidates or workflow["work"] is not None
+            or workflow["recovery"] is not None or workflow.get("pause") is not None):
+        raise _rejected(revision)
+    prd, source = select(_present(buckets / "wip", candidates),
+                         _present(buckets / "backlog", candidates))
+    if prd is None:
+        raise _rejected(revision)
+    return prd, source
 
 
 def enter(store: StateStore, request: dict, current: dict) -> dict:
@@ -432,39 +548,34 @@ def enter(store: StateStore, request: dict, current: dict) -> dict:
     if cached is not None:
         return cached
     prds = _payload(request, {"prds"}, revision)["prds"]
-    try:
-        if not isinstance(prds, list) or not prds:
-            raise files.PreconditionError("prds must be a non-empty list")
-        for name in prds:
-            files._require_basename(name, "prd")
-    except files.PreconditionError as error:
-        raise protocol.ProtocolError("invalid_request", revision) from error
     workflow = current["workflow"]
-    completed = [] if workflow["batch"] is None else workflow["batch"]["completed_prds"]
-    candidates = [name for name in dict.fromkeys(prds) if name not in completed]
-    if (not candidates or workflow["work"] is not None
-            or workflow["recovery"] is not None or workflow.get("pause") is not None):
-        raise _rejected(revision)
     buckets = Path(current["repo_root"]) / files.PRD_ROOT
-    prd, source = select(_present(buckets / "wip", candidates),
-                         _present(buckets / "backlog", candidates))
-    if prd is None:
-        raise _rejected(revision)
+    prd, source = _select_candidate(workflow, buckets, prds, revision)
     # Parse the PRD in the bucket it came from, before any rename, so an
     # unreadable or undecodable PRD is rejected where it still sits.
     try:
         raw = bounded.read_bounded(str(buckets / source), prd, bounded.PRD_LIMIT,
                                    deadline=time.monotonic() + 30,
                                    budget=bounded.ReadBudget())
-        extra_work_fields = _work_metadata(raw.decode("utf-8"), current["repo_root"])
+        extra_work_fields = _work_metadata(raw.decode("utf-8"), raw, current["repo_root"])
     except (OSError, ValueError, bounded.BudgetError) as error:
         raise _rejected(revision) from error
+    batch = workflow["batch"]
+    bases = {} if batch is None else (batch.get("prd_bases") or {})
+    extra_work_fields, new_base_entry = _resolve_base(
+        current["repo_root"], bases, prd, extra_work_fields, revision)
+    owner_session = (current["actors"].get(request["actor_id"]) or {}).get(
+        "native_session_id")
+    if owner_session is not None:
+        extra_work_fields["build_sessions"] = [owner_session]
     try:
         if source == "backlog":
-            committed = _enter_backlog(store, current, buckets, prd, extra_work_fields, raw)
+            committed = _enter_backlog(store, current, buckets, prd, extra_work_fields, raw,
+                                       new_base_entry)
         else:
             committed = _commit_entry(store, current, prd, source,
-                                      lambda: _require_in_wip(buckets, prd), extra_work_fields)
+                                      lambda: _require_in_wip(buckets, prd), extra_work_fields,
+                                      new_base_entry)
     except (files.PreconditionError, files.RecoveryConflictError) as error:
         raise _rejected(revision) from error
     except files.RecoveryRequiredError as error:
