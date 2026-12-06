@@ -57,12 +57,23 @@ review and the gate, or carries a recorded disposition and owner.
 
 ## Still open, durable elsewhere
 
-- Live host certification: AP 00017 (`prds/backlog/00017-…`).
-- Hook activation and installation: intake 00110 (no PRD yet; the user owns
-  publication).
-- Installed autopilot 0.10.0: Codex refuses inlined prompts over
-  1,048,576 chars, intake 00108; `review-stage` misses pytest
-  `subtests passed` summaries, intake 00109.
+- AP 00015 lane owner: merge `origin/master` when the worktree is idle.
+  The lane was at build task 3 of 17 on 2026-12-04. The merge brings in
+  `d3bf21a`, `831c602`, `2664db6` and the [00104 drift row](00012-post-pin-source-drift.md#fixes-made-outside-the-source-repo)
+  from `2217023`. Check the 00104 row against the repin evidence before
+  re-sealing the AP 00015 source map.
+- Live host certification: [AP 00017](../prds/backlog/00017-autopilot-profile-conformance-v1.md).
+  The operator probes observed identity, isolation, interception, and resources
+  on both hosts. The 2026-12-06 Claude run also verified delegation. The results
+  and remaining certification checks are in the
+  [AP 00017 probe evidence](00017-real-host-probe-evidence-2026-12-05.md).
+- Hook activation and installation: [intake 00110](../intake/new/00110-autopilot-hook-activation-and-install-owner/idea.md).
+  Both compatibility registrations are inactive. Codex and Claude have
+  separate hook assets, so a shared release PRD can use per-host acceptance
+  after AP 00017. R20 and the related doctor gap in intake 00107 remain recorded.
+  The user owns the decision to draft the release PRD and to publish.
+- Codex prompt size and pytest subtest evidence: [PRD 00108](../prds/backlog/00108-autopilot-review-input-and-evidence-v1.md)
+  covers intakes 00108 and 00109 and waits for AP 00015 and AP 00016.
 
 ## Closed after acceptance (2026-11-30, branch `bugfix/ap00014-followups`)
 
