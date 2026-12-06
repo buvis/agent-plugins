@@ -1,0 +1,11 @@
+{
+  "batch_id": "202611301243",
+  "items": [
+    {
+      "type": "assumed-ambiguity",
+      "question": "Task 2 acceptance criteria names stale_code_rejected/stale_prd_same_policy_rejected/evidence_cannot_choose_context/blind_input_rejected, but those tests belong to the design doc test_controller_evidence.py outline for verification.py (stale-code/caller-reported semantics), not bounded.py. Task 2 files/description/Verify line only name bounded.py routing and no_unbounded_reads/prd_enlarged_after_entry_refused/bounded.run deadline+cap tests.",
+      "assumption": "Treated the stray acceptance-criteria bullet as misattributed boilerplate from a later verification.py task; scoped task 2 to its own Description and Verify line (bounded.py, read_bounded routing, no_unbounded_reads, prd_enlarged_after_entry_refused, bounded.run deadline/output-cap kill).",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    }
+  ]
+}

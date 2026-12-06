@@ -1829,3 +1829,22 @@
 {"id":"e85cca2d","ended_at":1796588072,"elapsed_s":122,"outcome":"ok","detail":null}
 {"id":"9ecb8f6f","kind":"tess","task":"1","queued_at":1796588107,"prompt_bytes":12397}
 {"id":"9ecb8f6f","ended_at":1796588229,"elapsed_s":122,"outcome":"ok","detail":null}
+{"id":"64b54eff","kind":"tess","task":"2","queued_at":1796588457,"prompt_bytes":35946}
+{"id":"64b54eff","ended_at":1796588711,"elapsed_s":254,"outcome":"ok","detail":null}
+{"id":"4741d27d","kind":"devon","task":"2","queued_at":1796588747,"prompt_bytes":3935}
+{"id":"4741d27d","ended_at":1796588870,"elapsed_s":123,"outcome":"ok","detail":null}
+{"id":"6eeae338","kind":"tess","task":"2","queued_at":1796588902,"prompt_bytes":17709}
+{"id":"6eeae338","ended_at":1796589051,"elapsed_s":149,"outcome":"ok","detail":null}
+{"id":"2e48c139","kind":"ivan","task":"2","queued_at":1796589079,"prompt_bytes":27027}
+{"id":"2e48c139","ended_at":1796589259,"elapsed_s":180,"outcome":"ok","detail":null}
+{"id":"d4796619","kind":"deslop","task":"2","queued_at":1796589320,"prompt_bytes":5400}
+{"id":"d4796619","ended_at":1796589379,"elapsed_s":59,"outcome":"ok","detail":null}
+{"id":"552cc23c","kind":"pat","task":"2","queued_at":1796589422,"prompt_bytes":46371}
+{"id":"e75c773c","kind":"ivan","task":"2","queued_at":1796589538,"prompt_bytes":8783}
+{"id":"47a2f1b9","kind":"pat","task":"2","queued_at":1796589645,"prompt_bytes":7029}
+{"id":"adf30b01","ended_at":1796589964,"elapsed_s":823,"outcome":"ok","detail":"closed-by: commit 6cad2921e9011108f62bf0fa71e6ff801ee8416a"}
+{"id":"4c866247","ended_at":1796589964,"elapsed_s":812,"outcome":"ok","detail":"closed-by: commit 6cad2921e9011108f62bf0fa71e6ff801ee8416a"}
+{"id":"552cc23c","ended_at":1796589964,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"47a2f1b9","ended_at":1796589964,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"e75c773c","ended_at":1796589964,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1796589964,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
