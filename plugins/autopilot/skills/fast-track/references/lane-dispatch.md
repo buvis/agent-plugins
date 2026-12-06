@@ -9,8 +9,8 @@ in, and `<prompt renderer>` is the host helper that section names.
 One block per lane: render the prompt, send the dispatch; the controller also
 opens a ledger row, in each lane's controller subsection. Run them from an
 attended session: two reviewers live in background Bash and a headless turn
-kills it. The controller's loop refusal sits in `SKILL.md` § Controller loop
-session.
+kills it. In a loop session the Watcher holds the turn open (`SKILL.md`
+§ Preconditions and § Controller loop session).
 
 Ten kinds reach the controller's ledger: `fast-track:tess`, `fast-track:ivan`,
 `fast-track:fanout`, `fast-track:alice`, `fast-track:blake`, `fast-track:eve`,
