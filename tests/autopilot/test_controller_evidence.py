@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import ast
+import contextlib
 import json
 import os
 import subprocess
 import sys
+import threading
 import time
+import tracemalloc
 from pathlib import Path
 
 import pytest
@@ -162,6 +165,34 @@ def test_bounded_run_kills_the_group_and_raises_when_the_deadline_passes(bounded
     assert_killed(pid_file)
 
 
+def test_bounded_run_raises_at_once_when_the_deadline_has_already_passed(bounded, tmp_path):
+    for deadline in (time.monotonic() - 1, time.monotonic() + 0.2):
+        started = time.monotonic()
+        with pytest.raises(bounded.BudgetError):
+            bounded.run(python("import time; time.sleep(30)"), str(tmp_path),
+                        deadline=deadline)
+        assert time.monotonic() - started < 1, "the caller's deadline gates the run"
+
+
+def test_bounded_run_lets_a_child_finish_inside_a_long_deadline(bounded, tmp_path):
+    started = time.monotonic()
+    code, out, err = bounded.run(
+        python("import sys, time; time.sleep(4); sys.stdout.write('slept')"),
+        str(tmp_path), deadline=time.monotonic() + 6)
+    assert (code, out, err) == (0, b"slept", b"")
+    assert time.monotonic() - started >= 4
+
+
+def test_bounded_run_raises_promptly_when_stdout_passes_its_cap_under_a_long_deadline(
+        bounded, tmp_path):
+    flood = "import sys, time; sys.stdout.write('x' * 1001); sys.stdout.flush(); time.sleep(60)"
+    started = time.monotonic()
+    with pytest.raises(bounded.BudgetError):
+        bounded.run(python(flood), str(tmp_path),
+                    deadline=time.monotonic() + 30, stdout_limit=1000)
+    assert time.monotonic() - started < 1, "the cap is checked while the child runs"
+
+
 def test_bounded_run_kills_the_group_and_raises_when_stdout_exceeds_its_cap(bounded, tmp_path):
     pid_file = tmp_path / "pid"
     flood = "sys.stdout.write('x' * 1001); sys.stdout.flush()"
@@ -197,9 +228,28 @@ def test_bounded_run_discards_stderr_beyond_its_limit_without_raising(bounded, t
     assert (bounded.STDOUT_LIMIT, bounded.STDERR_LIMIT) == (16 * MIB, 64 * 1024)
 
 
+def test_bounded_run_drains_a_large_stderr_without_buffering_it(bounded, tmp_path):
+    script = ("import sys\n"
+              "for _ in range(32): sys.stderr.write('e' * %d)\n"
+              "sys.stdout.write('done')" % MIB)
+    tracemalloc.start()
+    try:
+        code, out, err = bounded.run(python(script), str(tmp_path),
+                                     deadline=time.monotonic() + 30)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert (code, out, err) == (0, b"done", b"e" * bounded.STDERR_LIMIT)
+    assert peak < 8 * MIB, f"32 MiB of stderr held {peak} bytes in the parent"
+
+
 def test_bounded_run_uses_cwd_and_an_allowlisted_environment(bounded, tmp_path, monkeypatch):
     monkeypatch.setenv("GIT_DIR", str(tmp_path / "elsewhere"))
     monkeypatch.setenv("GIT_CONFIG_PARAMETERS", "'core.bare=true'")
+    inherited = ("SECRET_TOKEN", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_CONFIG_COUNT",
+                 "GIT_OBJECT_DIRECTORY", "GIT_LITERAL_PATHSPECS")
+    for name in inherited:
+        monkeypatch.setenv(name, "1")
     script = "import json, os; print(json.dumps({'cwd': os.getcwd(), 'env': dict(os.environ)}))"
     for directory in (tmp_path / "one", tmp_path / "two"):
         directory.mkdir()
@@ -210,6 +260,7 @@ def test_bounded_run_uses_cwd_and_an_allowlisted_environment(bounded, tmp_path, 
         assert Path(seen["cwd"]).resolve() == directory.resolve()
         env = seen["env"]
         assert "GIT_DIR" not in env and "GIT_CONFIG_PARAMETERS" not in env
+        assert [name for name in inherited if name in env] == []
         assert env["PATH"] == os.environ["PATH"]
         assert (env["LC_ALL"], env["GIT_CONFIG_NOSYSTEM"], env["GIT_OPTIONAL_LOCKS"],
                 env["GIT_TERMINAL_PROMPT"]) == ("C", "1", "0", "0")
@@ -253,9 +304,10 @@ def test_bounded_git_raises_git_error_with_stderr_outside_ok(bounded, tmp_path):
     with pytest.raises(bounded.GitError):
         bounded.git(str(repo), *diff, deadline=time.monotonic() + 30)
     with pytest.raises(bounded.GitError) as caught:
-        bounded.git(str(repo), "rev-parse", "--verify", "refs/heads/missing",
+        bounded.git(str(repo), "show", "refs/heads/missing-qz7",
                     deadline=time.monotonic() + 30)
-    assert "fatal" in str(caught.value)
+    # only git's own stderr for this command names the ref
+    assert "refs/heads/missing-qz7" in str(caught.value)
     assert isinstance(caught.value, RuntimeError)
 
 
@@ -292,17 +344,52 @@ def test_bounded_read_spans_several_chunks_and_follows_repo_root(bounded, tmp_pa
 
 
 @pytest.mark.parametrize("rel", ["../outside.md", "docs/../docs/a.md", "link.md",
-                                 "linkdir/a.md", "missing.md", "ABSOLUTE"])
+                                 "linkdir/a.md", "linkdir/sub/a.md", "outlink.md",
+                                 "outdir/a.md", "missing.md", "ABSOLUTE"])
 def test_bounded_read_refuses_paths_that_leave_or_miss_the_repo(bounded, tmp_path, rel):
     repo = tmp_path / "repo"
-    (repo / "docs").mkdir(parents=True)
+    (repo / "docs" / "sub").mkdir(parents=True)
     (repo / "docs" / "a.md").write_bytes(b"inside")
+    (repo / "docs" / "sub" / "a.md").write_bytes(b"nested")
     (tmp_path / "outside.md").write_bytes(b"outside")
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "a.md").write_bytes(b"outside")
     (repo / "link.md").symlink_to(repo / "docs" / "a.md")
     (repo / "linkdir").symlink_to(repo / "docs")
+    (repo / "outlink.md").symlink_to(tmp_path / "outside.md")
+    (repo / "outdir").symlink_to(tmp_path / "out")
     target = str(repo / "docs" / "a.md") if rel == "ABSOLUTE" else rel
     with pytest.raises(REFUSED):
         read(bounded, repo, target, 1024)
+
+
+def test_bounded_read_refuses_a_fifo_without_blocking(bounded, tmp_path):
+    os.mkfifo(tmp_path / "pipe.md")
+    outcome = []
+
+    def attempt() -> None:
+        try:
+            outcome.append(read(bounded, tmp_path, "pipe.md", 1024))
+        except REFUSED as error:
+            outcome.append(error)
+
+    worker = threading.Thread(target=attempt, daemon=True)
+    worker.start()
+    worker.join(1)
+    if worker.is_alive():
+        # unblock a reader stuck in open() or read() so the run can finish
+        with contextlib.suppress(OSError):
+            os.close(os.open(tmp_path / "pipe.md", os.O_WRONLY | os.O_NONBLOCK))
+        pytest.fail("read_bounded blocked on a FIFO")
+    assert len(outcome) == 1 and isinstance(outcome[0], REFUSED)
+
+
+def test_bounded_read_raises_budget_error_when_the_deadline_has_passed(bounded, tmp_path):
+    (tmp_path / "big.md").write_bytes(b"z" * (3 * MIB))
+    assert read(bounded, tmp_path, "big.md", 4 * MIB) == b"z" * (3 * MIB)
+    with pytest.raises(bounded.BudgetError):
+        bounded.read_bounded(str(tmp_path), "big.md", 4 * MIB,
+                             deadline=time.monotonic() - 1, budget=bounded.ReadBudget())
 
 
 def test_bounded_read_accepts_a_name_that_only_contains_dots(bounded, tmp_path):
