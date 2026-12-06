@@ -77,6 +77,16 @@ def test_subprocess_that_releases_the_output_before_the_deadline_keeps_codex_cod
     assert list((tmp_path / "tmp").iterdir()) == []
 
 
+def test_watchdog_still_stops_a_hung_fresh_run_after_a_failed_resume(tmp_path):
+    # The failed resume must not leave its child_exited marker behind to disarm the fresh run's TERM and KILL.
+    body = 'case " $* " in *" resume "*) exit 1;; esac\nexec sleep 20\n'
+    args = [*codex_mode_args("plain-o", tmp_path), "--resume-thread", "abc123"]
+    result, elapsed, _ = timed_run(tmp_path, body, 0, 2, args)
+    assert result.returncode == 124, (elapsed, stderr_lines(result))
+    assert TIMEOUT_ERROR in stderr_lines(result)
+    assert elapsed < 2 + MARGIN, elapsed
+
+
 @pytest.mark.parametrize("rc", [0, 3])
 def test_codex_whose_subprocess_detaches_from_the_output_finishes_at_once_with_its_own_code(tmp_path, rc):
     body = DETACHED + "echo detached-codex-output\necho detached-codex-stderr >&2\n"
