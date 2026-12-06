@@ -214,7 +214,7 @@ def test_procedure_flag_overrides_the_default_procedure_path(tmp_path: Path) -> 
 
 
 def test_an_explicit_missing_procedure_receipt_is_refused_without_writing(tmp_path: Path) -> None:
-    # Only the default path may be absent; a named receipt that does not exist fails (Pat, task 16).
+    # Only the default path may be absent; a named receipt that does not exist fails.
     mapping = build_chain_repo(tmp_path, "missing")
     write_host(tmp_path, HOST_REVISION)
     assert refresh(tmp_path, mapping).returncode == 0
