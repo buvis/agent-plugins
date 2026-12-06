@@ -309,12 +309,14 @@ him `rg --files` reaches neither. Paths only — no diff, no file list, no
 review history, so the blind lens stays blind. The verbatim block lives in
 `references/agent-invocation.md` § Blake: Filesystem notes.
 
-**Blake's own root (design §7).** After the stage call, pass its summary and
+**Blake's own root (design §7).** When Blake is in the roster, after the stage call, pass its summary and
 `docs/dev/tmp/<prd-stem>-blind-<cycle>/` to `reports.stage_blind_inputs`
 (`../../scripts/reports.py`). It copies only the files Blake's prompt names
 into that root, refuses any file outside his blind inputs, and rewrites his
 prompt there. Dispatch Blake on the returned `prompt` and hand him only that
-root. Write `blind_isolation: prompt-and-directory` in the review file.
+root. Write `blind_isolation: prompt-and-directory` in the review file. A
+roster without Blake (the solo lane runs Alice only) skips this step and writes
+no `blind_isolation` line.
 
 Per persona (the table `review-stage` applies):
 
@@ -340,7 +342,7 @@ On the bare-repo fallback the controller renders each active persona with `pytho
 
 ### 5. Run agent review
 
-**Use the staged prompts, except Bob's.** Each reviewer runs on its prompt path from step 3's summary `prompts` (absolute). A reviewer whose prompt is `null` is not dispatched; it counts as failed per `references/retry-policy.md`. Under autopilot, the controller records the lenses itself.
+**Use the staged prompts, except Bob's and Blake's.** Each reviewer runs on its prompt path from step 3's summary `prompts` (absolute). Blake runs on the `prompt` that `reports.stage_blind_inputs` returned, from his own blind root, never on the shared staged path. A reviewer whose prompt is `null` is not dispatched; it counts as failed per `references/retry-policy.md`. Under autopilot, the controller records the lenses itself.
 
 **Bob's prompt is always the inlined shape (`references/retry-policy.md` § Inlined prompt (Bob's first dispatch)).** Before dispatching him, build it at the same path his `prompts` entry already names (`docs/dev/tmp/bob-prompt-{id}.md`), overwriting the staged content `review-stage` rendered there — that staged render is never sent to codex. The Bash command in `references/agent-invocation.md` § Bob (Codex) then reads this path as `{bob_prompt_file_absolute_path}`, cycle-1 or incremental per that section. **`review-stage` measured the staged render for Bob's dispatch row, so that row's `prompt_bytes` understates what codex received** (9 KB against the inlined prompt's hundreds of KB): when the row's size matters, re-measure the file after the overwrite and open the row by hand (§ Controller dispatch rows below).
 
@@ -558,7 +560,7 @@ Include all findings even if zero issues. Give each reviewer that ran a `## <Nam
 
 Place the `codex_rung_guard:` line composed in step 6 in the top matter: directly after the `Diff range:` block, before the body sections.
 
-**Gate the saved file (PRD 00016).** Run the shape check and fix the file if it fails — do not report a completed review over a failing gate. The local run checks the file by reading it against `references/output-formats.md`: the frontmatter, one `## <Name>` section per reviewer in `reviewers:`, the `codex_rung_guard:` line, one `route:` line per lens, the `diversity:` line when the roster has a diversity gap, the `blind_isolation: prompt-and-directory` line, the `escalation:` line when a solo run escalated, and the closing `Verdict:` and `Tests:` lines. The controller's gate command is in § Controller review close below.
+**Gate the saved file (PRD 00016).** Run the shape check and fix the file if it fails — do not report a completed review over a failing gate. The local run checks the file by reading it against `references/output-formats.md`: the frontmatter, one `## <Name>` section per reviewer in `reviewers:`, the `codex_rung_guard:` line, one `route:` line per lens, the `diversity:` line when the roster has a diversity gap, the `blind_isolation: prompt-and-directory` line when Blake ran, the `escalation:` line when a solo run escalated, and the closing `Verdict:` and `Tests:` lines. The controller's gate command is in § Controller review close below.
 
 The local review writes the review file and stops; it never certifies.
 

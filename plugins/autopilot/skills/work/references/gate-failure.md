@@ -43,8 +43,9 @@ gate fail #2 at current rung → DIAGNOSE:
 REPAIR (spec_gap, repair not yet used this task, current rung is
   haiku, sonnet, or opus, never fable): fill the identified gaps (missing Contract, missing
   Acceptance criteria, dangling file references) from the PRD + design doc, rewrite the task
-  description via `task-set-body <task-id> <body-file>` — the canonical store /autopilot:work reads
-  directly from `state.tasks[i].description` — and re-dispatch Ivan at the SAME tier ONCE.
+  description (the controller stores it per § Controller task writes below; a local run without
+  the controller keeps the repaired description in memory and retries with it) and re-dispatch
+  Ivan with the repaired description at the SAME tier ONCE.
   Stamp `repair_used:true` in that rung's evidence. A gate failure after the repair takes
   the solid_spec path below — repair is exhausted for this task.
 ESCALATE (solid_spec, OR spec_gap with repair unavailable/already used, OR any qwen-rung spec_gap):
@@ -78,17 +79,13 @@ ESCALATE (solid_spec, OR spec_gap with repair unavailable/already used, OR any q
      escalated INTO this rung, so the `review_flag` reason belongs here; capturing it before step 3
      clears it is what keeps the review-flag source recorded when a review-flagged task ALSO escalates
      in-loop (otherwise the reason would be lost on this entry and mis-stamped on the higher rung).
-  3. `task-set-meta <task-id> <meta-json-file>` with the payload
-     `{"model": "<new tier>", "escalation_reason": null, "escalated_from": null}` — one call, one
-     payload file, three keys. The `model` key writes `state.tasks[i].model` directly in one locked
-     write, so there is no separate mirroring step. Run it BEFORE the dispatch below, so the
-     **Per-task model dispatch** rule picks up the escalated tier for Ivan and every downstream
-     read this task (step 5.6, step 5.7's tier gate). The two `null` values
-     **clear any `escalation_reason`/`escalated_from` from `state.tasks[i]` here** (`task-set-meta`
-     deletes a key whose value is JSON `null`) — point 2 already copied a
+  3. Record the new tier (and clear `escalation_reason`/`escalated_from`) per § Controller task
+     writes below, BEFORE the dispatch below, so the **Per-task model dispatch** rule picks up the
+     escalated tier for Ivan and every downstream read this task (step 5.6, step 5.7's tier gate);
+     a local run holds the new tier in memory. The clear matters because point 2 already copied a
      review-flag reason onto the lower-rung entry, and the higher in-loop rung records its OWN
      `escalation_reason:"gate_failure"` at point 5. Leaving the sticky `review_flag` in `state.tasks[i]`
-     (which `task-set-meta` merges, not replaces) would make step 6's task-entry→attempt-entry copy mis-stamp
+     would make step 6's task-entry→attempt-entry copy mis-stamp
      `review_flag` onto this `gate_failure` rung.
   4. Dispatch ONE rung up (per `model-ladder.md` § Capability ladders — qwen -> sonnet skipping
      haiku, haiku -> sonnet -> opus) with a FAILURE SUMMARY: failing test names, the last
@@ -109,6 +106,22 @@ ESCALATE (solid_spec, OR spec_gap with repair unavailable/already used, OR any q
 **Deterministic precedence — two separately-scoped orderings** (`model-ladder.md` § Ordering; NOT one linear chain):
 - **Routing-time** (step 3, per task): qwen breaker consult → memory-pressure gate → qwen infra preflight → dispatch.
 - **Failure-classification** (here, or on a lost result per step 4.2): an infra failure (preflight fail, watchdog/lost result) falls back at the SAME tier and never enters diagnosis or touches the breaker; a capability failure (a real test-gate failure, this section) enters diagnosis, where repair precedes escalate.
+
+#### Controller task writes
+
+> Requires: `work.queue` (controller-required).
+
+REPAIR stores the repaired description with `task-set-body <task-id> <body-file>` — the
+canonical store /autopilot:work reads directly from `state.tasks[i].description` — before it
+re-dispatches Ivan.
+
+ESCALATE point 3 is one `task-set-meta <task-id> <meta-json-file>` call with the payload
+`{"model": "<new tier>", "escalation_reason": null, "escalated_from": null}` — one call, one
+payload file, three keys. The `model` key writes `state.tasks[i].model` directly in one locked
+write, so there is no separate mirroring step. Run it BEFORE the dispatch. The two `null` values
+clear any `escalation_reason`/`escalated_from` from `state.tasks[i]` (`task-set-meta` deletes a
+key whose value is JSON `null`); without them the sticky `review_flag` stays, because
+`task-set-meta` merges, not replaces.
 
 #### Diagnosis helper
 

@@ -413,13 +413,8 @@ the same change. In a loop session the Watcher subagent of § Preconditions
 (the `Loop session` bullet) goes into that same message: it is what keeps
 the session open until the two background lanes finish.
 
-Close each lane's row the moment that lane returns. Rows closed together at
-the end all record the slowest lane's time (item 00243: the blind lens took
-418 s and the doubt lens 164 s, and both rows read 969 s). If the
-Workflow tool refuses the fanout call, close the `fast-track:fanout` row as
-`error` right away and dispatch the `autopilot:alice` fallback, under its own
-`fast-track:alice` row, in the very next message, without waiting for the
-other lanes (item 00243 started its fallback 14 minutes late).
+Close each lane's row the moment that lane returns, and switch a refused fanout
+call to Alice at once (`references/lane-dispatch.md` § Close every row).
 
 ```
 Task tool:
@@ -475,7 +470,7 @@ row: `--outcome ok`, or `--outcome error --detail "exit <n>"` for a CLI lane
 that exited non-zero. A lens that reported nothing is a missing lens in the
 report, never a pass. One retry per lane, then it counts as failed.
 
-Classify each codex result with `integrations.classify_runner_result`
+Classify each codex and gemini result with `integrations.classify_runner_result`
 (`../../scripts/integrations.py`). A codex review that
 `integrations.classify_runner_result` marks `refusal_shape` goes to the one
 retry with the inlined prompt file, never to a Claude substitute.
@@ -486,8 +481,8 @@ an auth failure is `route_unavailable`.
 
 A `route_unavailable` result (exit 3, exit 4, or an auth failure on a non-zero exit) keeps the
 `general-purpose` substitute at the lens's assigned model and spends no retry,
-because codex itself is unavailable and a re-dispatch of the same CLI buys
-nothing. Hand it the rendered codex prompt and save its return as the codex lane's
+because codex (or gemini) itself is unavailable and a re-dispatch of the same CLI buys
+nothing. Hand it the lane's rendered prompt and save its return as that lane's
 output, with the persona's read-only-shell reading instruction replaced by the
 same instruction against the `Read` tool. The one-retry budget covers every
 other failure.
@@ -763,39 +758,9 @@ counts.
 > Requires: `fast-track.record` (controller-required).
 
 Every dispatch opens a row before it goes out and closes it when it returns, so
-the item's cost is measurable per lane:
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py end <id> --outcome ok
-```
-
-`--outcome` takes `ok`, `timeout`, `killed`, `error` or `lost`, and `--detail`
-carries the reason. The kinds this lane opens are `fast-track:tess`,
-`fast-track:ivan`, `fast-track:fanout`, `fast-track:alice`,
-`fast-track:blake`, `fast-track:eve`, `fast-track:bob`, `fast-track:carl`,
-`fast-track:victor` and `fast-track:delta`.
-
-One more row closes the item itself, after the exit rule:
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/record_item.py --item <item> --card <card.md> --model <model> --started <epoch seconds of the first dispatch> --outcome committed --rework 0 --findings <JSON array of the raised findings> --confirmed <n>
-```
-
-`--outcome` is `committed`, `branched` or `stopped`. Pass `--cost` when a
-measured USD figure exists; an absent `--cost` records unmeasured, which is not
-the same fact as free. The row lands in
-`docs/dev/project-management/autopilot/loop-metrics.jsonl` and its `ledger/` mirror.
-
-Then count what the item spent, out of the rows the `start` calls above
-appended:
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/fast_track_plan.py count docs/dev/project-management/autopilot/dispatch-metrics.jsonl <item>
-```
-
-It prints one `fast-track:<kind> <n>` line per kind the item opened, sorted by
-kind, and exits 2 on a row it cannot parse. Copy those lines into the report as
-printed; they are the item's cost per lane.
+the item's cost is measurable per lane. The close call, the item row after the
+exit rule and the per-kind count for the report are in
+`references/lane-dispatch.md` § Close every row and § The item row.
 
 ## Report
 

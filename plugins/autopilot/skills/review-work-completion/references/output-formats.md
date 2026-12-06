@@ -278,7 +278,7 @@ Agent states: `available` (ran successfully), `unavailable` (failed after retrie
 
 `codex_rung_guard`: a plain body line, not a frontmatter field. Required by `check_review_file.py`. Accepted forms: `codex_rung_guard: not fired`, `codex_rung_guard: fired (N codex-implemented task(s))`, or that fired form suffixed with `; eve unavailable, doubt lens fell back to claude` or `; constraint UNMET` (SKILL.md step 6 documents when each suffix applies). Lives in the body top matter, directly after the `Diff range:` block, before the body sections (shown at its real position below).
 
-Roster and isolation lines: plain body lines in the same top matter, directly after the `codex_rung_guard:` line (SKILL.md step 3 documents each). `route: <role> <integration id|native> <model>`: one line per lens, `native` when the host's own agent ran it. `diversity: gap (implementor <provider>, reviewers <provider>)`: only when the roster has a diversity gap. `blind_isolation: prompt-and-directory`: Blake ran from his own blind root with only the staged prompt. `escalation: escalate_full (<signal>, ...)`: only when a solo-lane run escalated, naming each signal.
+Roster and isolation lines: plain body lines in the same top matter, directly after the `codex_rung_guard:` line (SKILL.md step 3 documents each). `route: <role> <integration id|native> <model>`: one line per lens, `native` when the host's own agent ran it. `diversity: gap (implementor <provider>, reviewers <provider>)`: only when the roster has a diversity gap. `blind_isolation: prompt-and-directory`: only when Blake ran; he ran from his own blind root with only the staged prompt. `escalation: escalate_full (<signal>, ...)`: only when a solo-lane run escalated, naming each signal.
 
 # Review: <prd-name>
 

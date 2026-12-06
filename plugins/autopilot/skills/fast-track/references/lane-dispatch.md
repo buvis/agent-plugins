@@ -249,6 +249,12 @@ Bash tool:
   command: gemini-run.sh -f <absolute path of fast-track-<item>-gemini.txt> -o <absolute path of gemini-output-<item>.txt>
 ```
 
+Classify the gemini result with `integrations.classify_runner_result` the way
+Bob's lane classifies the codex result. A `route_unavailable` result (exit 3,
+exit 4, or an auth failure on a non-zero exit) keeps the `general-purpose`
+substitute at the lens's assigned model and spends no retry, because gemini
+itself is unavailable. Every other failure takes the one retry.
+
 #### Controller row: carl
 
 > Requires: `fast-track.record` (controller-required).
@@ -321,6 +327,14 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kin
 A local run opens no row, so it closes none; the controller's close step
 follows.
 
+Close each lane's row the moment that lane returns. Rows closed together at
+the end all record the slowest lane's time (item 00243: the blind lens took
+418 s and the doubt lens 164 s, and both rows read 969 s). If the
+Workflow tool refuses the fanout call, close the `fast-track:fanout` row as
+`error` right away and dispatch the `autopilot:alice` fallback, under its own
+`fast-track:alice` row, in the very next message, without waiting for the
+other lanes (item 00243 started its fallback 14 minutes late).
+
 ### Controller rows: close
 
 > Requires: `fast-track.record` (controller-required).
@@ -361,4 +375,20 @@ a session's own clock is not trustworthy enough to take at face value. When
 (one epoch line, under the project root the autopilot-dir walk-up finds) and
 uses it as `ts_start`. No lane step writes that file today - it is optional
 and, when present, operator-written; pass `--started <epoch seconds of the
-first dispatch>` from the lane itself, as `SKILL.md`'s item row does.
+first dispatch>` from the lane itself, as the command below does.
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/record_item.py --item <item> --card <card.md> --model <model> --started <epoch seconds of the first dispatch> --outcome committed --rework 0 --findings <JSON array of the raised findings> --confirmed <n>
+```
+
+The row lands in `docs/dev/project-management/autopilot/loop-metrics.jsonl`
+and its `ledger/` mirror. Then count what the item spent, out of the rows the
+`start` calls appended:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/fast_track_plan.py count docs/dev/project-management/autopilot/dispatch-metrics.jsonl <item>
+```
+
+It prints one `fast-track:<kind> <n>` line per kind the item opened, sorted by
+kind, and exits 2 on a row it cannot parse. Copy those lines into the report as
+printed; they are the item's cost per lane.

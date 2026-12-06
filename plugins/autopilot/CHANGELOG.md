@@ -13,6 +13,11 @@
 - **autopilot**: The `fast-track` skill now runs one card in a plain host instead of refusing. It calls the consensus workflow by `name: review-fanout`, which the Workflow tool accepts, instead of by a script path it refuses. Every Task dispatch tells the agent to read its whole rendered prompt file instead of pasting the file in. A codex review that refuses in the shape of a review, with every rule failed and a "cannot verify" line, goes to the one retry with the inlined prompt instead of to a Claude substitute. Dispatch and item records stay with the controller.
 - **autopilot**: A replanned task now keeps room for its content. The replan budget falls from 75,000 tokens to a floor of 65,000 (55,000 estimator overhead plus 10,000 content) instead of 40,000, and a task whose dispatch prompt overruns is split again at 45,000 bytes instead of only getting a lower token budget. The recovery and state references of `run-autopilot` now also say which command each section belongs to, as its other files do.
 - **autopilot**: The `use-codex` runner now checks the sandbox before it starts codex: on macOS it exits 3 when a nested Seatbelt sandbox cannot start, and exits 4 when a successful run's output shows `sandbox_apply: Operation not permitted`, instead of reporting an unsandboxed run as a success.
+- **autopilot**: A completion review with an Alice-only roster no longer stages Blake's blind root or requires a `blind_isolation` line.
+- **autopilot**: Fast-track handles a Carl (gemini) runner that cannot log in or start like a codex outage: a substitute reviewer runs at once and no retry is spent.
+- **autopilot**: The plan byte check now measures the test files and architecture context that the implementor's prompt embeds.
+- **autopilot**: A local gate-failure repair or escalation keeps the new description and tier in memory and leaves the stored task to the controller.
+- **autopilot**: The design-review result classifier one-liner now works when the checkout path holds a quote.
 
 ### Added
 
