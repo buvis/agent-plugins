@@ -3322,7 +3322,7 @@
           "source_anchor": "research-tool-requirements",
           "source_sha256": "221d157f8b444d96db63dce1819d5bb50ba5b019be116776120118e8a3f9aace",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
@@ -3557,35 +3557,35 @@
           "source_anchor": "full-categorization",
           "source_sha256": "6b9de0dec566e4e6ad7d8e1ad6c260415427f08a4396aadd19a2ee08172466fe",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "fix-validity",
           "source_sha256": "b8f6df678839c5b44f6c7480cb88465842a4a700770189307f38aa91b96507a5",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "verify-validity",
           "source_sha256": "54105e85ed8643942c0ea172646a6e32e9bbcf4fdf7078d7c9ad973bafb5bce8",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "known-validity",
           "source_sha256": "2fbf6110ea44acf9f2de10e8a25052ae5e02795f8af74a4d619f689d38ee0a1e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "count-conservation",
           "source_sha256": "2b3698a0ffa1302dcf9d0b63481dcc417267a48731b0fe0a2c4871efae469ae3",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
@@ -3636,14 +3636,14 @@
           "source_anchor": "1-confirm-it",
           "source_sha256": "67d5550b03379cde314536af1b731d2487e2386e264e3175ce02a942d72f2c42",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "2-work-without-hooks-recovery-only",
           "source_sha256": "357091cea8bdfc59faf9a490ca235bf9ddc28dcf9b47924bd36b1aff2e3d0d5d",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
@@ -3822,7 +3822,7 @@
           "source_anchor": "disposition",
           "source_sha256": "50489d2cfb23fc19880631c31c7f8183e7914f0e2b8109dcc82c014dc95fbd56",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
@@ -4720,14 +4720,14 @@
           "source_anchor": "autopilot-wave-review",
           "source_sha256": "726dd1ece2462c39573782ed3946cf68f25a2ea8998e35f104a6ec9895331ea7",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "autopilot-wave-land",
           "source_sha256": "8c609f64fe8fdab763955502adaf387dd5ea8920ee71096c0cd268224420cf1e",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked ovcaq-required (`run-autopilot.wave`, Policy reference form): gains a `Policy reference: run-autopilot.wave (ovcaq-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Retained verbatim; its parent section's marker covers it.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
