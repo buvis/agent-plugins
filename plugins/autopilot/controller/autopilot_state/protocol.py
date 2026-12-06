@@ -6,9 +6,10 @@ import copy
 import dataclasses
 import json
 import secrets
+import time
 from pathlib import Path
 
-from . import actors, files, jobs, lifecycle, owner, policy, schema, tasks
+from . import actors, bounded, files, jobs, lifecycle, owner, policy, schema, tasks
 from .paths import resolve_project_root
 from .store import FutureSchemaError, RevisionConflictError, StateError, StateIOError, StateStore
 
@@ -375,8 +376,10 @@ def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
 def _resource_digest(prd: str, repo_root: str) -> str:
     """Attest the resource a derived job may touch: the active PRD in its repository."""
     try:
-        content = (Path(repo_root) / files.PRD_ROOT / "wip" / prd).read_bytes()
-    except OSError as error:
+        content = bounded.read_bounded(
+            repo_root, (files.PRD_ROOT / "wip" / prd).as_posix(), bounded.PRD_LIMIT,
+            deadline=time.monotonic() + 30, budget=bounded.ReadBudget())
+    except (OSError, ValueError, bounded.BudgetError) as error:
         raise ProtocolError("rejected_evidence") from error
     return actors.digest(actors.canonical(
         {"repo_root": repo_root, "prd": prd, "prd_digest": actors.digest(content)}))

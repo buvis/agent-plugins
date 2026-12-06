@@ -17,12 +17,13 @@ from __future__ import annotations
 import copy
 import re
 import subprocess
+import time
 import unicodedata
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import actors, files, schema, scope
+from . import actors, bounded, files, schema, scope
 from .frontmatter import command_for, declarations, parse
 from .store import StateStore
 
@@ -269,13 +270,16 @@ def select_eligible(project_root: Path) -> dict:
             "scope; run: autopilot scope add <basename>") from error
     selection_scope = sorted(active_scope) if active_scope is not None else None
     skipped: list[dict] = []
+    budget = bounded.ReadBudget()
     while True:
         prd, source = select(in_wip, in_backlog)
         if source != "backlog":
             return {"prd": prd, "source": source, "skipped": skipped, "scope": selection_scope}
         try:
-            text = (buckets / "backlog" / prd).read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
+            text = bounded.read_bounded(
+                str(buckets / "backlog"), prd, bounded.PRD_LIMIT,
+                deadline=time.monotonic() + 30, budget=budget).decode("utf-8")
+        except (OSError, ValueError, bounded.BudgetError):
             # Unreadable declares no check: pick it; the session reports it.
             text = ""
         command = command_for(text)
@@ -389,7 +393,13 @@ def _commit_entry(store: StateStore, current: dict, prd: str, source: str,
 def _verify_entered(move: files._Move, artifact: object, raw: bytes) -> None:
     """The moved PRD is the staged artifact alone in wip/, with the parsed bytes."""
     files._verify_moved(move, artifact)
-    if (move.destination / move.name).read_bytes() != raw:
+    try:
+        moved = bounded.read_bounded(str(move.destination), move.name, bounded.PRD_LIMIT,
+                                     deadline=time.monotonic() + 30,
+                                     budget=bounded.ReadBudget())
+    except (ValueError, bounded.BudgetError):
+        moved = None
+    if moved != raw:
         raise files.RecoveryRequiredError(
             f"PRD {move.name} changed between its parse and its entry")
 
@@ -443,9 +453,11 @@ def enter(store: StateStore, request: dict, current: dict) -> dict:
     # Parse the PRD in the bucket it came from, before any rename, so an
     # unreadable or undecodable PRD is rejected where it still sits.
     try:
-        raw = (buckets / source / prd).read_bytes()
+        raw = bounded.read_bounded(str(buckets / source), prd, bounded.PRD_LIMIT,
+                                   deadline=time.monotonic() + 30,
+                                   budget=bounded.ReadBudget())
         extra_work_fields = _work_metadata(raw.decode("utf-8"), current["repo_root"])
-    except (OSError, UnicodeDecodeError) as error:
+    except (OSError, ValueError, bounded.BudgetError) as error:
         raise _rejected(revision) from error
     try:
         if source == "backlog":

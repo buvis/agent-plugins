@@ -10,6 +10,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 _PRD_NAME = re.compile(r"[0-9]{5}-[A-Za-z0-9_.-]+\.md")
+_SCOPE_LIMIT = 64 * 1024
 
 
 class ScopeError(RuntimeError):
@@ -60,7 +61,9 @@ def read_scope(root: Path) -> frozenset[str] | None:
     path = scope_path(root)
     try:
         with path.open(encoding="utf-8", newline="") as source:
-            content = source.read()
+            content = source.read(_SCOPE_LIMIT + 1)
+        if len(content) > _SCOPE_LIMIT:
+            raise ScopeError(f"autopilot scope file {path} is larger than {_SCOPE_LIMIT} characters")
     except FileNotFoundError as exc:
         if path.is_symlink():
             raise ScopeError(f"cannot read autopilot scope file {path}: {exc}") from exc
