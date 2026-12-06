@@ -2141,3 +2141,33 @@ Dispatch 1 questions:
   `start_commit` was None?
 
 dispatch 1 (claude): cardinal-sin 0, blocker 0, non-blocker 7, question 2
+
+Dispatch 2 (codex, `-y`; `git status` clean and the three sha256
+unchanged). Open blockers (not fixed; the stop rule asks the user first):
+- a7-d2-1 an AP00019 PRD that stalls and returns has no
+  `batch.prd_bases` entry, so it re-enters as new work and escapes
+  `legacy_work`.
+- a7-d2-2 re-entry resets `codex_implemented`, so Eve can drop out of
+  a full roster for Codex-built work.
+- a7-d2-3 re-entry clears `work.gate_argv`, so a stalled PRD can bind a
+  different gate command or take the docs-only waiver after a failed
+  gate.
+- a7-d2-4 the coordinator of cycle 1 can stage and accept cycle 2; the
+  source wants a fresh session after rework
+  (`phase-review.md:4-9`; a7-d1-2 raised to blocker).
+- a7-d2-5 lane routing and the waiver resolve live HEAD separately from
+  the stage head; resolve one commit per decision.
+- a7-d2-6 the diff scanner needs `--no-color` (and other forced patch
+  options), or `color.ui=always` hides solo escalation signals.
+- a7-d2-7 `refs/replace` can change the tree a recorded HEAD denotes;
+  disable replacements (`GIT_NO_REPLACE_OBJECTS`) or refuse them.
+- a7-d2-8 an ignored directory link in the work tree can route a
+  tracked product link into the store.
+- a7-d2-9 a caller can defer an in-scope medium solo finding and skip
+  the required fix and delta (`lane-solo.md:209-228`).
+
+Dispatch 2 non-blocker:
+- a7-d2-10 a PRD file name with a space can enter but never gets a
+  valid input ref (`evidence_shapes.py:16`).
+
+dispatch 2 (codex): cardinal-sin 0, blocker 9, non-blocker 1, question 0
