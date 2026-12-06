@@ -1,6 +1,6 @@
 # autopilot
 
-**Current package: gated foundation, version 0.10.0.** No host execution, host support, certification, or publication is claimed. Every quoted block below is historical documentation from pinned source revision `7e17947b948375ac43c2ea6aacf4a2ec3a25d42a`; its commands and runtime claims are unavailable in this package. Do not execute those examples. Only the two local facade operations documented at the end are current.
+**Current package: gated foundation, version 0.10.0.** No host execution, host support, certification, or publication is claimed. Every quoted block below is historical documentation from pinned source revision `7e17947b948375ac43c2ea6aacf4a2ec3a25d42a`; its commands and runtime claims are unavailable in this package. Do not execute those examples. Only the two local facade operations documented at the end and the skill commands that the Skill command capabilities section marks `local` are current; that section also names the commands that need the AP controller or the OVCAQ runtime.
 
 <!-- Historical source body begins. -->
 > 
@@ -578,3 +578,38 @@ credential, finishes it.
 
 This section covers the local controller only. It claims no real host support
 and no host certification. Host execution needs separate probe evidence.
+
+## Skill command capabilities
+
+Each skill command, its availability in this package, and what a plain host
+does with it. The source of truth is `contracts/capabilities.json`. A `local`
+command runs in a plain host. A `controller-required` command refuses and needs
+the AP controller to read or change autopilot state. An `ovcaq-required` command
+refuses and needs the OVCAQ runtime. An `unavailable` command has no shipped
+runner; its fallback is a native agent at the same model.
+
+| Command | Availability | In a plain host |
+|---|---|---|
+| `design-solution.design` | local | runs; writes the design file |
+| `design-solution.design-rework` | local | runs; rewrites the design file from a review |
+| `plan-tasks.plan` | local | runs; writes the task plan file |
+| `plan-tasks.persist-tasks` | controller-required | refuses; needs the AP controller to change autopilot state |
+| `plan-tasks.replan` | controller-required | refuses; needs the AP controller to change autopilot state |
+| `review-plan.review` | local | runs; writes no file |
+| `work.task` | local | runs one given task |
+| `work.queue` | controller-required | refuses; needs the AP controller to change autopilot state |
+| `work.handoff` | controller-required | refuses; needs the AP controller to change autopilot state |
+| `review-work-completion.review` | local | runs; writes the review file |
+| `review-work-completion.certify` | controller-required | refuses; needs the AP controller to change autopilot state |
+| `review-blindly.review` | local | runs; writes the blind review file |
+| `fast-track.card` | local | runs one card |
+| `fast-track.record` | controller-required | refuses; needs the AP controller to change autopilot state |
+| `run-autopilot.run` | controller-required | refuses; needs the AP controller to change autopilot state |
+| `run-autopilot.status` | controller-required | refuses; needs the AP controller to read autopilot state |
+| `run-autopilot.review-batch` | controller-required | refuses; needs the AP controller to change autopilot state |
+| `run-autopilot.loop` | ovcaq-required | refuses; scheduling across sessions or PRDs needs the OVCAQ runtime |
+| `run-autopilot.wave` | ovcaq-required | refuses; scheduling across sessions or PRDs needs the OVCAQ runtime |
+| `use-codex.run` | local | runs through the shipped codex runner |
+| `use-codex.hook-doctor` | local | runs the read-only hook doctor |
+| `use-sonnet.run` | unavailable | the external runner is not shipped; run a native agent with the same model |
+| `use-gemini.run` | unavailable | the external runner is not shipped; run a native agent with the same model |
