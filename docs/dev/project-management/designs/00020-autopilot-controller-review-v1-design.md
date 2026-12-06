@@ -404,7 +404,19 @@ which could hide a file present only in the base). A re-entered PRD
 (any PRD already in `batch.prd_bases`) always reviews in the full lane:
 `prd.enter` sets `work.lane_escalated = {"from": <code lane>, "signal":
 "reentry"}` (attempt 7, a6-d3-4: an escalation committed before the
-stall is never lost, and no lane memory is kept). So commits the PRD made
+stall is never lost, and no lane memory is kept). Re-entry state
+(attempt 7 a7-d2-1..3): `prd.stall` and `prd.park` copy into the PRD's
+`batch.prd_bases` entry, in the same commit that clears `work`,
+`{"base", "legacy": <work is AP00019 work>, "codex_implemented",
+"gate_argv", "verification_required": <any verification row exists>}`;
+an AP00019 PRD gets the entry at that point (its base is the recorded
+`work.start_commit`, or none, and `legacy: true`). Re-entry restores
+those fields: legacy work stays `legacy_work` until PRD 00114,
+`codex_implemented` keeps Eve in the roster, `work.gate_argv` stays
+bound, and with `verification_required` the docs-only waiver is refused.
+Tests `legacy_stall_reentry_stays_legacy`,
+`reentry_keeps_codex_participation`,
+`reentry_keeps_gate_command_and_waiver_refusal`. So commits the PRD made
 before the stall stay inside the diff, the grants and the docs-only
 check. A completed PRD's entry is kept (PRD ids are not reused). Tests
 `reentry_keeps_pre_stall_production_commit`,
@@ -824,6 +836,12 @@ observed value.
   effective lane's policy has `fresh_coordinator_review: true`, `owner` must be
   present with a non-null `native_session_id` different from a non-null
   `work.build_coordinator` (`coordinator_not_fresh`, `coordinator_unknown`),
+  and also (attempt 7 a7-d2-4, source `phase-review.md:4-9`: a fresh
+  session after rework) different from the `stage.coordinator` session
+  of every earlier stage of this PRD entry, kept as
+  `review.coordinator_sessions` (sorted, at most `review.cap + 1`
+  entries; test `cycle_two_same_coordinator_refused`, also through a
+  new lease with the same native session),
   and the stage binds `stage.coordinator = {"actor_id", "lease_epoch",
   "native_session_id"}` of that owner; and (d2-7) the authenticated
   request actor (`protocol.py:292-315`) must be that owner actor with the
@@ -1155,7 +1173,12 @@ Test `orphan_reviewer_session_forbidden`.
      `skill_md_change_needs_verification`.
   4. Dispositions (attempt 4 d3-4). `dismissed` and
      `deferred_finding_ids` name two disjoint sets of findings of
-     `evidence.findings`, medium or low only (`disposition_invalid`). `U`,
+     `evidence.findings`, medium or low only (`disposition_invalid`); on a
+     solo `initial` close a medium finding whose file is in
+     `work.code_lane.named_paths` may be neither dismissed nor deferred
+     (attempt 7 a7-d2-9, source `lane-solo.md:209-228`: one fix and a
+     delta; test `solo_in_scope_medium_requires_rework`, while an
+     out-of-scope medium may be deferred). `U`,
      the unresolved findings, is every other finding. `U` is derived,
      never submitted, so a critical or high finding always has a legal
      place on every outcome. `R = U` plus the synthetic items below. The
@@ -1693,6 +1716,62 @@ identity the controller records today is the owner lease
 (`owner.py:55`), so the build coordinator is taken at `tasks_done` and the
 review coordinator is bound at staging and rechecked at close.
 
+## Open items for planning (attempt 7, user decision 2026-12-06)
+
+The user chose "plan, one task per item" after the seventh review. Each
+item below becomes one plan task with the named test; the fix is the
+rule stated here, and it binds like the rest of this design.
+
+- a7-d2-5 one commit per decision: `review.record_stage`,
+  `review.close` and `verification.record` resolve HEAD once
+  (`rev-parse --verify HEAD^{commit}`), derive its tree from that sha,
+  and pass the sha to every diff, lane and waiver check; the stage-head
+  comparison uses that sha. Test `head_moves_between_checks_refused`.
+- a7-d2-6 every patch read for lane signals passes `--no-color
+  --no-ext-diff --no-textconv --no-relative`, and SAFE_ENV sets
+  `GIT_CONFIG_NOSYSTEM=1` and `GIT_CONFIG_GLOBAL=/dev/null`; a changed
+  non-document file whose patch cannot be read escalates. Test
+  `color_ui_always_still_escalates`.
+- a7-d2-7 SAFE_ENV sets `GIT_NO_REPLACE_OBJECTS=1` for every controller
+  git call, and `same_code` also compares the current tree with
+  `close.tree_sha`. Test `replace_ref_cannot_keep_acceptance`.
+- a7-d2-8 `refused_shape` also refuses a product link whose target has
+  an intermediate component that is a symlink in the work tree
+  (`os.lstat` per component under the toplevel, tracked or not). Test
+  `ignored_dir_link_into_store_refused`.
+- a7-d1-1 `after_exit` checks every exit with a non-null session, any
+  outcome, against the forbidden set known at exit (`session_reused`,
+  `session_forbidden`); a claimant records such a failure with a null
+  session. Tests `failed_exit_with_reused_session_refused_then_null_session_closes`,
+  `reviewer_reporting_build_session_refused_at_exit`.
+- a7-d1-2 owner sessions are recorded in `work.build_sessions` in every
+  phase of the entry (rework included). Test
+  `rework_coordinator_as_delta_reviewer_refused`.
+- a7-d1-3 the store-link comparison is by path components: equal to,
+  under, or an ancestor of a store root. Test
+  `link_to_store_root_itself_refused`.
+- a7-d1-4 the park replay refusal applies only when a later non-defer
+  ledger entry follows the park's entry; keep
+  `test_cycle2_replay_pause.py:149-153` and add
+  `receiptless_park_replay_refused_after_later_park`; list the change in
+  the CHANGELOG.
+- a7-d1-5 `prd.complete` removes the PRD's `batch.prd_bases` entry in
+  its commit step. Tests `completed_prd_base_removed`,
+  `enter_after_256_completions_allowed`.
+- a7-d1-6 schema and `workflow-v1.json` gain `batch.prd_bases` (map,
+  max 256, entry shape above), `work.build_sessions` (max 64),
+  `work.build_sessions_overflow`, `review.coordinator_sessions`, and the
+  `reentry` escalation signal; the AP00019 rollback test covers them.
+- a7-d1-7 `refused_shape` reads link targets with one `git cat-file
+  --batch` call per listing (stdout cap 1024 * 4 KiB).
+- a7-d1-q1 the `build_sessions_overflow` refusal applies in every lane.
+  Test `solo_stage_refused_on_build_session_overflow`.
+- a7-d1-q2 `prd.enter` records a base only when `start_commit` is
+  non-null. Test `enter_with_git_failure_records_no_base`.
+- a7-d2-10 a PRD basename must match the input-ref grammar
+  (`evidence_shapes.py:16`) at `prd.enter` (`prd_name_invalid`). Test
+  `prd_name_with_space_refused_at_entry`.
+
 ## Risks & edge cases
 
 - Session proof is claimant-reported until AP00016: mitigated by exited
@@ -2171,3 +2250,16 @@ Dispatch 2 non-blocker:
   valid input ref (`evidence_shapes.py:16`).
 
 dispatch 2 (codex): cardinal-sin 0, blocker 9, non-blocker 1, question 0
+
+Dispatch 3 did not run. Stop rule (forwarded by session a4 at the
+user's request): edge-case failures go to the user before another
+attempt. User decision 2026-12-06: "Plan, one task per item". After the
+dispatch, the design fixes a7-d2-1..3 (re-entry record), a7-d2-4 (fresh
+coordinator per cycle) and a7-d2-9 (solo in-scope medium) in place, and
+`## Open items for planning` binds the rest, each with a task and a
+test. These fixes are not re-reviewed; the review rounds of the build
+check them in code.
+
+No dispatch was weak (every dispatch cited sections or `file:line`).
+
+result: failed (open cardinal sins/blockers)

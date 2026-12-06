@@ -49,6 +49,12 @@ plugins/autopilot/controller/autopilot_state/review.py
 plugins/autopilot/controller/autopilot_state/lane.py
 plugins/autopilot/controller/autopilot_state/custody.py
 plugins/autopilot/controller/autopilot_state/jobs.py
+plugins/autopilot/controller/autopilot_state/bounded.py
+plugins/autopilot/controller/autopilot_state/scope.py
+plugins/autopilot/controller/autopilot_state/policy.py
+plugins/autopilot/controller/autopilot_state/files.py
+tests/autopilot/test_controller_recovery.py
+tests/autopilot/test_cycle2_replay_pause.py
 tests/autopilot/test_controller_review.py
 tests/autopilot/test_controller_lane.py
 tests/autopilot/test_controller_custody.py
@@ -80,7 +86,7 @@ New symbols: `plugins/autopilot/controller/autopilot_state/review.py`, `plugins/
 - **Exports**: Accepted verification, with versioned negative fixtures.
 New symbols: `plugins/autopilot/controller/autopilot_state/verification.py`, `tests/autopilot/test_controller_evidence.py`
 
-- **Location**: `plugins/autopilot/controller/autopilot_state/schema.py`, `plugins/autopilot/controller/autopilot_state/lifecycle.py`, `plugins/autopilot/controller/autopilot_state/tasks.py`
+- **Location**: `plugins/autopilot/controller/autopilot_state/schema.py`, `plugins/autopilot/controller/autopilot_state/lifecycle.py`, `plugins/autopilot/controller/autopilot_state/tasks.py`, `plugins/autopilot/controller/autopilot_state/bounded.py` (new: bounded git and process runner), `plugins/autopilot/controller/autopilot_state/scope.py`, `plugins/autopilot/controller/autopilot_state/policy.py`, `plugins/autopilot/controller/autopilot_state/files.py` (per the design's Module placement)
 
 ## Dependency Graph
 
