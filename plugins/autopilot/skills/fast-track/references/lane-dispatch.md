@@ -221,6 +221,8 @@ Classify the codex result with `integrations.classify_runner_result`
 (`../../scripts/integrations.py`). A codex review that
 `integrations.classify_runner_result` marks `refusal_shape` goes to the one
 retry with the inlined prompt file, never to a Claude substitute.
+`SKILL.md` § Roster gives the call and the by-reading rule for a host without
+Python.
 
 A `route_unavailable` result (exit 3, exit 4, or an auth failure on a non-zero
 exit) keeps the `general-purpose` substitute at the lens's assigned model and

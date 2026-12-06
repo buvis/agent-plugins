@@ -1125,7 +1125,7 @@
       "source_asset_id": "skills/fast-track/references/lane-dispatch.md",
       "destination_path": "plugins/autopilot/skills/fast-track/references/lane-dispatch.md",
       "source_blob_sha256": "0e363fb1ee7085e879274e9079ed6e87343e1c30c8321a5c00ef969e05809d38",
-      "destination_blob_sha256": "f5091f670ac053b6fc7a671363b48ae1d80193350f27e616a68ba7bab6d65e98",
+      "destination_blob_sha256": "a77e5ab1f952706aa2317f0d99486a0bff8623c6d479b1aa86eb7d75fec4166d",
       "adaptation_reason": "AP00015 task 12: runtime references adapted per design section 3 (the paths banner dropped, packaged paths relative to the skill folder, unshipped host helpers named by placeholder, ledger rows under fast-track.record markers) and section 8 (consensus workflow called by name, read-by-reference dispatch prompts, codex refusal_shape and route_unavailable routes); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -277800,7 +277800,7 @@
       "capability": "Record dispatch start and completion metrics.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 235
+      "destination_line": 237
     },
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
@@ -277821,7 +277821,7 @@
       "capability": "Dispatch the Gemini review lane and capture its output.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 240
+      "destination_line": 242
     },
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
@@ -277832,7 +277832,7 @@
       "capability": "Record dispatch start and completion metrics.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 255
+      "destination_line": 257
     },
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
@@ -277865,7 +277865,7 @@
       "capability": "Record dispatch start and completion metrics.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 287
+      "destination_line": 289
     },
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
@@ -277887,7 +277887,7 @@
       "capability": "Record dispatch start and completion metrics.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 314
+      "destination_line": 316
     },
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
@@ -277928,7 +277928,7 @@
       "capability": "Close dispatch telemetry rows with outcome and detail using record_dispatch.py.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 329
+      "destination_line": 331
     },
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
@@ -277939,7 +277939,7 @@
       "capability": "Record the final fast-track item outcome, timing, findings, rework and measured cost.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 347
+      "destination_line": 349
     },
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
@@ -277950,7 +277950,7 @@
       "capability": "Record the final fast-track item outcome, timing, findings, rework and measured cost.",
       "failure_rule": "Refuse the affected entry point before any helper invocation while this capability is unavailable; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 351
+      "destination_line": 353
     },
     {
       "source_path": "skills/fast-track/references/spec-card.md",
@@ -286122,7 +286122,7 @@
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
       "source_line": null,
-      "destination_line": 298,
+      "destination_line": 300,
       "reference": "../../references/personas/eve.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -286142,7 +286142,7 @@
     {
       "source_path": "skills/fast-track/references/lane-dispatch.md",
       "source_line": null,
-      "destination_line": 263,
+      "destination_line": 265,
       "reference": "../../references/personas/victor.md",
       "kind": "packaged-resource",
       "status": "resolved",
