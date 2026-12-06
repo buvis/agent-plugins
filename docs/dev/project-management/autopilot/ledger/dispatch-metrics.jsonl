@@ -1848,3 +1848,42 @@
 {"id":"47a2f1b9","ended_at":1796589964,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"id":"e75c773c","ended_at":1796589964,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1796589964,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796590211,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"c35eb389","kind":"tess","task":"3","queued_at":1796590384,"prompt_bytes":46486}
+{"id":"e2023a66","kind":"tess","task":"3","queued_at":1796590393,"prompt_bytes":46486}
+{"id":"e2023a66","ended_at":1796590918,"elapsed_s":525,"outcome":"ok","detail":null}
+{"id":"9b257bd4","kind":"devon","task":"3","queued_at":1796590948,"prompt_bytes":3813}
+{"id":"9b257bd4","ended_at":1796591326,"elapsed_s":378,"outcome":"ok","detail":null}
+{"id":"576533dd","kind":"tess","task":"3","queued_at":1796591354,"prompt_bytes":22565}
+{"id":"d4046d00","kind":"ivan","task":"3","queued_at":1796591495,"prompt_bytes":51475}
+{"id":"a639ad22","kind":"ivan","task":"3","queued_at":1796591502,"prompt_bytes":47086}
+{"id":"1980ac5a","kind":"pat","task":"3","queued_at":1796592019,"prompt_bytes":57566}
+{"id":"c59091e8","kind":"tess","task":"4","queued_at":1796592371,"prompt_bytes":50911}
+{"id":"3faaf32e","kind":"tess","task":"4","queued_at":1796592378,"prompt_bytes":46057}
+{"id":"5c0597b8","kind":"devon","task":"4","queued_at":1796592802,"prompt_bytes":4039}
+{"id":"5c0597b8","ended_at":1796593064,"elapsed_s":262,"outcome":"ok","detail":null}
+{"id":"e0c2d709","kind":"tess","task":"4","queued_at":1796593100,"prompt_bytes":26984}
+{"id":"ac8b26ec","kind":"ivan","task":"4","queued_at":1796593711,"prompt_bytes":53464}
+{"id":"ff363ccf","kind":"ivan","task":"4","queued_at":1796593762,"prompt_bytes":50673}
+{"id":"97cfd240","kind":"ivan","task":"4","queued_at":1796593790,"prompt_bytes":50218}
+{"id":"837833a3","kind":"ivan","task":"4","queued_at":1796593807,"prompt_bytes":49921}
+{"id":"02458ccc","kind":"ivan","task":"4","queued_at":1796593812,"prompt_bytes":49921}
+{"id":"ac8b26ec","ended_at":1796594918,"elapsed_s":1207,"outcome":"ok","detail":null}
+{"id":"02458ccc","ended_at":1796594925,"elapsed_s":1113,"outcome":"ok","detail":null}
+{"id":"d28b3182","kind":"pat","task":"4","queued_at":1796595066,"prompt_bytes":62399}
+{"id":"4c56ab91","kind":"pat","task":"4","queued_at":1796595425,"prompt_bytes":8125}
+{"id":"d4046d00","ended_at":1796595727,"elapsed_s":453,"outcome":"ok","detail":"closed-by: commit 3b21c59126a72dd061eda3b92489f226a4f743c5"}
+{"id":"a639ad22","ended_at":1796595727,"elapsed_s":446,"outcome":"ok","detail":"closed-by: commit 3b21c59126a72dd061eda3b92489f226a4f743c5"}
+{"id":"1980ac5a","ended_at":1796595727,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"d28b3182","ended_at":1796595727,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"4c56ab91","ended_at":1796595727,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"c35eb389","ended_at":1796595727,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"576533dd","ended_at":1796595727,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"c59091e8","ended_at":1796595727,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"3faaf32e","ended_at":1796595727,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"e0c2d709","ended_at":1796595727,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"ff363ccf","ended_at":1796595727,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"97cfd240","ended_at":1796595727,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"837833a3","ended_at":1796595727,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1796595727,"phase":"build","prd":"00020-autopilot-controller-review-v1"}
+{"kind":"handoff","site":"build","edge":"leave","at":1796595735,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
