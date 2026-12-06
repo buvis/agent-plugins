@@ -149,3 +149,17 @@
 - Rejected LOW (Pat cycle 1): cutting the override, undoing and exposure heuristics in test_procedures_review.py; they close Devon's five exploit variants (the cumulative variant fails 13 tests).
 - Deferred LOW (Pat cycle 1): test_procedures.py imports `RWC` and `entry_errors` from test_procedures_review.py; move `entry_errors` into procedure_checks.py.
 - Deferred nit (deslop): a double blank line near line 62 of review-blindly/SKILL.md.
+
+## 12: fast-track and intake 00086
+
+- Orchestrator: the new fast_track_dispatch_defects parts (1), (2) and (4) live in tests/autopilot/test_procedures_fast_track.py, because test_procedures.py is at 790 of 800 lines; part (3) stays in test_procedures.py.
+- Orchestrator: task 12 ran as pieces 12a (SKILL.md, intake status) and 12b (lane-dispatch.md, spec-card.md); docs/dev/tmp/ivan12_generate.py places every map edge.
+- Orchestrator: the base files disagreed on a loop session (lane-dispatch.md "the lane refuses", SKILL.md dispatches a Watcher); SKILL.md is the main procedure and holds the newer Watcher rule, so lane-dispatch.md now points at it.
+- Orchestrator: a host without Python classifies a codex result by reading: exit 0 with every R{n} fail and a "cannot verify" line is refusal_shape; exit 3, exit 4, or non-zero with an auth failure is route_unavailable.
+- Ivan: a local run keeps no dispatch or item ledger; row sentences with no lifecycle token stay unmarked, and one local sentence per file covers them.
+- Ivan: unshipped helpers are named by placeholder (<prompt renderer>, <card parser>, <lane planner>, <mechanical-facts helper>) with a by-hand route; their host commands sit once in SKILL.md § Controller helpers.
+- Ivan: the local worktree check is `git status --porcelain` (paths outside docs/dev/); the controller's dirty check sits in § Controller loop session.
+- Ivan: no edge for `../../references/personas/<persona>.md`, a placeholder template that cannot resolve.
+- Rejected LOW (Pat cycle 1): naming `_AUTOPILOT_LOOP` in the unmarked precondition; the flag is controller state and a plain host has no loop session.
+- Rejected LOW (Pat cycle 1): placeholders for `gemini-run.sh` and `consolidate_findings.py`; the CLI-lane guard keeps the base gemini dispatch block, and the prose beside each command gives the by-hand route.
+- Deferred LOW (Pat cycle 1): test_procedures_fast_track.py word-list heuristics and line-wrap-dependent KEPT_RULES needles (whitespace-normalise the match); the design test-plan row (line 900) still names test_procedures.py for parts (1), (2), (4).
