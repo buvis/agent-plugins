@@ -218,7 +218,8 @@ current directory. Command availability is declared in
 - `unavailable`: run the command's `fallback` instead and record the route.
 """
 LIFECYCLE_TOKENS = ("statectl", "state.json", "record_dispatch", "task-add", "task-done",
-                    "task-start", "phase-done", "record-store", "_AUTOPILOT_LOOP", "autoclaude")
+                    "task-start", "phase-done", "record-store", "_AUTOPILOT_LOOP", "autoclaude",
+                    "task-set-body", "task-set-meta")
 HOST_PATH_ALLOWLIST = {
     ("fast-track/SKILL.md", "~/.claude/workflows/review-fanout.workflow.js"),
     ("fast-track/references/lane-dispatch.md", "~/.claude/workflows/review-fanout.workflow.js"),
