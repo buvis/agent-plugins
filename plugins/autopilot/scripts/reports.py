@@ -45,19 +45,18 @@ def split_by_prompt_bytes(
     def size(group: list[str]) -> int:
         return rendered_bytes(render_dispatch(fixed_text, {path: files[path] for path in group}, context_text))
 
-    if size([]) > limit:
-        raise ValueError("fixed and context exceed the limit")
+    bound = min(limit, PROMPT_CAP_BYTES)
+    if size([]) > bound:
+        raise ValueError(f"fixed and context exceed the limit of {bound} bytes")
     groups: list[list[str]] = []
     for path in files:
-        if size([path]) > limit:
-            raise ValueError(f"{path} alone exceeds the limit of {limit} bytes")
-        target = next((group for group in groups if size([*group, path]) <= limit), None)
+        if size([path]) > bound:
+            raise ValueError(f"{path} alone exceeds the limit of {bound} bytes")
+        target = next((group for group in groups if size([*group, path]) <= bound), None)
         if target is None:
             groups.append([path])
         else:
             target.append(path)
-    for group in groups:
-        assert size(group) <= PROMPT_CAP_BYTES, group
     return groups
 
 
@@ -111,10 +110,21 @@ def stage_blind_inputs(staged: dict, blind_root: Path) -> dict:
     blind_root = Path(blind_root)
     blake = Path(staged["prompts"]["blake"])
     prompt = blake.read_bytes()
-    named = [row for row in staged["artifacts"] if row["path"].encode("utf-8") in prompt]
-    for row in named:
+    named = []
+    for row in staged["artifacts"]:
+        forms = {row["path"], str(Path(row["path"]).resolve())}
+        used = [form for form in forms if form.encode("utf-8") in prompt]
+        if used:
+            named.append((row, used))
+    for row, _ in named:
         if row["kind"] not in BLIND_KINDS:
             raise ValueError(f"Blake's prompt names non-blind artifact {row['path']} (kind {row['kind']})")
+    seen = {blake.name}
+    for row, _ in named:
+        name = Path(row["path"]).name
+        if name in seen:
+            raise ValueError(f"two blind inputs share the file name {name}")
+        seen.add(name)
     shared = blake.resolve().parent
     if blind_root.exists():
         raise ValueError(f"blind root already exists: {blind_root}")
@@ -122,11 +132,14 @@ def stage_blind_inputs(staged: dict, blind_root: Path) -> dict:
         raise ValueError(f"blind root {blind_root} lies inside the shared artifact root {shared}")
     blind_root.mkdir(parents=True)
     files = []
-    for row in sorted(named, key=lambda row: len(row["path"]), reverse=True):
+    replacements = []
+    for row, used in sorted(named, key=lambda pair: len(pair[0]["path"]), reverse=True):
         copy = blind_root / Path(row["path"]).name
         shutil.copyfile(row["path"], copy)
-        prompt = prompt.replace(row["path"].encode("utf-8"), str(copy).encode("utf-8"))
+        replacements += [(form, str(copy)) for form in used]
         files.append(str(copy))
+    for form, copy in sorted(replacements, key=lambda pair: len(pair[0]), reverse=True):
+        prompt = prompt.replace(form.encode("utf-8"), copy.encode("utf-8"))
     rewritten = blind_root / blake.name
     rewritten.write_bytes(prompt)
     return {"prompt": str(rewritten), "files": files}
