@@ -1910,3 +1910,35 @@ before and after). Open after dispatch 3 (the review ends failed):
 No dispatch was weak (every dispatch cited sections or `file:line`).
 
 result: failed (open cardinal sins/blockers)
+
+Sixth attempt (2026-12-06). Review of the revision after the PRD 00117
+split.
+
+Dispatch 1 (claude). Confirmed the attempt-6 fixes (d3-4 argv bound,
+d3-7 links at both commits, d3-5/d3-6 removal rule) and that limits
+(a)-(d) of the PRD 00117 split fail closed. No blockers. Non-blockers
+(recorded, not fixed):
+- a6-d1-1 a coordinator can `prd.stall` at the cap after a reviewer exit
+  that held a critical finding, so no custody row opens and re-entry gets
+  a fresh cap; record a stage flag `critical_exited` at `after_exit` and
+  force site `cap_critical` with custody on such a stall, or name it a
+  PRD 00116 limit (test `stall_with_exited_critical_at_cap_opens_custody`).
+- a6-d1-2 forbidden reviewer and builder sessions are lost on stall and
+  re-entry (`reset_prd_fields`); keep a bounded per-PRD batch list or
+  record it as claimant-reported until AP00016.
+- a6-d1-3 `lifecycle.handoff` runs the transition effect twice
+  (`lifecycle.py:473` pre-check, `:147-153`), and only the inner run gets
+  the new signature; thread one deadline or drop the pre-check effect.
+- a6-d1-4 new reducers hold the exclusive lock for up to 120 s of git and
+  bounded reads; record expected contention and the client retry rule on
+  `revision_conflict`.
+- a6-d1-5 capacity arithmetic mixes a roster of 5 with `ROSTER_MAX = 6`;
+  restate the figures for 6 (386 rows, six envelopes) or set it to 5.
+
+Dispatch 1 question:
+- a6-d1-q1 after a PRD edit following a converged close, the
+  revoked-acceptance path hits its own `prd_changed` precondition; is
+  `prd.stall` the only remedy, and does the generation bump run before
+  the `cycle_closed` and terminal checks?
+
+dispatch 1 (claude): cardinal-sin 0, blocker 0, non-blocker 5, question 1
