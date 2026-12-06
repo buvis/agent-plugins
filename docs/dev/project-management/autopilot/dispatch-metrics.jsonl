@@ -1820,3 +1820,12 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1796483898,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1796485521,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1796568061,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796587292,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"adf30b01","kind":"tess","task":"1","queued_at":1796587409,"prompt_bytes":1093631}
+{"id":"4c866247","kind":"tess","task":"1","queued_at":1796587420,"prompt_bytes":57633}
+{"id":"4576dfd0","kind":"tess","task":"1","queued_at":1796587438,"prompt_bytes":31619}
+{"id":"4576dfd0","ended_at":1796587811,"elapsed_s":373,"outcome":"ok","detail":null}
+{"id":"e85cca2d","kind":"devon","task":"1","queued_at":1796587950,"prompt_bytes":5160}
+{"id":"e85cca2d","ended_at":1796588072,"elapsed_s":122,"outcome":"ok","detail":null}
+{"id":"9ecb8f6f","kind":"tess","task":"1","queued_at":1796588107,"prompt_bytes":12397}
+{"id":"9ecb8f6f","ended_at":1796588229,"elapsed_s":122,"outcome":"ok","detail":null}
