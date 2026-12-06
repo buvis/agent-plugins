@@ -1887,3 +1887,25 @@
 {"id":"837833a3","ended_at":1796595727,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1796595727,"phase":"build","prd":"00020-autopilot-controller-review-v1"}
 {"kind":"handoff","site":"build","edge":"leave","at":1796595735,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796596962,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"155f012c","kind":"tess","task":"5","queued_at":1796597062,"prompt_bytes":96047}
+{"id":"c9038003","kind":"tess","task":"5","queued_at":1796597073,"prompt_bytes":52530}
+{"id":"827b56d6","kind":"tess","task":"5","queued_at":1796597093,"prompt_bytes":52184}
+{"id":"bcc2aac5","kind":"tess","task":"5","queued_at":1796597107,"prompt_bytes":44102}
+{"id":"bcc2aac5","ended_at":1796597497,"elapsed_s":390,"outcome":"ok","detail":null}
+{"id":"6ebb03b1","kind":"devon","task":"5","queued_at":1796597645,"prompt_bytes":4457}
+{"id":"6ebb03b1","ended_at":1796597991,"elapsed_s":346,"outcome":"ok","detail":null}
+{"id":"cfe7eb30","kind":"tess","task":"5","queued_at":1796598020,"prompt_bytes":5155}
+{"id":"cfe7eb30","ended_at":1796598347,"elapsed_s":327,"outcome":"ok","detail":null}
+{"id":"f393ab27","kind":"ivan","task":"5","queued_at":1796598506,"prompt_bytes":74795}
+{"id":"69c9d23c","kind":"ivan","task":"5","queued_at":1796598544,"prompt_bytes":49801}
+{"id":"f6735171","kind":"deslop","task":"5","queued_at":1796599122,"prompt_bytes":8092}
+{"id":"f6735171","ended_at":1796599169,"elapsed_s":47,"outcome":"ok","detail":null}
+{"id":"bc14d3ad","kind":"pat","task":"5","queued_at":1796599464,"prompt_bytes":74791}
+{"id":"bc14d3ad","ended_at":1796599742,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"155f012c","ended_at":1796599742,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"c9038003","ended_at":1796599742,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"827b56d6","ended_at":1796599742,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"f393ab27","ended_at":1796599742,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"69c9d23c","ended_at":1796599742,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1796599742,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
