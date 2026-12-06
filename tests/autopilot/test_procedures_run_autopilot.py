@@ -259,9 +259,8 @@ def test_run_autopilot_is_ungated_and_its_body_starts_with_the_portable_header()
     assert header_errors(SKILL) == []
 
 
-def test_pending_adaptation_is_exactly_the_references_no_task_has_adapted_yet():
-    # The generic scans then cover every run-autopilot Markdown file that is not pending: the four task-13 files
-    # plus each reference a later task has adapted.
+def test_no_run_autopilot_file_is_pending_adaptation_so_the_generic_scans_cover_every_one():
+    # PENDING is empty since task 15, so the generic scans cover every run-autopilot Markdown file.
     assert procedure_checks.PENDING_ADAPTATION == PENDING
     assert sorted(rel for rel in PENDING if not (SKILLS / rel).is_file()) == []
     on_disk = {path.relative_to(SKILLS).as_posix() for path in SKILL.rglob("*.md")}

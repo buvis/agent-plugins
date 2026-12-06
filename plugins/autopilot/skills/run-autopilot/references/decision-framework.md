@@ -139,7 +139,7 @@ For each review finding:
 
 ## Decision Logging
 
-> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+> Requires: `run-autopilot.run` (controller-required).
 
 Every classification decision must be recorded in state:
 
@@ -150,7 +150,7 @@ Every classification decision must be recorded in state:
 
 ## Presenting Escalated Issues
 
-> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+> Requires: `run-autopilot.run` (controller-required).
 
 When pausing for user input, present each escalated issue as:
 

@@ -41,7 +41,7 @@ PAUSE site, or it never reaches the audit log.
 
 ## decisions.md Projection (judgment — stays with the model)
 
-> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+> Requires: `run-autopilot.run` (controller-required).
 
 Invoked by `references/phase-done.md` Phase 9 step 7b, and only when
 `docs/dev/project-management/meta/decisions.md` exists (an opt-in global table; when absent, skip —

@@ -67,6 +67,10 @@ FILES = tuple(FILE_MARKERS)
 # not listed takes the pin of its nearest listed parent, else the file marker. Every heading of a loop or wave file is
 # listed. (lane-solo's `## Alice` and lane-fast-track's `## Alice` / `## Blake` sit inside code fences: no sections.)
 HEADING_ROUTES = {
+    ref("audit-log-format"): {
+        "## decisions.md Projection (judgment — stays with the model)": REQUIRES_RUN,  # the model runs it at
+        # phase-done step 7b: check decisions.md, append a summary unless present (Pat)
+    },
     ref("batch-report-format"): {
         "## Wave summary report": POLICY_WAVE,  # the report `autopilot wave assemble` writes: wave format prose
     },
@@ -84,6 +88,8 @@ HEADING_ROUTES = {
         "### Protocol C: High + data model change": REQUIRES_RUN,  # four numbered research checks
         "### Protocol D: High + public API": REQUIRES_RUN,  # four numbered research checks
         "## Classification Process": REQUIRES_RUN,  # nine ordered steps per review finding
+        "## Decision Logging": REQUIRES_RUN,  # "must be recorded in state": the step after classification (Pat)
+        "## Presenting Escalated Issues": REQUIRES_RUN,  # how the run presents each escalated issue: steps (Pat)
     },
     ref("design-rationale"): {
         "## No mid-turn questions in loop mode (2026-06-15)": POLICY_LOOP,  # why loop mode bans AskUserQuestion

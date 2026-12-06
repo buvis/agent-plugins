@@ -3055,7 +3055,7 @@
       "source_asset_id": "skills/run-autopilot/references/audit-log-format.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/audit-log-format.md",
       "source_blob_sha256": "85526d7627aba68bfbf9e781da3aa6eca9cb32ced25cdb5720142d9f998d48fb",
-      "destination_blob_sha256": "3353266d6240161aa684385805934ede8eacd7b706743c87d6f20b5473d8ede4",
+      "destination_blob_sha256": "fbe787c04c25e59ea0103a5f521ce4dba459fe7c0a5e9aed8901a3068825a6b0",
       "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: every section describes the run and takes the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -3085,7 +3085,7 @@
           "source_anchor": "decisionsmd-projection-judgment--stays-with-the-model",
           "source_sha256": "a28be17c9e0730617abed0e78e9c7ec2ba6225c7d741ffcf20b6e4b5d8db694c",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
@@ -3257,7 +3257,7 @@
       "source_asset_id": "skills/run-autopilot/references/decision-framework.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/decision-framework.md",
       "source_blob_sha256": "fa06cd4adf8b505d088b5a655e9a848d408de536e5409d436d2ef2d1309623fa",
-      "destination_blob_sha256": "ecd2df7a89d7a41cb3ae41f5522186d324acb368c33f7e82da97c2bbd4fbe567",
+      "destination_blob_sha256": "927f7f7779afc2681a66574a443773ba1b4d2d569282e909e9bb2a91688107f2",
       "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a policy file other skills read keeps its prose: `## Autonomy in loop mode (hard rule)` takes the `Policy reference:` form of `run-autopilot.loop` (ovcaq-required); the four research protocols and `## Classification Process` prescribe steps and take the `Requires:` form of `run-autopilot.run` (controller-required); every other section takes the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -3350,14 +3350,14 @@
           "source_anchor": "decision-logging",
           "source_sha256": "7a80c54b0693d6e297c3bd0534e9ae8a4c970f4e1e52da387a657730abe384c9",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
           "delivery_note": "Adapted in AP00015 task 15."
         },
         {
           "source_anchor": "presenting-escalated-issues",
           "source_sha256": "55bab097a0bd366a012f441d336babf930949a40fe83e86ba36d083fa5dc25ea",
           "action": "retain-semantics-adapt-runtime-references",
-          "reason": "Marked controller-required (`run-autopilot.run`, Policy reference form): gains a `Policy reference: run-autopilot.run (controller-required); not executable here` marker as its first body line, since it describes rather than prescribes steps; body retained verbatim.",
+          "reason": "Marked controller-required (`run-autopilot.run`, Requires form): gains a `Requires: run-autopilot.run (controller-required)` marker as its first body line, since it prescribes steps; body retained verbatim.",
           "delivery_note": "Adapted in AP00015 task 15."
         }
       ],
