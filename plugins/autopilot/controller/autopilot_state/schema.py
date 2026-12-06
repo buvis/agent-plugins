@@ -127,6 +127,26 @@ def _digest(value: object) -> None:
         raise SchemaError("Digest must contain 64 lowercase hexadecimal characters")
 
 
+def _commit(value: object) -> None:
+    if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{40}", value) is None:
+        raise SchemaError("Commit must contain 40 lowercase hexadecimal characters")
+
+
+def _flag(value: object) -> None:
+    if not isinstance(value, bool):
+        raise SchemaError("Flag must be a boolean")
+
+
+def _dict(value: object) -> None:
+    if not isinstance(value, dict):
+        raise SchemaError("Expected an object")
+
+
+def _integer(value: object) -> None:
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise SchemaError("Expected an integer")
+
+
 def _absolute_path(value: object) -> None:
     if not isinstance(value, str) or not value.startswith("/"):
         raise SchemaError("Path must be absolute")
@@ -217,8 +237,51 @@ def _lane(value: object) -> None:
         raise SchemaError("Unknown lane")
 
 
+def _review_pass(value: object) -> None:
+    if value not in ("initial", "delta"):
+        raise SchemaError("Unknown review pass")
+
+
+def _review_result(value: dict, fields: set) -> bool:
+    """Result shapes of the review and verification operations. Returns whether handled."""
+    if fields == {"cycle", "seq", "lane", "review_pass", "context_sha256", "required_jobs",
+                  "escalated", "staged"}:
+        _counter(value["cycle"])
+        _counter(value["seq"])
+        _lane(value["lane"])
+        _review_pass(value["review_pass"])
+        _digest(value["context_sha256"])
+        _list(value["required_jobs"], _identity)
+        _flag(value["escalated"])
+        if value["staged"] is not True:
+            raise SchemaError("A staged result must record staged true")
+    elif fields == {"escalated", "staged", "refused"}:
+        _flag(value["escalated"])
+        if value["staged"] is not False:
+            raise SchemaError("An escalate-only result must record staged false")
+        _text(value["refused"])
+    elif fields == {"cycle", "outcome", "task_ids", "custody_op_id"}:
+        _counter(value["cycle"])
+        if value["outcome"] not in ("rework", "cap_critical"):
+            raise SchemaError("Unknown review close outcome")
+        _list(value["task_ids"], _identity)
+        if value["custody_op_id"] is not None:
+            _identity(value["custody_op_id"])
+            if value["outcome"] != "cap_critical":
+                raise SchemaError("Only a cap_critical close records a custody operation")
+    elif fields == {"code_identity", "outcome", "reused", "escalated"}:
+        _commit(value["code_identity"])
+        if value["outcome"] not in ("passed", "failed"):
+            raise SchemaError("Unknown verification outcome")
+        _flag(value["reused"])
+        _flag(value["escalated"])
+    else:
+        return False
+    return True
+
+
 def _workflow_result(value: dict, fields: set) -> None:
-    """Result shapes of the lifecycle, tasks, policy and jobs operations."""
+    """Result shapes of the lifecycle, tasks, policy, jobs, review and verification operations."""
     if fields == {"prd", "source"}:
         _text(value["prd"])
         if value["source"] not in ("wip", "backlog"):
@@ -259,7 +322,7 @@ def _workflow_result(value: dict, fields: set) -> None:
     elif fields == {"job_id", "instruction"}:
         _identity(value["job_id"])
         _text(value["instruction"])
-    else:
+    elif not _review_result(value, fields):
         raise SchemaError("Response result has missing or unknown fields")
 
 
@@ -354,14 +417,188 @@ def _job(value: object) -> None:
         raise SchemaError("Job exit fact must be null or an object")
 
 
-_WORKFLOW_ALLOWED = set(_WORKFLOW) | {"pause"}
+_WORKFLOW_ALLOWED = set(_WORKFLOW) | {"pause", "custody", "verification"}
+# The review keys are optional: a work record written before they existed
+# still validates, and a present value is always validated.
+_REVIEW_WORK_KEYS = {"prd_sha256", "code_lane", "consensus_engine", "doubt_reviewer",
+                     "codex_implemented", "stage_seq", "lane_escalated", "gate_argv",
+                     "build_coordinator", "build_sessions", "build_sessions_overflow"}
 _WORK_ALLOWED = {"prd", "source", "entered_at", "phase", "completed_phases", "lane",
                  "lane_reason", "rework_cap", "start_commit", "task_tier",
-                 "plan_expansion"}
+                 "plan_expansion"} | _REVIEW_WORK_KEYS
 # The entry metadata keys are optional: a work record written before they
 # existed still validates, and a present value is always validated.
 _WORK_REQUIRED = _WORK_ALLOWED - {"rework_cap", "start_commit", "task_tier",
-                                  "plan_expansion"}
+                                  "plan_expansion"} - _REVIEW_WORK_KEYS
+# Mirrors lane.SOLO_SIGNALS plus the re-entry escalation.
+_ESCALATION_SIGNALS = ("unnamed_path", "security_diff", "check_failed", "critical_finding",
+                       "high_unresolved", "suite_red", "review_failed", "reentry")
+_STAGE_KEYS = {"seq", "cycle", "lane", "review_pass", "context", "context_sha256", "jobs",
+               "closed", "coordinator"}
+
+
+def _fields(value: object, required: set[str], optional: set[str]) -> dict:
+    if (not isinstance(value, dict) or not required <= set(value)
+            or not set(value) <= required | optional):
+        raise SchemaError("Object has missing or unknown fields")
+    return value
+
+
+def _bounded_list(value: object, check: Callable[[object], None], limit: int) -> None:
+    if isinstance(value, list) and len(value) > limit:
+        raise SchemaError("List exceeds its limit")
+    _list(value, check)
+
+
+def _sessions(value: object, limit: int) -> None:
+    _bounded_list(value, _identity, limit)
+    if len(set(value)) != len(value):
+        raise SchemaError("Session list contains duplicates")
+
+
+def _argv(value: object) -> None:
+    if value is not None:
+        _list(value, _text)
+
+
+def _review_work(work: dict) -> None:
+    if "prd_sha256" in work:
+        _digest(work["prd_sha256"])
+    if "code_lane" in work:
+        code_lane = _object(work["code_lane"], {"lane", "reason", "named_paths", "cards"})
+        _lane(code_lane["lane"])
+        _text(code_lane["reason"])
+        _list(code_lane["named_paths"], _text)
+        _list(code_lane["cards"], _text)
+    if "consensus_engine" in work and work["consensus_engine"] not in (
+            "legacy", "workflow", "shadow"):
+        raise SchemaError("Unknown consensus engine")
+    if "doubt_reviewer" in work and work["doubt_reviewer"] not in ("fable", "codex"):
+        raise SchemaError("Unknown doubt reviewer")
+    for key in ("codex_implemented", "build_sessions_overflow"):
+        if key in work:
+            _flag(work[key])
+    if "stage_seq" in work:
+        _counter(work["stage_seq"])
+    if "lane_escalated" in work:
+        escalated = _object(work["lane_escalated"], {"from", "signal"})
+        if (escalated["from"] not in ("solo", "fast-track")
+                or escalated["signal"] not in _ESCALATION_SIGNALS):
+            raise SchemaError("Unknown lane escalation")
+    _argv(work.get("gate_argv"))
+    if work.get("build_coordinator") is not None:
+        _identity(work["build_coordinator"])
+    if "build_sessions" in work:
+        _sessions(work["build_sessions"], 64)
+
+
+def _stage(value: object) -> None:
+    stage = _fields(value, _STAGE_KEYS, {"critical_exited"})
+    _counter(stage["seq"])
+    _counter(stage["cycle"])
+    _lane(stage["lane"])
+    _review_pass(stage["review_pass"])
+    _dict(stage["context"])
+    _digest(stage["context_sha256"])
+    _dict(stage["jobs"])
+    for role, job_ids in stage["jobs"].items():
+        _text(role)
+        _list(job_ids, _identity)
+    _flag(stage["closed"])
+    coordinator = _object(stage["coordinator"], {"actor_id", "lease_epoch", "native_session_id"})
+    _identity(coordinator["actor_id"])
+    _counter(coordinator["lease_epoch"])
+    _identity(coordinator["native_session_id"])
+    if "critical_exited" in stage:
+        _flag(stage["critical_exited"])
+
+
+def _review(value: object) -> None:
+    review = _fields(value, {"cap"}, {"cycle", "stage", "coordinator_sessions"})
+    _counter(review["cap"])
+    if "cycle" in review:
+        _counter(review["cycle"])
+    if "stage" in review:
+        _stage(review["stage"])
+    if "coordinator_sessions" in review:
+        _sessions(review["coordinator_sessions"], review["cap"] + 1)
+
+
+def _deferral(value: object) -> None:
+    row = _object(value, {"deferral_id", "prd", "close_seq", "close_revision", "disposition",
+                          "finding"})
+    _identity(row["deferral_id"])
+    _text(row["prd"])
+    _counter(row["close_seq"])
+    _counter(row["close_revision"])
+    _dict(row["disposition"])
+    _dict(row["finding"])
+
+
+def _batch(value: object) -> None:
+    batch = _fields(value, {"completed_prds", "parks_consecutive"},
+                    {"review_deferrals", "last_complete", "prd_bases"})
+    _list(batch["completed_prds"], _text)
+    _counter(batch["parks_consecutive"])
+    if "review_deferrals" in batch:
+        _bounded_list(batch["review_deferrals"], _deferral, 1024)
+    if "last_complete" in batch:
+        last = _object(batch["last_complete"], {"op_id", "prd", "request_digest"})
+        _identity(last["op_id"])
+        _text(last["prd"])
+        _digest(last["request_digest"])
+    if "prd_bases" in batch:
+        bases = batch["prd_bases"]
+        if not isinstance(bases, dict) or len(bases) > 256:
+            raise SchemaError("PRD bases exceed their limit")
+        for prd, value in bases.items():
+            _text(prd)
+            entry = _object(value, {"base", "legacy", "codex_implemented", "gate_argv",
+                                    "verification_required"})
+            if entry["base"] is not None:
+                _commit(entry["base"])
+            for key in ("legacy", "codex_implemented", "verification_required"):
+                _flag(entry[key])
+            _argv(entry["gate_argv"])
+
+
+def _custody(value: object) -> None:
+    row = _object(value, {"op_id", "prd", "site", "commit_range", "branch", "cycle",
+                          "close_seq", "close_revision", "follow_up", "discharge"})
+    _identity(row["op_id"])
+    _text(row["prd"])
+    _text(row["site"])
+    if (not isinstance(row["commit_range"], str)
+            or re.fullmatch(r"[0-9a-f]{40}\.\.[0-9a-f]{40}", row["commit_range"]) is None):
+        raise SchemaError("Commit range must join two 40-character commits with ..")
+    if row["branch"] is not None:
+        _text(row["branch"])
+    for key in ("cycle", "close_seq", "close_revision"):
+        _counter(row[key])
+    for key in ("follow_up", "discharge"):
+        if row[key] is not None:
+            _dict(row[key])
+
+
+def _verification(value: object) -> None:
+    row = _object(value, {"code_identity", "ran_at", "reused", "argv", "exit_code",
+                          "raw_exit_code", "summary", "output_path", "output_sha256",
+                          "outcome", "proof", "revision"})
+    _commit(row["code_identity"])
+    _commit(row["ran_at"])
+    _flag(row["reused"])
+    _list(row["argv"], _text)
+    _integer(row["exit_code"])
+    if row["raw_exit_code"] is not None:
+        _integer(row["raw_exit_code"])
+    if row["summary"] is not None:
+        _dict(row["summary"])
+    _text(row["output_path"])
+    _digest(row["output_sha256"])
+    if row["outcome"] not in ("passed", "failed"):
+        raise SchemaError("Unknown verification outcome")
+    _text(row["proof"])
+    _counter(row["revision"])
 
 
 def _workflow(value: object) -> None:
@@ -369,14 +606,13 @@ def _workflow(value: object) -> None:
             or not set(value) <= _WORKFLOW_ALLOWED):
         raise SchemaError("Object has missing or unknown fields")
     workflow = value
-    review = _object(workflow["review"], {"cap"})
-    _counter(review["cap"])
-    if review != _WORKFLOW["review"]:
-        raise SchemaError("Workflow review must retain its frozen cap")
+    _review(workflow["review"])
     if workflow["batch"] is not None:
-        batch = _object(workflow["batch"], {"completed_prds", "parks_consecutive"})
-        _list(batch["completed_prds"], _text)
-        _counter(batch["parks_consecutive"])
+        _batch(workflow["batch"])
+    if "custody" in workflow:
+        _bounded_list(workflow["custody"], _custody, 64)
+    if "verification" in workflow:
+        _bounded_list(workflow["verification"], _verification, 16)
     if workflow["work"] is not None:
         work = workflow["work"]
         if (not isinstance(work, dict) or not _WORK_REQUIRED <= set(work)
@@ -399,6 +635,7 @@ def _workflow(value: object) -> None:
         for key in ("task_tier", "plan_expansion"):
             if work.get(key) is not None:
                 _text(work[key])
+        _review_work(work)
     if workflow["recovery"] is not None:
         recovery = _object(workflow["recovery"], {"op", "boundary"})
         _text(recovery["op"])

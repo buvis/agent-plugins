@@ -212,6 +212,303 @@
       ],
       "additionalProperties": false
     },
+    "lane": {
+      "enum": [
+        "solo",
+        "fast-track",
+        "full"
+      ]
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "argv": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "optional_argv": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/argv"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review_stage": {
+      "type": "object",
+      "properties": {
+        "seq": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "cycle": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "lane": {
+          "$ref": "#/$defs/lane"
+        },
+        "review_pass": {
+          "enum": [
+            "initial",
+            "delta"
+          ]
+        },
+        "context": {
+          "type": "object"
+        },
+        "context_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "jobs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/text"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/identity"
+            }
+          }
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "coordinator": {
+          "type": "object",
+          "properties": {
+            "actor_id": {
+              "$ref": "#/$defs/identity"
+            },
+            "lease_epoch": {
+              "$ref": "#/$defs/nonnegative_integer"
+            },
+            "native_session_id": {
+              "$ref": "#/$defs/identity"
+            }
+          },
+          "required": [
+            "actor_id",
+            "lease_epoch",
+            "native_session_id"
+          ],
+          "additionalProperties": false
+        },
+        "critical_exited": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "seq",
+        "cycle",
+        "lane",
+        "review_pass",
+        "context",
+        "context_sha256",
+        "jobs",
+        "closed",
+        "coordinator"
+      ],
+      "additionalProperties": false
+    },
+    "deferral_row": {
+      "type": "object",
+      "properties": {
+        "deferral_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "prd": {
+          "$ref": "#/$defs/text"
+        },
+        "close_seq": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "close_revision": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "disposition": {
+          "type": "object"
+        },
+        "finding": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "deferral_id",
+        "prd",
+        "close_seq",
+        "close_revision",
+        "disposition",
+        "finding"
+      ],
+      "additionalProperties": false
+    },
+    "prd_base": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/commit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "legacy": {
+          "type": "boolean"
+        },
+        "codex_implemented": {
+          "type": "boolean"
+        },
+        "gate_argv": {
+          "$ref": "#/$defs/optional_argv"
+        },
+        "verification_required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "base",
+        "legacy",
+        "codex_implemented",
+        "gate_argv",
+        "verification_required"
+      ],
+      "additionalProperties": false
+    },
+    "custody_row": {
+      "type": "object",
+      "properties": {
+        "op_id": {
+          "$ref": "#/$defs/identity"
+        },
+        "prd": {
+          "$ref": "#/$defs/text"
+        },
+        "site": {
+          "$ref": "#/$defs/text"
+        },
+        "commit_range": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}\\.\\.[0-9a-f]{40}$"
+        },
+        "branch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cycle": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "close_seq": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "close_revision": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "follow_up": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "discharge": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op_id",
+        "prd",
+        "site",
+        "commit_range",
+        "branch",
+        "cycle",
+        "close_seq",
+        "close_revision",
+        "follow_up",
+        "discharge"
+      ],
+      "additionalProperties": false
+    },
+    "verification_row": {
+      "type": "object",
+      "properties": {
+        "code_identity": {
+          "$ref": "#/$defs/commit"
+        },
+        "ran_at": {
+          "$ref": "#/$defs/commit"
+        },
+        "reused": {
+          "type": "boolean"
+        },
+        "argv": {
+          "$ref": "#/$defs/argv"
+        },
+        "exit_code": {
+          "type": "integer"
+        },
+        "raw_exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "output_path": {
+          "$ref": "#/$defs/text"
+        },
+        "output_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "outcome": {
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        },
+        "proof": {
+          "$ref": "#/$defs/text"
+        },
+        "revision": {
+          "$ref": "#/$defs/nonnegative_integer"
+        }
+      },
+      "required": [
+        "code_identity",
+        "ran_at",
+        "reused",
+        "argv",
+        "exit_code",
+        "raw_exit_code",
+        "summary",
+        "output_path",
+        "output_sha256",
+        "outcome",
+        "proof",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
     "workflow": {
       "type": "object",
       "properties": {
@@ -231,6 +528,43 @@
                 },
                 "parks_consecutive": {
                   "$ref": "#/$defs/nonnegative_integer"
+                },
+                "review_deferrals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/deferral_row"
+                  },
+                  "maxItems": 1024
+                },
+                "last_complete": {
+                  "type": "object",
+                  "properties": {
+                    "op_id": {
+                      "$ref": "#/$defs/identity"
+                    },
+                    "prd": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "request_digest": {
+                      "$ref": "#/$defs/digest"
+                    }
+                  },
+                  "required": [
+                    "op_id",
+                    "prd",
+                    "request_digest"
+                  ],
+                  "additionalProperties": false
+                },
+                "prd_bases": {
+                  "type": "object",
+                  "maxProperties": 256,
+                  "propertyNames": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/prd_base"
+                  }
                 }
               },
               "required": [
@@ -323,6 +657,110 @@
                       "type": "null"
                     }
                   ]
+                },
+                "prd_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "code_lane": {
+                  "type": "object",
+                  "properties": {
+                    "lane": {
+                      "$ref": "#/$defs/lane"
+                    },
+                    "reason": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "named_paths": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/text"
+                      }
+                    },
+                    "cards": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/text"
+                      }
+                    }
+                  },
+                  "required": [
+                    "lane",
+                    "reason",
+                    "named_paths",
+                    "cards"
+                  ],
+                  "additionalProperties": false
+                },
+                "consensus_engine": {
+                  "enum": [
+                    "legacy",
+                    "workflow",
+                    "shadow"
+                  ]
+                },
+                "doubt_reviewer": {
+                  "enum": [
+                    "fable",
+                    "codex"
+                  ]
+                },
+                "codex_implemented": {
+                  "type": "boolean"
+                },
+                "stage_seq": {
+                  "$ref": "#/$defs/nonnegative_integer"
+                },
+                "lane_escalated": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "enum": [
+                        "solo",
+                        "fast-track"
+                      ]
+                    },
+                    "signal": {
+                      "enum": [
+                        "unnamed_path",
+                        "security_diff",
+                        "check_failed",
+                        "critical_finding",
+                        "high_unresolved",
+                        "suite_red",
+                        "review_failed",
+                        "reentry"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "signal"
+                  ],
+                  "additionalProperties": false
+                },
+                "gate_argv": {
+                  "$ref": "#/$defs/optional_argv"
+                },
+                "build_coordinator": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/identity"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "build_sessions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/identity"
+                  },
+                  "uniqueItems": true,
+                  "maxItems": 64
+                },
+                "build_sessions_overflow": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -349,14 +787,40 @@
           "type": "object",
           "properties": {
             "cap": {
-              "type": "integer",
-              "const": 2
+              "$ref": "#/$defs/nonnegative_integer"
+            },
+            "cycle": {
+              "$ref": "#/$defs/nonnegative_integer"
+            },
+            "stage": {
+              "$ref": "#/$defs/review_stage"
+            },
+            "coordinator_sessions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identity"
+              },
+              "uniqueItems": true
             }
           },
           "required": [
             "cap"
           ],
           "additionalProperties": false
+        },
+        "custody": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/custody_row"
+          },
+          "maxItems": 64
+        },
+        "verification": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/verification_row"
+          },
+          "maxItems": 16
         },
         "recovery": {
           "anyOf": [
@@ -846,6 +1310,32 @@
                   "type": "null"
                 }
               ]
+            },
+            "provider": {
+              "$ref": "#/$defs/text"
+            },
+            "adapter": {
+              "$ref": "#/$defs/text"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "envelope_sha256": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -853,6 +1343,9 @@
             "native_session_id"
           ],
           "additionalProperties": false
+        },
+        "envelope": {
+          "type": "object"
         }
       },
       "required": [
