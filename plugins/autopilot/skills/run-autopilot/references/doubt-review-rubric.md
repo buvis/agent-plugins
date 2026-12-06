@@ -18,30 +18,20 @@ stable within a set: the prefix changed, no rule was renumbered.
 
 ### Full Categorization
 
-> Policy reference: `run-autopilot.run` (controller-required); not executable here.
-
 D1: Every residual finding is placed in exactly one of FIX/VERIFY/KNOWN.
 
 ### FIX Validity
-
-> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 D2: All items in FIX bucket are genuinely fixable now (bounded scope, in-scope, actionable).
 
 ### VERIFY Validity
 
-> Policy reference: `run-autopilot.run` (controller-required); not executable here.
-
 D3: All items in VERIFY bucket name the exact check needed to resolve them (not vague "look into X").
 
 ### KNOWN Validity
 
-> Policy reference: `run-autopilot.run` (controller-required); not executable here.
-
 D4: All items in KNOWN bucket carry a written justification explaining why they are out-of-scope.
 
 ### Count Conservation
-
-> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 D5: Input finding count equals the sum of FIX + VERIFY + KNOWN counts.

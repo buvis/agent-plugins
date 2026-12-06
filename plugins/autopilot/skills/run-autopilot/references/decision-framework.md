@@ -92,8 +92,6 @@ These issues were previously always escalated. Now: run a research protocol, aut
 
 ### Research tool requirements
 
-> Policy reference: `run-autopilot.run` (controller-required); not executable here.
-
 - Protocols A needs `WebSearch`/`WebFetch`. If unavailable, skip research and escalate with check `{"check": "tools-unavailable", "result": "WebSearch not available", "pass": false}`.
 - Protocols B, C, D use only local file reads - always available.
 - Each protocol should complete in 1-3 tool calls. Don't deep-audit - quick checks.

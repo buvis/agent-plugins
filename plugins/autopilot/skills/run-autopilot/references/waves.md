@@ -187,8 +187,6 @@ yet `assembled`, in the same order.
 
 ### `autopilot wave review`
 
-> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
-
 Runs one review cycle over the wave's assembly worktree (`<repo>-wave-<wave
 id>`, on branch `wave/<wave id>/assembly`): seeds a nested autopilot loop
 there, spawns it and blocks until it converges or fails, then reloads
@@ -205,8 +203,6 @@ per line, and the nested loop's `gather-context.sh` filters on it instead of
 gathering the whole repo.
 
 ### `autopilot wave land`
-
-> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
 
 Fast-forwards the main checkout onto the wave's assembly branch once review
 has converged, then migrates and cleans up. Reloads `wave.json` fresh under

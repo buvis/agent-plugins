@@ -218,8 +218,6 @@ codex-implemented task exists in this lane.
 
 ### Disposition
 
-> Requires: `run-autopilot.run` (controller-required).
-
 What the session does with each severity in the table, in this order:
 
 - A CRITICAL escalates with `--signal critical_finding`; no fix is

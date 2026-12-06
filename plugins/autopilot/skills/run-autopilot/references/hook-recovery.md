@@ -19,8 +19,6 @@ no cost rows.
 
 ### 1. Confirm it
 
-> Requires: `run-autopilot.run` (controller-required).
-
 ```bash
 python3 -c "print('ok')"
 ```
@@ -29,8 +27,6 @@ Non-zero or no output = the interpreter is the problem. `mise which python3`
 resolves the managed one; `mise reshim` if a shim is missing.
 
 ### 2. Work without hooks (recovery only)
-
-> Requires: `run-autopilot.run` (controller-required).
 
 ```bash
 claude --no-hooks

@@ -3257,7 +3257,7 @@
       "source_asset_id": "skills/run-autopilot/references/decision-framework.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/decision-framework.md",
       "source_blob_sha256": "fa06cd4adf8b505d088b5a655e9a848d408de536e5409d436d2ef2d1309623fa",
-      "destination_blob_sha256": "c9fc7c80b53bdfff71671bae6bf1d3324b362962f8d3ec6d8d29d8ab39c2b6b9",
+      "destination_blob_sha256": "ecd2df7a89d7a41cb3ae41f5522186d324acb368c33f7e82da97c2bbd4fbe567",
       "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a policy file other skills read keeps its prose: `## Autonomy in loop mode (hard rule)` takes the `Policy reference:` form of `run-autopilot.loop` (ovcaq-required); the four research protocols and `## Classification Process` prescribe steps and take the `Requires:` form of `run-autopilot.run` (controller-required); every other section takes the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -3534,7 +3534,7 @@
       "source_asset_id": "skills/run-autopilot/references/doubt-review-rubric.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/doubt-review-rubric.md",
       "source_blob_sha256": "b793ce17b0df1c9772d8899d5b24a554bdb8af2cb6318fd1caab92be73beadd0",
-      "destination_blob_sha256": "59e502a3829648a9e8f3a6b2c9404f35c1786ec4b5f07deabb5d6200065bdc03",
+      "destination_blob_sha256": "552d2e34bdeae29b0f052f7126a9a6e83c900bc146cc54e770a9645fb7cd0fc2",
       "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a policy file other skills read keeps its prose: every section takes the `Policy reference:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -3613,7 +3613,7 @@
       "source_asset_id": "skills/run-autopilot/references/hook-recovery.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/hook-recovery.md",
       "source_blob_sha256": "808680c87d19716526e602624a7adcc758b2ee5f6159c840a6d37632798aba78",
-      "destination_blob_sha256": "836abf179a4ca7f3b61d8cd8be533aa0bbe9722b3626bf8af11270e7120edb90",
+      "destination_blob_sha256": "8749e9e365fcc02a2996ca76389da3e8eab44267809511b8d99d33d66259a920",
       "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: the recovery steps prescribe steps and take the `Requires:` form of `run-autopilot.run` (controller-required); `### 3. Where hook stderr lands when hooks degrade` describes and takes the `Policy reference:` form of `run-autopilot.run` (controller-required), and `## Prevention wired into autoclaude` takes the `Policy reference:` form of `run-autopilot.loop` (ovcaq-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -3771,7 +3771,7 @@
       "source_asset_id": "skills/run-autopilot/references/lane-solo.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/lane-solo.md",
       "source_blob_sha256": "be8ca0dfcd3ae3dcc93577057bc7f3932d8b4cc627d612f96ea82ad0902c013e",
-      "destination_blob_sha256": "cecce0c95ce6c50bfe419d7f69e1d15f32bfda7d0c44511cb13a6fe9855d5c72",
+      "destination_blob_sha256": "6af970c3d74e18ec9474a3e9099b6317b1b2c9c860f29909175b6c8ea5f90ea7",
       "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: a runbook other skills read: every section prescribes steps and takes the `Requires:` form of `run-autopilot.run` (controller-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -4655,7 +4655,7 @@
       "source_asset_id": "skills/run-autopilot/references/waves.md",
       "destination_path": "plugins/autopilot/skills/run-autopilot/references/waves.md",
       "source_blob_sha256": "b7a39d6390c7a08f1afedd146f4188602951deb5e02f9b39bf06e565edc0b56d",
-      "destination_blob_sha256": "9b5800697050383545de0e4b80406eebb7036e729259ffb22de6ecb7553874a9",
+      "destination_blob_sha256": "fdd23101d17bafe66ea089bb82dd67c12cea7ef4bab28379332575e4cea43de2",
       "adaptation_reason": "AP00015 task 15: run-autopilot has no local command, so this reference is marked as a controller template per design section 3: the asset moves from preserved to adapted; every section describes the wave commands and takes the `Policy reference:` form of `run-autopilot.wave` (ovcaq-required); the text under the H1 moves under a new marked `## Overview` heading; only marker lines and that heading are inserted, every body line and semantic rule retained verbatim.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -275828,7 +275828,7 @@
       "capability": "scripts/review_coverage_hook.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "destination_line": 249
+      "destination_line": 247
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -275837,7 +275837,7 @@
       "kind": "informational-provenance",
       "status": "planned",
       "runtime_rule": "Historical/source citation only; must not supply missing runtime content.",
-      "destination_line": 276
+      "destination_line": 274
     },
     {
       "source_path": "skills/run-autopilot/references/model-ladder.md",
@@ -280235,7 +280235,7 @@
       "capability": "cli/transitions.py",
       "failure_rule": "Refuse affected entry point before execution until a supported adapter supplies the source-prescribed fallback or capability.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "destination_line": 271
+      "destination_line": 269
     },
     {
       "source_path": "skills/run-autopilot/references/lane-solo.md",
@@ -282817,7 +282817,7 @@
       "capability": "Limit gathered review context to paths touched by wave lanes.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "destination_line": 204
+      "destination_line": 202
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282828,7 +282828,7 @@
       "capability": "Run wave orchestration through the operator CLI alias.",
       "failure_rule": "Refuse the affected entry point until an adapter supplies this capability; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/run-autopilot/SKILL.md",
-      "destination_line": 270
+      "destination_line": 266
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282838,7 +282838,7 @@
       "status": "planned",
       "reason": "Operator example of a repository path kept in a shared lane; no helper invocation or runtime content lookup.",
       "runtime_rule": "Informational citation only; never supply runtime content from this reference.",
-      "destination_line": 278
+      "destination_line": 274
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282848,7 +282848,7 @@
       "status": "planned",
       "reason": "Operator example of a repository path kept in a shared lane; no runtime content lookup.",
       "runtime_rule": "Informational citation only; never supply runtime content from this reference.",
-      "destination_line": 277
+      "destination_line": 273
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
@@ -282858,7 +282858,7 @@
       "status": "planned",
       "reason": "Operator example of a repository path kept in a shared lane; no runtime content lookup.",
       "runtime_rule": "Informational citation only; never supply runtime content from this reference.",
-      "destination_line": 277
+      "destination_line": 273
     },
     {
       "source_path": "skills/use-codex/SKILL.md",
