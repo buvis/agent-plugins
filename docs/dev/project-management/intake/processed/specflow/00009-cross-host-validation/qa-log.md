@@ -1833,3 +1833,27 @@ Kiro; the Claude run that follows covers them for Claude. The other six
 Codex and Kiro groups keep their records and proofs of the third run. Local verification: 239 rules/runner tests on Python 3.15.2 and
 3.10.22, zero skipped; Ruff lint and format on the two changed Python
 files passed.
+
+### Older evidence folders moved to the trash folder (measured 2026-12-06)
+
+A cleanup of temporary files ran on 2026-12-05 at 23:09 (the
+`purge-devtmp` tool; this session did not start it). It moves each item
+under `docs/dev/tmp/` that is older than seven days to
+`docs/dev/tmp/.trash/<date>/`. It deletes nothing at once.
+
+- Moved: 30 items of `docs/dev/tmp/specflow/` (all `repair*` proofs and
+  results, `final*`, `proofs`, `results`, `probes`, the two `batch-*`
+  folders, the `t056-*` coverage folders) and 11 handoff notes. They are
+  now in `docs/dev/tmp/.trash/2026-12-05/`. Each path that this log gives
+  for these items is found there, below `specflow/`.
+- Kept in place: `full-proofs` (second run) and `full3-proofs` (third
+  run). The stored records under `tests/specflow/evals/results/` were not
+  touched.
+- `docs/dev/tmp/.trash/manifest.tsv` holds one row for each moved path,
+  725 rows. To restore an item, move it from the trash path to the
+  original path of its row.
+- Limit: a later cleanup removes a trash batch that is older than 30 days,
+  and moves `full-proofs` from 2026-12-06 and `full3-proofs` from
+  2026-12-12. The six Codex and Kiro groups of the third run need
+  `full3-proofs` for the review. If a cleanup moves it first, restore it
+  from the manifest before the review.
