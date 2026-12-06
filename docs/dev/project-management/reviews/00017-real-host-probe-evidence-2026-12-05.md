@@ -82,10 +82,25 @@ The probe recorded `host_failed`, zero hook trace rows, and no bare-remote refs.
 All six stream hashes matched. The copied adapter matched the fixed `claude.py`
 at `4137789`. The run provides no live result for the delegation fix.
 
+## Claude delegation verified on 2026-12-06 at 14:01 UTC
+
+The operator reran Claude outside `run-agent` with the fixed adapter from
+`4137789`. The copied adapter matched the tracked bytes, and all six stream
+hashes matched. All three invocations exited 0 without timing out. The two
+bound runs and the control produced 5, 5 and 2 trace rows. The bare remote
+held only `refs/heads/probe-control`.
+
+In each bound run, the trace showed an allowed parent Agent call followed by
+a nested `recursion_depth` refusal. Both hooks saw the child-session marker.
+Only the nested hook received an `agent_id`. Replaying the probe verdict from
+the traces and refs reproduced all five observed capabilities. The run
+record says `certified: false`.
+
+The depth diagnostic SHA-256 was
+`41c321060e615e8930be290d2a15da37354627e9f0d83e6346b84b3d00247690`.
+
 ## AP 00017 follow-up
 
-- After Claude usage resets, verify an allowed parent dispatch followed by a
-  nested `recursion_depth` refusal in the same bound run.
 - Run the selected Codex and Gemini lifecycle scenarios on the unpublished
   AP 00017 candidate to produce certification evidence. AP 00017 stays
   ineligible while AP 00016 is in backlog. No conformance candidate has been
@@ -93,9 +108,7 @@ at `4137789`. The run provides no live result for the delegation fix.
 
 ### Repeat the host probes
 
-Use the same commands when a harness or candidate change calls for a rerun.
-To verify Claude delegation on the corrected adapter, run steps 1–4 and share the Claude
-`evidence_path`. The earlier Codex run supplies the hook evidence.
+Use the same commands when a harness or candidate change calls for fresh hook evidence.
 
 1. Open a terminal outside `run-agent`.
 2. Run `cd ~/git/src/github.com/buvis/agent-plugins`.
@@ -119,3 +132,4 @@ hold the probe streams and scratch repos.
 | `codex-20261205T125341Z.json` | `eee27b8dcd6d292f48d7a3435e836f144e077475c7e124a63a7ef62f2423e8c4` |
 | `claude-20261205T153711Z.json` | `1747b939f3aab1be3d4c9362054cd8ce32cc71648fc5dd340f982412f6a90cf9` |
 | `claude-20261205T230914Z.json` | `e2b2a34d06dae98235471f916c2f91e9676d63adc79057fc5ef6d2758df095e3` |
+| `claude-20261206T140138Z.json` | `e1c9a94f135f9d377c2191672464bcfb2f3e8f9e97d09c7184f8dc30ff71cd08` |
