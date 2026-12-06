@@ -217,7 +217,7 @@ def test_a_limit_above_the_cap_still_never_returns_a_group_over_the_cap():
     fixed, context, path = "F" * 500, "C" * 500, "/r/src/wide.py"
     base = reports.rendered_bytes(reports.render_dispatch(fixed, {path: ""}, context))
     assert reports.split_by_prompt_bytes(fixed, {path: "x" * (50000 - base)}, context, limit=55000) == [[path]]
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError, match="wide.py"):
         reports.split_by_prompt_bytes(fixed, {path: "x" * (52000 - base)}, context, limit=55000)
 
 
