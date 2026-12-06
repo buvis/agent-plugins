@@ -2258,7 +2258,26 @@ dispatch, the design fixes a7-d2-1..3 (re-entry record), a7-d2-4 (fresh
 coordinator per cycle) and a7-d2-9 (solo in-scope medium) in place, and
 `## Open items for planning` binds the rest, each with a task and a
 test. These fixes are not re-reviewed; the review rounds of the build
-check them in code.
+check them in code. The user decision of 2026-12-06 overrides this
+attempt's failed result and supersedes the 2026-12-05 refusal of
+plan-with-open-items for this narrowed design.
+
+Stop-rule classification of the dispatch 2 blockers:
+
+| item | class | evidence |
+|---|---|---|
+| a7-d2-1 | contradiction (PRD: legacy work refused) | `files.py:335-337` clears `work` |
+| a7-d2-2 | contradiction (policy: Eve on Codex work) | `review-policy-v1.json:485-490` |
+| a7-d2-3 | contradiction (PRD: command constancy) | `work.gate_argv` reset on entry |
+| a7-d2-4 | contradiction (source: fresh session after rework) | `phase-review.md:4-9` |
+| a7-d2-9 | contradiction (source: solo medium fix) | `lane-solo.md:209-228` |
+| a7-d2-5 | test can pin it | `head_moves_between_checks_refused` |
+| a7-d2-6 | test can pin it | `color_ui_always_still_escalates` |
+| a7-d2-7 | test can pin it | `replace_ref_cannot_keep_acceptance` |
+| a7-d2-8 | test can pin it | `ignored_dir_link_into_store_refused` |
+
+Plan: 14 tasks in `state.json` (2026-12-06); each open item is named in
+its task.
 
 No dispatch was weak (every dispatch cited sections or `file:line`).
 
