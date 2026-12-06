@@ -1,2 +1,9 @@
-# CI and the specflow helpers run on Python 3.10; keep ruff from applying 3.11+ fixes.
+# The specflow helpers support Python 3.10; keep ruff from applying 3.11+ fixes.
 target-version = "py310"
+
+# The autopilot package, its tests and its tools run on Python 3.12 (CI job
+# `autopilot`) and use 3.12 syntax such as `type` aliases.
+[per-file-target-version]
+"plugins/autopilot/**" = "py312"
+"tests/autopilot/**" = "py312"
+"tools/autopilot/**" = "py312"
