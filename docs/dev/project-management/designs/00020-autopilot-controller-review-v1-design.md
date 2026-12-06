@@ -2110,3 +2110,34 @@ dispatch 3 (codex): cardinal-sin 0, blocker 10, non-blocker 0, question 0
 No dispatch was weak (every dispatch cited sections or `file:line`).
 
 result: failed (open cardinal sins/blockers)
+
+Seventh attempt (2026-12-06, user option "refuse rare cases").
+
+Dispatch 1 (claude). No blockers. Non-blockers (recorded, not fixed):
+- a7-d1-1 the `session_reused` failure the design prescribes still
+  carries the session, so the helper's `shared_session_identity`
+  (`review_evidence.py:433-445`) blocks the close forever; check every
+  exit against the forbidden set at `after_exit` and record such
+  failures with a null session.
+- a7-d1-2 an owner who coordinated a rework cycle (phase `review`) is
+  not in `work.build_sessions`; record owner sessions in every phase.
+- a7-d1-3 a link to the store root itself is neither "under" nor
+  "above"; compare by components, "equal to, under or ancestor of".
+- a7-d1-4 the park replay refusal contradicts
+  `test_cycle2_replay_pause.py:149-153` and is wider than needed;
+  refuse only when a later non-defer ledger entry follows, and list
+  the change in the CHANGELOG.
+- a7-d1-5 `batch.prd_bases` is never drained; delete an entry on
+  completion.
+- a7-d1-6 schema edits omit `batch.prd_bases`, `work.build_sessions`,
+  `work.build_sessions_overflow` and the `reentry` signal.
+- a7-d1-7 `refused_shape` runs one `git cat-file` per link; use one
+  `--batch` call.
+
+Dispatch 1 questions:
+- a7-d1-q1 is the `build_sessions_overflow` refusal lane-independent
+  (solo has no fresh-coordinator rule)?
+- a7-d1-q2 what does re-entry do when the first entry's
+  `start_commit` was None?
+
+dispatch 1 (claude): cardinal-sin 0, blocker 0, non-blocker 7, question 2
