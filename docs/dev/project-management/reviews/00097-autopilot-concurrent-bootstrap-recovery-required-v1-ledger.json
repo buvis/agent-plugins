@@ -79,5 +79,23 @@
     "issue": "the Phase 0 fix commit message does not name the raise file, line and interleaving",
     "file": "N/A",
     "reason": "the PRD records the deviation and the commit is not rewritten (review-02 R2); review-03 lead assessment 2026-12-05"
+  },
+  {
+    "cycle": 4,
+    "ref": "R3",
+    "disposition": "accepted",
+    "severity": "🟡",
+    "issue": "the two race tests reach store.share_lock_unless_writer and fail with AttributeError on the original 2664db6 code before reaching the link-count defect",
+    "file": "tests/autopilot/test_controller_bootstrap.py",
+    "reason": "review-03 R6 required the writer to be released from the probe so the tests cannot pass without a retry; the original-design red is tracked in fail-first-at-2664db6.log and the R6 fix was red on behavior at cff4385; an OS-level sync for both revisions brings the timer back; review-04 lead assessment 2026-12-06"
+  },
+  {
+    "cycle": 4,
+    "ref": "R7",
+    "disposition": "accepted",
+    "severity": "🟡",
+    "issue": "test_persistent_extra_link_to_state_is_still_refused passes at e4bc484",
+    "file": "tests/autopilot/test_controller_bootstrap.py",
+    "reason": "a fact, not a defect: since review-03 R8 the test only removes the 0.5 s time bound, and e4bc484 already refused the alias without sleeping; review-04 lead assessment 2026-12-06"
   }
 ]
