@@ -18,6 +18,7 @@
 - **autopilot**: The plan byte check now measures the test files and architecture context that the implementor's prompt embeds.
 - **autopilot**: A local gate-failure repair or escalation keeps the new description and tier in memory and leaves the stored task to the controller.
 - **autopilot**: The design-review result classifier one-liner now works when the checkout path holds a quote.
+- **autopilot**: The codex runner now stops at its deadline when codex exits but a process it started keeps codex's output open, instead of waiting for that process to end.
 
 ### Added
 
