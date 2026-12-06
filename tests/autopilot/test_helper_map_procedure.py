@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 from controller_test_support import commit_all
-from test_helper_provenance import asset_row, by_key, digest, encode, run_tool
+from test_helper_provenance import asset_row, by_key, canon, digest, encode, run_tool
 from test_helper_provenance_successor import (
     CONTROLLER,
     HOST,
@@ -103,15 +103,36 @@ def refresh(root: Path, mapping: Path, *extra: object):
     return run_tool("--map", mapping, "--root", root, *extra, cwd=root / "plugins")
 
 
+def own_evidence(root: Path, path: str, revision: str) -> dict:
+    """README and CHANGELOG evidence names the file itself, as every receipt writes it."""
+    return cited(path, (root / path).read_bytes(), revision)
+
+
+def assert_unlisted_rows_unchanged(baseline: dict, document: dict, listed: tuple[str, ...]) -> None:
+    """Only listed asset rows change; existing owner rows and other keys never do."""
+    old, new = (by_key(d["assets"], "destination_path") for d in (baseline, document))
+    registered = set(new) - set(old)
+    assert registered == set(listed) - set(old), registered
+    for path, row in old.items():
+        if path not in listed:
+            assert canon(new[path]) == canon(row), path
+    owners_old, owners_new = (by_key(d["authored_file_owners"], "path") for d in (baseline, document))
+    for path, row in owners_old.items():
+        assert canon(owners_new[path]) == canon(row), path
+    assert set(owners_new) - set(owners_old) == registered
+    assert set(document) == set(baseline)
+    for key in set(baseline) - {"assets", "authored_file_owners"}:
+        assert canon(document[key]) == canon(baseline[key]), key
+
+
 def assert_procedure_rows(root: Path, document: dict, evidence: dict) -> None:
     assets = by_key(document["assets"], "destination_path")
     for path in LISTED:
         sha = digest((root / path).read_bytes())
         assert assets[path]["destination_blob_sha256"] == sha, path
     # README is listed again by 00015, so it moves to the procedure revision.
-    assert assets[README]["evidence"]["status"] == "passed"
     revision = evidence["tested_package_revision"]
-    assert assets[README]["evidence"]["tested_package_revision"] == revision
+    assert assets[README]["evidence"] == own_evidence(root, README, revision)
     # CHANGELOG is not listed, so it stays on the host receipt.
     assert assets[CHANGELOG]["evidence"]["tested_package_revision"] == HOST_REVISION
     for path in (SKILL, REFERENCE, *NEW_ASSETS):
@@ -136,11 +157,14 @@ def test_default_procedure_receipt_refreshes_and_registers_its_listed_rows(
     root = tmp_path / revision[:4]
     mapping = build_chain_repo(root, revision[:4])
     write_host(root, HOST_REVISION)
+    assert refresh(root, mapping).returncode == 0
+    baseline = json.loads(mapping.read_bytes())
     raw = write_json(root / PROCEDURE, procedure(root, revision))
     result = refresh(root, mapping)
     assert result.returncode == 0, result.stderr
     document = json.loads(mapping.read_bytes())
     assert_procedure_rows(root, document, cited(PROCEDURE, raw, revision))
+    assert_unlisted_rows_unchanged(baseline, document, LISTED)
     controller = by_key(document["assets"], "destination_path")[CONTROLLER[0]]
     assert controller["evidence"]["artifact_id"] == SUCCESSOR
     assert controller["evidence"]["tested_package_revision"] == HOST_REVISION
@@ -168,6 +192,8 @@ def test_procedure_refresh_is_idempotent_and_check_notices_a_changed_receipt(
 def test_procedure_flag_overrides_the_default_procedure_path(tmp_path: Path) -> None:
     mapping = build_chain_repo(tmp_path, "flag")
     write_host(tmp_path, HOST_REVISION)
+    assert refresh(tmp_path, mapping).returncode == 0
+    baseline = json.loads(mapping.read_bytes())
     write_json(tmp_path / PROCEDURE, procedure(tmp_path, PROCEDURE_REVISIONS[0]))
     override = write_json(
         tmp_path / OVERRIDE, procedure(tmp_path, PROCEDURE_REVISIONS[1], (SKILL,))
@@ -181,10 +207,15 @@ def test_procedure_flag_overrides_the_default_procedure_path(tmp_path: Path) -> 
     for path in NEW_ASSETS:
         assert path not in assets, path
     assert assets[README]["evidence"]["tested_package_revision"] == HOST_REVISION
+    # The unlisted skills/ reference keeps its baseline row.
+    old = by_key(baseline["assets"], "destination_path")
+    assert canon(assets[REFERENCE]) == canon(old[REFERENCE])
+    assert_unlisted_rows_unchanged(baseline, document, (SKILL,))
 
 
 BAD_PROCEDURES = {
     "lists-a-helper-target": lambda d: d["paths"].append(HELPER_TARGET),
+    "lists-findings-py": lambda d: d["paths"].append("plugins/autopilot/scripts/findings.py"),
     "wrong-prd": lambda d: d.update(prd="00014"),
     "supersedes-another-host-receipt": lambda d: d["supersedes"].update(
         artifact_sha256=digest(b"another host receipt")
@@ -213,10 +244,18 @@ def test_invalid_procedure_receipt_is_refused_without_writing(
     assert mapping.read_bytes() == before
 
 
-def committed_chain(root: Path, monkeypatch: pytest.MonkeyPatch, edited: str) -> str:
-    """Commit the host chain, edit one path after it and commit again."""
+def committed_chain(
+    root: Path, monkeypatch: pytest.MonkeyPatch, edited: str, mapping: Path | None = None
+) -> str:
+    """Commit the host chain, edit one path after it and commit again.
+
+    Given a map, refresh it from the host chain before the edit, as a baseline.
+    """
     first = commit_all(root, monkeypatch)
     write_host(root, first)
+    if mapping is not None:
+        baseline = refresh(root, mapping)
+        assert baseline.returncode == 0, baseline.stderr
     (root / edited).write_text(f"# {edited} edited after the host revision\n")
     return commit_all(root, monkeypatch)
 
@@ -226,8 +265,9 @@ def test_a_host_path_changed_later_passes_only_when_the_procedure_lists_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, edited: str
 ) -> None:
     mapping = build_chain_repo(tmp_path, "chain")
-    second = committed_chain(tmp_path, monkeypatch, edited)
+    second = committed_chain(tmp_path, monkeypatch, edited, mapping)
     before = mapping.read_bytes()
+    baseline = json.loads(before)
     write_json(tmp_path / PROCEDURE, procedure(tmp_path, second, (SKILL,)))
     refused = refresh(tmp_path, mapping)
     assert refused.returncode == 1, refused.stdout + refused.stderr
@@ -236,10 +276,16 @@ def test_a_host_path_changed_later_passes_only_when_the_procedure_lists_it(
     write_json(tmp_path / PROCEDURE, procedure(tmp_path, second, (edited, SKILL)))
     accepted = refresh(tmp_path, mapping)
     assert accepted.returncode == 0, accepted.stderr
-    assets = by_key(json.loads(mapping.read_bytes())["assets"], "destination_path")
+    document = json.loads(mapping.read_bytes())
+    assets = by_key(document["assets"], "destination_path")
     sha = digest((tmp_path / edited).read_bytes())
     assert assets[edited]["destination_blob_sha256"] == sha
     assert assets[edited]["evidence"]["tested_package_revision"] == second
+    # The 00015 receipt alone supplies the evidence, in the shared-file form.
+    assert assets[edited]["evidence"] == own_evidence(tmp_path, edited, second)
+    assert_unlisted_rows_unchanged(baseline, document, (edited, SKILL))
+    owner = by_key(document["authored_file_owners"], "path")[CHANGELOG]
+    assert owner["delivery_prd"] == "00012", owner
 
 
 def test_the_procedure_exemption_leaves_other_earlier_paths_checked(
@@ -279,3 +325,10 @@ def test_the_procedure_receipt_is_checked_against_its_own_revision(
     assert accepted.returncode == 0, accepted.stderr
     skill = by_key(json.loads(mapping.read_bytes())["assets"], "destination_path")[SKILL]
     assert skill["evidence"]["tested_package_revision"] == third
+    # A path an earlier receipt lists too is still checked against this revision.
+    written = mapping.read_bytes()
+    (tmp_path / README).write_text("# readme edited after the procedure revision\n")
+    stale = refresh(tmp_path, mapping)
+    assert stale.returncode == 1, stale.stdout + stale.stderr
+    assert "stale" in stale.stderr and README in stale.stderr, stale.stderr
+    assert mapping.read_bytes() == written

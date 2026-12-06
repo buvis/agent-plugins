@@ -540,6 +540,19 @@ PROCEDURE_NEAR_MISSES = (
     "/plugins/autopilot/README.md",
     "x/plugins/autopilot/README.md",
     "",
+    "plugins/autopilot/skills/./work/SKILL.md",
+    "plugins/autopilot/skills/work//SKILL.md",
+    "plugins/autopilot/skills/work/",
+    "plugins/autopilot/skills/work/SKILL?.md",
+    "plugins/autopilot/skills/[w]ork/SKILL.md",
+)
+# Every helper target stays on the 00013 chain, and no other script is a procedure file.
+HELPER_PATHS = load_tool().HELPER_PATHS
+SCRIPT_SIBLINGS = (
+    "plugins/autopilot/scripts/jobs.py",
+    "plugins/autopilot/scripts/integration.py",
+    "plugins/autopilot/scripts/report.py",
+    "plugins/autopilot/scripts/integrations.pyc",
 )
 
 
@@ -598,6 +611,14 @@ def test_procedure_path_rejects_near_misses_escapes_and_globs(
     assert successor_module.is_procedure_path(path) is False
 
 
+@pytest.mark.parametrize("path", (*HELPER_PATHS, *SCRIPT_SIBLINGS))
+def test_procedure_path_rejects_every_helper_target_and_other_scripts(
+    successor_module: ModuleType, path: str
+) -> None:
+    assert "plugins/autopilot/scripts/review_stage.py" in HELPER_PATHS
+    assert successor_module.is_procedure_path(path) is False
+
+
 @pytest.mark.parametrize("index", (0, 1), ids=("default-host", "other-host"))
 def test_well_formed_procedure_receipt_has_no_problems(
     successor_module: ModuleType, index: int
@@ -644,6 +665,25 @@ PROCEDURE_INVALID = {
     "missing-command": (lambda d: d["tasks"][1].pop("command"), "command"),
     "real-host-passed": (lambda d: d["real_host"].update(status="passed"), "real_host"),
     "real-host-skipped": (lambda d: d["real_host"].update(status="skipped"), "real_host"),
+    # The shared rules match the successor INVALID table above.
+    "bool-schema": (lambda d: d.update(schema_version=True), "schema_version"),
+    "upper-revision": (lambda d: d.update(package_revision="C" * 40), "package_revision"),
+    "short-revision": (lambda d: d.update(package_revision="c" * 39), "package_revision"),
+    "long-revision": (lambda d: d.update(package_revision="c" * 41), "package_revision"),
+    "revision-trailing-junk": (
+        lambda d: d.update(package_revision="c" * 40 + "-x"),
+        "package_revision",
+    ),
+    "revision-trailing-newline": (
+        lambda d: d.update(package_revision="c" * 40 + "\n"),
+        "package_revision",
+    ),
+    "duplicate-path": (add_path(PROCEDURE_NAMED[0]), "paths"),
+    "non-string-path": (lambda d: d["paths"].append(7), "paths"),
+    "blank-real-host-reason": (lambda d: d["real_host"].update(reason=" "), "real_host"),
+    "bool-passed": (lambda d: d["tasks"][0].update(passed=True), "passed"),
+    "float-passed": (lambda d: d["tasks"][0].update(passed=3.0), "passed"),
+    "blank-tests": (lambda d: d["tasks"][1].update(tests="  "), "tests"),
 }
 
 
