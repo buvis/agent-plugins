@@ -270,7 +270,6 @@ PROCEDURE_NAMED = (
 )
 PROCEDURE_PREFIX = "plugins/autopilot/skills/"
 GLOB_CHARACTERS = re.compile(r"[*?\[\]{}]")
-REVISION = re.compile(r"[0-9a-f]{40}")
 
 
 def is_procedure_path(path: object) -> bool:
@@ -329,7 +328,7 @@ def validate_procedure_receipts(receipts: dict, host_receipts_ref: dict) -> list
     if host_receipts_ref is None or receipts.get("supersedes") != host_receipts_ref:
         problems.append("supersedes must name the exact AP00014 host receipts loaded")
     revision = receipts.get("package_revision")
-    if not isinstance(revision, str) or not REVISION.fullmatch(revision):
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
         problems.append("package_revision must be 40 lowercase hex")
     problems += _path_problems(receipts.get("paths"))
     problems += _task_problems(receipts.get("tasks"))
