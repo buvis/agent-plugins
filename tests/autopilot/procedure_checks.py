@@ -233,10 +233,7 @@ HEADING = re.compile(r"(#{1,6})\s")
 # them, so the generic scans do not see them, and test_resource_closure.closure_errors matches their edges by
 # source line, like a file of a gated skill. Task 10 empties the work entries; later multi-task skills
 # (run-autopilot, tasks 13-15) may use it the same way. Read at call time, so a test may patch it.
-PENDING_ADAPTATION = frozenset(f"run-autopilot/references/{name}.md" for name in (  # tasks 14-15 remove entries
-    "audit-log-format", "batch-report-format", "dashboard-format", "decision-framework", "design-rationale",
-    "doubt-review-rubric", "hook-recovery", "lane-fast-track", "lane-solo", "model-ladder",
-    "unattended-contract", "waves"))
+PENDING_ADAPTATION = frozenset()  # tasks 14-15 removed every entry
 
 
 def portable_header(skill: str) -> str:

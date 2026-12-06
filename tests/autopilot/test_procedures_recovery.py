@@ -233,7 +233,8 @@ def allowlisted_base_errors(old: list[str], path: Path, prefixes: str | tuple[st
 
 def test_recovery_and_state_schema_are_no_longer_pending_so_the_generic_scans_cover_them():
     assert sorted(rel for rel in FILES if rel in procedure_checks.PENDING_ADAPTATION) == []
-    assert sorted(name for name, _ in skill_files(SKILL)) == sorted([*IN_SCOPE, *FILES])
+    # Subset, not equality: later tasks adapt more run-autopilot references, and each one joins the scanned set.
+    assert set(IN_SCOPE) | set(FILES) <= {name for name, _ in skill_files(SKILL)}
 
 
 # --- D1-D3 prose ---

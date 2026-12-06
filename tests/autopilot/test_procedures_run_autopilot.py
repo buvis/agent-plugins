@@ -25,11 +25,9 @@ SKILL = SKILLS / "run-autopilot"
 BASE_COMMIT = "f0946aff3637cfbde57212a621e69f3e51225fe1"  # task 13 base: the four files before adaptation
 IN_SCOPE = ["run-autopilot/SKILL.md"] + [f"run-autopilot/references/phase-{gate}.md"
                                          for gate in ("build", "review", "done")]
-# Tasks 14 and 15 adapt these references and remove their entries here and in procedure_checks.PENDING_ADAPTATION.
-PENDING = frozenset(f"run-autopilot/references/{name}.md" for name in (
-    "audit-log-format", "batch-report-format", "dashboard-format", "decision-framework", "design-rationale",
-    "doubt-review-rubric", "hook-recovery", "lane-fast-track", "lane-solo", "model-ladder",
-    "unattended-contract", "waves"))
+# Tasks 14 and 15 adapted the other 14 references and removed every entry here and in
+# procedure_checks.PENDING_ADAPTATION; nothing in run-autopilot is pending any more.
+PENDING = frozenset()
 # Base headings (rg -n "^#" at BASE_COMMIT) whose text names the session loop, a wave or unattended runs. All three
 # are in SKILL.md; no phase-gate heading names one. `### Batch preflight` is the adaptation's split of the entry
 # section: its text only prepares the launch of an unattended batch (the write-scope fence is armed unattended).
@@ -261,7 +259,7 @@ def test_run_autopilot_is_ungated_and_its_body_starts_with_the_portable_header()
     assert header_errors(SKILL) == []
 
 
-def test_pending_adaptation_is_exactly_the_references_tasks_14_and_15_have_not_adapted_yet():
+def test_pending_adaptation_is_exactly_the_references_no_task_has_adapted_yet():
     # The generic scans then cover every run-autopilot Markdown file that is not pending: the four task-13 files
     # plus each reference a later task has adapted.
     assert procedure_checks.PENDING_ADAPTATION == PENDING
