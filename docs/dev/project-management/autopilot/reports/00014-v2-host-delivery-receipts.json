@@ -3,9 +3,9 @@
   "prd": "00014",
   "supersedes": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-    "artifact_sha256": "9b068f3cd27c092d1c18cea3ad6a078281503428efe8224345f8693a7cd33fc6"
+    "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83"
   },
-  "package_revision": "4119c29c35bf602182ffa5e9e789ffa9a83eb914",
+  "package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b",
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",
@@ -35,7 +35,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 21.12
+      "duration_seconds": 20.29
     },
     {
       "task": "D1-D5 rework: hosts.json role/duty enforcement, document_location bash parity, is_git_push grammar, gemini session var and job argv",
@@ -45,7 +45,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 13.42
+      "duration_seconds": 12.62
     },
     {
       "task": "Pin the same Gemini model in jobs and live probes",
@@ -55,7 +55,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 3.11
+      "duration_seconds": 2.99
     },
     {
       "task": "Reject failed capability evidence and keep compatibility writes inside the package",
@@ -65,7 +65,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 21.81
+      "duration_seconds": 19.62
     },
     {
       "task": "Cycle-3 cap recovery: push grammar, store directories, hook events, bundle blockers, Gemini prompt transport, pinned compatibility writes, effort metadata, tail sweep and review R7",
@@ -75,7 +75,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 1.43
+      "duration_seconds": 1.5
     }
   ],
   "real_host": {
