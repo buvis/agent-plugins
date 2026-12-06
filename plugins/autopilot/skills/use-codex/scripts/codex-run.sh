@@ -214,6 +214,8 @@ run_cmd() {
 # $CAP_DIR/err for the post-run sandbox marker check. Returns the child's code.
 capture_run() {
     local child watchdog out_cap err_cap out_tee err_tee rc=0
+    # A failed resume's marker would disarm this attempt's TERM and KILL.
+    rm -f "$CAP_DIR/child_exited"
     { head -c "$CAPTURE_CAP" > "$CAP_DIR/out"; cat > /dev/null; } < "$CAP_DIR/co" &
     out_cap=$!
     { head -c "$CAPTURE_CAP" > "$CAP_DIR/err"; cat > /dev/null; } < "$CAP_DIR/ce" &
