@@ -261,11 +261,14 @@ class WorkflowLifecycleSchemaTest(unittest.TestCase):
             "boundary": [None, 1, {"name": "review"}, ""],
         })
 
-    def test_review_still_accepts_only_the_frozen_cap(self) -> None:
-        self.assert_valid(state_with(review={"cap": 2}, tasks=valid_tasks(), jobs=valid_jobs()))
-        for review in ({"cap": 1}, {"cap": 3}, {"cap": 0}, {"cap": True},
+    def test_review_requires_an_integer_cap_and_rejects_unknown_keys(self) -> None:
+        # AP00020 drops the frozen cap (design "state $defs drop cap const 2").
+        for cap in (2, 3, 8):
+            self.assert_valid(state_with(review={"cap": cap}, tasks=valid_tasks(),
+                                         jobs=valid_jobs()))
+        for review in ({"cap": -1}, {"cap": True}, {"cap": 1.5},
                        {"cap": "2"}, {"cap": None}, {"cap": 2, "cap_extra": 2},
-                       {"cap": 2, "cycle": 0}, {"cap_extra": 2}, {}, None, [2], 2):
+                       {"cap": 2, "unknown": 0}, {"cap_extra": 2}, {}, None, [2], 2):
             for populated in (False, True):
                 workflow = {"review": review}
                 if populated:
