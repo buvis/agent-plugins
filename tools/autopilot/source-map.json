@@ -1005,7 +1005,7 @@
       "source_asset_id": "skills/fast-track/SKILL.md",
       "destination_path": "plugins/autopilot/skills/fast-track/SKILL.md",
       "source_blob_sha256": "608277a9b273e98289d1818eead2c5d22cf4404ef4d4af43dd653396c7ce7227",
-      "destination_blob_sha256": "0a1c7b47d8728fe1c0e1a4bbf39ce37faf3256360ed020106abcce3c45593658",
+      "destination_blob_sha256": "4e253ff199e0a624c2f1c014edf674d19bd8af1d7ce052f13726e9b0f8ae0b6d",
       "adaptation_reason": "AP00015 task 12: the old refusal gate replaced by the portable header; runtime references adapted per design section 3 (packaged paths relative to the skill folder, unshipped host helpers named by placeholder with a by-hand route, ledger and loop text under fast-track.record markers) and section 8 (consensus workflow called by name, read-by-reference dispatch prompts, codex refusal_shape and route_unavailable routes); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -1125,7 +1125,7 @@
       "source_asset_id": "skills/fast-track/references/lane-dispatch.md",
       "destination_path": "plugins/autopilot/skills/fast-track/references/lane-dispatch.md",
       "source_blob_sha256": "0e363fb1ee7085e879274e9079ed6e87343e1c30c8321a5c00ef969e05809d38",
-      "destination_blob_sha256": "441991a7a4447da5b3791df5f750fef4cbfdae28b9c0f8575daa5d475852ee62",
+      "destination_blob_sha256": "f5091f670ac053b6fc7a671363b48ae1d80193350f27e616a68ba7bab6d65e98",
       "adaptation_reason": "AP00015 task 12: runtime references adapted per design section 3 (the paths banner dropped, packaged paths relative to the skill folder, unshipped host helpers named by placeholder, ledger rows under fast-track.record markers) and section 8 (consensus workflow called by name, read-by-reference dispatch prompts, codex refusal_shape and route_unavailable routes); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -275124,7 +275124,7 @@
       "status": "planned",
       "destination_path": "plugins/autopilot/skills/fast-track/references/lane-dispatch.md",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
-      "destination_line": 366
+      "destination_line": 369
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277225,7 +277225,7 @@
       "capability": "Host adapter for hooks/guard_stop_on_live_lanes.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 83
+      "destination_line": 86
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277236,7 +277236,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 119
+      "destination_line": 122
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277247,7 +277247,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/cli/__main__.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 122
+      "destination_line": 125
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277268,7 +277268,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 73
+      "destination_line": 76
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277279,7 +277279,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/card.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 69
+      "destination_line": 72
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277290,7 +277290,7 @@
       "capability": "Host adapter for card.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 144
+      "destination_line": 147
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277301,7 +277301,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/fast_track_plan.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 70
+      "destination_line": 73
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277312,7 +277312,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 68
+      "destination_line": 71
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277323,7 +277323,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 241
+      "destination_line": 244
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277334,7 +277334,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 248
+      "destination_line": 251
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277356,7 +277356,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 308
+      "destination_line": 311
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277377,7 +277377,7 @@
       "status": "informational",
       "reason": "Describes the upstream card renderer stripping release commands; this step runs the already parsed card gates and does not invoke the renderer.",
       "runtime_rule": "Citation only; never read, execute, or supply runtime content from this upstream renderer.",
-      "destination_line": 315
+      "destination_line": 318
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277388,7 +277388,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/compute_mech_facts.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 71
+      "destination_line": 74
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277398,7 +277398,7 @@
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
-      "destination_line": 366
+      "destination_line": 369
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277409,7 +277409,7 @@
       "capability": "Host adapter for gemini-run.sh",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 367
+      "destination_line": 370
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277431,7 +277431,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 519
+      "destination_line": 526
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277442,7 +277442,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 520
+      "destination_line": 527
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277453,7 +277453,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 521
+      "destination_line": 528
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277464,7 +277464,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 522
+      "destination_line": 529
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277475,7 +277475,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 523
+      "destination_line": 530
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277506,7 +277506,7 @@
       "status": "planned",
       "failure_rule": "Refuse the affected entry point when the installed resource is missing or resolves outside the distributed root; no source checkout fallback.",
       "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
-      "destination_line": 442
+      "destination_line": 445
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277517,7 +277517,7 @@
       "capability": "Host adapter for ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/consolidate_findings.py",
       "failure_rule": "Refuse the affected entry point before execution until a supported adapter supplies this unavailable helper and the source-prescribed fallback; no source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 72
+      "destination_line": 75
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277550,7 +277550,7 @@
       "capability": "Record dispatch start and completion metrics.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 588
+      "destination_line": 595
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277572,7 +277572,7 @@
       "capability": "Record dispatch start and completion metrics.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 658
+      "destination_line": 665
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277594,7 +277594,7 @@
       "capability": "Record dispatch start and completion metrics.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 698
+      "destination_line": 705
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277616,7 +277616,7 @@
       "capability": "Record dispatch start and completion metrics.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 762
+      "destination_line": 769
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277627,7 +277627,7 @@
       "capability": "Record the fast-track item outcome and finding counts.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 774
+      "destination_line": 781
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277638,7 +277638,7 @@
       "capability": "Validate fast-track targets, choose the exit action, and count dispatches.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 786
+      "destination_line": 793
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277649,7 +277649,7 @@
       "capability": "Consolidate raised findings into the required verbatim review table.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 799
+      "destination_line": 806
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -277660,7 +277660,7 @@
       "capability": "Validate fast-track targets, choose the exit action, and count dispatches.",
       "failure_rule": "Refuse fast-track execution while this helper is unavailable; do not dispatch or update workflow state, and do not use a source checkout fallback.",
       "gate_entry_point": "plugins/autopilot/skills/fast-track/SKILL.md",
-      "destination_line": 811
+      "destination_line": 818
     },
     {
       "source_path": "skills/fast-track/SKILL.md",
@@ -285752,7 +285752,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 102,
+      "destination_line": 105,
       "reference": "../use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285772,7 +285772,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 442,
+      "destination_line": 445,
       "reference": "../use-codex/scripts/codex-run.sh",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285792,7 +285792,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 476,
+      "destination_line": 479,
       "reference": "../../scripts/integrations.py",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285802,7 +285802,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 151,
+      "destination_line": 154,
       "reference": "references/spec-card.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285812,7 +285812,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 334,
+      "destination_line": 337,
       "reference": "references/lane-dispatch.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285822,7 +285822,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 340,
+      "destination_line": 343,
       "reference": "../review-work-completion/references/output-formats.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285832,7 +285832,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 378,
+      "destination_line": 381,
       "reference": "../review-work-completion/references/review-dimensions.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285842,7 +285842,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 379,
+      "destination_line": 382,
       "reference": "../review-work-completion/references/rubric.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285852,7 +285852,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 393,
+      "destination_line": 396,
       "reference": "../review-blindly/references/rubric.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285862,7 +285862,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 197,
+      "destination_line": 200,
       "reference": "../work/references/tess-prompt.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285872,7 +285872,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 383,
+      "destination_line": 386,
       "reference": "../../references/personas/alice.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285882,7 +285882,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 383,
+      "destination_line": 386,
       "reference": "../../references/personas/bob.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285892,7 +285892,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 384,
+      "destination_line": 387,
       "reference": "../../references/personas/carl.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285902,7 +285902,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 392,
+      "destination_line": 395,
       "reference": "../../references/personas/blake.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285912,7 +285912,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 388,
+      "destination_line": 391,
       "reference": "../../references/personas/eve.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285932,7 +285932,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 668,
+      "destination_line": 675,
       "reference": "../../references/personas/eve.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285952,7 +285952,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 254,
+      "destination_line": 257,
       "reference": "../../references/personas/ivan.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285972,7 +285972,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 620,
+      "destination_line": 627,
       "reference": "../../references/personas/ivan.md",
       "kind": "packaged-resource",
       "status": "resolved",
@@ -285992,7 +285992,7 @@
     {
       "source_path": "skills/fast-track/SKILL.md",
       "source_line": null,
-      "destination_line": 558,
+      "destination_line": 565,
       "reference": "../../references/personas/victor.md",
       "kind": "packaged-resource",
       "status": "resolved",

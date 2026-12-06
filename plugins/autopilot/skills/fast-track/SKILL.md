@@ -50,7 +50,10 @@ sentence with the path filled in.
 `render_prompt.py`; this package does not ship it. Without it, build each
 prompt by hand from the template the block names: replace each `{NAME}`
 placeholder with the value its flag gives, write the result to the `--out`
-path, and check that no `{NAME}` is left. `<card parser>` is the host's
+path, and check that no `{NAME}` is left. `--set NAME=value` gives the value,
+`--set-file` the file's contents and `--set-cmd` the command's stdout;
+`--require-file` and `--require-parent` name a path that must exist, and a
+missing one stops the render. `<card parser>` is the host's
 `card.py`, `<lane planner>` its `fast_track_plan.py` and `<mechanical-facts helper>`
 its `compute_mech_facts.py`; the sections that call them say what a run
 without them does.
@@ -94,7 +97,7 @@ On the controller host the helpers resolve to these commands:
   retry, as the Roster says.
 - **A worktree you know.** Run `git status --porcelain` (the controller runs
   its own check, § Controller loop session)
-  and account for every path it prints. A dirty path inside the
+  and account for every path it prints outside `docs/dev/`. A dirty path inside the
   card's `## Files` stops the item before any dispatch: the lane cannot tell
   that work from the implementor's, and it refuses rather than commit somebody
   else's edit. The lane stages the card's files and leaves every other dirty
@@ -476,6 +479,10 @@ Classify each codex result with `integrations.classify_runner_result`
 (`../../scripts/integrations.py`). A codex review that
 `integrations.classify_runner_result` marks `refusal_shape` goes to the one
 retry with the inlined prompt file, never to a Claude substitute.
+Call it as `integrations.classify_runner_result(<exit code>, <output text>)`. Without
+Python, classify by reading: exit 0 with every `R{n}` verdict `fail` and a
+"cannot verify" line is `refusal_shape`; exit 3, exit 4, or a non-zero exit with
+an auth failure is `route_unavailable`.
 
 A `route_unavailable` result (exit 3, exit 4, or an auth failure on a non-zero exit) keeps the
 `general-purpose` substitute at the lens's assigned model and spends no retry,
