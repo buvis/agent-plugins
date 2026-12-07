@@ -14784,7 +14784,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -14841,7 +14841,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -14898,7 +14898,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -14955,7 +14955,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -15012,7 +15012,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -17805,7 +17805,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -17862,7 +17862,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -17919,7 +17919,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -17976,7 +17976,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -18033,7 +18033,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -18090,7 +18090,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -18147,7 +18147,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21111,7 +21111,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21168,7 +21168,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21225,7 +21225,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21282,7 +21282,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21339,7 +21339,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21396,7 +21396,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21453,7 +21453,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21510,7 +21510,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -55656,7 +55656,7 @@
       "classification": "redesign",
       "reason": "Preserve the complete source lane roster, context isolation, retry/escalation/cap and finding-custody behavior under controller acceptance.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.record_stage / review.close / custody.record / phase.handoff",
       "destination_operation": "review.record_stage / review.close / custody.record / phase.handoff",
       "required_profiles": [
@@ -56874,7 +56874,7 @@
       "classification": "redesign",
       "reason": "Map the documented state contract to typed controller operations without using retired state fields as a capability waiver.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "typed workflow schema and lifecycle operation: custody journal",
       "destination_operation": "typed workflow schema and lifecycle operation: custody journal",
       "required_profiles": [

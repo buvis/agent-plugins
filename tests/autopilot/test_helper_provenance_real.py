@@ -38,8 +38,15 @@ MAP = ROOT / "tools/autopilot/source-map.json"
 PIN = "e960ef1cc43e72bf92593b2f16c7a37c71ea7e48"
 INVENTORY_SHA = "f55c98bba2b4b3c94ce588b6c616258186dd0bb2164800b2d34271acc25dfb5d"
 # json.dumps(value, sort_keys=True) digests of the pre-generation committed map.
+RESEALED_BEHAVIOR_IDS = frozenset({
+    "CLI-066", "CLI-067", "CLI-068", "CLI-069", "CLI-070",
+    "CLI-119", "CLI-120", "CLI-121", "CLI-122", "CLI-123", "CLI-124", "CLI-125",
+    "CLI-177", "CLI-178", "CLI-179", "CLI-180", "CLI-181", "CLI-182", "CLI-183", "CLI-184",
+    "BEH-377", "BEH-398",
+})
+PRE_RESEAL_SOURCE_COMMIT = "5227816f8cfbc089b80c7180cc4644bc6b3f40d2"
 FROZEN = {
-    "behaviors": "8c49f9a1b77d83fa1c9ef4ed711aa1ef9e6fa62b825309ad7e23e9cff30a7763",
+    "behaviors": "d58419e62b2bdff5d7ac7f47fd69ecd4b939bd3776fcdcb813adeda979438cfb",
     # Re-pinned once, for the five compatibility/codex/hooks.json edges: the
     # packaged codex hook asset now spells its own ${AUTOPILOT_PLUGIN_ROOT},
     # so an edge still naming ${CLAUDE_PLUGIN_ROOT} no longer matches the
@@ -248,7 +255,7 @@ def test_preexisting_regression_ownership_is_referenced_not_reassigned(
     for row in owned:
         assert row["owner_repository"] == "buvis/agent-plugins"
         assert row["disposition"] == "replaced"
-        assert row["delivery_prd"] in {"00019", "00020", "00021"}
+        assert row["delivery_prd"] in {"00019", "00020", "00021", "00111", "00114", "00116"}
     assert not [
         row for row in mapping["regression_cases"] if row["delivery_prd"] == "00013"
     ]
@@ -259,6 +266,46 @@ def test_preexisting_regression_ownership_is_referenced_not_reassigned(
             *(p["status"] for p in row["evidence"]["profile_evidence"].values()),
         ]
         assert "passed" not in statuses, row["source_regression_id"]
+
+
+def test_review_custody_behaviors_moved_to_their_delivery_prd(mapping: dict) -> None:
+    """a7-task-14 reseal: exactly the 22 review/custody/cap-check/tail-sweep
+    behavior rows change owner (CLI-066..070, CLI-119, CLI-120, CLI-121..125,
+    CLI-177..184, BEH-377, BEH-398); every other behavior row, and every
+    field but delivery_prd on these 22, stays byte-identical."""
+    shown = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{PRE_RESEAL_SOURCE_COMMIT}:tools/autopilot/source-map.json"],
+        capture_output=True,
+        timeout=60,
+    )
+    assert shown.returncode == 0, shown.stderr
+    before = by_key(json.loads(shown.stdout)["behaviors"], "source_behavior_id")
+    after = by_key(mapping["behaviors"], "source_behavior_id")
+    assert set(before) == set(after)
+    expected_owner = {
+        **{bid: "00111" for bid in ("CLI-121", "CLI-122", "CLI-123", "CLI-124", "CLI-125")},
+        **{
+            bid: "00116"
+            for bid in (
+                "CLI-119", "CLI-120", "CLI-177", "CLI-178", "CLI-179", "CLI-180",
+                "CLI-181", "CLI-182", "CLI-183", "CLI-184", "BEH-398",
+            )
+        },
+        **{
+            bid: "00114"
+            for bid in ("CLI-066", "CLI-067", "CLI-068", "CLI-069", "CLI-070", "BEH-377")
+        },
+    }
+    assert set(expected_owner) == RESEALED_BEHAVIOR_IDS
+    changed = {bid for bid in before if before[bid] != after[bid]}
+    assert changed == RESEALED_BEHAVIOR_IDS
+    for bid in RESEALED_BEHAVIOR_IDS:
+        old_row, new_row = before[bid], after[bid]
+        diff_keys = {key for key in new_row if new_row[key] != old_row.get(key)}
+        assert diff_keys == {"delivery_prd"}, bid
+        assert new_row["delivery_prd"] == expected_owner[bid]
+        for case in new_row["acceptance_cases"]:
+            assert case["status"] == "planned", bid
 
 
 def test_unrelated_arrays_and_original_owners_stay_byte_semantic(mapping: dict) -> None:

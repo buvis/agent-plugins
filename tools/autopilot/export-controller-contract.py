@@ -50,6 +50,9 @@ OPERATIONS = [
     "job.claim",
     "job.record_exit",
     "job.next",
+    "review.record_stage",
+    "review.close",
+    "verification.record",
 ]
 CAPABILITIES = [
     "workflow.core.v1",
@@ -57,6 +60,8 @@ CAPABILITIES = [
     "workflow.tasks.v1",
     "workflow.policy.v1",
     "workflow.jobs.v1",
+    "workflow.reviews.v1",
+    "workflow.verification.v1",
 ]
 LIMIT = 16777216
 
