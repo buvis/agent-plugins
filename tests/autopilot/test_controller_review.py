@@ -494,3 +494,253 @@ def test_review_policy_equivalence_evidence_fixtures_cover_both_outcomes_and_pol
     assert {case["expect"]["outcome"] for case in CASES} == {"accepted", "rejected"}
     assert {case["policy"] for case in CASES} == set(FIXTURES["policies"])
     assert len({case["name"] for case in CASES}) == len(CASES)
+
+
+# -- review.record_stage, driven as `review.stage` through the public CLI ----
+
+import copy
+import hashlib
+import time
+
+from controller_review_support import (
+    PRD_SCOPE, ReviewStageCLITest, assert_bindings, assert_review_jobs, assert_staged,
+    expected_roster, pad_workflow, refusal_text,
+)
+
+
+class ReviewStageFullTest(ReviewStageCLITest):
+    lane = "full"
+    prd_text = prd({"doubt_reviewer": "fable", "consensus_engine": "workflow"},
+                   ("src/app.py",))
+
+    def roster(self) -> list[str]:
+        return expected_roster("full", fable=True, codex=True)
+
+    def test_full_roster(self) -> None:
+        self.reach_review()
+        self.swap_owner("session-review")
+        head, roster = self.head(), self.roster()
+        per_job = self.grants(roster, "full", self.entry, head)
+        payload = self.payload(per_job, ("builder-zeta", "builder-alpha"))
+        result = self.stage(self.owner, payload)
+        state, stage = assert_staged(self, result, lane="full", cycle=1, seq=1,
+                                     review_pass="initial", escalated=False, roster=roster)
+        assert_bindings(self, stage, payload, base=self.entry, head=head, scope=PRD_SCOPE,
+                        prior=None, engine="workflow")
+        assert_review_jobs(state, stage, per_job)
+        self.assertEqual(stage["coordinator"], self.coordinator("session-review"))
+        rows = {row["job_id"]: row for row in stage["context"]["resolved_roster"]}
+        self.assertEqual(rows["alice"], {"job_id": "alice", "role_id": "consensus",
+                                         "required": True, "activation": None})
+        # Both eve predicates hold; she joins once, through the first in policy order.
+        self.assertEqual(rows["eve"], {"job_id": "eve", "role_id": "doubt", "required": False,
+                                       "activation": {"predicate_id": "doubt_reviewer_fable",
+                                                      "observed": {"capability": "doubt_reviewer",
+                                                                   "value": "fable"}}})
+        excluded = {row["job_id"]: row["predicate_id"]
+                    for row in stage["context"]["excluded_jobs"]}
+        self.assertEqual(excluded, {} if "carl" in roster else {"carl": "gemini_cli_available"})
+
+    def test_roster_too_large(self) -> None:
+        review = importlib.import_module("autopilot_state.review")
+        self.assertEqual(review.ROSTER_MAX, 6)
+        self.reach_review()
+        self.swap_owner("session-review")
+        roster = self.roster()
+        payload = self.payload(self.grants(roster, "full", self.entry, self.head()))
+        self.refuse(self.owner, payload, {"roster_too_large"},
+                    prefix=self.roster_limit_prefix(len(roster) - 1))
+        self.assertIsNone(self.state()["workflow"]["review"].get("stage"))
+        result = self.stage(self.owner, payload, prefix=self.roster_limit_prefix(len(roster)))
+        self.assertIs(result["staged"], True)
+        self.assertEqual(sorted(self.state()["workflow"]["review"]["stage"]["jobs"]),
+                         sorted(roster))
+
+
+class ReviewStageFastTrackTest(ReviewStageCLITest):
+    lane = "fast-track"
+    prd_text = prd(SKIP, ("src/app.py",))
+
+    def roster(self) -> list[str]:
+        return expected_roster("fast-track", fable=False, codex=True)
+
+    def card_scope(self) -> dict:
+        return {"kind": "card", "refs": self.cards()}
+
+    def test_fast_track_complete_roster(self) -> None:
+        self.reach_review()
+        self.swap_owner("session-review")
+        head, roster = self.head(), self.roster()
+        per_job = self.grants(roster, "fast-track", self.entry, head)
+        partial = {job: refs for job, refs in per_job.items() if job != "bob"}
+        self.refuse(self.owner, self.payload(partial), {"inputs_insufficient", "context_invalid"})
+        payload = self.payload(per_job, ("builder-one",))
+        result = self.stage(self.owner, payload)
+        state, stage = assert_staged(self, result, lane="fast-track", cycle=1, seq=1,
+                                     review_pass="initial", escalated=False, roster=roster)
+        assert_bindings(self, stage, payload, base=self.entry, head=head,
+                        scope=self.card_scope(), prior=None, engine="legacy")
+        assert_review_jobs(state, stage, per_job)
+
+    def test_operator_cannot_stage_for_fresh_owner(self) -> None:
+        self.reach_review()
+        self.swap_owner("session-review")
+        payload = self.payload(self.grants(self.roster(), "fast-track", self.entry, self.head()))
+        self.refuse(self.operator, payload, {"coordinator_not_caller"})
+        self.assertIsNone(self.state()["workflow"]["review"].get("stage"))
+        self.assertIs(self.stage(self.owner, payload)["staged"], True)
+        self.assertEqual(self.state()["workflow"]["review"]["stage"]["coordinator"],
+                         self.coordinator("session-review"))
+
+    def reach_delta(self) -> tuple[str, str, str]:
+        """Stage cycle 1 at `first`, close it `rework` there, commit `rework`."""
+        self.reach_review()
+        self.swap_owner("session-review")
+        first = self.head()
+        self.stage(self.owner, self.payload(
+            self.grants(self.roster(), "fast-track", self.entry, first)))
+        bindings = self.state()["workflow"]["review"]["stage"]["context"]["source_bindings"]
+        self.assertEqual((bindings["base_sha"], bindings["head_sha"]), (self.entry, first))
+        prior = hashlib.sha256(b"cycle-1-evidence").hexdigest()
+        self.seed_rework_close(prior)
+        rework = self.commit("rework", {"src/app.py": "VALUE = 2\n"})
+        return first, rework, prior
+
+    def test_delta_base_is_prior_head(self) -> None:
+        first, rework, prior = self.reach_delta()
+        self.swap_owner("session-review-2")
+        self.assertEqual(len({self.entry, first, rework}), 3)
+        from_entry = self.grants(["eve"], "fast-track", self.entry, rework, prior)
+        self.refuse(self.owner, self.payload(from_entry),
+                    {"grant_not_allowed", "inputs_insufficient"})
+        per_job = self.grants(["eve"], "fast-track", first, rework, prior)
+        payload = self.payload(per_job)
+        result = self.stage(self.owner, payload)
+        state, stage = assert_staged(self, result, lane="fast-track", cycle=2, seq=2,
+                                     review_pass="delta", escalated=False, roster=["eve"])
+        assert_bindings(self, stage, payload, base=first, head=rework,
+                        scope=self.card_scope(), prior=prior, engine="legacy")
+        assert_review_jobs(state, stage, per_job)
+
+    def test_delta_reviewer_gets_prior_findings(self) -> None:
+        first, rework, prior = self.reach_delta()
+        self.swap_owner("session-review-2")
+        blind = self.grants(["eve"], "fast-track", first, rework)
+        self.refuse(self.owner, self.payload(blind), {"inputs_insufficient"})
+        stale = hashlib.sha256(b"cycle-0-evidence").hexdigest()
+        wrong = self.grants(["eve"], "fast-track", first, rework, stale)
+        self.refuse(self.owner, self.payload(wrong), {"grant_not_allowed", "inputs_insufficient"})
+        per_job = self.grants(["eve"], "fast-track", first, rework, prior)
+        self.assertIn(f"sibling-findings:{prior}", per_job["eve"])
+        self.stage(self.owner, self.payload(per_job))
+        state = self.state()
+        assert_review_jobs(state, state["workflow"]["review"]["stage"], per_job)
+
+    def test_cycle_two_same_coordinator_refused(self) -> None:
+        first, rework, prior = self.reach_delta()
+        payload = self.payload(self.grants(["eve"], "fast-track", first, rework, prior))
+        self.refuse(self.owner, payload, {"coordinator_not_fresh"})
+        self.swap_owner("session-review")  # a new lease, the same native session
+        self.refuse(self.owner, payload, {"coordinator_not_fresh"})
+        self.swap_owner("session-review-2")
+        self.assertIs(self.stage(self.owner, payload)["staged"], True)
+        review = self.state()["workflow"]["review"]
+        self.assertEqual(review["stage"]["coordinator"], self.coordinator("session-review-2"))
+        self.assertEqual(review["coordinator_sessions"], ["session-review", "session-review-2"])
+
+    def test_head_moves_between_checks_refused(self) -> None:
+        self.reach_review()
+        self.swap_owner("session-review")
+        head, roster = self.head(), self.roster()
+        self.apply_moving_head(self.payload(self.grants(roster, "fast-track", self.entry, head)))
+        moved = self.head()
+        self.assertNotEqual(moved, head, "the race never moved HEAD")
+        self.assertIsNone(self.state()["workflow"]["review"].get("stage"))
+        payload = self.payload(self.grants(roster, "fast-track", self.entry, moved))
+        self.assertIs(self.stage(self.owner, payload)["staged"], True)
+        bindings = self.state()["workflow"]["review"]["stage"]["context"]["source_bindings"]
+        self.assertEqual(bindings["head_sha"], moved)
+
+    def test_capacity_low_staging_refused(self) -> None:
+        review = importlib.import_module("autopilot_state.review")
+        protocol = importlib.import_module("autopilot_state.protocol")
+        actors = importlib.import_module("autopilot_state.actors")
+        self.assertEqual(actors.NORMAL_STATE_LIMIT, 14680064)
+        self.reach_review()
+        self.swap_owner("session-review")
+        state = self.state()
+        payload = self.payload(self.grants(self.roster(), "fast-track", self.entry, self.head()))
+        limit = actors.NORMAL_STATE_LIMIT - 4 * 1024 * 1024
+        over = pad_workflow(state["workflow"], limit + 1)
+        untouched = copy.deepcopy(over)
+        with self.assertRaises(protocol.ProtocolError) as caught:
+            review.record_stage(over, payload, str(self.root), owner=state["owner"],
+                                deadline=time.monotonic() + 30)
+        self.assertRegex(refusal_text(caught.exception), r"\bcapacity_low\b")
+        self.assertTrue(over == untouched, "a refused stage changed its input workflow")
+        under = pad_workflow(state["workflow"], limit - 512 * 1024)
+        workflow, result = review.record_stage(under, payload, str(self.root),
+                                               owner=state["owner"],
+                                               deadline=time.monotonic() + 30)
+        self.assertIs(result["staged"], True)
+        self.assertEqual(workflow["review"]["stage"]["seq"], 1)
+        self.assertTrue(self.state() == state, "a direct reducer call committed to the store")
+
+
+class ReviewStageSoloTest(ReviewStageCLITest):
+    lane = "solo"
+    prd_text = prd(SKIP, ("docs/guide.md", "tests/test_app.py"))
+
+    def solo_payload(self) -> tuple[dict, dict]:
+        per_job = self.grants(["alice"], "solo", self.entry, self.head())
+        return per_job, self.payload(per_job)
+
+    def test_solo_requires_review(self) -> None:
+        self.reach_review()
+        self.swap_owner("session-review")
+        per_job, payload = self.solo_payload()
+        result = self.stage(self.owner, payload)
+        state, stage = assert_staged(self, result, lane="solo", cycle=1, seq=1,
+                                     review_pass="initial", escalated=False, roster=["alice"])
+        assert_bindings(self, stage, payload, base=self.entry, head=self.head(),
+                        scope=PRD_SCOPE, prior=None, engine="legacy")
+        assert_review_jobs(state, stage, per_job)
+        self.assertEqual(state["workflow"]["work"]["lane"], "solo")
+        self.assertNotIn("lane_escalated", state["workflow"]["work"])
+
+    def test_solo_stage_refused_on_build_session_overflow(self) -> None:
+        self.reach_review()
+        self.swap_owner("session-review")
+        _, payload = self.solo_payload()
+        self.seed_work(build_sessions_overflow=True)
+        self.refuse(self.owner, payload, {"coordinator_unknown"})
+        self.seed_work(build_sessions_overflow=False)
+        result = self.stage(self.owner, payload)
+        self.assertEqual((result["lane"], result["staged"]), ("solo", True))
+
+    def test_red_build_row_escalates_solo_at_staging(self) -> None:
+        self.reach_review()
+        self.swap_owner("session-review")
+        self.seed_build_row("failed")
+        roster = expected_roster("full", fable=False, codex=True)
+        per_job = self.grants(roster, "full", self.entry, self.head())
+        result = self.stage(self.owner, self.payload(per_job))
+        state, stage = assert_staged(self, result, lane="full", cycle=1, seq=1,
+                                     review_pass="initial", escalated=True, roster=roster)
+        work = state["workflow"]["work"]
+        self.assertEqual((work["lane"], work["lane_escalated"]),
+                         ("full", {"from": "solo", "signal": "suite_red"}))
+        eve = {row["job_id"]: row for row in stage["context"]["resolved_roster"]}["eve"]
+        self.assertEqual(eve["activation"], {
+            "predicate_id": "implementor_codex_present",
+            "observed": {"capability": "implementor_codex_present", "value": True}})
+        assert_review_jobs(state, stage, per_job)
+
+    def test_green_build_row_keeps_solo_at_staging(self) -> None:
+        self.reach_review()
+        self.swap_owner("session-review")
+        self.seed_build_row("passed")
+        _, payload = self.solo_payload()
+        result = self.stage(self.owner, payload)
+        self.assertEqual((result["lane"], result["escalated"]), ("solo", False))
+        self.assertNotIn("lane_escalated", self.state()["workflow"]["work"])
