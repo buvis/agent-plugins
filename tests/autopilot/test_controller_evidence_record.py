@@ -133,6 +133,10 @@ def test_stale_prd_same_policy_rejected(verification, tmp_path):
                   make_workflow(work=work(phase="done", gate_argv=list(ARGV))),
                   make_workflow(work=work(phase="reviewed", gate_argv=list(ARGV)))):
         assert refusal(verification, stale, pay, repo) is None
+    # only build and review are active: any other phase is refused, not a denylist
+    for phase in ("planning", "abandoned", "Build", ""):
+        stale = make_workflow(work=work(phase=phase, gate_argv=list(ARGV)))
+        assert refusal(verification, stale, pay, repo) is None
     for active in ("build", "review"):
         workflow = make_workflow(work=work(phase=active, gate_argv=list(ARGV)))
         new, result = record(verification, workflow, pay, repo)
@@ -152,6 +156,13 @@ def test_evidence_cannot_choose_context(verification, tmp_path):
     new, result = record(verification, make_workflow(), inside, repo)
     assert result["outcome"] == "passed"
     assert new["verification"][0]["code_identity"] == head(repo)
+    # the log path the artifact names gets the same containment check
+    (tmp_path / "outside.log").write_bytes(GREEN_LOG)
+    for index, path in enumerate(("../outside.log", str(tmp_path / "outside.log"),
+                                  f"{SCRATCH}/../../../../outside.log")):
+        log = {"path": path, "sha256": sha(GREEN_LOG)}
+        pay = payload(repo, doc(head(repo), log), f"outlog{index}.json")
+        assert refusal(verification, make_workflow(), pay, repo) == "invalid_artifact"
 
 
 def test_blind_input_rejected(verification, tmp_path):
@@ -188,6 +199,11 @@ def test_fifo_artifact_path_refused(verification, tmp_path):
     os.mkfifo(fifo)
     pay = {"artifact": {"path": f"{SCRATCH}/fifo.json", "sha256": sha(b"")}}
     assert refusal(verification, make_workflow(), pay, repo) == "invalid_artifact"
+    # a FIFO in the log path the artifact names is refused the same way
+    os.mkfifo(repo / SCRATCH / "fifo.log")
+    log = {"path": f"{SCRATCH}/fifo.log", "sha256": sha(b"")}
+    fifo_log = payload(repo, doc(head(repo), log), "fifolog.json")
+    assert refusal(verification, make_workflow(), fifo_log, repo) == "invalid_artifact"
     _new, result = record(verification, make_workflow(), green(repo, "plain.json"), repo)
     assert result["outcome"] == "passed"
 
@@ -206,6 +222,19 @@ def test_symlink_swap_artifact_path_refused(verification, tmp_path):
         assert refusal(verification, make_workflow(), pay, repo) == "invalid_artifact"
         target.unlink()
         target.write_bytes((holder / name).read_bytes())
+    # the same swap behind the log path the artifact names
+    log = log_ref(repo, GREEN_LOG, "swapped.log")
+    log_target = repo / log["path"]
+    swapped = payload(repo, doc(head(repo), log), "swapped.json")
+    for name, holder in (("outside.log", tmp_path), ("held.log", repo / SCRATCH)):
+        (holder / name).write_bytes(GREEN_LOG)
+        log_target.unlink()
+        os.symlink(holder / name, log_target)
+        assert refusal(verification, make_workflow(), swapped, repo) == "invalid_artifact"
+        log_target.unlink()
+        log_target.write_bytes(GREEN_LOG)
+    _new, result = record(verification, make_workflow(), swapped, repo)
+    assert result["outcome"] == "passed"
 
 
 def test_malformed_artifact_refused(verification, tmp_path):
@@ -215,7 +244,13 @@ def test_malformed_artifact_refused(verification, tmp_path):
            doc(now, log, argv=[]), doc(now, log, argv=["pytest", 7]), doc(now, log, argv="pytest"),
            doc(now, log, argv=["x"] * 65), doc(now, log, argv=["é" * 2049]),
            doc(now, log, argv=["é" * 2048 + "a"]), doc(now, log, argv=["a" * 4000] * 5),
-           doc(now, log, extra=1)]
+           doc(now, log, argv=["b" * 4096] * 4 + ["c"]),
+           doc(now, log, argv=["b" * 4096] * 3 + ["é" * 2048, "c"]),
+           doc(now, log, extra=1),
+           # helper field types: a truthy string is not a bool, "0" is not an int
+           doc(now, log, timed_out="no"), doc(now, log, exit_code="0"),
+           doc(now, log, dirty_paths="x"), doc(now, log) | {"head_sha": 7},
+           doc(now, log, summary=[]), doc(now, log, reusable=1)]
     missing = doc(now, log)
     del missing["reusable"]
     for index, document in enumerate([*bad, missing]):
@@ -249,13 +284,17 @@ def test_changed_gate_command_refused(verification, tmp_path):
     assert first["work"]["gate_argv"] == ARGV
     assert "gate_argv" not in workflow["work"]
     for index, argv in enumerate((["pytest", "-q", "-x"], ["pytest"], ["pytest", "-qq"],
-                                  ["python", "-q"])):
+                                  ["python", "-q"], ["pytest -q"])):
         pay = green(repo, f"changed{index}.json", argv=argv)
         assert refusal(verification, first, pay, repo) == "gate_changed"
     second, result = record(verification, first, green(repo, "same.json"), repo)
     assert result["outcome"] == "passed"
     assert second["work"]["gate_argv"] == ARGV
     assert [r["revision"] for r in second["verification"]] == [0, 1]
+    # argument boundaries count: the same joined string is a different command
+    spaced = make_workflow(work=work(gate_argv=["pytest", "-q "]))
+    pay = green(repo, "boundary.json", argv=["pytest", "-q", ""])
+    assert refusal(verification, spaced, pay, repo) == "gate_changed"
 
 
 def test_first_record_sets_gate_from_the_artifact(verification, tmp_path):
@@ -370,7 +409,7 @@ def test_summary_with_interleaved_stderr(verification, tmp_path):
     assert proven(verification, repo, GREEN_LOG, GREEN, "green") is None
     nears = (b"PASS 11 FAIL 0 SKIP 0 EXIT 0\n", b"PASS 1 FAIL 0 SKIP 0 EXIT 07\n",
              b"PASS 1 FAIL 0 SKIP 1 EXIT 0\n", b"PASS 1 FAIL 0 SKIP 0\n",
-             b"PASS 3 FAIL 0 SKIP 1 EXIT 0\n")
+             b"PASS 3 FAIL 0 SKIP 1 EXIT 0\n", b"PASS 1 FAIL 9 SKIP 0 EXIT 0\n")
     for index, near in enumerate(nears):
         rule = proven(verification, repo, b"noise\n" + near, one, f"near{index}")
         assert rule == "unproven_green"
@@ -469,6 +508,17 @@ def test_verification_holds_binds_the_close_revision(verification):
                      close) == "verification_changed"
     assert holds(make_workflow(verification=[]),
                  {"head_sha": code, "verification_revision": 0}) == "verification_changed"
+    bound = {"head_sha": code, "verification_revision": 0}
+    # a later passed row on other code replaces the row the close bound
+    assert holds(make_workflow(verification=[vrow(0, "passed", code),
+                                             vrow(1, "passed", other)]),
+                 bound) == "verification_changed"
+    # the newest row is still the bound revision R: it holds whatever its code or outcome
+    for newest in (vrow(0, "passed", other), vrow(0, "failed", other)):
+        assert holds(make_workflow(verification=[newest]), bound) is None
+    # or a later row is passed at the close's head_sha
+    assert holds(make_workflow(verification=[vrow(0, "passed", other),
+                                             vrow(1, "passed", code)]), bound) is None
 
 
 def test_verification_holds_for_a_not_applicable_close_only_without_rows(verification):
@@ -536,7 +586,7 @@ def test_accepted_not_converged(verification, tmp_path):
 
 def test_accepted_prd_changed(verification, tmp_path):
     repo = make_bench(tmp_path / "repo")
-    for changed in ("b" * 64, "a" * 63 + "b"):
+    for changed in ("b" * 64, "a" * 63 + "b", "b" + "a" * 63):
         workflow = accepting(repo)
         workflow["work"]["prd_sha256"] = changed
         assert accepted(verification, workflow, repo) == "prd_changed"
@@ -575,7 +625,8 @@ def test_accepted_verification_changed(verification, tmp_path):
     repo = make_bench(tmp_path / "repo")
     code = head(repo)
     for rows in ([], [vrow(1, "failed", "2" * 40)],
-                 [vrow(0, "failed", "2" * 40), vrow(1, "failed", "2" * 40)]):
+                 [vrow(0, "failed", "2" * 40), vrow(1, "failed", "2" * 40)],
+                 [vrow(0, "passed", code), vrow(1, "passed", "2" * 40)]):
         workflow = accepting(repo, verification=rows)
         assert accepted(verification, workflow, repo) == "verification_changed"
     workflow = accepting(repo, verification=[])
@@ -589,6 +640,11 @@ def test_accepted_session_conflict(verification, tmp_path):
         workflow = accepting(repo)
         workflow["jobs"][0]["exit_fact"]["native_session_id"] = session
         assert accepted(verification, workflow, repo) == "session_conflict"
+    # every builder job is checked, not only the first
+    workflow = accepting(repo)
+    workflow["jobs"].append(row("task-2", exit_fact={"outcome": "exited",
+                                                     "native_session_id": "sess-r1"}))
+    assert accepted(verification, workflow, repo) == "session_conflict"
     for session in ("sess-r", "sess-r10", "sess-b2"):
         workflow = accepting(repo)
         workflow["jobs"][0]["exit_fact"]["native_session_id"] = session
@@ -604,6 +660,10 @@ def test_relabelled_job_blocks_completion(verification, tmp_path):
     for job_id in ("task-2", "build-a1", "reviewer-a1", "s1-review-a1"):
         workflow = accepting(repo, jobs=[row(job_id)])
         assert accepted(verification, workflow, repo) == "builders_unsettled"
+    # every job is checked, not only the last: an unexited job ahead of exited ones
+    first = accepting(repo)
+    first["jobs"].insert(0, row("task-1-relabelled"))
+    assert accepted(verification, first, repo) == "builders_unsettled"
     # the same plan after no converged close for this round is refused too
     replanned = accepting(repo)
     replanned["jobs"].append(row("task-1-relabelled"))
@@ -619,3 +679,6 @@ def test_accepted_unexited_review_job_unsettled(verification, tmp_path):
     assert accepted(verification, workflow, repo) == "builders_unsettled"
     workflow["jobs"][-1]["exit_fact"] = {"outcome": "exited", "native_session_id": "sess-r8"}
     assert accepted(verification, workflow, repo) is None
+    ahead = accepting(repo)
+    ahead["jobs"].insert(0, row("review-s1-carl-a1"))
+    assert accepted(verification, ahead, repo) == "builders_unsettled"
