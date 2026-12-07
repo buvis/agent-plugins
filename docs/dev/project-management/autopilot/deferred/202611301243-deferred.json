@@ -19,6 +19,21 @@
       "finding": "MEDIUM: verification.record._load_artifact catches only ValueError around json.loads, not RecursionError from a deeply-nested artifact; LOW findings: ARTIFACT_LIMIT is 1 MiB not the contract 16 MiB, summary ints not range-checked to 10**9, gate_argv list shared by reference instead of copied, accepted() rule-order differs slightly from contract, 3 of 4 cycle-1 fixes lack regression tests",
       "assumption": "deferred per the MEDIUM-retry cap (one Pat re-run only, PRD review-work-completion rule): cycle 2 confirmed all 4 original MEDIUMs fixed with no regression, so the loop ends here per the no-third-dispatch rule; this new MEDIUM and the LOWs are left for the PRD-level review lenses (consensus/blind/doubt) to pick up",
       "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "type": "deferred-test-fixture",
+      "detail": "test_controller_lifecycle.py::test_handoff_applies_the_known_transition_rows and test_controller_review.py::test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase[build-tasks_done|review-rework|review-converged] use helper-built workflow fixtures (work()/running()) that predate task 12 lifecycle guards and no longer satisfy them (no bound code_lane, no round close, no acceptance evidence). Out of task 13 file scope (lifecycle.py/test helpers, not reviews/verification export); deferred to PRD-level review.",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "type": "pre-existing-regression",
+      "detail": "test_controller_review.py::test_review_policy_equivalence_evidence_fixture_outcome_is_preserved (~40 cases) now returns schema_invalid instead of the expected per-case defect. Root cause: task 12 flipped review-policy-v1.json solo lane fresh_coordinator_review to true and recomputed policy_digest, but contracts/review-fixtures-v1.json embeds its own copies of the policy docs (policies[...].fresh_coordinator_review) that were not updated to match, so evidence_shapes.policy_valid() now rejects every fixture policy as mismatched against the packaged reference. Out of task 13 file scope (contracts/review-fixtures-v1.json is not a task 13 file); a real pre-existing regression from task 12, not introduced this task. Needs fixing at PRD-level review before merge: update review-fixtures-v1.json policies to match review-policy-v1.json fresh_coordinator_review values.",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "type": "deferred-test-fixture",
+      "detail": "test_controller_integration.py::ManualSessionIntegrationTest::test_manual_session_handoff also hits the task-12 lane/round-close/acceptance guards (never calls policy.bind, and chains rework+converged with no real review round). Same class as the already-deferred test_handoff_applies_the_known_transition_rows issue; fixing it needs a full simulated review round (stage, reviewer exits, close), not a one-line change. Deferred to PRD-level review alongside the other lifecycle-guard test fixture fixes.",
+      "prd": "00020-autopilot-controller-review-v1.md"
     }
   ]
 }
