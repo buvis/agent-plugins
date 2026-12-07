@@ -545,13 +545,13 @@ def _record_and_commit(store: StateStore, operation: dict, step: str, before: st
         verify_recorded()
 
 
-def _check_seal(move: _Move, seal: dict | None, project: Path) -> None:
+def _check_seal(move: _Move, seal: dict, project: Path) -> None:
     """done/<prd> holds the sealed bytes and HEAD the sealed code (d3s-4)."""
     deadline = time.monotonic() + 30
     try:
         moved = bounded.read_bounded(str(move.destination), move.name, bounded.PRD_LIMIT,
                                      deadline=deadline, budget=bounded.ReadBudget())
-        sealed = (seal is not None and hashlib.sha256(moved).hexdigest() == seal["prd_sha256"]
+        sealed = (hashlib.sha256(moved).hexdigest() == seal["prd_sha256"]
                   and verification.same_code(str(project), seal["head_sha"],
                                              deadline=deadline))
     except (OSError, ValueError, bounded.BudgetError, bounded.GitError,
