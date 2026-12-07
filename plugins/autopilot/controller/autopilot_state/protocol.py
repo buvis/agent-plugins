@@ -409,6 +409,16 @@ def _reduce_review_stage(request: dict, workflow: dict, repo_root: str, payload:
     return result
 
 
+def _reduce_review_exit(workflow: dict, repo_root: str, payload: dict, deadline: float | None) -> None:
+    try:
+        exited = review.after_exit(workflow, payload["job_id"], payload, review.load_policy(),
+                                   repo_root, deadline=deadline)
+    except review.HelperError as error:
+        raise ProtocolError("incompatible_contract") from error
+    workflow.clear()
+    workflow.update(exited)
+
+
 def reduce_workflow(request: dict, workflow: dict, repo_root: str, *,
                     owner: dict | None = None, deadline: float | None = None) -> dict:
     """Apply one pure tasks/policy/jobs/review reducer to `workflow` in place; return its result."""
@@ -445,6 +455,8 @@ def reduce_workflow(request: dict, workflow: dict, repo_root: str, *,
     if operation == "job.claim":
         workflow["jobs"] = jobs.claim(workflow["jobs"], payload["job_id"],
                                       request["actor_id"], request["lease_epoch"])
+    elif payload["job_id"].startswith("review-"):
+        _reduce_review_exit(workflow, repo_root, payload, deadline)
     else:
         workflow["jobs"] = jobs.record_exit(workflow["jobs"], payload["job_id"],
                                             request["actor_id"], request["lease_epoch"],

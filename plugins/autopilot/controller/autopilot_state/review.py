@@ -388,3 +388,197 @@ def record_stage(workflow: dict, payload: dict, repo_root: str, *, owner: dict |
                     "review_pass": review_pass, "context_sha256": stage["context_sha256"],
                     "required_jobs": [entry["job_id"] for entry in roster if entry["required"]],
                     "escalated": signal is not None, "staged": True}
+
+
+ENVELOPE_LIMIT = 256 * 1024      # canonical bytes of one envelope
+ENVELOPE_ARTIFACTS = 32          # artifact rows in one envelope
+ENVELOPE_ARTIFACT_BYTES = 24 * 1024 * 1024  # file bytes behind them
+FINDING_LIMIT = 3072             # canonical bytes of one finding row
+OUTCOMES = ("clean", "findings", "failed", "unavailable")
+_ENVELOPE_KEYS = {"result", "findings", "rubric_verdicts", "artifacts"}
+
+
+def allowed_attempts(policy: dict, context: dict, job_ref: str,
+                     history: list[dict]) -> list[tuple[str, str]]:
+    """(provider, adapter) pairs of the profile binding and its fallback for
+    which review_evidence.profile_mismatch(policy, context, candidate,
+    history) is False and the adapter has fewer than reviewer_retry_limit + 1
+    rows in history (AP00012 counts retries per adapter)."""
+    mismatch = helpers().review_evidence.profile_mismatch
+    rules = policy["procedure"]["lanes"][context["lane"]]
+    retries = rules["rework_policy"]["reviewer_retry_limit"]
+    binding = policy["execution_profiles"][context["execution_profile"]]["role_bindings"][job_ref]
+    pairs = [(binding["provider"], adapter) for adapter in binding["adapters"]]
+    if binding["fallback"] is not None:
+        pairs += [(binding["fallback"]["provider"], adapter)
+                  for adapter in binding["fallback"]["adapters"]]
+    return [(provider, adapter) for provider, adapter in pairs
+            if not mismatch(policy, context,
+                            {"job_ref": job_ref, "provider": provider, "adapter": adapter},
+                            history)
+            and sum(row["adapter"] == adapter for row in history) < retries + 1]
+
+
+def _check_session(workflow: dict, job_id: str, session: str | None) -> None:
+    """a7-d1-1: a builder session, or one already recorded against any other
+    row of this workflow, is refused for every exit."""
+    if session is None:
+        return
+    if session in (workflow["work"] or {}).get("build_sessions", []):
+        raise _refuse("session_forbidden")
+    used = set(workflow["review"].get("reviewer_sessions", [])) | {
+        row["exit_fact"].get("native_session_id") for row in workflow["jobs"]
+        if row["exit_fact"] is not None and row["spec"]["job_id"] != job_id}
+    if session in used:
+        raise _refuse("session_reused")
+
+
+def _in_canonical_order(envelope: dict) -> bool:
+    """The three lists sorted as `envelope_of` sorts them."""
+    return (envelope["findings"] == sorted(envelope["findings"],
+                                           key=lambda row: row["finding_id"])
+            and envelope["rubric_verdicts"] == sorted(
+                envelope["rubric_verdicts"], key=lambda row: (row["namespace"], row["rule_id"]))
+            and envelope["artifacts"] == sorted(envelope["artifacts"],
+                                                key=lambda row: row["artifact_id"]))
+
+
+def _within_size(envelope: dict) -> bool:
+    """Check 2: canonical, row and field byte bounds."""
+    def fits(value: str | None, limit: int) -> bool:
+        return value is None or len(value.encode("utf-8")) <= limit
+
+    findings, artifacts = envelope["findings"], envelope["artifacts"]
+    return (len(actors.canonical(envelope)) <= ENVELOPE_LIMIT
+            and len(findings) <= ENVELOPE_FINDINGS and len(artifacts) <= ENVELOPE_ARTIFACTS
+            and all(len(actors.canonical(row)) <= FINDING_LIMIT
+                    and all(fits(row[key], 512) for key in ("file", "title", "task_ref"))
+                    and fits(row["finding_id"], 128) for row in findings)
+            and all(fits(row["artifact_id"], 128) for row in artifacts))
+
+
+def _identity_holds(policy: dict, context: dict, job: tuple[str, str, int], fact: dict,
+                    envelope: dict) -> bool:
+    """Check 4: the envelope is this attempt's, as the exit fact reports it."""
+    job_id, job_ref, attempt = job
+    result, prefix = envelope["result"], job_id + "/"
+    roles = {row["job_id"]: row["role_id"] for row in policy["reviewer_jobs"]}
+    ids = ([row["finding_id"] for row in envelope["findings"]]
+           + [row["artifact_id"] for row in envelope["artifacts"]])
+    rows = envelope["findings"] + envelope["rubric_verdicts"] + envelope["artifacts"]
+    return (result["result_id"] == job_id and result["job_ref"] == job_ref
+            and result["attempt"] == attempt and result["role_id"] == roles.get(job_ref)
+            and all(result[key] == fact.get(key) for key in ("outcome", "provider", "adapter"))
+            and result["native_session_ref"] == fact["native_session_id"]
+            and result["source_binding_digest"]
+            == helpers().evidence_shapes.digest(context["source_bindings"])
+            and all(value.startswith(prefix) for value in ids)
+            and all(row["result_id"] == job_id for row in rows)
+            and set(result["artifact_ids"]) == {row["artifact_id"] for row in envelope["artifacts"]}
+            and set(result["received_input_refs"])
+            == set(context["allowed_inputs"]["per_job"][job_ref]))
+
+
+def _check_bytes(artifacts: list[dict], repo_root: str, deadline: float) -> None:
+    """Check 5: every artifact file hashes to its digest, within the byte cap;
+    a reviewer-output file is never empty."""
+    budget, total = bounded.ReadBudget(), 0
+    for row in artifacts:
+        try:
+            data = bounded.read_bounded(repo_root, row["path"], ENVELOPE_ARTIFACT_BYTES - total,
+                                        deadline=deadline, budget=budget)
+        except bounded.BudgetError as error:
+            raise _refuse(None) from error
+        except (OSError, ValueError) as error:
+            raise _refuse("invalid_envelope") from error
+        total += len(data)
+        if (hashlib.sha256(data).hexdigest() != row["sha256"]
+                or (row["kind"] == "reviewer-output" and not data)):
+            raise _refuse("invalid_envelope")
+
+
+def _check_envelope(policy: dict, context: dict, job: tuple[str, str, int], fact: dict,
+                    envelope: object, repo_root: str, deadline: float) -> None:
+    """Completed-exit checks 1-5; any failure is `invalid_envelope`."""
+    found = helpers()
+    shapes, evidence = found.evidence_shapes, found.review_evidence
+    if (not isinstance(envelope, dict) or set(envelope) != _ENVELOPE_KEYS
+            or fact["native_session_id"] is None or fact.get("reason") is not None
+            or shapes.digest(envelope) != fact.get("envelope_sha256")):
+        raise _refuse("invalid_envelope")
+    rules = policy["procedure"]["lanes"][context["lane"]]
+    wrapped = {"schema_version": 1, "lane": context["lane"], "review_pass": context["review_pass"],
+               "policy_binding": {"policy_digest": context["policy_digest"],
+                                  "execution_profile": context["execution_profile"]},
+               "source_bindings": context["source_bindings"],
+               "reviewer_results": [envelope["result"]], "artifacts": envelope["artifacts"],
+               "findings": envelope["findings"], "groups": [],
+               "rubric_verdicts": envelope["rubric_verdicts"],
+               "verification": {"status": "not-applicable", "reason": "exit"}}
+    if (not shapes.evidence_valid(wrapped) or not _in_canonical_order(envelope)
+            or evidence.duplicate_defects(wrapped) or evidence.attribution_defects(wrapped)
+            or evidence.input_session_defects(policy, context, wrapped, rules)
+            or evidence.rubric_output_defects(policy, wrapped, rules)
+            - {"missing_required_artifact"}
+            or not _within_size(envelope)
+            or not _identity_holds(policy, context, job, fact, envelope)):
+        raise _refuse("invalid_envelope")
+    _check_bytes(envelope["artifacts"], repo_root, deadline)
+
+
+def _plan_retry(result: dict, row: dict, stage: dict, job_id: str, job_ref: str,
+                ids: list[str], attempt: int) -> None:
+    planned = review_job_id(stage["seq"], job_ref, attempt + 1)
+    result["jobs"].append({"spec": {**copy.deepcopy(row["spec"]), "job_id": planned,
+                                    "depends_on": [job_id]},
+                           "claimed_by": None, "claim_epoch": None, "exit_fact": None})
+    stage["jobs"][job_ref] = [*ids, planned]
+
+
+def after_exit(workflow: dict, job_id: str, payload: dict, policy: dict, repo_root: str, *,
+               deadline: float) -> dict:
+    """`job.record_exit` for a review row: check the exit fact (and, for a
+    completed exit, its envelope), store it, and plan the next attempt after
+    an unsuccessful one. Returns the new workflow; the input is never changed."""
+    fact = payload["exit_fact"]
+    row = next((row for row in workflow["jobs"] if row["spec"]["job_id"] == job_id), None)
+    if (row is None or payload["job_id"] != job_id or not job_id.startswith("review-")
+            or row["claimed_by"] is None):
+        raise _refuse(None)
+    if row["exit_fact"] is not None:
+        if actors.canonical(row["exit_fact"]) == actors.canonical(fact):
+            return copy.deepcopy(workflow)
+        raise _refuse(None)
+    if fact["outcome"] not in OUTCOMES:
+        raise _refuse(None)
+    _check_session(workflow, job_id, fact["native_session_id"])
+    result = copy.deepcopy(workflow)
+    next(item for item in result["jobs"]
+         if item["spec"]["job_id"] == job_id)["exit_fact"] = copy.deepcopy(fact)
+    review, stage = result["review"], result["review"].get("stage")
+    job_ref = next((ref for ref, ids in (stage or {"jobs": {}})["jobs"].items()
+                    if job_id in ids), None)
+    if job_ref is None:  # orphan row: its stage was dropped or replaced
+        if fact["native_session_id"] is not None:
+            review["reviewer_sessions"] = [*review.get("reviewer_sessions", []),
+                                           fact["native_session_id"]]
+        return result
+    if stage["closed"]:
+        raise _refuse(None)
+    ids, context = stage["jobs"][job_ref], stage["context"]
+    attempt = ids.index(job_id) + 1
+    facts = {item["spec"]["job_id"]: item["exit_fact"] for item in workflow["jobs"]}
+    history = [facts[earlier] for earlier in ids[:attempt - 1]]
+    pair = fact.get("provider"), fact.get("adapter")
+    if pair not in allowed_attempts(policy, context, job_ref, history):
+        raise _refuse("adapter_not_allowed")
+    if fact["outcome"] in ("clean", "findings"):
+        _check_envelope(policy, context, (job_id, job_ref, attempt), fact,
+                        payload.get("envelope"), repo_root, deadline)
+        return result
+    if ("envelope" in payload or fact.get("envelope_sha256") is not None
+            or not isinstance(fact.get("reason"), str) or not fact["reason"]):
+        raise _refuse(None)
+    if allowed_attempts(policy, context, job_ref, [*history, fact]):
+        _plan_retry(result, row, stage, job_id, job_ref, ids, attempt)
+    return result
