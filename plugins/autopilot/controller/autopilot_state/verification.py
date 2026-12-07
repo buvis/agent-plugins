@@ -293,17 +293,9 @@ def _valid_artifact(document: object, helper) -> bool:
             and _is_ref(document["log"]))
 
 
-def record(workflow: dict, payload: dict, repo_root: str, *,
-           deadline: float) -> tuple[dict, dict]:
-    """(new workflow with one more verification row, result) for the artifact
-    payload names, or VerificationRefused with the first rule it breaks. The
-    input workflow is never changed. The first record sets work.gate_argv
-    from the artifact and must have run at HEAD; a later one must run exactly
-    that argv and may reuse a green run whose only later changes are in the store."""
-    work = workflow["work"]
-    if not work or work["phase"] not in ACTIVE_PHASES:
-        raise VerificationRefused(None)
-    helper = _scripts_verification()
+def _load_artifact(payload: dict, repo_root: str, helper,
+                   deadline: float) -> tuple[dict, bytes]:
+    """(artifact document, its log bytes) for the artifact payload names."""
     budget = bounded.ReadBudget()
     ref = payload.get("artifact") if isinstance(payload, dict) else None
     if not _is_ref(ref):
@@ -316,11 +308,12 @@ def record(workflow: dict, payload: dict, repo_root: str, *,
     if not _valid_artifact(document, helper):
         raise VerificationRefused("invalid_artifact")
     log = _read_ref(repo_root, document["log"], helper.GATE_LOG_CAP, deadline, budget)
-    if document["head_moved"] or document["dirty_paths"]:
-        raise VerificationRefused("incomplete_run")
-    gate, argv = work.get("gate_argv"), document["argv"]
-    if gate is not None and argv != gate:
-        raise VerificationRefused("gate_changed")
+    return document, log
+
+
+def _current_code(document: dict, gate: list[str] | None, repo_root: str, helper,
+                  deadline: float) -> tuple[str, str, bool]:
+    """(ran_at, code identity, reused) when the run binds to the current code."""
     observed = observe_tree(repo_root, deadline=deadline)
     ran_at, code = document["head_sha"], observed["head"]
     reused = ran_at != code
@@ -328,6 +321,11 @@ def record(workflow: dict, payload: dict, repo_root: str, *,
             gate is not None and helper._reusable_shape(document, gate)
             and store_only_between(repo_root, ran_at, code, deadline=deadline)):
         raise VerificationRefused("not_current_code")
+    return ran_at, code, reused
+
+
+def _run_outcome(document: dict, log: bytes, helper) -> tuple[str, int | None]:
+    """(outcome, effective exit code) of the run the artifact reports."""
     exit_code = document["exit_code"]
     if document["timed_out"] or document["output_limit_exceeded"]:
         outcome = "failed"
@@ -339,6 +337,28 @@ def record(workflow: dict, payload: dict, repo_root: str, *,
         outcome = "passed"
     else:
         raise VerificationRefused("unproven_green")
+    return outcome, exit_code
+
+
+def record(workflow: dict, payload: dict, repo_root: str, *,
+           deadline: float) -> tuple[dict, dict]:
+    """(new workflow with one more verification row, result) for the artifact
+    payload names, or VerificationRefused with the first rule it breaks. The
+    input workflow is never changed. The first record sets work.gate_argv
+    from the artifact and must have run at HEAD; a later one must run exactly
+    that argv and may reuse a green run whose only later changes are in the store."""
+    work = workflow["work"]
+    if not work or work["phase"] not in ACTIVE_PHASES:
+        raise VerificationRefused(None)
+    helper = _scripts_verification()
+    document, log = _load_artifact(payload, repo_root, helper, deadline)
+    if document["head_moved"] or document["dirty_paths"]:
+        raise VerificationRefused("incomplete_run")
+    gate, argv = work.get("gate_argv"), document["argv"]
+    if gate is not None and argv != gate:
+        raise VerificationRefused("gate_changed")
+    ran_at, code, reused = _current_code(document, gate, repo_root, helper, deadline)
+    outcome, exit_code = _run_outcome(document, log, helper)
     rows = workflow["verification"]
     row = {"code_identity": code, "ran_at": ran_at, "reused": reused, "argv": argv,
            "exit_code": exit_code, "raw_exit_code": document["exit_code"],
