@@ -571,3 +571,35 @@ class ReviewAfterExitWorkflowEngineTest(ReviewAfterExitCase):
         workflow = self.accepted(workflow, alice[3], completed_fact(clean), clean)
         self.assertNotIn(alice[4], job_ids(workflow))
         self.assertEqual(workflow["review"]["stage"]["jobs"]["alice"], alice[:4])
+
+
+class ReviewExitProtocolTest(ReviewAfterExitCase):
+    """`job.record_exit` dispatch, through `protocol.reduce_workflow` itself."""
+
+    def dispatch(self, workflow: dict, job_id: str, exit_fact: dict, actor_id: str,
+                envelope: dict | None = None) -> dict:
+        payload = {"job_id": job_id, "exit_fact": exit_fact}
+        if envelope is not None:
+            payload["envelope"] = envelope
+        request = {"actor_id": actor_id, "lease_epoch": 7, "operation": "job.record_exit",
+                  "payload": payload}
+        return protocol.reduce_workflow(request, workflow, str(self.root),
+                                        deadline=time.monotonic() + 30)
+
+    def test_wrong_actor_exit_on_claimed_review_row_refused(self) -> None:
+        workflow = self.claim(self.workflow, ALICE)
+        failed = unsuccessful_fact("alice", "failed", None, "crashed")
+        with self.assertRaises(protocol.ProtocolError) as caught:
+            self.dispatch(copy.deepcopy(workflow), ALICE, failed, "someone-else")
+        self.assertEqual(caught.exception.code, "rejected_evidence")
+        self.assertIsNone(row_of(workflow, ALICE)["exit_fact"])
+        self.dispatch(workflow, ALICE, failed, "reviewer-actor")
+        self.assertEqual(row_of(workflow, ALICE)["exit_fact"], failed)
+
+    def test_critical_finding_sets_stage_critical_exited(self) -> None:
+        workflow = self.claim(self.workflow, ALICE)
+        critical = self.envelope(ALICE, "reviewer-alice",
+                                 (finding(ALICE, "F1", severity="critical"),))
+        self.assertNotIn("critical_exited", self.workflow["review"]["stage"])
+        self.dispatch(workflow, ALICE, completed_fact(critical), "reviewer-actor", critical)
+        self.assertTrue(workflow["review"]["stage"]["critical_exited"])

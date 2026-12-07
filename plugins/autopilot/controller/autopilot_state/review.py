@@ -526,6 +526,13 @@ def _check_envelope(policy: dict, context: dict, job: tuple[str, str, int], fact
     _check_bytes(envelope["artifacts"], repo_root, deadline)
 
 
+def claim_mismatch(workflow: dict, job_id: str, request: dict) -> bool:
+    """True when `job_id` is claimed by someone other than the caller."""
+    row = next((item for item in workflow["jobs"] if item["spec"]["job_id"] == job_id), None)
+    held = row and row["claimed_by"] is not None and (row["claimed_by"], row["claim_epoch"])
+    return bool(held and held != (request["actor_id"], request["lease_epoch"]))
+
+
 def _plan_retry(result: dict, row: dict, stage: dict, job_id: str, job_ref: str,
                 ids: list[str], attempt: int) -> None:
     planned = review_job_id(stage["seq"], job_ref, attempt + 1)
@@ -573,8 +580,11 @@ def after_exit(workflow: dict, job_id: str, payload: dict, policy: dict, repo_ro
     if pair not in allowed_attempts(policy, context, job_ref, history):
         raise _refuse("adapter_not_allowed")
     if fact["outcome"] in ("clean", "findings"):
+        envelope = payload.get("envelope")
         _check_envelope(policy, context, (job_id, job_ref, attempt), fact,
-                        payload.get("envelope"), repo_root, deadline)
+                        envelope, repo_root, deadline)
+        if any(row["severity"] == "critical" for row in envelope["findings"]):
+            stage["critical_exited"] = True
         return result
     if ("envelope" in payload or fact.get("envelope_sha256") is not None
             or not isinstance(fact.get("reason"), str) or not fact["reason"]):

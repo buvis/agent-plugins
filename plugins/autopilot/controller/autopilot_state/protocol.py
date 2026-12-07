@@ -408,8 +408,9 @@ def _reduce_review_stage(request: dict, workflow: dict, repo_root: str, payload:
     workflow.update(staged)
     return result
 
-
-def _reduce_review_exit(workflow: dict, repo_root: str, payload: dict, deadline: float | None) -> None:
+def _reduce_review_exit(request: dict, workflow: dict, repo_root: str, payload: dict, deadline: float | None) -> None:
+    if review.claim_mismatch(workflow, payload["job_id"], request):
+        raise ProtocolError("rejected_evidence")
     try:
         exited = review.after_exit(workflow, payload["job_id"], payload, review.load_policy(),
                                    repo_root, deadline=deadline)
@@ -417,7 +418,6 @@ def _reduce_review_exit(workflow: dict, repo_root: str, payload: dict, deadline:
         raise ProtocolError("incompatible_contract") from error
     workflow.clear()
     workflow.update(exited)
-
 
 def reduce_workflow(request: dict, workflow: dict, repo_root: str, *,
                     owner: dict | None = None, deadline: float | None = None) -> dict:
@@ -456,7 +456,7 @@ def reduce_workflow(request: dict, workflow: dict, repo_root: str, *,
         workflow["jobs"] = jobs.claim(workflow["jobs"], payload["job_id"],
                                       request["actor_id"], request["lease_epoch"])
     elif payload["job_id"].startswith("review-"):
-        _reduce_review_exit(workflow, repo_root, payload, deadline)
+        _reduce_review_exit(request, workflow, repo_root, payload, deadline)
     else:
         workflow["jobs"] = jobs.record_exit(workflow["jobs"], payload["job_id"],
                                             request["actor_id"], request["lease_epoch"],
