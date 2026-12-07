@@ -10,7 +10,8 @@ import sys
 import time
 from pathlib import Path
 
-from . import actors, bounded, files, jobs, lifecycle, owner, policy, review, schema, tasks
+from . import (actors, bounded, files, jobs, lifecycle, owner, policy, review, schema, tasks,
+               verification)
 from .paths import resolve_project_root
 from .payloads import validate_reducer_payload, validate_saga_payload
 from .store import FutureSchemaError, RevisionConflictError, StateError, StateIOError, StateStore
@@ -26,7 +27,9 @@ SAGA_OPERATIONS = {"prd.enter", "phase.handoff", "prd.stall", "prd.park", "prd.d
 # Pure tasks/policy/jobs reducers commit inside apply_locked's lock.
 REDUCER_OPERATIONS = {"task.replace", "task.start", "task.finish", "task.attempt",
                       "lane.route", "policy.bind", "job.plan", "job.claim", "job.record_exit",
-                      "job.next", "review.stage"}
+                      "job.next", "review.record_stage", "review.close", "verification.record"}
+# Refused while the workflow is paused or a recovery is active (design, Shared rules).
+REVIEW_OPERATIONS = {"review.record_stage", "review.close", "verification.record"}
 # apply_locked returns this instead of None when it admitted a stale saga
 # request as a proven replay, so apply() can report the replay to the caller.
 PROVEN_REPLAY: dict = {}
@@ -68,9 +71,11 @@ def public_contract() -> tuple[dict, dict]:
                                "prd.enter", "phase.handoff", "prd.stall", "prd.park",
                                "prd.defer", "prd.complete", "task.replace", "task.start",
                                "task.finish", "task.attempt", "lane.route", "policy.bind",
-                               "job.plan", "job.claim", "job.record_exit", "job.next"],
+                               "job.plan", "job.claim", "job.record_exit", "job.next",
+                               "review.record_stage", "review.close", "verification.record"],
                 "capabilities": ["workflow.core.v1", "workflow.lifecycle.v1",
-                                 "workflow.tasks.v1", "workflow.policy.v1", "workflow.jobs.v1"]}
+                                 "workflow.tasks.v1", "workflow.policy.v1", "workflow.jobs.v1",
+                                 "workflow.reviews.v1", "workflow.verification.v1"]}
     return metadata, declared["x-controller"]
 
 
@@ -324,6 +329,38 @@ def _reduce_review_stage(request: dict, workflow: dict, repo_root: str, payload:
     workflow.update(staged)
     return result
 
+
+def _reduce_review_close(request: dict, workflow: dict, repo_root: str, payload: dict,
+                         owner: dict | None, deadline: float, revision: int) -> dict:
+    # `review.close` applies the caller check of staging (design d2-7).
+    if owner is None or (request["actor_id"], request["lease_epoch"]) != (
+            owner["actor_id"], owner["lease_epoch"]):
+        raise ProtocolError("rejected_evidence", rule="coordinator_not_caller")
+    closed, result = review.close(workflow, payload, repo_root, owner=owner,
+                                  deadline=deadline, revision=revision)
+    workflow.clear()
+    workflow.update(closed)
+    return result
+
+
+def _reduce_verification(workflow: dict, repo_root: str, payload: dict,
+                         deadline: float) -> dict:
+    """`verification.record`; a red solo row in review escalates to full."""
+    work = workflow["work"]
+    if work is not None and "prd_sha256" not in work:
+        raise ProtocolError("rejected_evidence", rule="legacy_work")
+    try:
+        recorded, result = verification.record({**workflow, "verification":
+                                                 workflow.get("verification", [])},
+                                                payload, repo_root, deadline=deadline)
+    except (verification.VerificationRefused, verification.ShapeRefused) as error:
+        raise ProtocolError("rejected_evidence", rule=error.rule) from error
+    if result["escalated"]:
+        review._escalate(recorded, "suite_red")
+    workflow.clear()
+    workflow.update(recorded)
+    return result
+
 def _reduce_review_exit(request: dict, workflow: dict, repo_root: str, payload: dict, deadline: float | None) -> None:
     if review.claim_mismatch(workflow, payload["job_id"], request):
         raise ProtocolError("rejected_evidence")
@@ -336,11 +373,22 @@ def _reduce_review_exit(request: dict, workflow: dict, repo_root: str, payload: 
     workflow.update(exited)
 
 def reduce_workflow(request: dict, workflow: dict, repo_root: str, *,
-                    owner: dict | None = None, deadline: float | None = None) -> dict:
-    """Apply one pure tasks/policy/jobs/review reducer to `workflow` in place; return its result."""
+                    owner: dict | None = None, deadline: float | None = None,
+                    revision: int | None = None) -> dict:
+    """Apply one pure tasks/policy/jobs/review/verification reducer to `workflow`
+    in place; return its result. `revision` is the store revision a commit of
+    this reducer becomes (the one a `review.close` row records)."""
     operation, payload = request["operation"], request["payload"]
-    if operation == "review.stage":
+    if operation in REVIEW_OPERATIONS and (workflow.get("pause") is not None
+                                           or workflow["recovery"] is not None):
+        raise ProtocolError("rejected_evidence")
+    if operation == "review.record_stage":
         return _reduce_review_stage(request, workflow, repo_root, payload, owner, deadline)
+    if operation == "review.close":
+        return _reduce_review_close(request, workflow, repo_root, payload, owner, deadline,
+                                    revision)
+    if operation == "verification.record":
+        return _reduce_verification(workflow, repo_root, payload, deadline)
     if operation.startswith("task.") or operation == "job.plan":
         if _frozen(workflow):
             raise ProtocolError("rejected_evidence", rule="acceptance_frozen")
@@ -432,8 +480,11 @@ def apply_reducer(request: dict, actor_file: Path | None, current: dict,
     candidate = copy.deepcopy(current)
     try:
         result = reduce_workflow(request, candidate["workflow"], candidate["repo_root"],
-                                 owner=current["owner"], deadline=time.monotonic() + 30)
-    except policy.InvalidPlan as error:
+                                 owner=current["owner"], deadline=time.monotonic() + 120,
+                                 revision=revision + 1)
+    except review.HelperError as error:
+        raise ProtocolError("incompatible_contract", revision) from error
+    except (policy.InvalidPlan, bounded.GitError, bounded.BudgetError) as error:
         raise ProtocolError("rejected_evidence", revision) from error
     except ProtocolError as error:
         error.revision = revision

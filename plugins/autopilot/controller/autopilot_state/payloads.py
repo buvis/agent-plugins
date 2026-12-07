@@ -74,11 +74,41 @@ def validate_reducer_payload(operation: str, payload: dict) -> None:
         schema._identity(payload["job_id"])
     elif operation == "job.record_exit":
         _validate_record_exit_payload(payload)
-    elif operation == "review.stage":
+    elif operation == "review.record_stage":
         schema._object(payload, {"execution_profile", "allowed_inputs", "builder_session_refs"})
         schema._text(payload["execution_profile"])
         schema._dict(payload["allowed_inputs"])
         schema._list(payload["builder_session_refs"], schema._identity)
+    elif operation == "review.close":
+        _validate_close_payload(payload)
+    elif operation == "verification.record":
+        schema._object(payload, {"artifact"})
+        artifact = schema._object(payload["artifact"], {"path", "sha256"})
+        schema._text(artifact["path"])
+        schema._digest(artifact["sha256"])
+
+
+def _validate_close_payload(payload: dict) -> None:
+    schema._object(payload, {"evidence", "rework_group_ids", "rework_tasks",
+                             "deferred_finding_ids", "dismissed"})
+    schema._dict(payload["evidence"])
+    for key in ("rework_group_ids", "deferred_finding_ids"):
+        schema._list(payload[key], schema._identity)
+    schema._list(payload["rework_tasks"], _validate_rework_task)
+    schema._list(payload["dismissed"], _validate_dismissal)
+
+
+def _validate_rework_task(item: object) -> None:
+    task = schema._object(item, {"group_id", "id", "subject"})
+    schema._identity(task["group_id"])
+    schema._identity(task["id"])
+    schema._text(task["subject"])
+
+
+def _validate_dismissal(item: object) -> None:
+    dismissal = schema._object(item, {"finding_id", "reason"})
+    schema._identity(dismissal["finding_id"])
+    schema._text(dismissal["reason"])
 
 
 def _validate_record_exit_payload(payload: dict) -> None:

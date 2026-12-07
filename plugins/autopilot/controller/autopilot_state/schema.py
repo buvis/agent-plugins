@@ -242,6 +242,11 @@ def _review_pass(value: object) -> None:
         raise SchemaError("Unknown review pass")
 
 
+# Every outcome review.close can commit (design, review.close outcome table).
+_CLOSE_OUTCOMES = ("converged", "rework", "rework_overflow", "escalated", "reviewer_unavailable",
+                   "park_required", "cap_pause", "cap_unjudged", "cap_critical")
+
+
 def _review_result(value: dict, fields: set) -> bool:
     """Result shapes of the review and verification operations. Returns whether handled."""
     if fields == {"cycle", "seq", "lane", "review_pass", "context_sha256", "required_jobs",
@@ -262,7 +267,7 @@ def _review_result(value: dict, fields: set) -> bool:
         _text(value["refused"])
     elif fields == {"cycle", "outcome", "task_ids", "custody_op_id"}:
         _counter(value["cycle"])
-        if value["outcome"] not in ("rework", "cap_critical"):
+        if value["outcome"] not in _CLOSE_OUTCOMES:
             raise SchemaError("Unknown review close outcome")
         _list(value["task_ids"], _identity)
         if value["custody_op_id"] is not None:

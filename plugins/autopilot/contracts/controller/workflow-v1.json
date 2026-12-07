@@ -1492,6 +1492,124 @@
       ],
       "additionalProperties": false
     },
+    "review_record_stage_payload": {
+      "type": "object",
+      "properties": {
+        "execution_profile": {
+          "$ref": "#/$defs/text"
+        },
+        "allowed_inputs": {
+          "type": "object"
+        },
+        "builder_session_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identity"
+          }
+        }
+      },
+      "required": [
+        "execution_profile",
+        "allowed_inputs",
+        "builder_session_refs"
+      ],
+      "additionalProperties": false
+    },
+    "review_close_payload": {
+      "type": "object",
+      "properties": {
+        "evidence": {
+          "type": "object"
+        },
+        "rework_group_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identity"
+          }
+        },
+        "rework_tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "group_id": {
+                "$ref": "#/$defs/identity"
+              },
+              "id": {
+                "$ref": "#/$defs/identity"
+              },
+              "subject": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "group_id",
+              "id",
+              "subject"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "deferred_finding_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identity"
+          }
+        },
+        "dismissed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "finding_id": {
+                "$ref": "#/$defs/identity"
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "finding_id",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "evidence",
+        "rework_group_ids",
+        "rework_tasks",
+        "deferred_finding_ids",
+        "dismissed"
+      ],
+      "additionalProperties": false
+    },
+    "verification_record_payload": {
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "$ref": "#/$defs/text"
+            },
+            "sha256": {
+              "$ref": "#/$defs/digest"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact"
+      ],
+      "additionalProperties": false
+    },
     "open_result": {
       "type": "object",
       "properties": {
@@ -1734,6 +1852,113 @@
             "required_jobs",
             "escalated",
             "staged"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "escalated": {
+              "type": "boolean"
+            },
+            "staged": {
+              "const": false
+            },
+            "refused": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "escalated",
+            "staged",
+            "refused"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cycle": {
+              "$ref": "#/$defs/nonnegative_integer"
+            },
+            "outcome": {
+              "enum": [
+                "converged",
+                "rework",
+                "rework_overflow",
+                "escalated",
+                "reviewer_unavailable",
+                "park_required",
+                "cap_pause",
+                "cap_unjudged",
+                "cap_critical"
+              ]
+            },
+            "task_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identity"
+              }
+            },
+            "custody_op_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/identity"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "cycle",
+            "outcome",
+            "task_ids",
+            "custody_op_id"
+          ],
+          "additionalProperties": false,
+          "if": {
+            "properties": {
+              "outcome": {
+                "not": {
+                  "const": "cap_critical"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "custody_op_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code_identity": {
+              "$ref": "#/$defs/commit"
+            },
+            "outcome": {
+              "enum": [
+                "passed",
+                "failed"
+              ]
+            },
+            "reused": {
+              "type": "boolean"
+            },
+            "escalated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "code_identity",
+            "outcome",
+            "reused",
+            "escalated"
           ],
           "additionalProperties": false
         }
@@ -2433,6 +2658,63 @@
         {
           "if": {
             "properties": {
+              "operation": {
+                "const": "review.record_stage"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/review_record_stage_payload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "review.close"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/review_close_payload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "verification.record"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/verification_record_payload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
               "workflow_id": {
                 "type": "null"
               }
@@ -2511,12 +2793,15 @@
               "job.plan",
               "job.claim",
               "job.record_exit",
-              "job.next"
+              "job.next",
+              "review.record_stage",
+              "review.close",
+              "verification.record"
             ]
           },
           "uniqueItems": true,
           "minItems": 4,
-          "maxItems": 20
+          "maxItems": 23
         },
         "capabilities": {
           "type": "array",
@@ -2526,7 +2811,9 @@
               "workflow.lifecycle.v1",
               "workflow.tasks.v1",
               "workflow.policy.v1",
-              "workflow.jobs.v1"
+              "workflow.jobs.v1",
+              "workflow.reviews.v1",
+              "workflow.verification.v1"
             ]
           },
           "uniqueItems": true,
@@ -2568,28 +2855,28 @@
       "job.plan",
       "job.claim",
       "job.record_exit",
-      "job.next"
+      "job.next",
+      "review.record_stage",
+      "review.close",
+      "verification.record"
     ],
     "capabilities": [
       "workflow.core.v1",
       "workflow.lifecycle.v1",
       "workflow.tasks.v1",
       "workflow.policy.v1",
-      "workflow.jobs.v1"
+      "workflow.jobs.v1",
+      "workflow.reviews.v1",
+      "workflow.verification.v1"
     ],
     "reserved_operations": {
-      "review.record_stage": "workflow.reviews.v1",
-      "review.close": "workflow.reviews.v1",
       "custody.record": "workflow.custody.v1",
       "custody.discharge": "workflow.custody.v1",
-      "verification.record": "workflow.verification.v1",
       "artifact.record": "workflow.records.v1",
       "records.commit": "workflow.records.v1"
     },
     "unavailable_capabilities": [
-      "workflow.reviews.v1",
       "workflow.custody.v1",
-      "workflow.verification.v1",
       "workflow.records.v1",
       "workflow.waves.v1"
     ],
@@ -2627,7 +2914,7 @@
       "Receipts retain canonical complete-envelope digest, historical authorizing descriptor and exact successful response; rejected requests never create receipts.",
       "Authenticate historical exact receipt retrieval separately from current mutation authority; compare SHA-256 secrets with hmac.compare_digest.",
       "Validate complete candidate and response before preparing intent. Normal admission stops at 4094 receipts or 14 MiB; two emergency slots/2 MiB clear an active owner only; 4096 seals mutations.",
-      "workflow reserves are immutable; future owners require expanded schemas and migration.",
+      "each workflow reserve is owned by its capability; owners add optional keys only.",
       "Strict envelope and binding validation precede reconciliation. Only an identical authenticated intent request may reconcile; snapshot never reconciles.",
       "Restore under the exclusive lock requires valid current and backup, identical lease_epoch/owner/actors/receipts, and absent credential-intent.json before publishing either file.",
       "Contract/snapshot/CLI are read-only projections; snapshot excludes secret digests and receipt bodies. No generic setter or restore CLI."

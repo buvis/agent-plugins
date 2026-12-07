@@ -572,213 +572,213 @@
     },
     {
       "source": "DecisionGate.decision",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].outcome"
     },
     {
       "source": "DecisionGate.detail",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].disposition"
     },
     {
       "source": "DecisionGate.decided_at",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].revision"
     },
     {
       "source": "TestRun.command",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.verification.v1",
-      "target": null
+      "target": "workflow.verification[].argv"
     },
     {
       "source": "TestRun.exit_code",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.verification.v1",
-      "target": null
+      "target": "workflow.verification[].exit_code"
     },
     {
       "source": "TestRun.summary",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.verification.v1",
-      "target": null
+      "target": "workflow.verification[].summary"
     },
     {
       "source": "ReviewCycle.cycle",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].cycle"
     },
     {
       "source": "ReviewCycle.review_file",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].evidence_sha256"
     },
     {
       "source": "ReviewCycle.reviewers",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].results"
     },
     {
       "source": "ReviewCycle.issues_found",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].finding"
     },
     {
       "source": "ReviewCycle.follow_up_tasks",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.rework_task_ids"
     },
     {
       "source": "ReviewCycle.deferred",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals"
     },
     {
       "source": "ReviewCycle.recurring_issues",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].finding"
     },
     {
       "source": "ReviewCycle.decision_gate",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].outcome"
     },
     {
       "source": "ReviewCycle.rework_commits",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].head_sha"
     },
     {
       "source": "ReviewCycle.rework_notes",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].disposition"
     },
     {
       "source": "ReviewCycle.fix_audit",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].evidence_sha256"
     },
     {
       "source": "ReviewCycle.test_run",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].verification_revision"
     },
     {
       "source": "DecisionEntry.id",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].deferral_id"
     },
     {
       "source": "DecisionEntry.kind",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].disposition"
     },
     {
       "source": "DecisionEntry.summary",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].finding"
     },
     {
       "source": "DecisionEntry.rationale",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].disposition"
     },
     {
       "source": "DecisionEntry.cycle",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].close_seq"
     },
     {
       "source": "DecisionEntry.created_at",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].close_revision"
     },
     {
       "source": "DecisionEntry.status",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].disposition"
     },
     {
       "source": "DoubtEntry.id",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].deferral_id"
     },
     {
       "source": "DoubtEntry.description",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].finding"
     },
     {
       "source": "DoubtEntry.category",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].finding"
     },
     {
       "source": "DoubtEntry.justification",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].finding"
     },
     {
       "source": "DoubtEntry.status",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals[].disposition"
     },
     {
       "source": "DoubtEntry.source",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes[].results"
     },
     {
       "source": "RubricVerdict.rule_id",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.jobs[].exit_fact.envelope_sha256"
     },
     {
       "source": "RubricVerdict.verdict",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.jobs[].exit_fact.envelope_sha256"
     },
     {
       "source": "RubricVerdict.source",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.jobs[].exit_fact.envelope_sha256"
     },
     {
       "source": "ReviewState.cycle",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.cycle"
     },
     {
       "source": "ReviewState.cap",
@@ -788,43 +788,43 @@
     },
     {
       "source": "ReviewState.cycles",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.closes"
     },
     {
       "source": "ReviewState.decisions",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals"
     },
     {
       "source": "ReviewState.doubts",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.batch.review_deferrals"
     },
     {
       "source": "ReviewState.rubric_verdicts",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.jobs[].exit_fact.envelope_sha256"
     },
     {
       "source": "ReviewState.rework_task_ids",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.rework_task_ids"
     },
     {
       "source": "ReviewState.lenses",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
-      "target": null
+      "target": "workflow.review.stage.jobs"
     },
     {
       "source": "ReviewState.extensions",
-      "disposition": "deferred",
+      "disposition": "excluded",
       "owner": "workflow.reviews.v1",
       "target": null
     },
@@ -992,7 +992,7 @@
     },
     {
       "source": "State.review",
-      "disposition": "deferred",
+      "disposition": "redesigned",
       "owner": "workflow.reviews.v1",
       "target": "workflow.review"
     },
