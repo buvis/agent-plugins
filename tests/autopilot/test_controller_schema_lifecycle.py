@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import sys
 import unittest
 from collections.abc import Callable
 from pathlib import Path
 
 from controller_owner_support import OwnerCLITest
+from controller_review_support import git
 from controller_test_support import WORKFLOW, frozen_state
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -396,8 +398,42 @@ class WorkflowReceiptResultDispatchTest(OwnerCLITest):
             (self.root / files.PRD_ROOT / name).mkdir(parents=True)
         for prd in (PRD_ENTER_COMPLETE, PRD_DEFER_PARK, PRD_STALL):
             (self.root / files.PRD_ROOT / "backlog" / prd).write_text(f"---\n---\n# {prd}\n")
+        # A real HEAD, so the review->done gate can bind a close to the code;
+        # the private controller directory stays out of the tracked tree.
+        (self.root / ".gitignore").write_text(".autopilot/\n")
+        git(self.root, "init", "-q", "-b", "master")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "entry base")
         _, opened, self.operator = self.bootstrap()
         self.actor_id = opened["result"]["actor_id"]
+
+    def _seed_converged_close(self) -> None:
+        """Seed the converged close of the current review round at HEAD (the
+        close-row shape `review.close` appends): the precondition the
+        review->done `converged` handoff checks, not itself under test here."""
+        state = self.state()
+        work, review = state["workflow"]["work"], state["workflow"]["review"]
+        self.assertEqual(work["phase"], "review")
+        prd_bytes = (self.root / files.PRD_ROOT / "wip" / PRD_ENTER_COMPLETE).read_bytes()
+        prd_sha256 = hashlib.sha256(prd_bytes).hexdigest()
+        self.assertEqual(work["prd_sha256"], prd_sha256)
+        head = git(self.root, "rev-parse", "HEAD")
+        # No review.stage ran, so the first round's key may be unset yet.
+        review.setdefault("generation", 0)
+        review.setdefault("cycle", 1)
+        review.setdefault("closes", []).append({
+            "seq": work.get("stage_seq", 1), "revision": state["revision"],
+            "generation": review["generation"], "cycle": review["cycle"],
+            "lane": work["lane"], "outcome": "converged", "proof": "claimant-reported",
+            "evidence_sha256": hashlib.sha256(b"converged").hexdigest(),
+            "context_sha256": hashlib.sha256(b"context").hexdigest(),
+            "prd_sha256": prd_sha256, "head_sha": head,
+            "tree_sha": git(self.root, "rev-parse", f"{head}^{{tree}}"),
+            "verification_revision": None, "results": [], "custody_op_id": None})
+        self.assertEqual(state["workflow"].setdefault("verification", []), [])
+        self.assertEqual(state["workflow"].get("custody", []), [])
+        self.assertEqual(state["workflow"]["jobs"], [])
+        self.seed(state)
 
     def call(self, name: str, payload: dict) -> tuple[dict, dict]:
         request = self.request(self.operator, name, f"{name}-{self.state()['revision']}",
@@ -461,11 +497,7 @@ class WorkflowReceiptResultDispatchTest(OwnerCLITest):
                                               "attempts": 1})
         self.call("phase.handoff", {"phase": "build", "next_phase": "review",
                                     "outcome": "tasks_done"})
-        # Depends on the review->done `converged` bypass that still accepts a
-        # convergence claim with no accepted evidence. AP 00020 closes it, and
-        # test_controller_rework13_lifecycle.py::ReviewAcceptanceDispatchTest
-        # pins it as xfail; when that xfail starts passing, this handoff needs a
-        # real review acceptance before `done`.
+        self._seed_converged_close()
         request, response = self.call("phase.handoff", {"phase": "review", "next_phase": "done",
                                                          "outcome": "converged"})
         self.assertEqual(response["result"], {"phase": "done", "next_phase": "done"})

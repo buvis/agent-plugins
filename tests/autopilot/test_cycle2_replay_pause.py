@@ -152,6 +152,26 @@ class StaleSagaDispatchTest(OwnerCLITest):
 
         self.assertEqual(self.where(), ["hold"])
 
+    def test_receiptless_park_replay_refused_after_later_park(self) -> None:
+        """a7-d1-4: a later non-defer ledger entry makes a receiptless park
+        replay unprovable; it is refused and changes nothing."""
+        first = self.replay("prd.park", PARK)
+        state = self.state()
+        del state["receipts"][first["request_id"]]
+        self.seed(state)
+        (self.root / files.PRD_ROOT / "backlog" / OTHER).write_text("---\n---\n# PRD\n")
+        self.call("prd.enter", {"prds": [OTHER]})
+        _, later = self.call("prd.park", {**PARK, "prd": OTHER})
+        self.assertEqual(later["result"]["kind"], "park")
+        ledger = [item["op_id"] for item in self.ledger()]
+        self.assertEqual(ledger, [first["request_id"], later["result"]["operation_id"]])
+
+        self.reject_unchanged(first, self.operator, "rejected_evidence")
+
+        self.assertNotIn(first["request_id"], self.state()["receipts"])
+        self.assertEqual([item["op_id"] for item in self.ledger()], ledger)
+        self.assertEqual((self.where(), self.where(OTHER)), (["hold"], ["hold"]))
+
 
 # -- C6 the systemic-park pause ----------------------------------------------
 

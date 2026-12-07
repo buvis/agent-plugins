@@ -127,7 +127,6 @@ class ReviewAcceptanceDispatchTest(OwnerCLITest):
         self.call("phase.handoff", {"phase": "build", "next_phase": "review",
                                     "outcome": "tasks_done"})
 
-    @pytest.mark.xfail(strict=True, reason="review acceptance deferred to AP 00020")
     def test_bypass_review_via_handoff_converged_is_rejected_without_evidence(self) -> None:
         self.reach_review()
         request = self.request(self.operator, "phase.handoff", "handoff-converged",
