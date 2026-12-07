@@ -7,8 +7,12 @@ one, and `more_prds` never resets an active PRD.
 
 from __future__ import annotations
 
-from controller_review_close_support import PRD_TEXTS
-from controller_review_support import BUILD_FILES, PRD, ReviewStageCLITest
+import hashlib
+
+from controller_review_close_support import (
+    PRD_TEXTS, close_payload, finding, last_close, task, with_groups,
+)
+from controller_review_support import BUILD_FILES, PRD, ReviewStageCLITest, git
 
 from test_controller_recovery_completion import ConvergedCase
 
@@ -36,6 +40,25 @@ class ReviewBypassTest(ConvergedCase):
         self.converge()
         self.refuse_handoff("review", "review", "rework")
         self.assertEqual(self.state()["workflow"]["review"]["cycle"], 1)
+
+    def test_rework_handoff_after_a_rework_close_opens_the_next_cycle(self) -> None:
+        alice = finding(self.job_id(self.workflow, "alice"), "M1", "medium", "docs/guide.md")
+        workflow = self.complete(self.workflow, "alice", (alice,))
+        evidence = with_groups(self.evidence(workflow), {"g-guide": [alice["finding_id"]]})
+        self.store_close(workflow, close_payload(evidence, groups=("g-guide",),
+                                                 tasks=(task("g-guide", "fix-guide"),)),
+                         "rework")
+        self.refuse_handoff("review", "review", "rework")  # fix-guide is still pending
+        self.call(self.owner, "task.start", {"id": "fix-guide"})
+        self.call(self.owner, "task.finish", {"id": "fix-guide", "outcome": "completed"})
+        response = self.call(self.owner, "phase.handoff", {
+            "phase": "review", "next_phase": "review", "outcome": "rework"})
+        self.assertEqual(response["result"], {"phase": "review", "next_phase": "review"})
+        workflow = self.state()["workflow"]
+        review = workflow["review"]
+        self.assertEqual((workflow["work"]["phase"], review["cycle"], review.get("stage"),
+                          review.get("rework_task_ids")), ("review", 2, None, []))
+        self.assertEqual(last_close(workflow)["outcome"], "rework")
 
     def test_no_review_bypass_prd_edited_after_close_refuses_converged(self) -> None:
         self.converge()
@@ -86,6 +109,33 @@ class ReviewBypassTest(ConvergedCase):
                          (before["closes"], before["reviewer_sessions"]))
         self.refuse_handoff("review", "done", "converged")
 
+    def test_review_required_reopens_review_after_a_prd_edit(self) -> None:
+        self.reach_done()
+        head = self.head()
+        wip = self.prd_path("wip")
+        wip.write_bytes(wip.read_bytes() + b"\nEdited after done.\n")
+        self.assertEqual(self.head(), head, "fixture: HEAD must not move")
+        response = self.call(self.owner, "phase.handoff", {
+            "phase": "done", "next_phase": "review", "outcome": "review_required"})
+        self.assertEqual(response["result"], {"phase": "review", "next_phase": "review"})
+        work = self.state()["workflow"]["work"]
+        self.assertEqual((work["phase"], "review" in work["completed_phases"]),
+                         ("review", False))
+
+    def test_no_review_bypass_older_generation_close_refuses_converged(self) -> None:
+        closed = last_close(self.reach_done())
+        self.commit("late change", {BUILD_FILES[self.lane]: "VALUE = 3\n"})
+        self.call(self.owner, "phase.handoff", {"phase": "done", "next_phase": "review",
+                                                "outcome": "review_required"})
+        git(self.root, "reset", "-q", "--hard", closed["head_sha"])
+        self.assertEqual(self.head(), closed["head_sha"])
+        self.assertEqual(hashlib.sha256(self.prd_path("wip").read_bytes()).hexdigest(),
+                         closed["prd_sha256"])
+        self.assertGreater(self.state()["workflow"]["review"]["generation"],
+                           closed["generation"])
+        self.refuse_handoff("review", "done", "converged")
+        self.assertEqual(self.state()["workflow"]["work"]["phase"], "review")
+
 
 class BuildGuardTest(ReviewStageCLITest):
     """`tasks_done` needs a bound lane and records the build coordinator."""
@@ -130,6 +180,8 @@ class BuildGuardTest(ReviewStageCLITest):
         self.reach_review(handoff=False)
         self.swap_owner("session-handoff")
         self.handoff()
+        self.assertEqual(self.state()["workflow"]["work"]["build_coordinator"],
+                         "session-handoff")
         self.swap_owner("session-build")
         self.refuse(self.owner, self.stage_payload(), {"coordinator_not_fresh"})
         self.assertIsNone(self.state()["workflow"]["review"].get("stage"))

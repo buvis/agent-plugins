@@ -22,7 +22,9 @@ from controller_review_support import PACKAGE, PRD, PRD_ROOT
 CONTRACT = PACKAGE / "contracts" / "controller" / "workflow-v1.json"
 
 # Exits the CLI at one complete-saga boundary, or edits done/<prd> once right
-# after the rename ("tamper"); only os.replace and os.fsync are wrapped.
+# after the rename ("tamper[:mode]": append a line, "overwrite" one byte in the
+# middle at the same length, or "random" same-length bytes); only os.replace
+# and os.fsync are wrapped.
 COMPLETE_CRASH_SCRIPT = r'''
 import json, os, runpy, stat, sys
 from pathlib import Path
@@ -44,10 +46,17 @@ def fsync(fd):
         return
     if boundary == "renamed" and workflow().get("recovery") is not None:
         os._exit(87)
-    if boundary == "tamper" and not tampered:
+    if boundary.startswith("tamper") and not tampered:
         tampered.append(True)
-        with open(done, "ab") as handle:
-            handle.write(b"edited after the rename\n")
+        data, mode = done.read_bytes(), boundary.partition(":")[2]
+        if mode == "overwrite":
+            middle = len(data) // 2
+            data = data[:middle] + bytes([data[middle] ^ 0x20]) + data[middle + 1:]
+        elif mode == "random":
+            data = os.urandom(len(data))
+        else:
+            data += b"edited after the rename\n"
+        done.write_bytes(data)
 
 def replace(source, dest, *args, **kwargs):
     real_replace(source, dest, *args, **kwargs)
@@ -62,13 +71,15 @@ sys.path.insert(0, str(Path(main).parent))
 runpy.run_path(main, run_name="__main__")
 '''
 
-# After the controller's first git call, the clock reads one hour later: a slow
-# git, so every bounded deadline has passed. Wraps subprocess and time only.
+# From the trigger git call on, the clock reads one hour later: a slow git, so
+# every bounded deadline has passed. The trigger is "git" (the controller's
+# first git call) or a git subcommand such as "merge-base" (a later call, made
+# after HEAD was read). Wraps subprocess and time only.
 CLOCK_JUMP_SCRIPT = r'''
 import runpy, subprocess, sys, time
 from pathlib import Path
-main = sys.argv[1]
-sys.argv = [main] + sys.argv[2:]
+main, trigger = sys.argv[1:3]
+sys.argv = [main] + sys.argv[3:]
 sys.path.insert(0, str(Path(main).parent))
 real_popen, real_monotonic = subprocess.Popen, time.monotonic
 jumped = []
@@ -76,7 +87,7 @@ jumped = []
 class Slow(real_popen):
     def __init__(self, args, *rest, **kwargs):
         argv = [str(a) for a in args] if isinstance(args, (list, tuple)) else [str(args)]
-        if argv and Path(argv[0]).name == "git":
+        if argv and Path(argv[0]).name == "git" and (trigger == "git" or trigger in argv[1:]):
             jumped.append(True)
         super().__init__(args, *rest, **kwargs)
 
@@ -100,8 +111,12 @@ class ConvergedCase(ReviewCloseCase):
 
     def converge(self) -> dict:
         workflow = self.complete_all(self.workflow)
-        closed, result = self.close(workflow, close_payload(self.evidence(workflow)))
-        self.assertEqual(result["outcome"], "converged", "fixture: the review must converge")
+        return self.store_close(workflow, close_payload(self.evidence(workflow)), "converged")
+
+    def store_close(self, workflow: dict, payload: dict, outcome: str) -> dict:
+        """Close the round with `payload` (it must reach `outcome`) and store it."""
+        closed, result = self.close(workflow, payload)
+        self.assertEqual(result["outcome"], outcome, f"fixture: the review must close {outcome}")
         state = self.state()
         state["workflow"] = closed
         state["revision"] = max(state["revision"], last_close(closed)["revision"])
@@ -236,20 +251,44 @@ class CompletionResumeTest(ConvergedCase):
         self.assertIsNotNone(self.state()["workflow"]["recovery"])
         self.assertNotIn(request["request_id"], self.state()["receipts"])
 
-    def test_seal_mismatch_after_a_fresh_rename_refuses_before_bookkeeping(self) -> None:
+    def refuse_tampered_rename(self, boundary: str) -> None:
+        """done/<prd> edited right after the fresh rename: refused before bookkeeping."""
         request = self.complete_request()
         prefix = [sys.executable, "-c", COMPLETE_CRASH_SCRIPT, str(MAIN), str(self.root),
-                  PRD, "tamper"]
+                  PRD, boundary]
         self.response(self.apply(request, self.owner, prefix=prefix), "recovery_required")
         self.assertTrue(self.prd_path("done").exists())
         self.assertEqual(self.completed_prds(), [])
         self.assertIsNone((self.state()["workflow"]["batch"] or {}).get("last_complete"))
+        self.assertNotIn(request["request_id"], self.state()["receipts"])
 
-    def test_budget_error_on_prd_complete_returns_a_json_refusal(self) -> None:
+    def test_seal_mismatch_after_a_fresh_rename_refuses_before_bookkeeping(self) -> None:
+        self.refuse_tampered_rename("tamper")
+
+    def test_same_length_overwrite_after_a_fresh_rename_refuses_before_bookkeeping(
+            self) -> None:
+        self.refuse_tampered_rename("tamper:overwrite")
+
+    def test_random_bytes_after_a_fresh_rename_refuse_before_bookkeeping(self) -> None:
+        self.refuse_tampered_rename("tamper:random")
+
+    def refuse_on_budget(self, trigger: str) -> None:
+        """The clock jumps at `trigger`: a JSON refusal, the PRD still in wip/,
+        no recovery marker, no completion and no receipt."""
         request = self.complete_request()
-        prefix = [sys.executable, "-c", CLOCK_JUMP_SCRIPT, str(MAIN)]
+        prefix = [sys.executable, "-c", CLOCK_JUMP_SCRIPT, str(MAIN), trigger]
         completed = self.apply(request, self.owner, prefix=prefix)
         self.response(completed, "rejected_evidence")
         self.assertNotIn("Traceback", completed.stderr.decode(errors="replace"))
+        self.assertEqual((self.prd_path("wip").exists(), self.prd_path("done").exists()),
+                         (True, False))
+        self.assertIsNone(self.state()["workflow"]["recovery"])
         self.assertEqual(self.completed_prds(), [])
         self.assertNotIn(request["request_id"], self.state()["receipts"])
+
+    def test_budget_error_on_prd_complete_returns_a_json_refusal(self) -> None:
+        self.refuse_on_budget("git")
+
+    def test_budget_error_at_a_later_git_call_refuses_before_the_rename(self) -> None:
+        # merge-base runs in same_code after HEAD was read, still before the rename.
+        self.refuse_on_budget("merge-base")

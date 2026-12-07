@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
 sys.path.insert(0, str(CONTROLLER))
 
-from autopilot_state import files, lifecycle
+from autopilot_state import files, lifecycle, policy
 from autopilot_state.protocol import ProtocolError
 
 from test_controller_lifecycle import (
@@ -64,7 +64,9 @@ def test_a_stale_enter_conflicts_without_moving_the_prd_into_wip(tmp_path):
 def test_a_stale_handoff_conflicts_without_advancing_the_phase(tmp_path):
     root = make_root(tmp_path, wip={PRD: prd_text()})
     store = make_store(root, work=work(PRD))
-    payload = {"phase": "build", "next_phase": "review", "outcome": "tasks_done"}
+    # `drained`, not `tasks_done`: this fixture's work has no bound lane, and
+    # `tasks_done` with an unbound lane is refused (see the test below).
+    payload = {"phase": "build", "next_phase": "", "outcome": "drained"}
     stale = request(store, "phase.handoff", payload, "req-stale")
     store.transaction(lambda state: None)
     before = store.read()
@@ -75,6 +77,26 @@ def test_a_stale_handoff_conflicts_without_advancing_the_phase(tmp_path):
     assert caught.value.code == "revision_conflict"
     assert store.read() == before
     assert before["workflow"]["work"]["phase"] == "build"
+    response = run(lifecycle.handoff, store, "phase.handoff", payload)
+    assert response["result"] == {"phase": "done", "next_phase": ""}
+
+
+def test_tasks_done_is_refused_while_the_lane_is_unbound_and_admitted_once_bound(tmp_path):
+    root = make_root(tmp_path, backlog={PRD: prd_text()})
+    store = make_store(root)
+    run(lifecycle.enter, store, "prd.enter", {"prds": [PRD]})
+    entered = store.read()["workflow"]["work"]
+    assert entered["lane"] is None and entered["prd_sha256"], "fixture: entered, lane unbound"
+    payload = {"phase": "build", "next_phase": "review", "outcome": "tasks_done"}
+
+    rejected(lifecycle.handoff, store, "phase.handoff", payload)
+
+    def bind(state: dict) -> None:
+        bound = policy.bind("full", "design", state["workflow"]["work"])
+        state["workflow"]["review"]["cap"] = bound.pop("review_cap")
+        state["workflow"]["work"].update(bound)
+
+    store.transaction(bind)
     response = run(lifecycle.handoff, store, "phase.handoff", payload)
     assert response["result"] == {"phase": "review", "next_phase": "review"}
 
@@ -171,6 +193,26 @@ class StaleSagaDispatchTest(OwnerCLITest):
         self.assertNotIn(first["request_id"], self.state()["receipts"])
         self.assertEqual([item["op_id"] for item in self.ledger()], ledger)
         self.assertEqual((self.where(), self.where(OTHER)), (["hold"], ["hold"]))
+
+    def test_receiptless_park_replay_admitted_after_a_later_defer(self) -> None:
+        """a7-d1-4: only a later non-defer entry refuses; a later defer does not."""
+        first = self.replay("prd.park", PARK)
+        state = self.state()
+        del state["receipts"][first["request_id"]]
+        self.seed(state)
+        (self.root / files.PRD_ROOT / "backlog" / OTHER).write_text("---\n---\n# PRD\n")
+        self.call("prd.enter", {"prds": [OTHER]})
+        _, deferred = self.call("prd.defer", {**DEFER, "prd": OTHER})
+        ledger = [item["op_id"] for item in self.ledger()]
+        self.assertEqual(ledger, [first["request_id"], deferred["result"]["operation_id"]])
+
+        replayed = self.response(self.apply(first, self.operator))
+
+        self.assertTrue(replayed["ok"])
+        self.assertIs(replayed["result"]["replayed"], True)
+        self.assertIn(first["request_id"], self.state()["receipts"])
+        self.assertEqual([item["op_id"] for item in self.ledger()], ledger)
+        self.assertEqual((self.where(), self.where(OTHER)), (["hold"], ["wip"]))
 
 
 # -- C6 the systemic-park pause ----------------------------------------------
