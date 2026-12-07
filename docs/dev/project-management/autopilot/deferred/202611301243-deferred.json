@@ -34,6 +34,12 @@
       "type": "deferred-test-fixture",
       "detail": "test_controller_integration.py::ManualSessionIntegrationTest::test_manual_session_handoff also hits the task-12 lane/round-close/acceptance guards (never calls policy.bind, and chains rework+converged with no real review round). Same class as the already-deferred test_handoff_applies_the_known_transition_rows issue; fixing it needs a full simulated review round (stage, reviewer exits, close), not a one-line change. Deferred to PRD-level review alongside the other lifecycle-guard test fixture fixes.",
       "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "type": "full-suite-pre-existing-failures",
+      "detail": "Full-suite run after task 14 (first whole-suite run for this PRD, work_start_sha..HEAD) shows 356 failed / 2901 passed / 1 skipped / 12 xfailed. The dominant cause (hundreds of failures across test_review_close_helpers.py, test_review_helpers.py, test_review_evidence_helpers.py, test_local_boundary*.py, test_helper_rework_stage.py, test_helper_recovery_v2/v3.py, test_cap_recovery_helpers.py, test_cycle1_boundaries_*.py) is schema_invalid/invalid-expected-context rejections: contracts/review-fixtures-v1.json's embedded policy docs were never regenerated after task 12's review-policy-v1.json fresh_coordinator_review:true flip + digest recompute, so evidence_shapes.policy_valid() now rejects every fixture policy. This was already flagged as deferred item #2 in the task-13 contract card, out of task 14's file scope (task 14 only touched delivery evidence: export-controller-contract.py, README/CHANGELOG, source-map.json, the 00018/00014 receipts, and test_helper_provenance_real.py/test_package.py, both of which now pass). The remaining smaller clusters (test_controller_review.py ~67, test_controller_recovery.py, test_controller_lifecycle.py, test_controller_integration.py) match deferred items #1 and #3 from the same contract card (pre-task-12 helper-built workflow fixtures that never call policy.bind / chain rework+converged with no real review round; complete_prd() missing keyword-only 'admit' argument). None of these are regressions from task 14's own work.",
+      "assumption": "Treat all three as PRD-level review items, not task 14 fixes; task 14's own acceptance criteria (test_helper_provenance_real.py, test_package.py, scripts/validate.py) are fully green.",
+      "prd": "00020-autopilot-controller-review-v1.md"
     }
   ]
 }
