@@ -311,6 +311,15 @@ def proven_replay(request: dict, current: dict, layout: actors.PrivateLayout) ->
     such a request conflicts like an unrecorded one. Only these three sagas
     run under the request's id; the others have no durable proof to offer.
     """
+    if request["operation"] == "prd.complete":
+        # Resume from the pending complete marker, or a completion committed
+        # before its receipt; lifecycle.complete checks the request digest.
+        pending = files._pending(current)
+        if (pending is not None and pending[0]["kind"] == "complete"
+                and pending[0]["id"] == request["request_id"]):
+            return True
+        last = (current["workflow"]["batch"] or {}).get("last_complete")
+        return last is not None and last["op_id"] == request["request_id"]
     kind = {"prd.stall": "stall", "prd.park": "park", "prd.defer": "defer"}.get(
         request["operation"])
     if kind is None:

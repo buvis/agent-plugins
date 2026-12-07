@@ -290,8 +290,10 @@ def _workflow_result(value: dict, fields: set) -> None:
         _text(value["phase"])
         if not isinstance(value["next_phase"], str):
             raise SchemaError("Next phase must be a string")
-    elif fields == {"prd"}:
+    elif fields in ({"prd"}, {"prd", "replayed"}):
         _text(value["prd"])
+        if not isinstance(value.get("replayed", False), bool):
+            raise SchemaError("Replayed flag must be a boolean")
     elif fields == {"operation_id", "kind", "replayed", "systemic_halt"}:
         _identity(value["operation_id"])
         if value["kind"] not in ("stall", "park", "defer"):

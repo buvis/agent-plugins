@@ -24,12 +24,13 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import actors, bounded, files, lane, schema, scope
+from . import actors, bounded, files, lane, schema, scope, verification
 from .frontmatter import command_for, declarations, parse
 from .store import StateStore
 
 type Workflow = dict
-type TransitionEffect = Callable[[Workflow], Workflow]
+# effect(workflow, repo_root, deadline, owner): raises UnknownTransition to refuse.
+type TransitionEffect = Callable[[Workflow, str | None, float | None, dict | None], Workflow]
 
 _SEQUENCE_RE = re.compile(r"^(\d{5})-")
 _UNFINISHED = ("pending", "in_progress")
@@ -67,6 +68,8 @@ def reset_prd_fields(workflow: Workflow) -> Workflow:
         work["lane_reason"] = None
     result["tasks"] = []
     result["jobs"] = []
+    result["review"] = {"cap": 2}
+    result["verification"] = []
     return result
 
 
@@ -81,19 +84,70 @@ def completed_prd_summary(workflow: Workflow) -> str:
 # -- transitions.py ----------------------------------------------------------
 
 
-def _to_review(workflow: Workflow) -> Workflow:
+def _round_close(workflow: Workflow) -> dict | None:
+    """The last close of the current round `(generation, cycle, lane)`, or None."""
+    review = workflow["review"]
+    key = (review.get("generation", 0), review.get("cycle", 1), workflow["work"]["lane"])
+    closes = [close for close in review.get("closes", [])
+              if (close["generation"], close["cycle"], close["lane"]) == key]
+    return closes[-1] if closes else None
+
+
+def _acceptance(workflow: Workflow, repo_root: str, deadline: float) -> tuple[str | None, str]:
+    """`(verification.accepted rule, sha256 of wip/<prd>)`, judged against the PRD
+    bytes now in wip/ rather than the bytes parsed at entry."""
+    prd = workflow["work"]["prd"]
+    try:
+        raw = bounded.read_bounded(str(Path(repo_root) / files.PRD_ROOT / "wip"), prd,
+                                   bounded.PRD_LIMIT, deadline=deadline,
+                                   budget=bounded.ReadBudget())
+    except (OSError, ValueError, bounded.BudgetError):
+        return "prd_changed", ""
+    prd_sha256 = hashlib.sha256(raw).hexdigest()
+    if _round_close(workflow) is None:
+        return "not_converged", prd_sha256
+    review = workflow["review"]
+    current = {**workflow, "work": {**workflow["work"], "prd_sha256": prd_sha256},
+               "review": {**review, "generation": review.get("generation", 0),
+                          "cycle": review.get("cycle", 1)}}
+    return verification.accepted(current, repo_root, deadline=deadline), prd_sha256
+
+
+def _to_review(workflow: Workflow, repo_root: str | None, deadline: float | None,
+               owner: dict | None) -> Workflow:
+    work = workflow["work"]
+    if work["lane"] is None or "code_lane" not in work or not lane.valid(work, work["lane"]):
+        raise UnknownTransition("tasks_done requires a bound, valid lane")
     result = copy.deepcopy(workflow)
     result["work"]["phase"] = "review"
+    result["work"]["build_coordinator"] = None if owner is None else owner["native_session_id"]
+    result["review"].setdefault("cycle", 1)
     return result
 
 
-def _rework(workflow: Workflow) -> Workflow:
+def _rework(workflow: Workflow, repo_root: str | None, deadline: float | None,
+            owner: dict | None) -> Workflow:
+    close = _round_close(workflow)
+    if close is None or close["outcome"] != "rework":
+        raise UnknownTransition("rework requires a rework close for the current round")
+    pending = set(workflow["review"].get("rework_task_ids", []))
+    if any(task["id"] in pending and task["status"] != "completed"
+           for task in workflow["tasks"]):
+        raise UnknownTransition("rework requires every rework task to be completed")
     result = copy.deepcopy(workflow)
     result["work"]["phase"] = "review"
+    review = result["review"]
+    review["cycle"] = review.get("cycle", 1) + 1
+    review.pop("stage", None)  # the schema has no null stage; absent means none
+    review["rework_task_ids"] = []
     return result
 
 
-def _converged(workflow: Workflow) -> Workflow:
+def _converged(workflow: Workflow, repo_root: str | None, deadline: float | None,
+               owner: dict | None) -> Workflow:
+    rule, _prd_sha256 = _acceptance(workflow, repo_root, deadline)
+    if rule is not None:
+        raise UnknownTransition(f"converged is not accepted: {rule}")
     result = copy.deepcopy(workflow)
     result["work"]["phase"] = "done"
     if "review" not in result["work"]["completed_phases"]:
@@ -101,7 +155,35 @@ def _converged(workflow: Workflow) -> Workflow:
     return result
 
 
-def _drained(workflow: Workflow) -> Workflow:
+def _review_required(workflow: Workflow, repo_root: str | None, deadline: float | None,
+                     owner: dict | None) -> Workflow:
+    if "review" not in workflow["work"]["completed_phases"]:
+        raise UnknownTransition("review_required needs a done reached through review")
+    if len(workflow["review"].get("closes", [])) >= 16:
+        raise UnknownTransition("closes_full: run prd.stall")
+    rule, _prd_sha256 = _acceptance(workflow, repo_root, deadline)
+    if rule is None:
+        raise UnknownTransition("review_required while acceptance still holds")
+    result = copy.deepcopy(workflow)
+    result["work"]["phase"] = "review"
+    result["work"]["completed_phases"].remove("review")
+    review = result["review"]
+    review["generation"] = review.get("generation", 0) + 1
+    review["cycle"] = 1
+    review.pop("stage", None)
+    review["rework_task_ids"] = []
+    return result
+
+
+def _work_active(workflow: Workflow, repo_root: str | None, deadline: float | None,
+                 owner: dict | None) -> Workflow:
+    # Kept for contract stability; an active PRD leaves only through
+    # prd.complete, prd.stall or prd.park.
+    raise UnknownTransition("work_active: more_prds cannot reset an active PRD")
+
+
+def _drained(workflow: Workflow, repo_root: str | None, deadline: float | None,
+             owner: dict | None) -> Workflow:
     result = copy.deepcopy(workflow)
     result["work"]["phase"] = "done"
     return result
@@ -111,15 +193,17 @@ TRANSITIONS: dict[tuple[str, str], TransitionRow] = {
     ("build", "tasks_done"): TransitionRow(_to_review, "review"),
     ("review", "rework"): TransitionRow(_rework, "review"),
     ("review", "converged"): TransitionRow(_converged, "done"),
-    ("done", "more_prds"): TransitionRow(reset_prd_fields, "build"),
+    ("done", "more_prds"): TransitionRow(_work_active, "build"),
     ("done", "drained"): TransitionRow(_drained, ""),
     ("build", "drained"): TransitionRow(_drained, ""),
+    ("done", "review_required"): TransitionRow(_review_required, "review"),
 }
 
 OUTCOMES = tuple(sorted({outcome for _phase, outcome in TRANSITIONS}))
 
 
-def apply(workflow: Workflow, outcome: str) -> Workflow:
+def apply(workflow: Workflow, outcome: str, repo_root: str | None = None,
+          deadline: float | None = None, owner: dict | None = None) -> Workflow:
     """Apply the sole effect for `(workflow.work.phase, outcome)`."""
     require_recovery_idle(workflow)
     if workflow["batch"] is None:
@@ -134,7 +218,7 @@ def apply(workflow: Workflow, outcome: str) -> Workflow:
             task["status"] in _UNFINISHED for task in workflow["tasks"]):
         # `drained` is a batch-level outcome and stays unaffected by this gate.
         raise UnknownTransition("tasks_done requires every task row to be finished")
-    return row.effect(workflow)
+    return row.effect(workflow, repo_root, deadline, owner)
 
 
 def next_phase(phase: str, outcome: str) -> str:
@@ -150,7 +234,8 @@ def phase_complete(store: StateStore, outcome: str, *,
                    expected_revision: int | None = None) -> dict:
     """Apply one closed transition in one compare-and-set transaction."""
     def mutate(state: dict) -> None:
-        state["workflow"] = apply(state["workflow"], outcome)
+        state["workflow"] = apply(state["workflow"], outcome, state["repo_root"],
+                                  time.monotonic() + 30, state.get("owner"))
 
     return store.transaction(mutate, expected_revision=expected_revision)
 
@@ -297,8 +382,11 @@ def select_eligible(project_root: Path) -> dict:
 # -- reducers ------------------------------------------------------------------
 
 
-def _replay(request: dict, current: dict) -> dict | None:
-    """Return the cached response for a replayed request, or admit a fresh one."""
+def _replay(request: dict, current: dict, *, check_revision: bool = True) -> dict | None:
+    """Return the cached response for a replayed request, or admit a fresh one.
+
+    `check_revision=False` leaves the `expected_revision` check to the caller.
+    """
     from . import protocol
 
     revision = current["revision"]
@@ -312,7 +400,7 @@ def _replay(request: dict, current: dict) -> dict | None:
     if descriptor is None:
         raise protocol.ProtocolError("wrong_binding", revision)
     protocol.actor_binding(request, descriptor, revision)
-    if request["expected_revision"] != revision:
+    if check_revision and request["expected_revision"] != revision:
         raise protocol.ProtocolError("revision_conflict", revision)
     return None
 
@@ -592,14 +680,15 @@ def handoff(store: StateStore, request: dict, current: dict) -> dict:
     if cached is not None:
         return cached
     payload = _payload(request, {"phase", "next_phase", "outcome"}, revision)
+    work = current["workflow"]["work"]
     try:
-        apply(current["workflow"], payload["outcome"])
-        phase = current["workflow"]["work"]["phase"]
-        if (payload["phase"] != phase
-                or payload["next_phase"] != next_phase(phase, payload["outcome"])):
+        if (work is None or payload["phase"] != work["phase"]
+                or payload["next_phase"] != next_phase(work["phase"], payload["outcome"])):
             raise UnknownTransition("handoff evidence does not match the transition row")
+        # The guarded effect runs once, inside the compare-and-set transaction.
         committed = phase_complete(store, payload["outcome"], expected_revision=revision)
-    except (UnknownTransition, files.RecoveryConflictError) as error:
+    except (UnknownTransition, files.RecoveryConflictError, bounded.BudgetError,
+            bounded.GitError, verification.ShapeRefused) as error:
         raise _rejected(revision) from error
     return protocol.response({"phase": committed["workflow"]["work"]["phase"],
                               "next_phase": payload["next_phase"]}, committed["revision"])
@@ -610,24 +699,61 @@ def complete(store: StateStore, request: dict, current: dict) -> dict:
     from . import protocol
 
     revision = current["revision"]
-    cached = _replay(request, current)
+    cached = _replay(request, current, check_revision=False)
     if cached is not None:
         return cached
     _payload(request, set(), revision)
+    request_digest = actors.digest(actors.canonical(request))
     workflow = current["workflow"]
+    last = (workflow["batch"] or {}).get("last_complete")
+    expected_revision: int | None = revision
     try:
-        require_recovery_idle(workflow)
-        prd = completed_prd_summary(workflow)
-        if (workflow["work"]["phase"] != "done"
-                or "review" not in workflow["work"]["completed_phases"]):
-            raise files.PreconditionError(
-                "cannot complete a PRD outside the terminal reviewed state")
-        # files.complete_prd commits the completed_prds append, the park
-        # counter reset and the per-PRD reset in its own commit step.
+        pending = files._pending(current)
+        if (pending is not None and pending[0]["kind"] == "complete"
+                and pending[0]["id"] == request["request_id"]):
+            # Resume: the PRD comes from the marker, the payload is {}.
+            if pending[0]["seal"]["request_digest"] != request_digest:
+                raise protocol.ProtocolError("invalid_request", revision)
+            prd, expected_revision = pending[0]["prd"], None
+        elif last is not None and last["op_id"] == request["request_id"]:
+            # Committed before its receipt: answer without running the saga.
+            if last["request_digest"] != request_digest:
+                raise protocol.ProtocolError("invalid_request", revision)
+            return protocol.response({"prd": last["prd"]}, revision)
+        else:
+            if request["expected_revision"] != revision:
+                raise protocol.ProtocolError("revision_conflict", revision)
+            require_recovery_idle(workflow)
+            prd = completed_prd_summary(workflow)
+            if (workflow["work"]["phase"] != "done"
+                    or "review" not in workflow["work"]["completed_phases"]):
+                raise files.PreconditionError(
+                    "cannot complete a PRD outside the terminal reviewed state")
+        # files.complete_prd seals the completion through `admit`, then commits
+        # the completed_prds append, the park counter reset and the per-PRD
+        # reset in its own commit step.
         files.complete_prd(store, project_root=Path(current["repo_root"]), prd=prd,
-                           expected_revision=revision)
-    except (files.PreconditionError, files.RecoveryConflictError) as error:
+                           expected_revision=expected_revision,
+                           operation_id_factory=lambda: request["request_id"],
+                           admit=_admit_completion(current["repo_root"], request_digest))
+    except (files.PreconditionError, files.RecoveryConflictError, bounded.BudgetError,
+            bounded.GitError, verification.ShapeRefused) as error:
         raise _rejected(revision) from error
     except files.RecoveryRequiredError as error:
         raise protocol.ProtocolError("recovery_required", revision) from error
     return protocol.response({"prd": prd}, store.read()["revision"])
+
+
+def _admit_completion(repo_root: str, request_digest: str) -> Callable[[dict], dict]:
+    """The `admit` for `files.complete_prd`: the completion seal while the
+    current round is still accepted, else PreconditionError with the rule."""
+    def admit(state: dict) -> dict:
+        workflow = state["workflow"]
+        rule, prd_sha256 = _acceptance(workflow, repo_root, time.monotonic() + 30)
+        if rule is not None:
+            raise files.PreconditionError(f"completion is not accepted: {rule}")
+        close = _round_close(workflow)
+        return {"close_seq": close["seq"], "prd_sha256": prd_sha256,
+                "head_sha": close["head_sha"], "request_digest": request_digest}
+
+    return admit

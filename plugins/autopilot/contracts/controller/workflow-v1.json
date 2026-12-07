@@ -1573,6 +1573,172 @@
         }
       ]
     },
+    "workflow_result": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "prd": {
+              "$ref": "#/$defs/identity"
+            }
+          },
+          "required": [
+            "prd"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "prd": {
+              "$ref": "#/$defs/identity"
+            },
+            "replayed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "prd",
+            "replayed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "prd": {
+              "$ref": "#/$defs/text"
+            },
+            "source": {
+              "enum": [
+                "wip",
+                "backlog"
+              ]
+            }
+          },
+          "required": [
+            "prd",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "phase": {
+              "$ref": "#/$defs/text"
+            },
+            "next_phase": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "phase",
+            "next_phase"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "task_count": {
+              "$ref": "#/$defs/nonnegative_integer"
+            }
+          },
+          "required": [
+            "task_count"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "$ref": "#/$defs/identity"
+            },
+            "status": {
+              "enum": [
+                "pending",
+                "in_progress",
+                "completed",
+                "aborted"
+              ]
+            },
+            "attempts": {
+              "$ref": "#/$defs/nonnegative_integer"
+            }
+          },
+          "required": [
+            "task_id",
+            "status",
+            "attempts"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "lane": {
+              "$ref": "#/$defs/lane"
+            },
+            "lane_reason": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "lane",
+            "lane_reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cycle": {
+              "$ref": "#/$defs/nonnegative_integer"
+            },
+            "seq": {
+              "$ref": "#/$defs/nonnegative_integer"
+            },
+            "lane": {
+              "$ref": "#/$defs/lane"
+            },
+            "review_pass": {
+              "enum": [
+                "initial",
+                "delta"
+              ]
+            },
+            "context_sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "required_jobs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identity"
+              }
+            },
+            "escalated": {
+              "type": "boolean"
+            },
+            "staged": {
+              "const": true
+            }
+          },
+          "required": [
+            "cycle",
+            "seq",
+            "lane",
+            "review_pass",
+            "context_sha256",
+            "required_jobs",
+            "escalated",
+            "staged"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
     "response": {
       "type": "object",
       "properties": {
@@ -1586,6 +1752,9 @@
           "anyOf": [
             {
               "$ref": "#/$defs/core_result"
+            },
+            {
+              "$ref": "#/$defs/workflow_result"
             },
             {
               "type": "null"
@@ -1628,7 +1797,14 @@
           "then": {
             "properties": {
               "result": {
-                "$ref": "#/$defs/core_result"
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/core_result"
+                  },
+                  {
+                    "$ref": "#/$defs/workflow_result"
+                  }
+                ]
               },
               "error_code": {
                 "type": "null"

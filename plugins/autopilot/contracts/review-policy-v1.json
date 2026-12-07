@@ -417,7 +417,7 @@
         ],
         "input_exclusions": [],
         "independent_contexts": true,
-        "fresh_coordinator_review": false,
+        "fresh_coordinator_review": true,
         "verification_not_applicable_reasons": [
           "docs-only"
         ],
@@ -925,5 +925,5 @@
       "section_sha256": null
     }
   ],
-  "policy_digest": "cfd9fd5aa477a211973cc6449fb31f901ad3fa06e534132a5d141c00295f5afc"
+  "policy_digest": "1b7fe6d6418d72c47320a3c80de0c36681983c7c11e2eeacf31d228ce647e8c2"
 }

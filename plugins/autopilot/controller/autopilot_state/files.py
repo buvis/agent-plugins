@@ -29,9 +29,11 @@ SOFTWARE.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import stat
+import time
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -40,7 +42,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 
-from . import actors, schema
+from . import actors, bounded, schema, verification
 from .paths import resolve_project_root
 from .store import RevisionConflictError, StateStore
 
@@ -106,7 +108,7 @@ _STEPS = {
     "complete": ("intent", "committed"),
 }
 _OPERATION_KEYS = {
-    "id", "kind", "prd", "site", "detail", "record_digest", "artifact", "created_at",
+    "id", "kind", "prd", "site", "detail", "record_digest", "artifact", "created_at", "seal",
 }
 _RESERVED_RECORD_KEYS = {"op_id", "prd"}
 
@@ -227,10 +229,14 @@ def _pending(state: dict) -> tuple[dict, str] | None:
         operation = schema.decode_json(marker["op"], source="recovery operation")
     except schema.SchemaError:
         operation = None
-    if (not isinstance(operation, dict) or set(operation) != _OPERATION_KEYS
+    if (not isinstance(operation, dict)
+            or set(operation) not in (_OPERATION_KEYS, _OPERATION_KEYS - {"seal"})
             or operation["kind"] not in _STEPS):
         raise RecoveryConflictError(
             f"recovery operation {marker['op']!r} is active; reconcile it first")
+    if operation["kind"] == "complete" and operation.get("seal") is None:
+        raise RecoveryRequiredError(
+            f"complete operation {operation['id']} carries no completion seal")
     if marker["boundary"] not in _STEPS[operation["kind"]]:
         raise RecoveryRequiredError(
             f"recovery operation {operation['id']} has unknown step {marker['boundary']!r}")
@@ -267,6 +273,7 @@ def _new_operation(request: _Request, operation_id: str, created_at: str) -> dic
         "record_digest": request.record_digest,
         "artifact": None,
         "created_at": created_at,
+        "seal": None,
     }
 
 
@@ -351,6 +358,11 @@ def _bookkeeping(operation: dict) -> Callable[[dict], None]:
             prd_bases = batch.get("prd_bases")
             if prd_bases is not None:
                 prd_bases.pop(prd, None)
+            # The PRD name survives the reset, so a receiptless retry replays.
+            batch["last_complete"] = {"op_id": operation["id"], "prd": prd,
+                                      "request_digest": operation["seal"]["request_digest"]}
+            workflow["review"] = {"cap": 2}
+            workflow["verification"] = []
         workflow["work"] = None
         workflow["tasks"] = []
         workflow["jobs"] = []
@@ -533,9 +545,27 @@ def _record_and_commit(store: StateStore, operation: dict, step: str, before: st
         verify_recorded()
 
 
+def _check_seal(move: _Move, seal: dict | None, project: Path) -> None:
+    """done/<prd> holds the sealed bytes and HEAD the sealed code (d3s-4)."""
+    deadline = time.monotonic() + 30
+    try:
+        moved = bounded.read_bounded(str(move.destination), move.name, bounded.PRD_LIMIT,
+                                     deadline=deadline, budget=bounded.ReadBudget())
+        sealed = (seal is not None and hashlib.sha256(moved).hexdigest() == seal["prd_sha256"]
+                  and verification.same_code(str(project), seal["head_sha"],
+                                             deadline=deadline))
+    except (OSError, ValueError, bounded.BudgetError, bounded.GitError,
+            verification.ShapeRefused):
+        sealed = False
+    if not sealed:
+        raise RecoveryRequiredError(
+            f"PRD {move.name} in {move.destination} does not match its completion seal")
+
+
 def _run_move(store: StateStore, operation: dict, step: str, move: _Move,
               ledger: tuple[Path, str], request: _Request,
-              hook: BoundaryHook | None, admitted_revision: int | None = None) -> None:
+              hook: BoundaryHook | None, admitted_revision: int | None = None,
+              project: Path | None = None) -> None:
     artifact = operation["artifact"]
 
     def verify_move() -> None:
@@ -545,6 +575,7 @@ def _run_move(store: StateStore, operation: dict, step: str, move: _Move,
         if step == "intent":
             _trip(hook, SagaBoundary.PRD_COMPLETE_MOVE_STAGED)
             _rename(move, artifact, None)
+            _check_seal(move, operation["seal"], project)
             _advance(store, operation, "intent", "committed", verify_move,
                      _bookkeeping(operation))
         else:
@@ -577,8 +608,19 @@ def _replay_committed(store: StateStore, state: dict, request: _Request,
     if request.kind not in ("stall", "park", "defer"):
         return None
     path = _ledger_path(store, state["workflow_id"])
-    if not _records_entry(_read_ledger(path, state["workflow_id"]), request, operation_id):
+    items = _read_ledger(path, state["workflow_id"])
+    if not _records_entry(items, request, operation_id):
         return None
+    if request.kind == "park":
+        # a7-d1-4: a later stall or park entry makes the park's halt
+        # unprovable; a later defer entry does not.
+        entry = _ledger_item({"id": operation_id, "kind": "park", "prd": request.prd,
+                              "site": request.site, "detail": request.detail}, request)
+        later = items[items.index(entry) + 1:]
+        if any(item.get("type") == "stall" for item in later):
+            from . import protocol
+
+            raise protocol.ProtocolError("rejected_evidence", state["revision"])
     # Not a `_pending()`-marker resumption: the saga already ran to its
     # natural, non-replayed completion the first time.
     return SagaResult(operation_id, request.kind, False,
@@ -589,7 +631,8 @@ def _run_saga_body(store: StateStore, project_root: Path, request: _Request, *,
                    prd_root: Path, boundary_hook: BoundaryHook | None,
                    operation_id_factory: OperationIdFactory,
                    now: TimestampFactory,
-                   expected_revision: int | None = None) -> SagaResult:
+                   expected_revision: int | None = None,
+                   admit: Callable[[dict], dict] | None = None) -> SagaResult:
     state = store.read()
     # The caller's admitted revision: a commit that landed since admission
     # makes this a stale request, so nothing may stage against the newer state.
@@ -608,6 +651,8 @@ def _run_saga_body(store: StateStore, project_root: Path, request: _Request, *,
             return replay
         _check_fresh(state, request)
         operation, step = _new_operation(request, candidate_id, now()), None
+        if admit is not None:
+            operation["seal"] = admit(state)
     else:
         operation, step = pending
         if not _matches(operation, request):
@@ -632,8 +677,16 @@ def _run_saga_body(store: StateStore, project_root: Path, request: _Request, *,
                 admitted_revision = _stage(store, state, operation, move,
                                            boundary_hook)["revision"]
                 step = "intent"
+            elif request.kind == "complete" and step == "intent":
+                # Resumed before the rename: still in wip/ only, so the
+                # acceptance must still produce the stored seal.
+                source, destination = move.locate()
+                if (source is not None and destination is None
+                        and admit(state) != operation["seal"]):
+                    raise RecoveryRequiredError(
+                        f"recovery operation {operation['id']} no longer matches its seal")
             _run_move(store, operation, step, move, ledger, request, boundary_hook,
-                     admitted_revision)
+                     admitted_revision, project)
     _trip(boundary_hook, SagaBoundary.PRD_COMPLETE_MOVE_COMMITTED
           if request.kind == "complete" else SagaBoundary.AFTER_COMMIT_BEFORE_MARKER_DELETE)
     halt = _systemic_park_halt(store.read(), request)
@@ -701,16 +754,20 @@ def defer_record(store: StateStore, *, project_root: Path, prd: str, record: dic
 
 
 def complete_prd(store: StateStore, *, project_root: Path, prd: str,
+                 admit: Callable[[dict], dict],
                  prd_root: Path = PRD_ROOT, boundary_hook: BoundaryHook | None = None,
                  operation_id_factory: OperationIdFactory = _new_operation_id,
                  now: TimestampFactory = _utc_now,
                  expected_revision: int | None = None) -> SagaResult:
-    """Run or replay the completion saga: wip/ -> done/ after accepted review."""
+    """Run or replay the completion saga: wip/ -> done/ after accepted review.
+
+    `admit(state)` returns the completion seal, or raises PreconditionError.
+    """
     request = _Request("complete", _require_basename(prd, "prd"))
     return _run_saga_body(store, project_root, request, prd_root=prd_root,
                     boundary_hook=boundary_hook,
                     operation_id_factory=operation_id_factory, now=now,
-                    expected_revision=expected_revision)
+                    expected_revision=expected_revision, admit=admit)
 
 
 def load_deferred_records(store: StateStore) -> tuple[dict, ...]:
