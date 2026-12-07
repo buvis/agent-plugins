@@ -18,6 +18,5 @@ def open_entry(workflow: dict, prd: str, *, site: str, commit_range: str, branch
 
 
 def pending(workflow: dict, prd: str) -> list[dict]:
-    """Every custody row of `prd` not yet discharged."""
     return [row for row in workflow.get("custody", [])
             if row["prd"] == prd and row["discharge"] is None]
