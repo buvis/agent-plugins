@@ -169,21 +169,25 @@ def validate_reducer_payload(operation: str, payload: dict) -> None:
         schema._object(payload, {"job_id"})
         schema._identity(payload["job_id"])
     elif operation == "job.record_exit":
-        envelope_fields = schema._fields(payload, {"job_id", "exit_fact"}, {"envelope"})
-        schema._identity(envelope_fields["job_id"])
-        if "envelope" in envelope_fields and envelope_fields["envelope"] is not None:
-            if not isinstance(envelope_fields["envelope"], dict):
-                raise schema.SchemaError("invalid envelope")
-        fact = schema._fields(envelope_fields["exit_fact"], {"outcome", "native_session_id"},
-                              {"provider", "adapter", "reason", "envelope_sha256"})
-        schema._text(fact["outcome"])
-        if fact["native_session_id"] is not None:
-            schema._identity(fact["native_session_id"])
-        for key in ("provider", "adapter", "reason"):
-            if key in fact and fact[key] is not None:
-                _bounded_text(fact[key], 512)
-        if fact.get("envelope_sha256") is not None:
-            schema._digest(fact["envelope_sha256"])
+        _validate_record_exit_payload(payload)
+
+
+def _validate_record_exit_payload(payload: dict) -> None:
+    envelope_fields = schema._fields(payload, {"job_id", "exit_fact"}, {"envelope"})
+    schema._identity(envelope_fields["job_id"])
+    if "envelope" in envelope_fields and envelope_fields["envelope"] is not None:
+        if not isinstance(envelope_fields["envelope"], dict):
+            raise schema.SchemaError("invalid envelope")
+    fact = schema._fields(envelope_fields["exit_fact"], {"outcome", "native_session_id"},
+                          {"provider", "adapter", "reason", "envelope_sha256"})
+    schema._text(fact["outcome"])
+    if fact["native_session_id"] is not None:
+        schema._identity(fact["native_session_id"])
+    for key in ("provider", "adapter", "reason"):
+        if key in fact and fact[key] is not None:
+            _bounded_text(fact[key], 512)
+    if fact.get("envelope_sha256") is not None:
+        schema._digest(fact["envelope_sha256"])
 
 
 def parse_request(raw: bytes, declared: dict) -> dict:
@@ -355,12 +359,9 @@ def _frozen(workflow: dict) -> bool:
     return work is not None and work.get("phase") == "done"
 
 
-def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
-    """Apply one pure tasks/policy/jobs reducer to `workflow` in place; return its result."""
-    operation, payload = request["operation"], request["payload"]
-    if operation.startswith("task.") or operation == "job.plan":
-        if _frozen(workflow):
-            raise ProtocolError("rejected_evidence", rule="acceptance_frozen")
+def _reduce_task(request: dict, payload: dict, workflow: dict) -> dict:
+    """Dispatch one `task.*` reducer, with the build/rework-id phase guards."""
+    operation = request["operation"]
     if operation == "task.replace":
         work = workflow.get("work")
         if work is None or work.get("phase") != "build":
@@ -368,13 +369,12 @@ def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
         workflow["tasks"] = tasks.replace(payload["tasks"],
                                           allow_expansion=payload["allow_expansion"])
         return {"task_count": len(workflow["tasks"])}
-    if operation in ("task.start", "task.finish", "task.attempt"):
-        work = workflow.get("work")
-        phase = work.get("phase") if work is not None else None
-        if phase == "review":
-            rework_ids = workflow.get("review", {}).get("rework_task_ids", [])
-            if payload["id"] not in rework_ids:
-                raise ProtocolError("rejected_evidence")
+    work = workflow.get("work")
+    phase = work.get("phase") if work is not None else None
+    if phase == "review":
+        rework_ids = workflow.get("review", {}).get("rework_task_ids", [])
+        if payload["id"] not in rework_ids:
+            raise ProtocolError("rejected_evidence")
     if operation == "task.start":
         workflow["tasks"] = tasks.start(workflow["tasks"], payload["id"],
                                         request["lease_epoch"])
@@ -384,12 +384,20 @@ def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
     elif operation == "task.attempt":
         workflow["tasks"] = tasks.attempt(workflow["tasks"], payload["id"],
                                           payload["implementor"], payload["outcome"])
-        if payload["implementor"].casefold() == "codex" and workflow.get("work") is not None:
-            workflow["work"]["codex_implemented"] = True
+        if payload["implementor"].casefold() == "codex" and work is not None:
+            work["codex_implemented"] = True
+    task = next(item for item in workflow["tasks"] if item["id"] == payload["id"])
+    return {"task_id": task["id"], "status": task["status"], "attempts": len(task["attempts"])}
+
+
+def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
+    """Apply one pure tasks/policy/jobs reducer to `workflow` in place; return its result."""
+    operation, payload = request["operation"], request["payload"]
+    if operation.startswith("task.") or operation == "job.plan":
+        if _frozen(workflow):
+            raise ProtocolError("rejected_evidence", rule="acceptance_frozen")
     if operation.startswith("task."):
-        task = next(item for item in workflow["tasks"] if item["id"] == payload["id"])
-        return {"task_id": task["id"], "status": task["status"],
-                "attempts": len(task["attempts"])}
+        return _reduce_task(request, payload, workflow)
     if operation == "lane.route":
         return policy.route(payload["prd_frontmatter"])
     if operation == "policy.bind":
