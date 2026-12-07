@@ -395,21 +395,26 @@ def _reduce_task(request: dict, payload: dict, workflow: dict) -> dict:
     return {"task_id": task["id"], "status": task["status"], "attempts": len(task["attempts"])}
 
 
+def _reduce_review_stage(request: dict, workflow: dict, repo_root: str, payload: dict,
+                         owner: dict | None, deadline: float | None) -> dict:
+    # The coordinator must be the caller (design d2-7): an operator cannot
+    # stage while a fresh owner lease sits unused.
+    if owner is not None and (request["actor_id"], request["lease_epoch"]) != (
+            owner["actor_id"], owner["lease_epoch"]):
+        raise ProtocolError("rejected_evidence", rule="coordinator_not_caller")
+    staged, result = review.record_stage(workflow, payload, repo_root, owner=owner,
+                                         deadline=deadline)
+    workflow.clear()
+    workflow.update(staged)
+    return result
+
+
 def reduce_workflow(request: dict, workflow: dict, repo_root: str, *,
                     owner: dict | None = None, deadline: float | None = None) -> dict:
     """Apply one pure tasks/policy/jobs/review reducer to `workflow` in place; return its result."""
     operation, payload = request["operation"], request["payload"]
     if operation == "review.stage":
-        # The coordinator must be the caller (design d2-7): an operator cannot
-        # stage while a fresh owner lease sits unused.
-        if owner is not None and (request["actor_id"], request["lease_epoch"]) != (
-                owner["actor_id"], owner["lease_epoch"]):
-            raise ProtocolError("rejected_evidence", rule="coordinator_not_caller")
-        staged, result = review.record_stage(workflow, payload, repo_root, owner=owner,
-                                             deadline=deadline)
-        workflow.clear()
-        workflow.update(staged)
-        return result
+        return _reduce_review_stage(request, workflow, repo_root, payload, owner, deadline)
     if operation.startswith("task.") or operation == "job.plan":
         if _frozen(workflow):
             raise ProtocolError("rejected_evidence", rule="acceptance_frozen")
