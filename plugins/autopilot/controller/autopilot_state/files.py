@@ -643,7 +643,6 @@ def _run_saga_body(store: StateStore, project_root: Path, request: _Request, *,
     if state["repo_root"] != str(project):
         raise PreconditionError(f"state belongs to {state['repo_root']}, not {project}")
     pending = _pending(state)
-    admitted_revision = None
     if pending is None:
         candidate_id = operation_id_factory()
         replay = _replay_committed(store, state, request, candidate_id)
@@ -659,6 +658,23 @@ def _run_saga_body(store: StateStore, project_root: Path, request: _Request, *,
             raise RecoveryConflictError(
                 f"recovery operation {operation['id']} for {operation['prd']} conflicts "
                 f"with requested {request.kind} for {request.prd}")
+    _run_steps(store, state, operation, step, request, project, prd_root=prd_root,
+               boundary_hook=boundary_hook, admit=admit)
+    _trip(boundary_hook, SagaBoundary.PRD_COMPLETE_MOVE_COMMITTED
+          if request.kind == "complete" else SagaBoundary.AFTER_COMMIT_BEFORE_MARKER_DELETE)
+    halt = _systemic_park_halt(store.read(), request)
+    _clear(store, operation, {"site": "systemic_park",
+                              "detail": f"second consecutive park for {request.prd}"}
+           if halt else None)
+    return SagaResult(operation["id"], request.kind, pending is not None, halt)
+
+
+def _run_steps(store: StateStore, state: dict, operation: dict, step: str | None,
+               request: _Request, project: Path, *, prd_root: Path,
+               boundary_hook: BoundaryHook | None,
+               admit: Callable[[dict], dict] | None) -> None:
+    """Stage or resume the operation's steps up to its commit."""
+    admitted_revision = None
     ledger = (_ledger_path(store, state["workflow_id"]), state["workflow_id"])
     destination = _DESTINATIONS.get(request.kind)
     if destination is None:
@@ -687,13 +703,6 @@ def _run_saga_body(store: StateStore, project_root: Path, request: _Request, *,
                         f"recovery operation {operation['id']} no longer matches its seal")
             _run_move(store, operation, step, move, ledger, request, boundary_hook,
                      admitted_revision, project)
-    _trip(boundary_hook, SagaBoundary.PRD_COMPLETE_MOVE_COMMITTED
-          if request.kind == "complete" else SagaBoundary.AFTER_COMMIT_BEFORE_MARKER_DELETE)
-    halt = _systemic_park_halt(store.read(), request)
-    _clear(store, operation, {"site": "systemic_park",
-                              "detail": f"second consecutive park for {request.prd}"}
-           if halt else None)
-    return SagaResult(operation["id"], request.kind, pending is not None, halt)
 
 
 def _systemic_park_halt(state: dict, request: _Request) -> bool:
