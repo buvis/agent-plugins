@@ -1,13 +1,20 @@
 """Tree observation and code identity over bounded git: is the tree clean
 outside the project-management store, and did only the store change between
 two commits. Git reads only, never writes; every git call goes through
-bounded.git or bounded.run, at the git toplevel for listings."""
+bounded.git or bounded.run, at the git toplevel for listings. On top of that,
+the verification evidence: record() binds a caller's verification artifact
+to the current code, accepted() decides whether a converged round completes."""
 
 from __future__ import annotations
 
+import hashlib
+import importlib
+import json
 import os
+import sys
 import time
 from collections.abc import Sequence
+from pathlib import Path
 
 from . import bounded
 
@@ -210,3 +217,187 @@ def same_code(repo_root: str, head: str, *, deadline: float, tree: str | None = 
         return False
     return tree is None or _git(repo_root, "rev-parse", "--verify", f"{head}^{{tree}}",
                                 deadline=deadline).strip() == tree
+
+
+# -- verification evidence -----------------------------------------------------------
+
+ACTIVE_PHASES = ("build", "review")
+ARTIFACT_LIMIT = 1024 * 1024
+ARGV_ITEMS = 64
+ARGV_ITEM_BYTES = 4096
+ARGV_BYTES = 16384
+TIMED_OUT_EXIT = 124
+OUTPUT_CAPPED_EXIT = 125
+_FLAGS = ("timed_out", "output_limit_exceeded", "head_moved", "reusable")
+
+
+class VerificationRefused(Exception):
+    """record() refused the evidence; rule is None when no PRD is active."""
+
+    def __init__(self, rule: str | None) -> None:
+        super().__init__(rule)
+        self.rule = rule
+
+
+def _scripts_verification():
+    """The scripts/ verification helper, which shares this module's short name."""
+    scripts = str(Path(__file__).resolve().parents[2] / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    return importlib.import_module("verification")
+
+
+def _is_ref(ref: object) -> bool:
+    return (isinstance(ref, dict) and set(ref) == {"path", "sha256"}
+            and isinstance(ref["path"], str) and isinstance(ref["sha256"], str))
+
+
+def _read_ref(repo_root: str, ref: dict, limit: int, deadline: float,
+              budget: bounded.ReadBudget) -> bytes:
+    """The bytes of a plain regular file inside repo_root that hash to ref's sha256."""
+    try:
+        data = bounded.read_bounded(repo_root, ref["path"], limit, deadline=deadline,
+                                    budget=budget)
+    except (OSError, ValueError) as error:
+        raise VerificationRefused("invalid_artifact") from error
+    if hashlib.sha256(data).hexdigest() != ref["sha256"]:
+        raise VerificationRefused("artifact_bytes_mismatch")
+    return data
+
+
+def _argv_ok(argv: object) -> bool:
+    if not isinstance(argv, list) or not 0 < len(argv) <= ARGV_ITEMS:
+        return False
+    if not all(isinstance(token, str) for token in argv):
+        return False
+    sizes = [len(token.encode("utf-8", "surrogatepass")) for token in argv]
+    return max(sizes) <= ARGV_ITEM_BYTES and sum(sizes) <= ARGV_BYTES
+
+
+def _valid_artifact(document: object, helper) -> bool:
+    """Exact keys and types of a verification artifact, whatever its outcome."""
+    if not isinstance(document, dict) or set(document) != helper._ARTIFACT_KEYS:
+        return False
+    summary, dirty = document["summary"], document["dirty_paths"]
+    return (type(document["schema_version"]) is int and document["schema_version"] == 1
+            and document["kind"] == helper.KIND
+            and _argv_ok(document["argv"])
+            and isinstance(document["head_sha"], str)
+            and helper._SHA_RE.fullmatch(document["head_sha"]) is not None
+            and (document["exit_code"] is None or type(document["exit_code"]) is int)
+            and (summary is None or (isinstance(summary, dict)
+                                     and set(summary) == helper._SUMMARY_KEYS
+                                     and all(type(v) is int for v in summary.values())))
+            and all(type(document[flag]) is bool for flag in _FLAGS)
+            and isinstance(dirty, list) and all(isinstance(path, str) for path in dirty)
+            and _is_ref(document["log"]))
+
+
+def record(workflow: dict, payload: dict, repo_root: str, *,
+           deadline: float) -> tuple[dict, dict]:
+    """(new workflow with one more verification row, result) for the artifact
+    payload names, or VerificationRefused with the first rule it breaks. The
+    input workflow is never changed. The first record sets work.gate_argv
+    from the artifact and must have run at HEAD; a later one must run exactly
+    that argv and may reuse a green run whose only later changes are in the store."""
+    work = workflow["work"]
+    if not work or work["phase"] not in ACTIVE_PHASES:
+        raise VerificationRefused(None)
+    helper = _scripts_verification()
+    budget = bounded.ReadBudget()
+    ref = payload.get("artifact") if isinstance(payload, dict) else None
+    if not _is_ref(ref):
+        raise VerificationRefused("invalid_artifact")
+    data = _read_ref(repo_root, ref, ARTIFACT_LIMIT, deadline, budget)
+    try:
+        document = json.loads(data)
+    except ValueError as error:
+        raise VerificationRefused("invalid_artifact") from error
+    if not _valid_artifact(document, helper):
+        raise VerificationRefused("invalid_artifact")
+    log = _read_ref(repo_root, document["log"], helper.GATE_LOG_CAP, deadline, budget)
+    if document["head_moved"] or document["dirty_paths"]:
+        raise VerificationRefused("incomplete_run")
+    gate, argv = work.get("gate_argv"), document["argv"]
+    if gate is not None and argv != gate:
+        raise VerificationRefused("gate_changed")
+    observed = observe_tree(repo_root, deadline=deadline)
+    ran_at, code = document["head_sha"], observed["head"]
+    reused = ran_at != code
+    if not observed["clean"] or reused and not (
+            gate is not None and helper._reusable_shape(document, gate)
+            and store_only_between(repo_root, ran_at, code, deadline=deadline)):
+        raise VerificationRefused("not_current_code")
+    exit_code = document["exit_code"]
+    if document["timed_out"] or document["output_limit_exceeded"]:
+        outcome = "failed"
+        exit_code = TIMED_OUT_EXIT if document["timed_out"] else OUTPUT_CAPPED_EXIT
+    elif exit_code != 0:
+        outcome = "failed"
+    elif (document["reusable"] and helper._green_summary(document["summary"])
+          and helper._parse_summary(log) == document["summary"]):
+        outcome = "passed"
+    else:
+        raise VerificationRefused("unproven_green")
+    rows = workflow["verification"]
+    row = {"code_identity": code, "ran_at": ran_at, "reused": reused, "argv": argv,
+           "exit_code": exit_code, "raw_exit_code": document["exit_code"],
+           "summary": document["summary"], "output_path": document["log"]["path"],
+           "output_sha256": document["log"]["sha256"], "outcome": outcome,
+           "proof": "caller-reported", "revision": len(rows)}
+    escalated = outcome == "failed" and work["lane"] == "solo" and work["phase"] == "review"
+    new = {**workflow, "work": {**work, "gate_argv": argv}, "verification": [*rows, row]}
+    return new, {"code_identity": code, "outcome": outcome, "reused": reused,
+                 "escalated": escalated}
+
+
+def current_row(workflow: dict) -> dict | None:
+    """The newest verification row, None when there is none."""
+    rows = workflow["verification"]
+    return rows[-1] if rows else None
+
+
+def verification_holds(workflow: dict, close: dict) -> str | None:
+    """None while the verification a close bound still stands, else
+    `verification_changed`. A close without a revision holds only while no
+    row exists; one bound to revision R holds while the newest row is R, or
+    is a later passed row at the close's head_sha."""
+    newest, bound = current_row(workflow), close["verification_revision"]
+    if bound is None:
+        return None if newest is None else "verification_changed"
+    if newest is not None and (newest["revision"] == bound or (
+            newest["revision"] > bound and newest["outcome"] == "passed"
+            and newest["code_identity"] == close["head_sha"])):
+        return None
+    return "verification_changed"
+
+
+def accepted(workflow: dict, repo_root: str, *, deadline: float) -> str | None:
+    """None when the current round completes, else the first rule that holds it back:
+    not_converged, prd_changed, custody_pending, code_changed,
+    verification_changed, builders_unsettled, session_conflict."""
+    work, review = workflow["work"], workflow["review"]
+    round_key = (review["generation"], review["cycle"], work["lane"])
+    closes = [close for close in review["closes"]
+              if (close["generation"], close["cycle"], close["lane"]) == round_key]
+    if not closes or closes[-1]["outcome"] != "converged":
+        return "not_converged"
+    close = closes[-1]
+    if close["prd_sha256"] != work["prd_sha256"]:
+        return "prd_changed"
+    if any(entry["prd"] == work["prd"] and entry["discharge"] is None
+           for entry in workflow["custody"]):
+        return "custody_pending"
+    if not same_code(repo_root, close["head_sha"], deadline=deadline):
+        return "code_changed"
+    rule = verification_holds(workflow, close)
+    if rule is not None:
+        return rule
+    jobs = workflow["jobs"]
+    if any(job["exit_fact"] is None for job in jobs):
+        return "builders_unsettled"
+    reviewers = set(review["reviewer_sessions"])
+    if any(job["exit_fact"]["native_session_id"] in reviewers for job in jobs
+           if not job["spec"]["job_id"].startswith("review-")):
+        return "session_conflict"
+    return None
