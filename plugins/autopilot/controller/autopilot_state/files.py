@@ -613,14 +613,16 @@ def _replay_committed(store: StateStore, state: dict, request: _Request,
         return None
     if request.kind == "park":
         # a7-d1-4: a later stall or park entry makes the park's halt
-        # unprovable; a later defer entry does not.
+        # unprovable; a later defer entry does not. The internal rule
+        # `replay_unprovable` maps to the public `rejected_evidence` code.
         entry = _ledger_item({"id": operation_id, "kind": "park", "prd": request.prd,
                               "site": request.site, "detail": request.detail}, request)
         later = items[items.index(entry) + 1:]
         if any(item.get("type") == "stall" for item in later):
             from . import protocol
 
-            raise protocol.ProtocolError("rejected_evidence", state["revision"])
+            raise protocol.ProtocolError("rejected_evidence", state["revision"],
+                                         rule="replay_unprovable")
     # Not a `_pending()`-marker resumption: the saga already ran to its
     # natural, non-replayed completion the first time.
     return SagaResult(operation_id, request.kind, False,
@@ -697,10 +699,16 @@ def _run_steps(store: StateStore, state: dict, operation: dict, step: str | None
                 # Resumed before the rename: still in wip/ only, so the
                 # acceptance must still produce the stored seal.
                 source, destination = move.locate()
-                if (source is not None and destination is None
-                        and admit(state) != operation["seal"]):
-                    raise RecoveryRequiredError(
-                        f"recovery operation {operation['id']} no longer matches its seal")
+                if source is not None and destination is None:
+                    try:
+                        sealed = admit(state) == operation["seal"]
+                    except PreconditionError as error:
+                        raise RecoveryRequiredError(
+                            f"recovery operation {operation['id']} is no longer "
+                            f"accepted: {error}") from error
+                    if not sealed:
+                        raise RecoveryRequiredError(
+                            f"recovery operation {operation['id']} no longer matches its seal")
             _run_move(store, operation, step, move, ledger, request, boundary_hook,
                      admitted_revision, project)
 
