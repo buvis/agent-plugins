@@ -1,4 +1,4 @@
-"""`review.stage` helpers: a git project driven to phase review through the public CLI."""
+"""`review.record_stage` helpers: a git project driven to phase review through the public CLI."""
 
 from __future__ import annotations
 
@@ -306,8 +306,8 @@ class ReviewStageCLITest(OwnerCLITest):
 
     def stage_request(self, actor: Path, payload: dict) -> dict:
         revision = self.state()["revision"]
-        return self.request(actor, "review.stage", f"review.stage-{revision}-{self.serial}",
-                            payload)
+        return self.request(actor, "review.record_stage",
+                            f"review.record_stage-{revision}-{self.serial}", payload)
 
     def stage(self, actor: Path, payload: dict, prefix: list[str] | None = None) -> dict:
         request = self.stage_request(actor, payload)

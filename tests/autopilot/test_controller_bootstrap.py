@@ -264,7 +264,8 @@ class ControllerBootstrapTest(ControllerCLITest):
         self.assertEqual(declared["capabilities"], schema["capabilities"])
         self.assertEqual(declared["capabilities"], [
             "workflow.core.v1", "workflow.lifecycle.v1", "workflow.tasks.v1",
-            "workflow.policy.v1", "workflow.jobs.v1"])
+            "workflow.policy.v1", "workflow.jobs.v1", "workflow.reviews.v1",
+            "workflow.verification.v1"])
         self.assertEqual(tree(self.root), before)
 
     def test_reserved_operations_reject_without_receipts_or_credentials(self) -> None:

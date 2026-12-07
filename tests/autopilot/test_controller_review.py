@@ -46,8 +46,6 @@ SOURCE_BLOBS = {
 }
 
 LANE_TASK = "plan task 4: Add lane.py (code lane classification, solo diff check, escalation)"
-LIFECYCLE_TASK = "plan task 12: Guard lifecycle transitions and seal completion"
-EXPORT_TASK = "plan task 13: Export reviews/verification capabilities"
 
 
 # -- the source lane table --------------------------------------------------
@@ -255,7 +253,6 @@ def test_review_policy_equivalence_withheld_accept_keeps_custody_unavailable():
     assert "workflow.custody.v1" in controller["unavailable_capabilities"]
 
 
-@pytest.mark.xfail(strict=True, reason=f"reviews/verification still unavailable; {EXPORT_TASK}")
 def test_review_policy_equivalence_reviews_export_while_custody_stays_withheld():
     unavailable = WORKFLOW_CONTRACT["x-controller"]["unavailable_capabilities"]
     assert "workflow.reviews.v1" not in unavailable
@@ -399,7 +396,6 @@ def test_review_policy_equivalence_transition_rows_are_frozen():
     assert set(current) - set(frozen) <= {("done", "review_required")}
 
 
-@pytest.mark.xfail(strict=True, reason=f"(done, review_required) row missing; {LIFECYCLE_TASK}")
 def test_review_policy_equivalence_review_required_reopens_review():
     assert lifecycle.TRANSITIONS[("done", "review_required")].next_phase == "review"
 

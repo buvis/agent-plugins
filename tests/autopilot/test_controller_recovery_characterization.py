@@ -38,7 +38,8 @@ class RecoveryCharacterizationTest(unittest.TestCase):
         mappings = {
             row["source"]: row["target"]
             for row in provenance["field_ownership"]
-            if row["disposition"] in ("preserved", "redesigned")
+            if row["owner"] == "workflow.core.v1"
+            and row["disposition"] in ("preserved", "redesigned")
         }
         self.assertEqual(ownership["core_mappings"], {
             "WorkState.repo_root": "repo_root",
@@ -123,9 +124,9 @@ class RecoveryCharacterizationTest(unittest.TestCase):
         changed["workflow"]["tasks"] = ["synthetic-task"]
         self.assert_state_rejected(changed)
 
-    def test_kernel_review_cap_remains_two(self) -> None:
+    def test_kernel_review_cap_rejects_negative_values(self) -> None:
         changed = copy.deepcopy(CASES["kernel-initial"]["input"])
-        changed["workflow"]["review"]["cap"] = 99
+        changed["workflow"]["review"]["cap"] = -1
         self.assert_state_rejected(changed)
 
     def test_kernel_accepts_independent_states_beyond_frozen_examples(self) -> None:

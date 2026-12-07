@@ -173,12 +173,13 @@ class ManualSessionIntegrationTest(ControllerCLITest):
         self.assertEqual((work["phase"], work["completed_phases"]), ("done", []))
         self.assert_complete_refused(operator)  # phase done, but review never ran
 
-        self.call(operator, "phase.handoff", {"phase": "done", "next_phase": "build",
-                                              "outcome": "more_prds"})
-        self.call(operator, "phase.handoff", {"phase": "build", "next_phase": "review",
-                                              "outcome": "tasks_done"})
-        self.assertEqual(self.state()["workflow"]["work"]["phase"], "review")
-        self.assert_complete_refused(operator)  # review entered, not converged
+        # `more_prds` on an active PRD is always refused (design: "done,
+        # more_prds" is refused whenever `work` is active) - there is no
+        # shortcut back to `build` for a PRD that never completed review.
+        self.refuse(operator, "phase.handoff", {"phase": "done", "next_phase": "build",
+                                                "outcome": "more_prds"})
+        self.assertEqual(self.state()["workflow"]["work"]["phase"], "done")
+        self.assert_complete_refused(operator)  # phase done, still not reviewed
 
         # The CLI entry point surfaces the same refusal as a failed envelope.
         request = self.envelope(operator, "prd.complete", "complete-cli", {})
