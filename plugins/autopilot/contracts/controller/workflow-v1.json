@@ -347,6 +347,119 @@
       ],
       "additionalProperties": false
     },
+    "review_close": {
+      "type": "object",
+      "properties": {
+        "seq": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "revision": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "generation": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "cycle": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "lane": {
+          "$ref": "#/$defs/lane"
+        },
+        "outcome": {
+          "$ref": "#/$defs/text"
+        },
+        "proof": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "context_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "prd_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "head_sha": {
+          "$ref": "#/$defs/commit"
+        },
+        "tree_sha": {
+          "$ref": "#/$defs/commit"
+        },
+        "verification_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonnegative_integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "job_ref": {
+                "$ref": "#/$defs/text"
+              },
+              "attempt": {
+                "$ref": "#/$defs/nonnegative_integer"
+              },
+              "outcome": {
+                "$ref": "#/$defs/text"
+              },
+              "native_session_ref": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/identity"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "job_ref",
+              "attempt",
+              "outcome",
+              "native_session_ref"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "custody_op_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "seq",
+        "revision",
+        "generation",
+        "cycle",
+        "lane",
+        "outcome",
+        "proof",
+        "evidence_sha256",
+        "context_sha256",
+        "prd_sha256",
+        "head_sha",
+        "tree_sha",
+        "verification_revision",
+        "results",
+        "custody_op_id"
+      ],
+      "additionalProperties": false
+    },
     "prd_base": {
       "type": "object",
       "properties": {
@@ -789,11 +902,36 @@
             "cap": {
               "$ref": "#/$defs/nonnegative_integer"
             },
+            "generation": {
+              "$ref": "#/$defs/nonnegative_integer"
+            },
             "cycle": {
               "$ref": "#/$defs/nonnegative_integer"
             },
             "stage": {
               "$ref": "#/$defs/review_stage"
+            },
+            "closes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/review_close"
+              },
+              "maxItems": 16
+            },
+            "rework_task_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identity"
+              },
+              "maxItems": 256
+            },
+            "reviewer_sessions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identity"
+              },
+              "uniqueItems": true,
+              "maxItems": 512
             },
             "coordinator_sessions": {
               "type": "array",

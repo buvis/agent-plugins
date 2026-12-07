@@ -433,6 +433,9 @@ _ESCALATION_SIGNALS = ("unnamed_path", "security_diff", "check_failed", "critica
                        "high_unresolved", "suite_red", "review_failed", "reentry")
 _STAGE_KEYS = {"seq", "cycle", "lane", "review_pass", "context", "context_sha256", "jobs",
                "closed", "coordinator"}
+_CLOSE_KEYS = {"seq", "revision", "generation", "cycle", "lane", "outcome", "proof",
+               "evidence_sha256", "context_sha256", "prd_sha256", "head_sha", "tree_sha",
+               "verification_revision", "results", "custody_op_id"}
 
 
 def _fields(value: object, required: set[str], optional: set[str]) -> dict:
@@ -511,13 +514,49 @@ def _stage(value: object) -> None:
         _flag(stage["critical_exited"])
 
 
+def _close_result(value: object) -> None:
+    result = _object(value, {"job_ref", "attempt", "outcome", "native_session_ref"})
+    _text(result["job_ref"])
+    _counter(result["attempt"])
+    _text(result["outcome"])
+    if result["native_session_ref"] is not None:
+        _identity(result["native_session_ref"])
+
+
+def _close(value: object) -> None:
+    close = _object(value, _CLOSE_KEYS)
+    for key in ("seq", "revision", "generation", "cycle"):
+        _counter(close[key])
+    _lane(close["lane"])
+    _text(close["outcome"])
+    _text(close["proof"])
+    for key in ("evidence_sha256", "context_sha256", "prd_sha256"):
+        _digest(close[key])
+    _commit(close["head_sha"])
+    _commit(close["tree_sha"])
+    if close["verification_revision"] is not None:
+        _counter(close["verification_revision"])
+    _list(close["results"], _close_result)
+    if close["custody_op_id"] is not None:
+        _identity(close["custody_op_id"])
+
+
 def _review(value: object) -> None:
-    review = _fields(value, {"cap"}, {"cycle", "stage", "coordinator_sessions"})
+    review = _fields(value, {"cap"}, {"generation", "cycle", "stage", "closes",
+                                      "rework_task_ids", "reviewer_sessions",
+                                      "coordinator_sessions"})
     _counter(review["cap"])
-    if "cycle" in review:
-        _counter(review["cycle"])
+    for key in ("generation", "cycle"):
+        if key in review:
+            _counter(review[key])
     if "stage" in review:
         _stage(review["stage"])
+    if "closes" in review:
+        _bounded_list(review["closes"], _close, 16)
+    if "rework_task_ids" in review:
+        _bounded_list(review["rework_task_ids"], _identity, 256)
+    if "reviewer_sessions" in review:
+        _sessions(review["reviewer_sessions"], 512)
     if "coordinator_sessions" in review:
         _sessions(review["coordinator_sessions"], review["cap"] + 1)
 

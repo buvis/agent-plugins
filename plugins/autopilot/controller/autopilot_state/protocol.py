@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import actors, bounded, files, jobs, lifecycle, owner, policy, schema, tasks
+from . import actors, bounded, files, jobs, lifecycle, owner, policy, review, schema, tasks
 from .paths import resolve_project_root
 from .store import FutureSchemaError, RevisionConflictError, StateError, StateIOError, StateStore
 
@@ -25,7 +25,7 @@ SAGA_OPERATIONS = {"prd.enter", "phase.handoff", "prd.stall", "prd.park", "prd.d
 # Pure tasks/policy/jobs reducers commit inside apply_locked's lock.
 REDUCER_OPERATIONS = {"task.replace", "task.start", "task.finish", "task.attempt",
                       "lane.route", "policy.bind", "job.plan", "job.claim", "job.record_exit",
-                      "job.next"}
+                      "job.next", "review.stage"}
 # apply_locked returns this instead of None when it admitted a stale saga
 # request as a proven replay, so apply() can report the replay to the caller.
 PROVEN_REPLAY: dict = {}
@@ -170,6 +170,11 @@ def validate_reducer_payload(operation: str, payload: dict) -> None:
         schema._identity(payload["job_id"])
     elif operation == "job.record_exit":
         _validate_record_exit_payload(payload)
+    elif operation == "review.stage":
+        schema._object(payload, {"execution_profile", "allowed_inputs", "builder_session_refs"})
+        schema._text(payload["execution_profile"])
+        schema._dict(payload["allowed_inputs"])
+        schema._list(payload["builder_session_refs"], schema._identity)
 
 
 def _validate_record_exit_payload(payload: dict) -> None:
@@ -390,9 +395,21 @@ def _reduce_task(request: dict, payload: dict, workflow: dict) -> dict:
     return {"task_id": task["id"], "status": task["status"], "attempts": len(task["attempts"])}
 
 
-def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
-    """Apply one pure tasks/policy/jobs reducer to `workflow` in place; return its result."""
+def reduce_workflow(request: dict, workflow: dict, repo_root: str, *,
+                    owner: dict | None = None, deadline: float | None = None) -> dict:
+    """Apply one pure tasks/policy/jobs/review reducer to `workflow` in place; return its result."""
     operation, payload = request["operation"], request["payload"]
+    if operation == "review.stage":
+        # The coordinator must be the caller (design d2-7): an operator cannot
+        # stage while a fresh owner lease sits unused.
+        if owner is not None and (request["actor_id"], request["lease_epoch"]) != (
+                owner["actor_id"], owner["lease_epoch"]):
+            raise ProtocolError("rejected_evidence", rule="coordinator_not_caller")
+        staged, result = review.record_stage(workflow, payload, repo_root, owner=owner,
+                                             deadline=deadline)
+        workflow.clear()
+        workflow.update(staged)
+        return result
     if operation.startswith("task.") or operation == "job.plan":
         if _frozen(workflow):
             raise ProtocolError("rejected_evidence", rule="acceptance_frozen")
@@ -481,7 +498,8 @@ def apply_reducer(request: dict, actor_file: Path | None, current: dict,
         return cached
     candidate = copy.deepcopy(current)
     try:
-        result = reduce_workflow(request, candidate["workflow"], candidate["repo_root"])
+        result = reduce_workflow(request, candidate["workflow"], candidate["repo_root"],
+                                 owner=current["owner"], deadline=time.monotonic() + 30)
     except policy.InvalidPlan as error:
         raise ProtocolError("rejected_evidence", revision) from error
     except ProtocolError as error:

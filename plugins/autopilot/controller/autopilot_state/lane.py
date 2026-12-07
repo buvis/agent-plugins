@@ -367,12 +367,23 @@ def floor(work: dict) -> str:
     return work["code_lane"]["lane"]
 
 
-def diff_signal(repo_root: str, start: str, *, deadline: float) -> str | None:
-    """The first escalation signal of `start..HEAD` outside the store roots:
+def valid(work: dict, lane: str) -> bool:
+    """`lane` is at or above the work's floor, and a fast-track lane has one card."""
+    return (LANE_ORDER[lane] >= LANE_ORDER[floor(work)]
+            and (lane != "fast-track" or len(work["code_lane"]["cards"]) == 1))
+
+
+def independent_contexts(policy: dict, lane: str) -> bool:
+    return policy["procedure"]["lanes"][lane]["independent_contexts"]
+
+
+def diff_signal(repo_root: str, start: str, *, deadline: float,
+                head: str = "HEAD") -> str | None:
+    """The first escalation signal of `start..head` outside the store roots:
     a changed hook or production path -> "unnamed_path"; else a security-ish
     changed path or changed code line -> "security_diff"; a failing or
     over-budget git call -> "check_failed"; else None."""
-    span = f"{start}..HEAD"
+    span = f"{start}..{head}"
     diff_args = ("diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color",
                  "--no-relative")
     try:
