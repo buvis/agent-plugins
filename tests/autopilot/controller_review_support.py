@@ -23,6 +23,8 @@ import evidence_shapes
 
 POLICY = json.loads((PACKAGE / "contracts" / "review-policy-v1.json").read_text())
 LANES = POLICY["procedure"]["lanes"]
+ROLES = {row["job_id"]: row["role_id"] for row in POLICY["reviewer_jobs"]}
+WRONG_BASE_RULES = {"grant_not_allowed", "inputs_insufficient", "context_invalid"}
 PRD = "00002-b.md"
 PRD_ROOT = "docs/dev/project-management/prds"
 PRD_REF = f"prd:{PRD_ROOT}/wip/{PRD}"
@@ -122,17 +124,18 @@ def deferral(index: int, text: str) -> dict:
             "finding": {"text": text}}
 
 
-def pad_workflow(workflow: dict, target: int) -> dict:
-    """`workflow` with schema-legal deferral rows until its canonical JSON is
-    exactly `target` bytes, leaving room for a full-size close (deferrals_full)."""
+def pad_workflow(workflow: dict, target: int, text_size: int = 64000) -> dict:
+    """`workflow` with schema-legal deferral rows of `text_size` filler bytes
+    until its canonical JSON is exactly `target` bytes, leaving room for a
+    full-size close (deferrals_full). A larger `text_size` means fewer rows."""
     padded = copy.deepcopy(workflow)
     batch = padded["batch"] or {"completed_prds": [], "parks_consecutive": 0}
     rows = list(batch.get("review_deferrals", []))
     batch["review_deferrals"] = rows
     padded["batch"] = batch
-    per_row = len(canonical(deferral(0, "x" * 64000))) + 1
+    per_row = len(canonical(deferral(0, "x" * text_size))) + 1
     count = max(0, (target - len(canonical(padded)) - 2 * per_row) // per_row)
-    rows.extend(deferral(len(rows) + index, "x" * 64000) for index in range(count))
+    rows.extend(deferral(len(rows) + index, "x" * text_size) for index in range(count))
     rows.append(deferral(len(rows), ""))
     rows[-1]["finding"]["text"] = "x" * (target - len(canonical(padded)))
     if len(canonical(padded)) != target or len(rows) > 1024 - 64 * 6 - 2:
@@ -156,7 +159,13 @@ def assert_staged(case, result: dict, *, lane: str, cycle: int, seq: int,
         "cycle": cycle, "seq": seq, "lane": lane, "review_pass": review_pass,
         "escalated": escalated, "staged": True}
     key = "required_reviewer_jobs" if review_pass == "initial" else "delta_reviewer_jobs"
-    assert set(LANES[lane][key]) <= set(result["required_jobs"]) <= set(roster)
+    assert set(result["required_jobs"]) == set(LANES[lane][key])
+    resolved = stage["context"]["resolved_roster"]
+    assert {row["job_id"]: row["role_id"] for row in resolved} == {
+        job: ROLES[job] for job in roster}
+    if review_pass == "initial":
+        assert {row["job_id"]: row["required"] for row in resolved} == {
+            job: job in LANES[lane][key] for job in roster}
     assert result["context_sha256"] == stage["context_sha256"]
     assert stage["context_sha256"] == evidence_shapes.digest(stage["context"])
     assert {key: stage[key] for key in ("seq", "cycle", "lane", "review_pass", "closed")} == {
@@ -249,7 +258,9 @@ class ReviewStageCLITest(OwnerCLITest):
         self.operator = Path(result["operator_actor_file"])
         self.owner = self.acquire_owner(session)
 
-    def reach_review(self) -> None:
+    def reach_review(self, *, handoff: bool = True, implementor: str | None = None) -> None:
+        """Build one task and hand off to review; `handoff=False` stops in build.
+        `implementor` records one completed task attempt by that implementor."""
         self.call(self.owner, "prd.enter", {"prds": [PRD]})
         self.call(self.owner, "policy.bind", {"lane": self.lane, "reason": REASONS[self.lane]})
         self.call(self.owner, "task.replace", {"tasks": [{"id": "a", "subject": "work",
@@ -257,8 +268,15 @@ class ReviewStageCLITest(OwnerCLITest):
                                                           "depends_on": []}],
                                                "allow_expansion": False})
         self.call(self.owner, "task.start", {"id": "a"})
+        if implementor is not None:
+            self.call(self.owner, "task.attempt", {"id": "a", "implementor": implementor,
+                                                   "outcome": "completed"})
         self.call(self.owner, "task.finish", {"id": "a", "outcome": "completed"})
         self.commit("build", {BUILD_FILES[self.lane]: "VALUE = 1\n"})
+        if handoff:
+            self.handoff()
+
+    def handoff(self) -> None:
         self.call(self.owner, "phase.handoff", {"phase": "build", "next_phase": "review",
                                                 "outcome": "tasks_done"})
 
@@ -311,6 +329,24 @@ class ReviewStageCLITest(OwnerCLITest):
         self.assertTrue(tree(private_path(self.root)) == before,
                         "a refused stage changed private evidence")
 
+    def refuse_unnamed(self, actor: Path, payload: dict) -> None:
+        """The stage is refused (`rejected_evidence`, the design names no rule)
+        and nothing is committed."""
+        request = self.stage_request(actor, payload)
+        before = tree(private_path(self.root))
+        self.response(self.apply(request, actor), "rejected_evidence",
+                      revision=request["expected_revision"])
+        self.assertTrue(tree(private_path(self.root)) == before,
+                        "a refused stage changed private evidence")
+
+    def refuse_wrong_base(self, roster: list[str], lane: str) -> None:
+        """Initial grants whose diff base is not work.start_commit are refused."""
+        head = self.head()
+        self.assertNotEqual(head, self.entry)
+        self.refuse(self.owner, self.payload(self.grants(roster, lane, head, head)),
+                    WRONG_BASE_RULES)
+        self.assertIsNone(self.state()["workflow"]["review"].get("stage"))
+
     def roster_limit_prefix(self, limit: int) -> list[str]:
         return [sys.executable, "-c", ROSTER_LIMIT_SCRIPT, str(MAIN), str(limit)]
 
@@ -322,6 +358,7 @@ class ReviewStageCLITest(OwnerCLITest):
         self.assertEqual(completed.returncode, 1, completed.stderr.decode(errors="replace"))
         response = strict_json(completed.stdout)
         self.assertIs(response["ok"], False)
+        self.assertRegex(completed.stderr.decode(errors="replace"), r"(?m)^refused: [a-z_]+$")
         self.assertTrue(tree(private_path(self.root)) == before,
                         "a refused stage changed private evidence")
         return response
@@ -356,15 +393,19 @@ class ReviewStageCLITest(OwnerCLITest):
 
     def seed_build_row(self, outcome: str) -> None:
         """A verification row for the current HEAD with the given suite outcome."""
+        self.seed_build_rows([(self.head(), outcome)])
+
+    def seed_build_rows(self, rows: list[tuple[str, str]]) -> None:
+        """Verification rows, oldest first, one per (commit, suite outcome)."""
         state = self.state()
-        head = self.head()
-        code = 1 if outcome == "failed" else 0
         state["workflow"]["verification"] = [{
-            "code_identity": head, "ran_at": head, "reused": False, "argv": ["make", "test"],
-            "exit_code": code, "raw_exit_code": code, "summary": None,
+            "code_identity": commit, "ran_at": commit, "reused": False,
+            "argv": ["make", "test"], "exit_code": int(outcome == "failed"),
+            "raw_exit_code": int(outcome == "failed"), "summary": None,
             "output_path": "docs/dev/tmp/verification.log",
             "output_sha256": hashlib.sha256(outcome.encode()).hexdigest(),
-            "outcome": outcome, "proof": "controller-run", "revision": state["revision"]}]
+            "outcome": outcome, "proof": "controller-run", "revision": state["revision"]}
+            for commit, outcome in rows]
         self.seed(state)
 
     def seed_work(self, **fields: object) -> None:

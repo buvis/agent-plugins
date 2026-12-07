@@ -503,8 +503,8 @@ import hashlib
 import time
 
 from controller_review_support import (
-    PRD_SCOPE, ReviewStageCLITest, assert_bindings, assert_review_jobs, assert_staged,
-    expected_roster, pad_workflow, refusal_text,
+    PRD_SCOPE, WRONG_BASE_RULES, ReviewStageCLITest, assert_bindings, assert_review_jobs,
+    assert_staged, expected_roster, pad_workflow, refusal_text,
 )
 
 
@@ -520,6 +520,7 @@ class ReviewStageFullTest(ReviewStageCLITest):
         self.reach_review()
         self.swap_owner("session-review")
         head, roster = self.head(), self.roster()
+        self.refuse_wrong_base(roster, "full")
         per_job = self.grants(roster, "full", self.entry, head)
         payload = self.payload(per_job, ("builder-zeta", "builder-alpha"))
         result = self.stage(self.owner, payload)
@@ -574,6 +575,17 @@ class ReviewStageFastTrackTest(ReviewStageCLITest):
         per_job = self.grants(roster, "fast-track", self.entry, head)
         partial = {job: refs for job, refs in per_job.items() if job != "bob"}
         self.refuse(self.owner, self.payload(partial), {"inputs_insufficient", "context_invalid"})
+        diff = f"diff:{self.entry}..{head}"
+        blind_diff = {**per_job, "blake": sorted([*per_job["blake"], diff])}
+        self.refuse(self.owner, self.payload(blind_diff), {"grant_not_allowed"})
+        stale = {job: [ref.replace(diff, f"diff:{self.entry}..{self.entry}") for ref in refs]
+                 for job, refs in per_job.items()}
+        self.refuse(self.owner, self.payload(stale), {"grant_not_allowed", "inputs_insufficient"})
+        forged = self.payload(per_job)
+        forged["allowed_inputs"]["manifest_sha256"] = (
+            self.payload(partial)["allowed_inputs"]["manifest_sha256"])
+        self.refuse(self.owner, forged, WRONG_BASE_RULES)
+        self.refuse_wrong_base(roster, "fast-track")
         payload = self.payload(per_job, ("builder-one",))
         result = self.stage(self.owner, payload)
         state, stage = assert_staged(self, result, lane="fast-track", cycle=1, seq=1,
@@ -583,9 +595,12 @@ class ReviewStageFastTrackTest(ReviewStageCLITest):
         assert_review_jobs(state, stage, per_job)
 
     def test_operator_cannot_stage_for_fresh_owner(self) -> None:
-        self.reach_review()
-        self.swap_owner("session-review")
+        self.reach_review(handoff=False)
         payload = self.payload(self.grants(self.roster(), "fast-track", self.entry, self.head()))
+        self.refuse_unnamed(self.owner, payload)  # work.phase is still "build"
+        self.handoff()
+        self.refuse(self.owner, payload, {"coordinator_not_fresh"})  # the build session
+        self.swap_owner("session-review")
         self.refuse(self.operator, payload, {"coordinator_not_caller"})
         self.assertIsNone(self.state()["workflow"]["review"].get("stage"))
         self.assertIs(self.stage(self.owner, payload)["staged"], True)
@@ -652,7 +667,9 @@ class ReviewStageFastTrackTest(ReviewStageCLITest):
         self.reach_review()
         self.swap_owner("session-review")
         head, roster = self.head(), self.roster()
-        self.apply_moving_head(self.payload(self.grants(roster, "fast-track", self.entry, head)))
+        refused = self.apply_moving_head(
+            self.payload(self.grants(roster, "fast-track", self.entry, head)))
+        self.assertEqual(refused["error_code"], "rejected_evidence")
         moved = self.head()
         self.assertNotEqual(moved, head, "the race never moved HEAD")
         self.assertIsNone(self.state()["workflow"]["review"].get("stage"))
@@ -678,6 +695,12 @@ class ReviewStageFastTrackTest(ReviewStageCLITest):
                                 deadline=time.monotonic() + 30)
         self.assertRegex(refusal_text(caught.exception), r"\bcapacity_low\b")
         self.assertTrue(over == untouched, "a refused stage changed its input workflow")
+        few = pad_workflow(state["workflow"], limit + 1, text_size=300000)  # bytes, not rows
+        self.assertLess(len(few["batch"]["review_deferrals"]), 64)
+        with self.assertRaises(protocol.ProtocolError) as caught:
+            review.record_stage(few, payload, str(self.root), owner=state["owner"],
+                                deadline=time.monotonic() + 30)
+        self.assertRegex(refusal_text(caught.exception), r"\bcapacity_low\b")
         under = pad_workflow(state["workflow"], limit - 512 * 1024)
         workflow, result = review.record_stage(under, payload, str(self.root),
                                                owner=state["owner"],
@@ -698,6 +721,7 @@ class ReviewStageSoloTest(ReviewStageCLITest):
     def test_solo_requires_review(self) -> None:
         self.reach_review()
         self.swap_owner("session-review")
+        self.refuse_wrong_base(["alice"], "solo")
         per_job, payload = self.solo_payload()
         result = self.stage(self.owner, payload)
         state, stage = assert_staged(self, result, lane="solo", cycle=1, seq=1,
@@ -735,6 +759,33 @@ class ReviewStageSoloTest(ReviewStageCLITest):
             "predicate_id": "implementor_codex_present",
             "observed": {"capability": "implementor_codex_present", "value": True}})
         assert_review_jobs(state, stage, per_job)
+
+    def test_escalated_roster_drops_eve_without_codex_implementor(self) -> None:
+        self.reach_review(implementor="claude")
+        self.swap_owner("session-review")
+        self.seed_build_row("failed")
+        roster = expected_roster("full", fable=False, codex=False)
+        per_job = self.grants(roster, "full", self.entry, self.head())
+        result = self.stage(self.owner, self.payload(per_job))
+        state, stage = assert_staged(self, result, lane="full", cycle=1, seq=1,
+                                     review_pass="initial", escalated=True, roster=roster)
+        self.assertIs(state["workflow"]["work"]["codex_implemented"], False)
+        self.assertNotIn("eve", stage["jobs"])
+        excluded = {(row["job_id"], row["predicate_id"]): row["observed"]
+                    for row in stage["context"]["excluded_jobs"]}
+        self.assertEqual(excluded[("eve", "implementor_codex_present")],
+                         {"capability": "implementor_codex_present", "value": False})
+        assert_review_jobs(state, stage, per_job)
+
+    def test_stale_red_build_row_keeps_solo_at_staging(self) -> None:
+        self.reach_review()
+        self.swap_owner("session-review")
+        self.seed_build_rows([(self.entry, "failed"), (self.head(), "passed")])
+        _, payload = self.solo_payload()
+        result = self.stage(self.owner, payload)
+        self.assertEqual((result["lane"], result["escalated"]), ("solo", False))
+        self.assertEqual(list(self.state()["workflow"]["review"]["stage"]["jobs"]), ["alice"])
+        self.assertNotIn("lane_escalated", self.state()["workflow"]["work"])
 
     def test_green_build_row_keeps_solo_at_staging(self) -> None:
         self.reach_review()
