@@ -74,14 +74,19 @@ def validate_reducer_payload(operation: str, payload: dict) -> None:
         schema._identity(payload["job_id"])
     elif operation == "job.record_exit":
         _validate_record_exit_payload(payload)
-    elif operation == "review.record_stage":
+    elif operation in ("review.record_stage", "review.close", "verification.record"):
+        _validate_review_or_verification_payload(operation, payload)
+
+
+def _validate_review_or_verification_payload(operation: str, payload: dict) -> None:
+    if operation == "review.record_stage":
         schema._object(payload, {"execution_profile", "allowed_inputs", "builder_session_refs"})
         schema._text(payload["execution_profile"])
         schema._dict(payload["allowed_inputs"])
         schema._list(payload["builder_session_refs"], schema._identity)
     elif operation == "review.close":
         _validate_close_payload(payload)
-    elif operation == "verification.record":
+    else:
         schema._object(payload, {"artifact"})
         artifact = schema._object(payload["artifact"], {"path", "sha256"})
         schema._text(artifact["path"])

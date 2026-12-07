@@ -372,6 +372,27 @@ def _reduce_review_exit(request: dict, workflow: dict, repo_root: str, payload: 
     workflow.clear()
     workflow.update(exited)
 
+_NOT_HANDLED = object()
+
+
+def _reduce_review_or_verification(request: dict, workflow: dict, repo_root: str,
+                                   owner: dict | None, deadline: float | None,
+                                   revision: int | None) -> dict | object:
+    """The `review.*`/`verification.record` branch of `reduce_workflow`, or
+    `_NOT_HANDLED` when `operation` is none of those."""
+    operation, payload = request["operation"], request["payload"]
+    if operation not in REVIEW_OPERATIONS:
+        return _NOT_HANDLED
+    if workflow.get("pause") is not None or workflow["recovery"] is not None:
+        raise ProtocolError("rejected_evidence")
+    if operation == "review.record_stage":
+        return _reduce_review_stage(request, workflow, repo_root, payload, owner, deadline)
+    if operation == "review.close":
+        return _reduce_review_close(request, workflow, repo_root, payload, owner, deadline,
+                                    revision)
+    return _reduce_verification(workflow, repo_root, payload, deadline)
+
+
 def reduce_workflow(request: dict, workflow: dict, repo_root: str, *,
                     owner: dict | None = None, deadline: float | None = None,
                     revision: int | None = None) -> dict:
@@ -379,16 +400,10 @@ def reduce_workflow(request: dict, workflow: dict, repo_root: str, *,
     in place; return its result. `revision` is the store revision a commit of
     this reducer becomes (the one a `review.close` row records)."""
     operation, payload = request["operation"], request["payload"]
-    if operation in REVIEW_OPERATIONS and (workflow.get("pause") is not None
-                                           or workflow["recovery"] is not None):
-        raise ProtocolError("rejected_evidence")
-    if operation == "review.record_stage":
-        return _reduce_review_stage(request, workflow, repo_root, payload, owner, deadline)
-    if operation == "review.close":
-        return _reduce_review_close(request, workflow, repo_root, payload, owner, deadline,
-                                    revision)
-    if operation == "verification.record":
-        return _reduce_verification(workflow, repo_root, payload, deadline)
+    reviewish = _reduce_review_or_verification(request, workflow, repo_root, owner, deadline,
+                                               revision)
+    if reviewish is not _NOT_HANDLED:
+        return reviewish
     if operation.startswith("task.") or operation == "job.plan":
         if _frozen(workflow):
             raise ProtocolError("rejected_evidence", rule="acceptance_frozen")
