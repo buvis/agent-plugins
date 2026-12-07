@@ -90,7 +90,9 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
     "tools/autopilot/probe-host.py",
     "tools/autopilot/build-compatibility.py",
 })
-OTHER_ASSETS_SHA = "381542752d61f87dfecdcc0c88519adbcb37993f24d8edd5157416b8ce72ee4f"
+# Re-pinned once, for task 14's review-policy-v1.json digest repin (the file
+# changed under an earlier task without its map row's digest following).
+OTHER_ASSETS_SHA = "5149f6e010a23f0ad8adaf2204d30479b6dff6ef124848a9d3fa48dcd3e5605d"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
