@@ -1993,3 +1993,35 @@
 {"id":"920640b3","ended_at":1796614362,"elapsed_s":1932,"outcome":"ok","detail":"closed-by: commit d064f4c4037c34693bff4f0cdef9eec8603b7ed3"}
 {"id":"57d1c42a","ended_at":1796614362,"elapsed_s":1740,"outcome":"ok","detail":"closed-by: commit d064f4c4037c34693bff4f0cdef9eec8603b7ed3"}
 {"kind":"handoff","site":"build","edge":"leave","at":1796614362,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796614384,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"99c44363","kind":"tess","task":"11","queued_at":1796614602,"prompt_bytes":107732}
+{"id":"6b145889","kind":"tess","task":"11","queued_at":1796614615,"prompt_bytes":57620}
+{"id":"e84c630a","kind":"tess","task":"11","queued_at":1796614643,"prompt_bytes":38440}
+{"id":"9e87b44e","kind":"tess","task":"11","queued_at":1796614647,"prompt_bytes":38440}
+{"id":"39b6cc52","kind":"tess","task":"11","queued_at":1796614950,"prompt_bytes":43007}
+{"id":"e3c34c3f","kind":"tess","task":"11","queued_at":1796614954,"prompt_bytes":43007}
+{"id":"1cda3b10","kind":"devon","task":"11","queued_at":1796615378,"prompt_bytes":3620}
+{"id":"ed60f1db","kind":"tess","task":"11","queued_at":1796615613,"prompt_bytes":5795}
+{"id":"bf839e3f","kind":"ivan","task":"11","queued_at":1796615833,"prompt_bytes":70734}
+{"id":"3eaaa0e3","kind":"ivan","task":"11","queued_at":1796615852,"prompt_bytes":39348}
+{"id":"01018f57","kind":"ivan","task":"11","queued_at":1796615855,"prompt_bytes":39348}
+{"id":"d2ba045f","kind":"ivan","task":"11","queued_at":1796616135,"prompt_bytes":6401}
+{"id":"40db03ac","kind":"pat","task":"11","queued_at":1796616252,"prompt_bytes":67885}
+{"id":"4e12ea9f","kind":"ivan","task":"11","queued_at":1796616451,"prompt_bytes":9309}
+{"id":"e36bf70e","kind":"pat","task":"11","queued_at":1796616559,"prompt_bytes":68230}
+{"id":"99c44363","ended_at":1796617001,"elapsed_s":745,"outcome":"ok","detail":"closed-by: commit 4b064f798999044f0586233a2d628a765c1876f0"}
+{"id":"6b145889","ended_at":1796617001,"elapsed_s":732,"outcome":"ok","detail":"closed-by: commit 4b064f798999044f0586233a2d628a765c1876f0"}
+{"id":"e84c630a","ended_at":1796617001,"elapsed_s":704,"outcome":"ok","detail":"closed-by: commit 4b064f798999044f0586233a2d628a765c1876f0"}
+{"id":"9e87b44e","ended_at":1796617001,"elapsed_s":700,"outcome":"ok","detail":"closed-by: commit 4b064f798999044f0586233a2d628a765c1876f0"}
+{"id":"39b6cc52","ended_at":1796617001,"elapsed_s":397,"outcome":"ok","detail":"closed-by: commit 4b064f798999044f0586233a2d628a765c1876f0"}
+{"id":"e3c34c3f","ended_at":1796617001,"elapsed_s":393,"outcome":"ok","detail":"closed-by: commit 4b064f798999044f0586233a2d628a765c1876f0"}
+{"id":"bf839e3f","ended_at":1796617001,"elapsed_s":381,"outcome":"ok","detail":"closed-by: commit 8866ffce583996f0207627c2d4378ff08ec5ff3d"}
+{"id":"3eaaa0e3","ended_at":1796617001,"elapsed_s":362,"outcome":"ok","detail":"closed-by: commit 8866ffce583996f0207627c2d4378ff08ec5ff3d"}
+{"id":"01018f57","ended_at":1796617001,"elapsed_s":359,"outcome":"ok","detail":"closed-by: commit 8866ffce583996f0207627c2d4378ff08ec5ff3d"}
+{"id":"d2ba045f","ended_at":1796617001,"elapsed_s":79,"outcome":"ok","detail":"closed-by: commit 8866ffce583996f0207627c2d4378ff08ec5ff3d"}
+{"id":"1cda3b10","ended_at":1796617001,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"ed60f1db","ended_at":1796617001,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"40db03ac","ended_at":1796617001,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"4e12ea9f","ended_at":1796617001,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"e36bf70e","ended_at":1796617001,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1796617001,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}

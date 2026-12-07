@@ -6,6 +6,19 @@
       "question": "Task 2 acceptance criteria names stale_code_rejected/stale_prd_same_policy_rejected/evidence_cannot_choose_context/blind_input_rejected, but those tests belong to the design doc test_controller_evidence.py outline for verification.py (stale-code/caller-reported semantics), not bounded.py. Task 2 files/description/Verify line only name bounded.py routing and no_unbounded_reads/prd_enlarged_after_entry_refused/bounded.run deadline+cap tests.",
       "assumption": "Treated the stray acceptance-criteria bullet as misattributed boilerplate from a later verification.py task; scoped task 2 to its own Description and Verify line (bounded.py, read_bounded routing, no_unbounded_reads, prd_enlarged_after_entry_refused, bounded.run deadline/output-cap kill).",
       "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "type": "assumed-ambiguity",
+      "question": "task 11 named test names (stale_code_rejected, stale_prd_same_policy_rejected, evidence_cannot_choose_context, blind_input_rejected, requirements_txt_change_needs_verification, skill_md_change_needs_verification, docs_only_not_applicable_refused_after_failed_row, record()/accepted() exact call+return contract and exception type) with no pinned semantics or contract in the design doc excerpt given to the task",
+      "assumption": "mapped the first 4 test names onto record()s already-pinned refusal rules (not_current_code/generic-stale-prd/read_bounded path-escape reuse/artifact_bytes_mismatch); deferred the 3 docs-only/requirements/skill_md test names entirely out of task 11s scope since they exercise review_close._docs_only in a different module not in this tasks Location list; pinned record() to raise a new VerificationRefused(rule) exception mirroring the existing ShapeRefused pattern and to return (new_workflow, result) mirroring review.close; recorded full reasoning in docs/dev/tmp/tess-11-description.txt",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "type": "review-deferred",
+      "task": "11",
+      "finding": "MEDIUM: verification.record._load_artifact catches only ValueError around json.loads, not RecursionError from a deeply-nested artifact; LOW findings: ARTIFACT_LIMIT is 1 MiB not the contract 16 MiB, summary ints not range-checked to 10**9, gate_argv list shared by reference instead of copied, accepted() rule-order differs slightly from contract, 3 of 4 cycle-1 fixes lack regression tests",
+      "assumption": "deferred per the MEDIUM-retry cap (one Pat re-run only, PRD review-work-completion rule): cycle 2 confirmed all 4 original MEDIUMs fixed with no regression, so the loop ends here per the no-third-dispatch rule; this new MEDIUM and the LOWs are left for the PRD-level review lenses (consensus/blind/doubt) to pick up",
+      "prd": "00020-autopilot-controller-review-v1.md"
     }
   ]
 }
