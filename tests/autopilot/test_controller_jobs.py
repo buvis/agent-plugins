@@ -68,6 +68,17 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(policy.InvalidPlan, "unknown"):
             jobs.plan([], [spec("a", "ghost")])
 
+    def test_rejects_a_caller_spec_in_the_review_namespace(self) -> None:
+        with self.assertRaises(protocol.ProtocolError) as caught:
+            jobs.plan([], [spec("review-s1-build-a1")])
+        self.assertEqual(caught.exception.code, "rejected_evidence")
+        self.assertIn("review-", " ".join(caught.exception.__notes__))
+
+    def test_rejects_a_caller_spec_with_reviewer_role(self) -> None:
+        with self.assertRaises(protocol.ProtocolError) as caught:
+            jobs.plan([], [{**spec("build"), "role": "reviewer"}])
+        self.assertEqual(caught.exception.code, "rejected_evidence")
+
     def test_job_plan_stable(self) -> None:
         existing = jobs.plan([], [spec("build")])
         specs = [spec("review", "build"), spec("docs")]
@@ -96,6 +107,20 @@ class ClaimTest(unittest.TestCase):
         with self.assertRaises(protocol.ProtocolError) as caught:
             jobs.claim(jobs.plan([], [spec("build")]), "ghost", "owner-1", 3)
         self.assertEqual(caught.exception.code, "rejected_evidence")
+
+    def test_claim_rejects_a_job_whose_dependency_has_no_exit_fact(self) -> None:
+        planned = jobs.plan([], [spec("build"), spec("review", "build")])
+        with self.assertRaises(protocol.ProtocolError) as caught:
+            jobs.claim(planned, "review", "owner-1", 3)
+        self.assertEqual(caught.exception.code, "rejected_evidence")
+        self.assertIn("unfinished", " ".join(caught.exception.__notes__))
+
+    def test_claim_admits_a_job_once_its_dependency_exits(self) -> None:
+        planned = jobs.plan([], [spec("build"), spec("review", "build")])
+        exited = jobs.record_exit(jobs.claim(planned, "build", "owner-1", 3),
+                                  "build", "owner-1", 3, EXIT)
+        row = jobs.claim(exited, "review", "owner-2", 4)[1]
+        self.assertEqual((row["claimed_by"], row["claim_epoch"]), ("owner-2", 4))
 
 
 class RecordExitTest(unittest.TestCase):

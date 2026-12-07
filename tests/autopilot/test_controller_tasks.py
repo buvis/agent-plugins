@@ -191,6 +191,10 @@ class TaskReplaceTest(TaskReducerCase):
                 with self.assertRaises(policy.InvalidPlan):
                     tasks.replace([item])
 
+    def test_rejects_a_task_id_in_the_review_namespace(self) -> None:
+        with self.assertRaisesRegex(policy.InvalidPlan, "review-"):
+            tasks.replace([record("review-s1-build-a1")])
+
 
 class TaskStartTest(TaskReducerCase):
     def test_starts_task_whose_dependencies_all_completed(self) -> None:
@@ -283,7 +287,24 @@ class TaskPolicyProtocolTest(OwnerCLITest):
         request = self.request(self.operator, name, f"{name}-rejected-{self.serial}", payload)
         self.reject_unchanged(request, self.operator, error)
 
+    def handoff(self, phase: str, next_phase: str, outcome: str) -> None:
+        """`phase.handoff` is a saga; its revision delta is not a plain +1."""
+        request = self.request(self.operator, "phase.handoff",
+                               f"handoff-{self.state()['revision']}",
+                               {"phase": phase, "next_phase": next_phase, "outcome": outcome})
+        self.response(self.apply(request, self.operator))
+
+    def enter_build(self, prd: str = "00002-b.md") -> None:
+        """Enter a PRD and bind lane `full`, so `work.phase == "build"`."""
+        prds = self.root / "docs" / "dev" / "project-management" / "prds"
+        (prds / "wip").mkdir(parents=True, exist_ok=True)
+        (prds / "wip" / prd).write_text("---\n---\n# PRD\n")
+        enter = self.request(self.operator, "prd.enter", f"enter-{prd}", {"prds": [prd]})
+        self.response(self.apply(enter, self.operator))
+        self.call("policy.bind", {"lane": "full", "reason": "design"})
+
     def test_task_operations_dispatch_and_dedupe_a_replayed_attempt(self) -> None:
+        self.enter_build()
         plan = [record("a"), record("b", "pending", "a")]
         _, replaced = self.call("task.replace", {"tasks": plan, "allow_expansion": False})
         self.assertEqual(replaced["result"], {"task_count": 2})
@@ -301,6 +322,7 @@ class TaskPolicyProtocolTest(OwnerCLITest):
                                               "attempts": 1})
 
     def test_task_rejections_change_no_private_state(self) -> None:
+        self.enter_build()
         self.reject("task.replace", {"tasks": [record("a", "pending", "b"),
                                                record("b", "pending", "a")],
                                      "allow_expansion": False})
@@ -329,6 +351,36 @@ class TaskPolicyProtocolTest(OwnerCLITest):
         work = self.state()["workflow"]["work"]
         self.assertEqual((work["lane"], work["lane_reason"]), ("full", "design"))
         self.reject("policy.bind", {"lane": "turbo", "reason": "override"})
+
+    def test_replace_refused_outside_build_phase(self) -> None:
+        self.reject("task.replace", {"tasks": [record("a")], "allow_expansion": False})
+
+    def test_review_phase_task_operations_refused_outside_rework_ids(self) -> None:
+        self.enter_build()
+        self.call("task.replace", {"tasks": [record("a")], "allow_expansion": False})
+        self.call("task.start", {"id": "a"})
+        self.call("task.finish", {"id": "a", "outcome": "completed"})
+        self.handoff("build", "review", "tasks_done")
+        self.reject("task.start", {"id": "a"})
+        self.reject("task.finish", {"id": "a", "outcome": "completed"})
+        self.reject("task.attempt", {"id": "a", "implementor": "devon", "outcome": "stalled"})
+
+    def test_late_codex_attempt_refused(self) -> None:
+        """A full close without Eve, handoff to `done`, then a `codex` attempt
+        is refused while `prd.complete` still succeeds (Shared rules, freeze
+        after convergence)."""
+        self.enter_build()
+        self.call("task.replace", {"tasks": [record("a")], "allow_expansion": False})
+        self.call("task.start", {"id": "a"})
+        self.call("task.finish", {"id": "a", "outcome": "completed"})
+        self.handoff("build", "review", "tasks_done")
+        self.handoff("review", "done", "converged")
+        self.reject("task.attempt", {"id": "a", "implementor": "codex", "outcome": "completed"})
+        self.assertFalse(self.state()["workflow"]["work"].get("codex_implemented", False))
+        complete_req = self.request(self.operator, "prd.complete",
+                                    f"complete-{self.state()['revision']}", {})
+        completed = self.response(self.apply(complete_req, self.operator))
+        self.assertEqual(completed["result"], {"prd": "00002-b.md"})
 
 
 if __name__ == "__main__":
