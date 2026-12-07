@@ -1913,3 +1913,25 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1796601280,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1796601292,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1796602691,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796602702,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"51038a07","kind":"tess","task":"8","queued_at":1796602815,"prompt_bytes":90801}
+{"id":"e681a1cd","kind":"tess","task":"8","queued_at":1796602826,"prompt_bytes":52263}
+{"id":"23f9a26a","kind":"tess","task":"8","queued_at":1796602832,"prompt_bytes":34231}
+{"id":"93324ee8","kind":"tess","task":"8","queued_at":1796603187,"prompt_bytes":25449}
+{"id":"9f7ef803","kind":"devon","task":"8","queued_at":1796604058,"prompt_bytes":2115}
+{"id":"9f7ef803","ended_at":1796604293,"elapsed_s":235,"outcome":"ok","detail":null}
+{"id":"eae65ad5","kind":"tess","task":"8","queued_at":1796604340,"prompt_bytes":19847}
+{"id":"e56ec93e","kind":"ivan","task":"8","queued_at":1796604769,"prompt_bytes":50781}
+{"id":"eda4d33c","kind":"ivan","task":"8","queued_at":1796604786,"prompt_bytes":49964}
+{"id":"ae62f633","kind":"deslop","task":"8","queued_at":1796605368,"prompt_bytes":7033}
+{"id":"ae62f633","ended_at":1796605436,"elapsed_s":68,"outcome":"ok","detail":null}
+{"id":"92d57901","kind":"pat","task":"8","queued_at":1796605572,"prompt_bytes":91251}
+{"id":"51038a07","ended_at":1796605686,"elapsed_s":1111,"outcome":"ok","detail":"closed-by: commit 12e1db9316eb68266ff95bc7802ab7f5fa9c24a6"}
+{"id":"e681a1cd","ended_at":1796605686,"elapsed_s":1100,"outcome":"ok","detail":"closed-by: commit 12e1db9316eb68266ff95bc7802ab7f5fa9c24a6"}
+{"id":"23f9a26a","ended_at":1796605686,"elapsed_s":1094,"outcome":"ok","detail":"closed-by: commit 12e1db9316eb68266ff95bc7802ab7f5fa9c24a6"}
+{"id":"93324ee8","ended_at":1796605686,"elapsed_s":739,"outcome":"ok","detail":"closed-by: commit 12e1db9316eb68266ff95bc7802ab7f5fa9c24a6"}
+{"id":"e56ec93e","ended_at":1796605686,"elapsed_s":533,"outcome":"ok","detail":"closed-by: commit 8db6962f93db7e5bd6f3ccfcd3fa55ce9161203c"}
+{"id":"eda4d33c","ended_at":1796605686,"elapsed_s":516,"outcome":"ok","detail":"closed-by: commit 8db6962f93db7e5bd6f3ccfcd3fa55ce9161203c"}
+{"id":"92d57901","ended_at":1796605686,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"eae65ad5","ended_at":1796605686,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1796605686,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
