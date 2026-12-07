@@ -12,10 +12,12 @@ import hashlib
 import time
 
 from controller_review_close_support import (
-    ReviewCloseCase, close_payload, deferrals, finding, last_close, task, with_groups,
+    PRD, ReviewCloseCase, close_payload, deferrals, finding, last_close, task, with_groups,
 )
+from controller_review_support import PRD_ROOT
 
 from autopilot_state import jobs, review
+from autopilot_state import lane as code_lane
 
 
 def row_of(workflow: dict, job_id: str) -> dict:
@@ -65,18 +67,99 @@ class ReviewCloseFastTrackTest(ReviewCloseCase):
         self.assert_retained(closed, row, {medium["finding_id"]: ("deferred", None)})
         self.assertEqual(deferrals(closed, row["revision"])[0]["finding"], medium)
 
-    def changed_then_closed(self, alter, rules: tuple[str, ...]) -> None:
-        """One envelope part altered between exit and close is refused; the
-        unaltered record closes."""
+    def test_severe_findings_cannot_be_deferred_or_dismissed(self) -> None:
+        self.assert_severe_kept()
+
+    def tampered_then_closed(self, alter, rules: tuple[str, ...] = ()) -> None:
+        """A payload altered after the exits (`alter(payload)`) is refused;
+        the unaltered payload, alice's medium deferred, closes."""
         alice = finding(self.job_id(self.workflow, "alice"), "F1", "medium")
         workflow = self.complete_all(self.workflow, {"alice": (alice,)})
         payload = close_payload(self.evidence(workflow), deferred=(alice["finding_id"],))
         changed = copy.deepcopy(payload)
-        alter(changed["evidence"], self.job_id(workflow, "alice"))
+        alter(changed)
         self.assertNotEqual(changed, payload)
         self.refused(workflow, changed, rules)
         closed, result = self.close(workflow, payload)
         self.assert_close_row(closed, workflow, payload["evidence"], "converged", result)
+
+    def changed_then_closed(self, alter, rules: tuple[str, ...]) -> None:
+        """One envelope part altered between exit and close is refused; the
+        unaltered record closes."""
+        alice = self.job_id(self.workflow, "alice")
+        self.tampered_then_closed(lambda payload: alter(payload["evidence"], alice), rules)
+
+    def test_tampered_source_bindings_refused(self) -> None:
+        def move(payload: dict) -> None:
+            bindings = payload["evidence"]["source_bindings"]
+            payload["evidence"]["source_bindings"] = {**bindings, "head_sha": "0" * 40}
+        self.tampered_then_closed(move)
+
+    def test_wrong_review_pass_refused(self) -> None:
+        def delta(payload: dict) -> None:
+            payload["evidence"]["review_pass"] = "delta"
+        self.tampered_then_closed(delta)
+
+    def test_forged_verification_refused(self) -> None:
+        for key, value in (("outcome", "failed"), ("code_identity", "0" * 40)):
+            with self.subTest(field=key):
+                def forge(payload: dict, key: str = key, value: str = value) -> None:
+                    payload["evidence"]["verification"][key] = value
+                self.tampered_then_closed(forge, ("verification_not_bound",))
+
+    def test_changed_review_file_refused(self) -> None:
+        def rehash(payload: dict) -> None:
+            artifact = next(row for row in payload["evidence"]["artifacts"]
+                            if row["kind"] == "review-file")
+            artifact["sha256"] = hashlib.sha256(b"# Other review\n").hexdigest()
+        self.tampered_then_closed(rehash, ("artifact_bytes_mismatch",))
+        workflow = self.complete_all(self.workflow)
+        payload = close_payload(self.evidence(workflow))
+        self.write("review-file.md", b"# Other review\n")  # same record, new bytes
+        self.refused(workflow, payload, ("artifact_bytes_mismatch",))
+
+    def test_finding_of_unknown_result_refused(self) -> None:
+        stray = finding("review-s9-alice-a1", "X1", "low", "src/other.py")
+
+        def add(payload: dict) -> None:
+            evidence = payload["evidence"]
+            evidence["findings"] = sorted([*evidence["findings"], stray],
+                                          key=lambda row: row["finding_id"])
+            payload["deferred_finding_ids"].append(stray["finding_id"])
+        self.tampered_then_closed(add)
+
+    def clean_round(self) -> tuple[dict, dict]:
+        workflow = self.complete_all(self.workflow)
+        return workflow, close_payload(self.evidence(workflow))
+
+    def test_closed_stage_refuses_second_close(self) -> None:
+        workflow, payload = self.clean_round()
+        closed, result = self.close(workflow, payload)
+        self.assertEqual(result["outcome"], "converged")
+        self.refused(closed, payload)
+
+    def test_close_outside_review_phase_refused(self) -> None:
+        workflow, payload = self.clean_round()
+        building = copy.deepcopy(workflow)
+        building["work"]["phase"] = "build"
+        self.refused(building, payload)
+        self.assertEqual(self.close(workflow, payload)[1]["outcome"], "converged")
+
+    def test_changed_prd_refused(self) -> None:
+        workflow, payload = self.clean_round()
+        path = self.root / PRD_ROOT / "wip" / PRD
+        original = path.read_bytes()
+        path.write_bytes(original + b"\nEdited after staging.\n")
+        self.refused(workflow, payload, ("prd_changed",))
+        path.write_bytes(original)
+        self.assertEqual(self.close(workflow, payload)[1]["outcome"], "converged")
+
+    def test_moved_head_refused(self) -> None:
+        workflow, payload = self.clean_round()
+        staged = workflow["review"]["stage"]["context"]["source_bindings"]["head_sha"]
+        self.commit("after staging", {"src/later.py": "LATER = 1\n"})
+        self.assertNotEqual(self.head(), staged)
+        self.refused(workflow, payload)
 
     def test_changed_severity_refused(self) -> None:
         def lower(evidence: dict, job_id: str) -> None:  # medium -> low, still deferrable
@@ -142,6 +225,21 @@ class ReviewCloseFastTrackTest(ReviewCloseCase):
     def test_complete_initial_roster_allows_delta_convergence(self) -> None:
         self.assertEqual(self.delta_close(exhaust_blake=False)["outcome"], "converged")
 
+    def test_fast_track_delta_severe_finding_parks(self) -> None:
+        """The table has no fast-track cap row: a delta close with a severe
+        finding parks, adds no task, and keeps the finding."""
+        delta = self.next_cycle(self.initial_rework(exhaust_blake=False))
+        high = finding(self.job_id(delta, "eve"), "H1", "high")
+        delta = self.complete(delta, "eve", (high,))
+        evidence = self.evidence(delta)
+        for loop in (True, False):
+            with self.subTest(loop=loop):
+                closed, result = self.close(delta, close_payload(evidence), loop=loop)
+                row = self.assert_close_row(closed, delta, evidence, "park_required", result)
+                self.assertEqual((result["task_ids"], result["custody_op_id"]), ([], None))
+                self.assertEqual(closed["tasks"], delta["tasks"])
+                self.assert_retained(closed, row, {high["finding_id"]: ("park_required", None)})
+
 
 class ReviewCloseSoloTest(ReviewCloseCase):
     lane = "solo"
@@ -158,6 +256,19 @@ class ReviewCloseSoloTest(ReviewCloseCase):
         self.assertEqual(closed["work"]["lane"], "full")
         escalation = closed["work"]["lane_escalated"]
         self.assertEqual((escalation["from"], escalation["signal"]), ("solo", signal))
+        effect = code_lane.escalate(workflow, signal)  # the full lane's cap, cycle 1, no stage
+        self.assertEqual(closed["work"]["lane_reason"], f"escalated:{signal}")
+        self.assertEqual({key: closed["review"][key] for key in effect["review"]},
+                         effect["review"])
+        stage_ids = {job_id for ids in workflow["review"]["stage"]["jobs"].values()
+                     for job_id in ids}
+        self.assertEqual([row["spec"]["job_id"] for row in closed["jobs"]],
+                         [row["spec"]["job_id"] for row in workflow["jobs"]
+                          if row["spec"]["job_id"] not in effect["jobs_removed"]])
+        self.assertFalse([row for row in closed["jobs"]
+                          if row["spec"]["job_id"] in stage_ids and row["claimed_by"] is None])
+        self.assertLessEqual(set(effect["reviewer_sessions_appended"]),
+                             set(closed["review"]["reviewer_sessions"]))
         return closed
 
     def test_solo_escalates(self) -> None:

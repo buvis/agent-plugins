@@ -310,10 +310,46 @@ class ReviewCloseCase(ReviewStageCLITest):
                     "tree_sha": git(self.root, "rev-parse", f"{head}^{{tree}}"),
                     "custody_op_id": result["custody_op_id"]}
         self.assertEqual({key: row[key] for key in expected}, expected)
-        self.assertIsInstance(row["revision"], int)
+        stored = self.state()["revision"]  # the close commits the store's next revision
+        self.assertIn(row["revision"], (stored, stored + 1),
+                      "the close revision is not the store revision it commits")
         self.assertEqual(set(result), {"cycle", "outcome", "task_ids", "custody_op_id"})
         self.assertEqual((result["cycle"], result["outcome"]), (stage["cycle"], outcome))
         return row
+
+    def assert_severe_kept(self) -> None:
+        """Cycle 1: a critical or high finding is neither deferred nor
+        dismissed (`disposition_invalid`), a dismissal needs a reason, and
+        the legal payload closes `rework` with both severe findings."""
+        alice, bob = (self.job_id(self.workflow, job) for job in ("alice", "bob"))
+        critical = finding(alice, "C1", "critical", "src/app.py")
+        high = finding(alice, "H1", "high", "src/util.py")
+        low = finding(bob, "L1", "low", "src/other.py")
+        workflow = self.complete_all(self.workflow, {"alice": (critical, high), "bob": (low,)})
+        evidence = self.evidence(workflow)
+        groups = {"g-c": [critical["finding_id"]], "g-h": [high["finding_id"]]}
+
+        def rework(kept: tuple[str, ...], **dispositions: tuple) -> dict:
+            return close_payload(with_groups(evidence, {name: groups[name] for name in kept}),
+                                 groups=kept, tasks=tuple(task(name, f"fix-{name[2:]}")
+                                                          for name in kept), **dispositions)
+
+        for severe, others in ((critical, ("g-h",)), (high, ("g-c",))):
+            for key in ("deferred", "dismissed"):
+                with self.subTest(finding=severe["finding_id"], disposition=key):
+                    self.refused(workflow, rework(others, **{key: (severe["finding_id"],
+                                                                   low["finding_id"])}),
+                                 ("disposition_invalid",))
+        legal = rework(("g-c", "g-h"), dismissed=(low["finding_id"],))
+        blank, missing = copy.deepcopy(legal), copy.deepcopy(legal)
+        blank["dismissed"][0]["reason"] = ""
+        del missing["dismissed"][0]["reason"]
+        self.refused(workflow, blank)
+        self.refused(workflow, missing)
+        closed, result = self.close(workflow, legal)
+        row = self.assert_close_row(closed, workflow, legal["evidence"], "rework", result)
+        self.assert_retained(closed, row, {critical["finding_id"]: ("rework", "fix-c"),
+                                           high["finding_id"]: ("rework", "fix-h")})
 
     def assert_retained(self, workflow: dict, row: dict, expected: dict[str, tuple]) -> None:
         """The close appended exactly `expected` (finding_id -> (outcome,

@@ -95,6 +95,54 @@ class ReviewCloseFullTest(ReviewCloseCase):
         self.assertEqual(deferrals(after)[:len(deferrals(closed))], deferrals(closed))
         self.assert_retained(after, row, {medium["finding_id"]: ("reviewer_unavailable", None)})
 
+    def test_severe_findings_cannot_be_deferred_or_dismissed(self) -> None:
+        self.assert_severe_kept()
+
+    def test_rework_grouping_must_match_controller_groups(self) -> None:
+        """Groups: each critical alone, one per file key, at most four
+        non-critical (src/a.py and src/b.py merge as the closest pair)."""
+        alice, bob = (self.job_id(self.workflow, job) for job in ("alice", "bob"))
+        crit, high, med = (finding(alice, local, severity, "src/app.py") for local, severity
+                           in (("C1", "critical"), ("H1", "high"), ("M1", "medium")))
+        lows = tuple(finding(bob, f"L{i}", "low", f"src/{name}.py")
+                     for i, name in enumerate("abcd", 1))
+        workflow = self.complete_all(self.workflow, {"alice": (crit, high, med), "bob": lows})
+        evidence = self.evidence(workflow)
+        c, h, m = crit["finding_id"], high["finding_id"], med["finding_id"]
+        la, lb, lc, ld = (row["finding_id"] for row in lows)
+
+        def rework(groups: dict[str, list[str]]) -> dict:
+            names = tuple(sorted(groups))
+            return close_payload(with_groups(evidence, groups), groups=names,
+                                 tasks=tuple(task(name, f"fix-{name}") for name in names))
+
+        wrong = {"split_file": {"c": [c], "h": [h], "m": [m], "ab": [la, lb], "x": [lc],
+                                "y": [ld]},
+                 "critical_shares": {"chm": [c, h, m], "ab": [la, lb], "x": [lc], "y": [ld]},
+                 "five_non_critical": {"c": [c], "hm": [h, m], "a": [la], "b": [lb],
+                                       "x": [lc], "y": [ld]}}
+        for name, groups in wrong.items():
+            with self.subTest(grouping=name):
+                self.refused(workflow, rework(groups), ("grouping_mismatch",))
+        legal = rework({"c": [c], "hm": [h, m], "ab": [la, lb], "x": [lc], "y": [ld]})
+        closed, result = self.close(workflow, legal)
+        self.assert_close_row(closed, workflow, legal["evidence"], "rework", result)
+        self.assertEqual(sorted(result["task_ids"]),
+                         ["fix-ab", "fix-c", "fix-hm", "fix-x", "fix-y"])
+
+    def test_rework_task_ids_must_be_new(self) -> None:
+        high = finding(self.job_id(self.workflow, "alice"), "H1", "high")
+        workflow = self.complete_all(self.workflow, {"alice": (high,)})
+        self.assertIn("a", [row["id"] for row in workflow["tasks"]])
+        evidence = with_groups(self.evidence(workflow), {"g-app": [high["finding_id"]]})
+        for task_id in ("a", "review-fix-app"):  # an existing task id; the controller's prefix
+            with self.subTest(task_id=task_id):
+                self.refused(workflow, close_payload(evidence, groups=("g-app",),
+                                                     tasks=(task("g-app", task_id),)))
+        _closed, result = self.close(workflow, close_payload(
+            evidence, groups=("g-app",), tasks=(task("g-app", "fix-app"),)))
+        self.assertEqual(result["task_ids"], ["fix-app"])
+
     def test_task_overflow_closes_with_empty_rework_fields(self) -> None:
         high = finding(self.job_id(self.workflow, "alice"), "H1", "high")
         workflow = self.complete_all(self.workflow, {"alice": (high,)})

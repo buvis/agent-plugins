@@ -10,7 +10,7 @@ from __future__ import annotations
 import copy
 
 from controller_review_close_support import (
-    PRD, STEM, ReviewCloseCase, close_payload, deferrals, finding, last_close,
+    PRD, STEM, ReviewCloseCase, close_payload, deferrals, finding, last_close, task, with_groups,
 )
 from controller_review_support import git
 
@@ -87,6 +87,39 @@ class CustodyCloseTest(ReviewCloseCase):
         git(self.root, "checkout", "-q", "--detach")
         detached, _result = self.close(workflow, close_payload(evidence), loop=True)
         self.assertIsNone(custody.pending(detached, PRD)[0]["branch"])
+
+    def test_cap_critical_at_cycle_two_opens_a_cycle_two_row(self) -> None:
+        """Cycle 1 reworks a high finding and defers a medium; cycle 2 (the
+        cap) closes `cap_critical`. The row names cycle 2, and the two closes
+        commit distinct revisions, so no deferral or custody id repeats."""
+        alice = self.job_id(self.workflow, "alice")
+        high, medium = finding(alice, "H1", "high"), finding(alice, "M1", "medium", "src/util.py")
+        first = self.complete_all(self.workflow, {"alice": (high, medium)})
+        evidence = with_groups(self.evidence(first), {"g-app": [high["finding_id"]]})
+        reworked, result = self.close(first, close_payload(
+            evidence, groups=("g-app",), tasks=(task("g-app", "fix-app"),),
+            deferred=(medium["finding_id"],)), loop=True)
+        self.assertEqual(result["outcome"], "rework")
+        cycle2 = self.next_cycle(reworked)
+        critical = finding(self.job_id(cycle2, "bob"), "C2", "critical")
+        cycle2 = self.complete_all(cycle2, {"bob": (critical,)})
+        self.assertEqual((cycle2["review"]["cycle"], cycle2["review"]["cap"]), (2, 2))
+        evidence = self.evidence(cycle2)
+        closed, result = self.close(cycle2, close_payload(evidence), loop=True)
+        row = self.assert_close_row(closed, cycle2, evidence, "cap_critical", result)
+        self.assertEqual([(item["op_id"], item["cycle"], item["close_seq"], item["close_revision"])
+                          for item in custody.pending(closed, PRD)],
+                         [(f"{STEM}-r{row['revision']}-custody", 2, row["seq"], row["revision"])])
+        revisions = [item["revision"] for item in closed["review"]["closes"]]
+        self.assertEqual(len(revisions), len(set(revisions)))
+        rows = closed["batch"]["review_deferrals"]
+        self.assertEqual(len({item["deferral_id"] for item in rows}), len(rows))
+        self.assertTrue(all(item["deferral_id"].startswith(f"{STEM}-r{item['close_revision']}-d")
+                            for item in rows))
+        self.assertEqual({item["finding"]["finding_id"] for item in rows},
+                         {medium["finding_id"], critical["finding_id"]})
+        op_ids = [item["op_id"] for item in closed["custody"]]
+        self.assertEqual(len(op_ids), len(set(op_ids)))
 
     def test_pending_custody_refuses_converged_close(self) -> None:
         workflow = self.complete_all(self.workflow)
