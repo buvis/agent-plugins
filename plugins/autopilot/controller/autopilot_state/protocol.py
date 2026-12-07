@@ -6,6 +6,7 @@ import copy
 import dataclasses
 import json
 import secrets
+import sys
 import time
 from pathlib import Path
 
@@ -31,12 +32,24 @@ PROVEN_REPLAY: dict = {}
 
 
 class ProtocolError(Exception):
-    """A fixed, redacted public failure, with its observed revision."""
+    """A fixed, redacted public failure, with its observed revision.
 
-    def __init__(self, code: str, revision: int = 0) -> None:
+    `rule`, when set, names the internal refusal rule (for example
+    `"acceptance_frozen"`); it never reaches the JSON response, which stays
+    `{"error_code": code, ...}` unchanged, but `execute` logs it to stderr
+    as a diagnostic (`refused: <rule>`).
+    """
+
+    def __init__(self, code: str, revision: int = 0, rule: str | None = None) -> None:
         super().__init__(code)
         self.code = code
         self.revision = revision
+        self.rule = rule
+
+
+def _bounded_text(value: object, limit: int) -> None:
+    if not isinstance(value, str) or not 1 <= len(value.encode("utf-8")) <= limit:
+        raise schema.SchemaError(f"Text must contain 1 to {limit} UTF-8 bytes")
 
 
 def response(result: object = None, revision: int = 0, error: str | None = None) -> dict:
@@ -156,12 +169,21 @@ def validate_reducer_payload(operation: str, payload: dict) -> None:
         schema._object(payload, {"job_id"})
         schema._identity(payload["job_id"])
     elif operation == "job.record_exit":
-        schema._object(payload, {"job_id", "exit_fact"})
-        schema._identity(payload["job_id"])
-        fact = schema._object(payload["exit_fact"], {"outcome", "native_session_id"})
+        envelope_fields = schema._fields(payload, {"job_id", "exit_fact"}, {"envelope"})
+        schema._identity(envelope_fields["job_id"])
+        if "envelope" in envelope_fields and envelope_fields["envelope"] is not None:
+            if not isinstance(envelope_fields["envelope"], dict):
+                raise schema.SchemaError("invalid envelope")
+        fact = schema._fields(envelope_fields["exit_fact"], {"outcome", "native_session_id"},
+                              {"provider", "adapter", "reason", "envelope_sha256"})
         schema._text(fact["outcome"])
         if fact["native_session_id"] is not None:
             schema._identity(fact["native_session_id"])
+        for key in ("provider", "adapter", "reason"):
+            if key in fact and fact[key] is not None:
+                _bounded_text(fact[key], 512)
+        if fact.get("envelope_sha256") is not None:
+            schema._digest(fact["envelope_sha256"])
 
 
 def parse_request(raw: bytes, declared: dict) -> dict:
@@ -321,13 +343,38 @@ def authorize(request: dict, actor_file: Path | None, current: dict,
     return None
 
 
+def _frozen(workflow: dict) -> bool:
+    """Shared rules, freeze after convergence.
+
+    This is the `work.phase == "done"` half only: the fuller condition (the
+    last close of the current review round is `converged`) needs
+    `workflow["review"]`'s closes, which `review.py` has not landed yet and
+    will fold in as `review.frozen(workflow)`.
+    """
+    work = workflow.get("work")
+    return work is not None and work.get("phase") == "done"
+
+
 def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
     """Apply one pure tasks/policy/jobs reducer to `workflow` in place; return its result."""
     operation, payload = request["operation"], request["payload"]
+    if operation.startswith("task.") or operation == "job.plan":
+        if _frozen(workflow):
+            raise ProtocolError("rejected_evidence", rule="acceptance_frozen")
     if operation == "task.replace":
+        work = workflow.get("work")
+        if work is None or work.get("phase") != "build":
+            raise ProtocolError("rejected_evidence")
         workflow["tasks"] = tasks.replace(payload["tasks"],
                                           allow_expansion=payload["allow_expansion"])
         return {"task_count": len(workflow["tasks"])}
+    if operation in ("task.start", "task.finish", "task.attempt"):
+        work = workflow.get("work")
+        phase = work.get("phase") if work is not None else None
+        if phase == "review":
+            rework_ids = workflow.get("review", {}).get("rework_task_ids", [])
+            if payload["id"] not in rework_ids:
+                raise ProtocolError("rejected_evidence")
     if operation == "task.start":
         workflow["tasks"] = tasks.start(workflow["tasks"], payload["id"],
                                         request["lease_epoch"])
@@ -337,6 +384,8 @@ def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
     elif operation == "task.attempt":
         workflow["tasks"] = tasks.attempt(workflow["tasks"], payload["id"],
                                           payload["implementor"], payload["outcome"])
+        if payload["implementor"].casefold() == "codex" and workflow.get("work") is not None:
+            workflow["work"]["codex_implemented"] = True
     if operation.startswith("task."):
         task = next(item for item in workflow["tasks"] if item["id"] == payload["id"])
         return {"task_id": task["id"], "status": task["status"],
@@ -347,7 +396,9 @@ def reduce_workflow(request: dict, workflow: dict, repo_root: str) -> dict:
         if workflow["work"] is None:
             raise ProtocolError("rejected_evidence")
         bound = policy.bind(payload["lane"], payload["reason"], workflow["work"])
+        review_cap = bound.pop("review_cap")
         workflow["work"].update(bound)
+        workflow["review"]["cap"] = review_cap
         return bound
     if operation == "job.plan":
         specs = payload["jobs"] or _derive_job_specs(workflow, repo_root)
@@ -400,7 +451,11 @@ def _derive_job_specs(workflow: dict, repo_root: str) -> list[dict]:
     work = workflow["work"]
     if work is None:
         raise ProtocolError("rejected_evidence")
-    requirements = policy.job_requirements(work)
+    # Task-derived specs are always build work, labelled `builder` in every
+    # phase (a label only; no rule in this PRD reads a caller-supplied role) -
+    # `job_requirements` otherwise takes the role from `work["phase"]`, which
+    # mislabels a rework builder planned while `work.phase == "review"`.
+    requirements = {**policy.job_requirements(work), "role": "builder"}
     resource_digest = _resource_digest(work["prd"], repo_root)
     return [{"job_id": task["id"],
              "depends_on": [item for item in task["depends_on"] if item not in satisfied],
@@ -693,6 +748,8 @@ def execute(command: str, root: Path | None, request_file: Path | None,
             return snapshot(root)
         return apply(root, request_file, actor_file)
     except ProtocolError as error:
+        if error.rule is not None:
+            print(f"refused: {error.rule}", file=sys.stderr)
         return response(revision=error.revision, error=error.code)
     except FutureSchemaError:
         return response(error="incompatible_contract")
