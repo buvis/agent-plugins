@@ -1911,3 +1911,5 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1796599742,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1796599748,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1796601280,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796601292,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1796602691,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
