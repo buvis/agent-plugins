@@ -7314,7 +7314,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/contracts/review-policy-v1.json",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "33035b1bb649e3abac69a847780509fd912feb2f56e794faff181bc481115cd6",
+      "destination_blob_sha256": "c56f2268c9be826f5983fa98e41e7047fd40e2c4fbd09bea87399d157dffdd62",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
