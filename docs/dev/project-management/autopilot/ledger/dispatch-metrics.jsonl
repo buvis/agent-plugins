@@ -2067,3 +2067,4 @@
 {"id":"9264374a","ended_at":1796621173,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"id":"1c546d1f","ended_at":1796621173,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1796621173,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796621184,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
