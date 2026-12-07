@@ -7,6 +7,7 @@ to the current code, accepted() decides whether a converged round completes."""
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import importlib
 import json
@@ -284,7 +285,9 @@ def _valid_artifact(document: object, helper) -> bool:
             and _argv_ok(document["argv"])
             and isinstance(document["head_sha"], str)
             and helper._SHA_RE.fullmatch(document["head_sha"]) is not None
-            and (document["exit_code"] is None or type(document["exit_code"]) is int)
+            and (type(document["exit_code"]) is int or document["exit_code"] is None
+                 and (document["timed_out"] is True
+                      or document["output_limit_exceeded"] is True))
             and (summary is None or (isinstance(summary, dict)
                                      and set(summary) == helper._SUMMARY_KEYS
                                      and all(type(v) is int for v in summary.values())))
@@ -293,10 +296,9 @@ def _valid_artifact(document: object, helper) -> bool:
             and _is_ref(document["log"]))
 
 
-def _load_artifact(payload: dict, repo_root: str, helper,
-                   deadline: float) -> tuple[dict, bytes]:
-    """(artifact document, its log bytes) for the artifact payload names."""
-    budget = bounded.ReadBudget()
+def _load_artifact(payload: dict, repo_root: str, helper, deadline: float,
+                   budget: bounded.ReadBudget) -> dict:
+    """The artifact document payload names."""
     ref = payload.get("artifact") if isinstance(payload, dict) else None
     if not _is_ref(ref):
         raise VerificationRefused("invalid_artifact")
@@ -307,8 +309,7 @@ def _load_artifact(payload: dict, repo_root: str, helper,
         raise VerificationRefused("invalid_artifact") from error
     if not _valid_artifact(document, helper):
         raise VerificationRefused("invalid_artifact")
-    log = _read_ref(repo_root, document["log"], helper.GATE_LOG_CAP, deadline, budget)
-    return document, log
+    return document
 
 
 def _current_code(document: dict, gate: list[str] | None, repo_root: str, helper,
@@ -324,8 +325,10 @@ def _current_code(document: dict, gate: list[str] | None, repo_root: str, helper
     return ran_at, code, reused
 
 
-def _run_outcome(document: dict, log: bytes, helper) -> tuple[str, int | None]:
-    """(outcome, effective exit code) of the run the artifact reports."""
+def _run_outcome(document: dict, helper, repo_root: str, deadline: float,
+                 budget: bounded.ReadBudget) -> tuple[str, int | None]:
+    """(outcome, effective exit code) of the run the artifact reports; the log
+    is read and hash-checked only for a run that could pass."""
     exit_code = document["exit_code"]
     if document["timed_out"] or document["output_limit_exceeded"]:
         outcome = "failed"
@@ -333,7 +336,8 @@ def _run_outcome(document: dict, log: bytes, helper) -> tuple[str, int | None]:
     elif exit_code != 0:
         outcome = "failed"
     elif (document["reusable"] and helper._green_summary(document["summary"])
-          and helper._parse_summary(log) == document["summary"]):
+          and helper._parse_summary(_read_ref(repo_root, document["log"], helper.GATE_LOG_CAP,
+                                              deadline, budget)) == document["summary"]):
         outcome = "passed"
     else:
         raise VerificationRefused("unproven_green")
@@ -351,14 +355,15 @@ def record(workflow: dict, payload: dict, repo_root: str, *,
     if not work or work["phase"] not in ACTIVE_PHASES:
         raise VerificationRefused(None)
     helper = _scripts_verification()
-    document, log = _load_artifact(payload, repo_root, helper, deadline)
+    budget = bounded.ReadBudget()
+    document = _load_artifact(payload, repo_root, helper, deadline, budget)
     if document["head_moved"] or document["dirty_paths"]:
         raise VerificationRefused("incomplete_run")
     gate, argv = work.get("gate_argv"), document["argv"]
     if gate is not None and argv != gate:
         raise VerificationRefused("gate_changed")
     ran_at, code, reused = _current_code(document, gate, repo_root, helper, deadline)
-    outcome, exit_code = _run_outcome(document, log, helper)
+    outcome, exit_code = _run_outcome(document, helper, repo_root, deadline, budget)
     rows = workflow["verification"]
     row = {"code_identity": code, "ran_at": ran_at, "reused": reused, "argv": argv,
            "exit_code": exit_code, "raw_exit_code": document["exit_code"],
@@ -366,7 +371,9 @@ def record(workflow: dict, payload: dict, repo_root: str, *,
            "output_sha256": document["log"]["sha256"], "outcome": outcome,
            "proof": "caller-reported", "revision": len(rows)}
     escalated = outcome == "failed" and work["lane"] == "solo" and work["phase"] == "review"
-    new = {**workflow, "work": {**work, "gate_argv": argv}, "verification": [*rows, row]}
+    new = copy.deepcopy(workflow)
+    new["work"]["gate_argv"] = argv
+    new["verification"].append(row)
     return new, {"code_identity": code, "outcome": outcome, "reused": reused,
                  "escalated": escalated}
 
@@ -406,7 +413,7 @@ def accepted(workflow: dict, repo_root: str, *, deadline: float) -> str | None:
     if close["prd_sha256"] != work["prd_sha256"]:
         return "prd_changed"
     if any(entry["prd"] == work["prd"] and entry["discharge"] is None
-           for entry in workflow["custody"]):
+           for entry in workflow.get("custody", [])):
         return "custody_pending"
     if not same_code(repo_root, close["head_sha"], deadline=deadline):
         return "code_changed"
@@ -416,7 +423,7 @@ def accepted(workflow: dict, repo_root: str, *, deadline: float) -> str | None:
     jobs = workflow["jobs"]
     if any(job["exit_fact"] is None for job in jobs):
         return "builders_unsettled"
-    reviewers = set(review["reviewer_sessions"])
+    reviewers = set(review.get("reviewer_sessions", []))
     if any(job["exit_fact"]["native_session_id"] in reviewers for job in jobs
            if not job["spec"]["job_id"].startswith("review-")):
         return "session_conflict"
