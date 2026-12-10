@@ -67,7 +67,7 @@ def write_host(root: Path, revision: str, paths: tuple[str, ...] = SHARED) -> No
             },
             "package_revision": revision,
             "paths": list(paths),
-            "tasks": [{"tests": test, "command": f"pytest -q {test}", "passed": 5}],
+            "tasks": [{"tests": test, "command": f"pytest -q {test}", "passed": 5, "failed": 0, "exit_code": 0}],
             "real_host": {"status": "unavailable", "reason": "No real host is reachable."},
         },
     )
@@ -84,7 +84,7 @@ def procedure(root: Path, revision: str, paths: tuple[str, ...] = LISTED) -> dic
         },
         "package_revision": revision,
         "paths": list(paths),
-        "tasks": [{"tests": test, "command": f"pytest -q {test}", "passed": 12}],
+        "tasks": [{"tests": test, "command": f"pytest -q {test}", "passed": 12, "failed": 0, "exit_code": 0}],
         "real_host": {"status": "unavailable", "reason": "No real host is reachable."},
     }
 
