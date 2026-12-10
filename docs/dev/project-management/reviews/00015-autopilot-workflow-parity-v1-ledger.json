@@ -342,5 +342,77 @@
     "issue": "2 touched test(s) pass against the pre-change code: test_section_stops_at_level_two_or_three_headings_outside_fences_only, test_gate_failure_holds_no_task_set_write_outside_a_marked_section",
     "file": "tests/autopilot/test_procedures_rework_c1_prose.py",
     "reason": "single-voice; the base-passing prose tests are a helper boundary test and a scan that binds once procedure_checks.py carries the new tokens (Alice verified)"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Local plan renderer lets a multi-line task `name` forge task and field lines. I ran `render_local_plan` with name \"a\\n## Task 2: fake\\n- model: opus\\n- tier_reason: x\\n- estimated_tokens: 1\" and got a forged Task 2 section. The code comment says free text can never start a field or task line, but only field values are indented. A name that carries only `- model:`, `- tier_reason:` and `- estimated_tokens:` lines makes `check_local_plan` pass while the plan carries duplicate, forged fields.",
+    "file": "plugins/autopilot/scripts/reports.py:66",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "CHANGELOG claims the local plan's \"multi-line text can never fake a task or field line\". The `name` injection above contradicts it.",
+    "file": "plugins/autopilot/CHANGELOG.md:34",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Attempt-record schema has no field for the recorded route. per-task-review.md:174 says to record `route: pat native <model>` \"on the attempt record\", but attempt-logging.md defines no `route` field. Its `review` field (line 80) still lists \"runner unavailable\" under `failed:<cause>`, with no carve-out for the auth-unavailable route that the spec says must never be recorded as `failed:<cause>`.",
+    "file": "plugins/autopilot/skills/work/references/attempt-logging.md:80",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Local review flow records `route:` lines when the roster is built, from `available`. The runtime fallback text (`route_unavailable` leads to the native agent) never says to rewrite the lens's `route:` line, so the review file can name `codex` or `gemini` for a lens that actually ran native. The spec requires recording \"the route used\".",
+    "file": "plugins/autopilot/skills/review-work-completion/SKILL.md:195",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`codex-run.sh` exits 4 if the sandbox marker appears anywhere in the `-o` file after a zero exit. This is what the spec literally asks for. A legitimate codex review that quotes the marker, for example a review of this port's own diff or tests, is misclassified `route_unavailable` and sent to the substitute, losing the codex lens.",
+    "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:260",
+    "reason": "single-voice; restates the cycle-1 settled deferral on check_sandbox_marker (design text)"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`--controller-action NAME` accepts any string, including unknown ids and `local` or `ovcaq-required` ids, and always prints `controller-required` with exit 3. The refusal text is not checked against `capabilities.json`. It fails closed and writes nothing.",
+    "file": "plugins/autopilot/scripts/autopilot.py:405",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`resolve_paths` does no containment check. An absolute or `..` path for kinds `packaged`, `artifact` or `caller` resolves outside its base. `stage_blind_inputs` copies whatever `row[\"path\"]` names. Callers are trusted, so this is low risk.",
+    "file": "plugins/autopilot/scripts/reports.py:95",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The acceptance name `provider_runner_auth_expired` and the scenario names `controller_entry_not_yet_wired` and `local_design_plan_artifacts` map to no test id. The checks exist under other names: `test_pat_runner_auth_failure_routes_to_the_native_agent_at_the_same_model`, `test_exit_one_auth_failure_routes_native_without_retry`, and the prose scans in `test_procedures_fast_track.py`. Most checks are regex scans over prose, so they bind documentation wording, not behavior.",
+    "file": "tests/autopilot/test_integrations.py:120",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "F03. `KEPT_BULLETS` still says its digests come from `5eb0de9`, but the tuple now includes digests for the cycle-2 rewrite. The comment gives future maintainers the wrong revision for reproducing the fixture.",
+    "file": "tests/autopilot/test_procedures_exit_gate.py:392",
+    "reason": "single-voice"
   }
 ]
