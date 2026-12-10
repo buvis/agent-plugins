@@ -93,7 +93,7 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
     "tools/autopilot/probe-host.py",
     "tools/autopilot/build-compatibility.py",
 })
-OTHER_ASSETS_SHA = "38db9d88198e996b783a78c3389ecb932ed889693c694447391cfb1be94015c1"
+OTHER_ASSETS_SHA = "2cfff1be058129e62505afe88812f4ed9e3e64405cc10e9ff02f355ef781aa35"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
