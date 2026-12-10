@@ -389,7 +389,8 @@ FIXED_DENY = {  # a bullet with these words states the opposite fix
                                r"|\bruns? unsandboxed\b",
 }
 SCRIPT_PATH = re.compile(r"(?:^|[\s`(])(?:scripts|skills/[^/\s]+/scripts)/[\w.-]+\.(?:py|sh)")
-# short_digest of every [Unreleased] bullet at 5eb0de9 except the two naming a script path (SCRIPT_PATH).
+# short_digest of every [Unreleased] bullet at 0997a09 except the integrations-helper and Fixed sandbox-preflight
+# bullets, which the ADDED and FIXED needles guard instead.
 KEPT_BULLETS = (
     "380bed492229e26b", "24c540e41ac3b497", "6e1fa725e09eebd5", "c62db6dcfcc57b48", "d161b5821d98c35d",
     "808b64b3286c4864", "db6111a7988b4780", "b55b8108e33ed603", "b4716007f4c2dd71", "ecc31a1c35d73601",

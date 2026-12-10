@@ -63,11 +63,11 @@ def split_by_prompt_bytes(
 def render_local_plan(prd_stem: str, tasks: list[dict]) -> str:
     lines = [f"{PLAN_HEADER}{prd_stem}", "", NOT_PERSISTED]
     for number, task in enumerate(tasks, 1):
-        lines.append(f"## Task {number}: {task['name']}")
+        # Indent continuation lines so free text never starts a field or task line.
+        lines.append(f"## Task {number}: " + str(task["name"]).replace("\n", "\n  "))
         for field in PLAN_FIELDS:
             if field in task:
                 value = task[field]
-                # Indent continuation lines so free text never starts a field or task line.
                 shown = json.dumps(value) if field in ("files", "blocked_by") else str(value).replace("\n", "\n  ")
                 lines.append(f"- {field}: {shown}")
     return "\n".join(lines) + "\n"
