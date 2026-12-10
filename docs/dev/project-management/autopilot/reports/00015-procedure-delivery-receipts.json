@@ -5,7 +5,7 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
     "artifact_sha256": "0b415e723ef22747c2391abe29e0546efb03917accf7005504693a75d0871a8c"
   },
-  "package_revision": "0997a09ed1c8f738813412335f982b75bf296118",
+  "package_revision": "7f8099b2ef49811ced8a9f51166fdc7c3ee71d7f",
   "paths": [
     "plugins/autopilot/CHANGELOG.md",
     "plugins/autopilot/README.md",
@@ -76,11 +76,11 @@
       "task": "AP00015 adapted skill procedures, references and exit gate",
       "tests": "tests/autopilot/test_procedures.py tests/autopilot/test_procedures_exit_gate.py tests/autopilot/test_procedures_fast_track.py tests/autopilot/test_procedures_plan_tasks.py tests/autopilot/test_procedures_recovery.py tests/autopilot/test_procedures_review.py tests/autopilot/test_procedures_run_autopilot.py tests/autopilot/test_procedures_run_autopilot_refs.py tests/autopilot/test_procedures_small_skills.py tests/autopilot/test_procedures_work.py tests/autopilot/test_procedures_work_refs.py tests/autopilot/test_procedures_work_runtime.py",
       "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_procedures.py tests/autopilot/test_procedures_exit_gate.py tests/autopilot/test_procedures_fast_track.py tests/autopilot/test_procedures_plan_tasks.py tests/autopilot/test_procedures_recovery.py tests/autopilot/test_procedures_review.py tests/autopilot/test_procedures_run_autopilot.py tests/autopilot/test_procedures_run_autopilot_refs.py tests/autopilot/test_procedures_small_skills.py tests/autopilot/test_procedures_work.py tests/autopilot/test_procedures_work_refs.py tests/autopilot/test_procedures_work_runtime.py -q --tb=line",
-      "passed": 765,
+      "passed": 766,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 38.38
+      "duration_seconds": 35.85
     },
     {
       "task": "AP00015 capabilities contract, integrations, reports, review rosters and blind inputs",
@@ -90,7 +90,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 3.75
+      "duration_seconds": 3.64
     },
     {
       "task": "AP00015 procedure receipt chain, provenance and resource closure",
@@ -100,7 +100,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 7.45
+      "duration_seconds": 7.86
     }
   ],
   "real_host": {
