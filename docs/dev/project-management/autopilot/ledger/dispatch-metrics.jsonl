@@ -2163,3 +2163,6 @@
 {"id":"ad846d2f","ended_at":1796906570,"elapsed_s":367,"outcome":"ok","detail":null}
 {"id":"cc2cd99f","ended_at":1796935643,"elapsed_s":29440,"outcome":"ok","detail":null}
 {"id":"ad846d2f","ended_at":1796935643,"elapsed_s":29440,"outcome":"ok","detail":null}
+{"id":"92e7a7ee","kind":"pat","task":"24","queued_at":1796935970,"prompt_bytes":24503}
+{"id":"92e7a7ee","ended_at":1796936003,"elapsed_s":33,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1796937136,"phase":"done","prd":"00015-autopilot-workflow-parity-v1.md"}
