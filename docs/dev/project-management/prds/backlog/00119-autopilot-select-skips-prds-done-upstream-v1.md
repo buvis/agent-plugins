@@ -55,6 +55,9 @@ Tell selection which local PRD candidates the remote default branch already hold
 plugins/autopilot/controller/autopilot_state/lifecycle.py   # all three features
 plugins/autopilot/CHANGELOG.md                              # Fixed entry
 tests/autopilot/test_controller_lifecycle.py                # new tests
+docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json   # re-sealed pin
+docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json         # re-sealed pin
+tools/autopilot/source-map.json                             # regenerated helper map
 ```
 
 ### Module: Controller lifecycle
@@ -78,6 +81,12 @@ New symbols: `done_upstream`
   - `test_enter_rejects_a_prd_done_on_origin`
 New symbols: `test_select_eligible_skips_a_prd_done_on_origin`, `test_select_eligible_selects_normally_without_an_origin`, `test_select_eligible_checks_the_existing_ref_when_fetch_fails`, `test_enter_rejects_a_prd_done_on_origin`
 
+### Module: Delivery pins
+- **Maps to capability**: Upstream completion check
+- **Location**: the two delivery receipts and `tools/autopilot/source-map.json` in the tree above
+- **Responsibility**: Bind the receipts to the new controller bytes. The 00018 receipt names `lifecycle.py`, so a change to that file needs a re-seal.
+- **Exports**: Updated JSON files only.
+
 ## Dependency Graph
 
 ### Foundation Layer (Phase 0)
@@ -90,7 +99,7 @@ No dependencies - built first.
 - **Lifecycle tests**: Depends on [Controller lifecycle].
 
 ### Integration Layer (Phase 2)
-- No further modules; the changelog entry closes the PRD.
+- **Delivery pins**: Depends on [Controller lifecycle]. The re-seal closes the PRD.
 
 ## Implementation Phases
 
@@ -98,19 +107,27 @@ No dependencies - built first.
 **Goal**: A tested reader for the done list on origin.
 
 **Tasks**:
-- [ ] Add `done_upstream` to `plugins/autopilot/controller/autopilot_state/lifecycle.py`, with the four steps of "Read the done list on origin", and add `test_select_eligible_selects_normally_without_an_origin` and `test_select_eligible_checks_the_existing_ref_when_fetch_fails` to `tests/autopilot/test_controller_lifecycle.py` (no deps) - Acceptance: `python -m pytest tests/autopilot/test_controller_lifecycle.py -k "without_an_origin or fetch_fails" -q` passes. The fetch-fails test builds a clone of a local bare repo, commits the PRD to the bare repo's `prds/done/`, fetches once, then points `remote.origin.url` at a missing path, and asserts that the skip note contains `fetch failed`.
+- [ ] Add `done_upstream` to `plugins/autopilot/controller/autopilot_state/lifecycle.py`, with the four steps of "Read the done list on origin", and add `test_select_eligible_selects_normally_without_an_origin` to `tests/autopilot/test_controller_lifecycle.py` (no deps) - Acceptance: `python -m pytest tests/autopilot/test_controller_lifecycle.py -k without_an_origin -q` passes; the test also asserts `done_upstream(root, fetch=True) == (frozenset(), "")` in a repo without origin.
 
-**Exit Criteria**: `done_upstream` returns the done basenames from a real remote-tracking ref, and returns an empty set without an origin.
+**Exit Criteria**: `done_upstream` returns `(frozenset(), "")` in a repo without an origin. The Phase 1 tests cover a real remote-tracking ref.
 
 ### Phase 1: Wiring
 **Goal**: Selection and entry exclude done-upstream PRDs.
 
 **Tasks**:
-- [ ] Call `done_upstream(project_root, fetch=True)` in `select_eligible` and append the skip records exactly as "Skip done-upstream candidates at pick time" gives them. Add `test_select_eligible_skips_a_prd_done_on_origin` (depends on: Phase 0) - Acceptance: `python -m pytest tests/autopilot/test_controller_lifecycle.py -k done_on_origin -q` passes. The test puts `00001-a.md` in local `backlog/` and on origin's `prds/done/`, and `00002-b.md` only in local `backlog/`. It asserts `00002-b.md` is picked and `skipped[0]` has `prd == "00001-a.md"`, `command == "upstream"`, `exit_code == -1` and `note == "done upstream on origin/master"`.
+- [ ] Call `done_upstream(project_root, fetch=True)` in `select_eligible` and append the skip records exactly as "Skip done-upstream candidates at pick time" gives them. Add `test_select_eligible_skips_a_prd_done_on_origin` and `test_select_eligible_checks_the_existing_ref_when_fetch_fails` (depends on: Phase 0) - Acceptance: `python -m pytest tests/autopilot/test_controller_lifecycle.py -k "done_on_origin or fetch_fails" -q` passes. The done-on-origin test puts `00001-a.md` in local `backlog/` and on origin's `prds/done/`, and `00002-b.md` only in local `backlog/`. It asserts `00002-b.md` is picked and `skipped[0]` has `prd == "00001-a.md"`, `command == "upstream"`, `exit_code == -1` and `note == "done upstream on origin/master"`. The fetch-fails test builds a clone of a local bare repo, commits the PRD to the bare repo's `prds/done/`, fetches once, then points `remote.origin.url` at a missing path, and asserts that the skip note contains `fetch failed`.
 - [ ] Call `done_upstream(Path(current["repo_root"]), fetch=False)` in `enter` and drop the matches from `candidates`. Add `test_enter_rejects_a_prd_done_on_origin` (depends on: the task above) - Acceptance: `python -m pytest tests/autopilot/test_controller_lifecycle.py -k enter_rejects_a_prd_done_on_origin -q` passes. The test asserts a `ProtocolError` with code `rejected_evidence`, and asserts that the PRD is still in `backlog/` (`bucket_of` returns `["backlog"]`).
 - [ ] Add under `### Fixed` in `plugins/autopilot/CHANGELOG.md`: `- **autopilot**: selection and entry skip a PRD that origin's default branch already holds in prds/done/` (depends on: the tasks above) - Acceptance: `rg -c "already holds in prds/done/" plugins/autopilot/CHANGELOG.md` prints `1`.
 
 **Exit Criteria**: The four new tests pass. The orchestrator runs the full suite once at the end, and the existing tests in `tests/autopilot/test_controller_lifecycle.py`, `tests/autopilot/test_controller_scope.py` and `tests/autopilot/test_controller_integration.py` pass unchanged. Their temp repos have no origin, so the check returns an empty set for them.
+
+### Phase 2: Integration
+**Goal**: Keep provenance green.
+
+**Tasks**:
+- [ ] Re-seal the delivery pins: commit the code, re-run each `tasks[].command` in the 00018 receipt and write its counts, exit code and duration, set its `package_revision` to the code commit, update the 00014 receipt's `supersedes.artifact_sha256` and `package_revision`, then run `python3 tools/autopilot/update_helper_map.py --map tools/autopilot/source-map.json` (depends on: Phase 1) - Acceptance: `python3 tools/autopilot/update_helper_map.py --map tools/autopilot/source-map.json --check` exits 0; `python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q` passes after the commit (`test_package.py` reads `git archive HEAD`, so it sees only committed bytes).
+
+**Exit Criteria**: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot -q` and `python3 scripts/validate.py` pass.
 
 ## Test Strategy
 

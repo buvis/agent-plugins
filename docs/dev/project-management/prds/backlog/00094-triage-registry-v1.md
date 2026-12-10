@@ -1,7 +1,7 @@
 ---
 default_model: opus
 model_tier_rationale: Concurrent Git publication and recovery require controlled interleavings.
-eligibility: test -f docs/dev/project-management/prds/done/00020-autopilot-controller-review-v1.md && test -f docs/dev/project-management/prds/done/00016-autopilot-controller-integration-v1.md && command -v "${OVCAQ_TRIAGE_EXECUTABLE:-ovcaq}" >/dev/null
+eligibility: test -f docs/dev/project-management/prds/done/00111-autopilot-triage-registry-publication-v1.md && test -f docs/dev/project-management/prds/done/00016-autopilot-controller-integration-v1.md && command -v "${OVCAQ_TRIAGE_EXECUTABLE:-ovcaq}" >/dev/null
 ---
 # Verify default-branch publication of triage stubs
 
@@ -10,7 +10,7 @@ Source: [Discovery 00094](../../intake/processed/00094-triage-stub-numbers-on-de
 ## Overview
 
 ### Problem Statement
-A stale worktree can reuse an intake or PRD number. A hold stub committed only on the work branch stays invisible to other writers. PRD 00020 owns publication and PRD 00016 owns the post-loop handoff. OVCAQ 00060 owns its managed consumer. This PRD tests their combined contract through the shipped interfaces.
+A stale worktree can reuse an intake or PRD number. A hold stub committed only on the work branch stays invisible to other writers. PRD 00111 owns publication (split from 00020 on 2026-12-03) and PRD 00016 owns the post-loop handoff. OVCAQ 00060 owns its managed consumer. This PRD tests their combined contract through the shipped interfaces.
 
 ### Target Users
 Autopilot operators running batches in linked Git worktrees.
@@ -59,7 +59,7 @@ New symbols: `tests/autopilot/test_triage_registry.py`
 ## Dependency Graph
 
 ### Foundation Layer (Phase 0)
-- Registry conformance fixtures depend on the public interfaces delivered by 00020 and 00016. Reuse the existing controller CLI test harness.
+- Registry conformance fixtures depend on the public interfaces delivered by 00111 and 00016. Reuse the existing controller CLI test harness.
 
 ### Core Layer (Phase 1)
 - Publication scenarios depend on Phase 0 fixtures.
