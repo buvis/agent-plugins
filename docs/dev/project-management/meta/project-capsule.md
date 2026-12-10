@@ -128,7 +128,10 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 ## Active Work
 
 ### Batch 202611301243 (AP00015, 2026-11-30)
-- [ ] 00015-autopilot-workflow-parity-v1.md (wip, build: design + 17-task plan done, work starts at task 1)
+- [x] 00015-autopilot-workflow-parity-v1.md (done, 3 cycles; converged at cycle 3 with tail sweep task 24 on `feature/00015-autopilot-workflow-parity`; 1 low deferred note on codex-run.sh sandbox-marker scan scope)
+- [ ] backlog: 00016, 00017, 00020, 00021, 00094, 00096, 00097, 00104
+
+Observations: the 14 MB source map must be edited through map_slice.py or scratch scripts; the procedure receipt must be re-minted after the last package byte change.
 
 ### Batch 202611291453 (AP00014 v2 attempt 3, 2026-11-29)
 - [x] 00014-autopilot-host-execution-v2.md (done, 1 cycle; nine cycle-3 repairs plus a converged D1 tail sweep (guards.py R1/R3/R8) verified and completed on `bugfix/ap00014-v2-cap-recovery`; 3 deferred decisions on hook-interception proof, one minted as hold stub 00104)

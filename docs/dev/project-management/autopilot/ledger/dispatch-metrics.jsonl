@@ -2166,3 +2166,5 @@
 {"id":"92e7a7ee","kind":"pat","task":"24","queued_at":1796935970,"prompt_bytes":24503}
 {"id":"92e7a7ee","ended_at":1796936003,"elapsed_s":33,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1796937136,"phase":"done","prd":"00015-autopilot-workflow-parity-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1796938301,"phase":"done","prd":"00015-autopilot-workflow-parity-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1796938366,"phase":"build","prd":"00015-autopilot-workflow-parity-v1.md"}
