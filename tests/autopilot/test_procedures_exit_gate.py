@@ -399,17 +399,19 @@ KEPT_BULLETS = (
     "151e74b52fffc70d", "10998b853119490e", "e1fd82f1792a9515", "47b1099a42c4ca4a", "af5519e8035906b8",
     "1e55a59bf7f7f022", "18e414027ed32494", "cdf7873ffe6e44c9", "2994f1c23cfeb82a", "50efb120037b791b",
     "2d85d2e88518f929", "a906d009f302a67a", "1c45fa87f0bab1b5", "f1dfc8a7a4f97a63", "542fc5b174033caa",
-    "1b8f85b80219663b", "1d6eb04d1bbb314e", "1c1849afe36605e7", "89743a8cb7ea2e28", "7b7138ac4b191ab2",
-    "f48f19c02dc2cb70", "070b1a8819297483", "fc433a1a6de1990a", "e5cfbf2c8e389152", "cc5181cb766328ac",
-    "3d36f0b829f90bf5", "9f63674f88222141", "7941a0a70f7fb485", "a95b96e74803702b", "e1dd1517e0eb0e18",
-    "93dc5d30d9be78ea", "bee2bb40f03310af", "e9cb0fd97c60d0fb", "37c6c053084d384b", "e5a3beb033a308e6",
-    "557bd6425df6be2a", "6fa92fbea3895823", "5dba4f808d2de63b", "b70f949ba27b54e6", "a74a06a3d963d80e",
-    "f8454cd985e28314", "c0a628a87ce441c8", "82897f5e6763b018", "1003f22f6b763dc7", "8859197925d83063",
-    "0b2683db474bb6dc", "09406fd05cd18395", "96903ff50947fe0b", "624ae31e8482fa8a", "0b0fb7ab70550a4a",
-    "f8a2d3afc778e0a4", "2c1edc4ae2cba982", "9c30e8ef42fd26dd", "70c3e56f655f2996", "a6ff4d8f318db9dd",
-    "f5f4757a39a27ad8", "470141784c314bf2", "a189f2953ea26a6f", "0726378b109a4fc5", "0b66eb5fbaf10148",
-    "b00926600640c102", "3e47b3d2208eea9b", "7fe5c939cf82efb4", "8e0a8465a8f799e8", "d01a271304454893",
-    "099b8a5f89cb2acf", "4636e4eba75310e0")
+    "1d6eb04d1bbb314e", "1c1849afe36605e7", "89743a8cb7ea2e28", "7b7138ac4b191ab2", "f48f19c02dc2cb70",
+    "070b1a8819297483", "fc433a1a6de1990a", "e5cfbf2c8e389152", "cc5181cb766328ac", "3d36f0b829f90bf5",
+    "9f63674f88222141", "7941a0a70f7fb485", "a95b96e74803702b", "e1dd1517e0eb0e18", "93dc5d30d9be78ea",
+    "bee2bb40f03310af", "e9cb0fd97c60d0fb", "37c6c053084d384b", "e5a3beb033a308e6", "557bd6425df6be2a",
+    "6fa92fbea3895823", "5dba4f808d2de63b", "b70f949ba27b54e6", "a74a06a3d963d80e", "f8454cd985e28314",
+    "c0a628a87ce441c8", "82897f5e6763b018", "1003f22f6b763dc7", "8859197925d83063", "0b2683db474bb6dc",
+    "09406fd05cd18395", "96903ff50947fe0b", "624ae31e8482fa8a", "0b0fb7ab70550a4a", "f8a2d3afc778e0a4",
+    "2c1edc4ae2cba982", "9c30e8ef42fd26dd", "70c3e56f655f2996", "f5f4757a39a27ad8", "470141784c314bf2",
+    "a189f2953ea26a6f", "0726378b109a4fc5", "0b66eb5fbaf10148", "b00926600640c102", "3e47b3d2208eea9b",
+    "7fe5c939cf82efb4", "8e0a8465a8f799e8", "099b8a5f89cb2acf", "4636e4eba75310e0", "134a76ae0ab51565",
+    "96e82cb3c62af2ea", "ae4e064c66904373", "3e05189a4e68e8da", "75280a6e35a18fb9", "eb44f8827a9fed8c",
+    "c1c3249089194b9e", "48b1f961501aed84", "ddcec7076664a2d0", "f7abc61a378332d2", "ef39959bce7518a1",
+    "9401c785a28c9962", "0db7fac12313db19", "e47b74ec787e83d3", "9e058a9b2b4b96ba")
 
 
 def unreleased_bullets(text: str) -> dict[str, list[str]]:
@@ -450,7 +452,7 @@ def changelog_drift(text: str, baseline: tuple[str, ...]) -> list[str]:
 def test_changelog_unreleased_holds_the_contract_bullets():
     text = CHANGELOG.read_text()
     assert changelog_missing(text, CAPABILITIES) == []
-    assert len(KEPT_BULLETS) == len(set(KEPT_BULLETS)) == 92
+    assert len(KEPT_BULLETS) == len(set(KEPT_BULLETS)) == 104
     assert changelog_drift(text, KEPT_BULLETS) == []
 
 
