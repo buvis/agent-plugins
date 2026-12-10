@@ -103,8 +103,8 @@ def valid_successor(root: Path, revision: str = REVISIONS[0]) -> dict:
         "package_revision": revision,
         "paths": [*SHARED, CONTRACT, *CONTROLLER],
         "tasks": [
-            {"tests": tests[0], "command": f"pytest -q {tests[0]}", "passed": 31},
-            {"tests": tests[1], "command": f"pytest -q {tests[1]}", "passed": 9},
+            {"tests": tests[0], "command": f"pytest -q {tests[0]}", "passed": 31, "failed": 0, "exit_code": 0},
+            {"tests": tests[1], "command": f"pytest -q {tests[1]}", "passed": 9, "failed": 0, "exit_code": 0},
         ],
         "real_host": {
             "status": "unavailable",

@@ -78,12 +78,21 @@ def validate_receipts(receipts: dict, prd: str = "00013") -> None:
             raise ValueError("receipts package_revision must be 40 lowercase hex")
 
 
+def require_clean_tasks(receipts: dict) -> None:
+    """Refuse a task row unless it records zero failures and exit code 0."""
+    for task in receipts["tasks"]:
+        for key in ("failed", "exit_code"):
+            if type(task.get(key)) is not int or task[key] != 0:
+                raise ValueError(f"receipt task needs {key} 0: {task.get('task')!r}")
+
+
 def validate_successor_receipts(
     successor: dict, supersedes_artifact: dict | None
 ) -> None:
     if not isinstance(successor, dict):
         raise ValueError("successor receipts must be a JSON object")
     validate_receipts(successor, prd="00018")
+    require_clean_tasks(successor)
     if "package_revision" not in successor:
         raise ValueError("successor receipts need a package_revision")
     if (
@@ -116,6 +125,7 @@ def validate_host_receipts(receipts: dict, supersedes_artifact: dict | None) -> 
     if not isinstance(receipts, dict):
         raise ValueError("host receipts must be a JSON object")
     validate_receipts(receipts, prd=HOST_RECEIPT_PRD)
+    require_clean_tasks(receipts)
     if "package_revision" not in receipts:
         raise ValueError("host receipts need a package_revision")
     if (

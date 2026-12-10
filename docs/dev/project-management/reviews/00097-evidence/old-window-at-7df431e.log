@@ -1,0 +1,51 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.15.2, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/bob/git/src/worktrees/agent-plugins/replay-00097
+collected 32 items
+
+tests/autopilot/test_controller_bootstrap.py ....FFF.......F............ [ 84%]
+..FFF                                                                    [100%]
+
+=================================== FAILURES ===================================
+/Users/bob/git/src/worktrees/agent-plugins/replay-00097/plugins/autopilot/controller/autopilot_state/actors.py:179: autopilot_state.store.StateLinkCountError: unsafe regular file
+/Users/bob/git/src/worktrees/agent-plugins/replay-00097/plugins/autopilot/controller/autopilot_state/paths.py:49: autopilot_state.store.StateLinkCountError: unsafe controller path: /private/var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/tmpdin_cbps/project/.autopilot/controller/state.json
+/Users/bob/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/case.py:207: AssertionError: TimeoutExpired not raised
+/Users/bob/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/lib/python3.15/unittest/case.py:772: AssertionError: 2.3887323749950156 not less than 0.5
+/Users/bob/git/src/worktrees/agent-plugins/replay-00097/tests/autopilot/test_controller_bootstrap.py:641: TypeError: retry_link_count() takes 1 positional argument but 2 positional arguments (and 1 keyword-only argument) were given
+/Users/bob/git/src/worktrees/agent-plugins/replay-00097/tests/autopilot/test_controller_bootstrap.py:649: AttributeError: module 'autopilot_state.store' has no attribute 'writer_holds_lock'
+/Users/bob/git/src/worktrees/agent-plugins/replay-00097/tests/autopilot/test_controller_bootstrap.py:625: TypeError: retry_link_count() takes 1 positional argument but 2 positional arguments (and 1 keyword-only argument) were given
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_absent_snapshot_uses_selected_root_and_creates_nothing
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_archiving_controller_allows_new_identities_at_the_same_project_path
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_argument_misuse_exits_two_without_echoing_untrusted_values
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_bootstrap_publishes_one_private_operator_state_and_receipt
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_concurrent_bootstrap_has_one_workflow_and_replays_same_request
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_concurrent_distinct_bootstrap_requests_have_exactly_one_winner
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_contract_without_project_root_matches_public_metadata_and_current_scope
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_credentials_reject_wrong_permissions_symlinks_hardlinks_and_secrets
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_existing_open_requires_authentication_and_records_exact_receipts
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_inspection_under_its_own_state_lock_does_not_wait_on_itself
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_lost_ack_replay_returns_exact_response_and_preserves_all_bytes
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_private_ignores_cover_state_credentials_and_sibling_archives
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_recorded_request_changes_and_stale_new_requests_do_not_write
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_request_byte_and_utf8_identity_limits_accept_the_exact_boundary
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_request_identity_utf8_limit_applies_to_varied_ascii_and_multibyte_values
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_reserved_operations_reject_without_receipts_or_credentials
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_snapshot_reveals_named_metadata_without_credential_or_receipt_material
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_snapshot_waits_for_existing_exclusive_lock
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_state_without_lock_still_requires_recovery
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_strict_envelope_rejections_happen_before_store_creation
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_strict_json_rejects_duplicate_nonfinite_utf8_trailing_and_deep_input
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_transient_link_count_at_final_recheck_is_retried
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_transient_link_count_at_open_is_retried
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_unknown_operation_names_never_alias_workflow_open
+PASSED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_wrong_project_workflow_actor_epoch_and_job_never_change_bytes
+FAILED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_bootstrap_race_never_reports_recovery_required_in_private_layout
+FAILED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_bootstrap_race_never_reports_recovery_required_in_resolve_project_root
+FAILED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_cli_replay_waits_for_a_publishing_writer
+FAILED tests/autopilot/test_controller_bootstrap.py::ControllerBootstrapTest::test_persistent_extra_link_to_state_is_still_refused
+FAILED tests/autopilot/test_controller_bootstrap.py::RetryLinkCountTest::test_retries_while_a_writer_holds_the_lock
+FAILED tests/autopilot/test_controller_bootstrap.py::RetryLinkCountTest::test_shared_holders_are_not_writers
+FAILED tests/autopilot/test_controller_bootstrap.py::RetryLinkCountTest::test_wrong_count_without_a_writer_gets_one_more_run_then_raises
+======================== 7 failed, 25 passed in 16.95s =========================

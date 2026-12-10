@@ -43,6 +43,16 @@ It takes `project_root` from the request and joins a relative `artifact_root`
 onto it, so a subdirectory root reproduced the bug. `stage_review` now swaps a
 subdirectory root for its git toplevel. The new test failed before the fix.
 
+## Fixes made outside the source repo
+
+claude-autopilot is frozen, so a fix to a copied helper that landed in another
+buvis repo never reaches the pin or the repin target `7e17947b`. Each row is an
+open obligation for its owner, like the rows above.
+
+| Commit | Change | Disposition | Owner (per existing map rows) | Planned rows at repin |
+| --- | --- | --- | --- | --- |
+| `buvis/agent-skills@26960be` | Its copy of `sonnet-run.sh` loads `CLAUDE_CODE_OAUTH_TOKEN` from `CLAUDE_SETUP_TOKEN_FILE` (default `$HOME/.local/secrets/claude-setup-token`) when the caller's environment lacks it and `RUN_AGENT_CLAUDE_LOGIN` is unset; a caller's own token is kept. Claude Code strips the token from tool subprocesses, so a nested `claude -p` fell back to the shared Keychain login and failed ("OAuth token revoked" 2026-11-15, "OAuth session expired" in Pat per-task reviews 2026-11-25). The frozen source and the installed 0.10.0 copy lack it. | port, provider environment | `buvis/ovcaq#00059` (owns the sonnet runner launch rows, `CODE-R31`: argv, environment and isolated job launch) | configuration rows `environment:CLAUDE_SETUP_TOKEN_FILE` and `environment:RUN_AGENT_CLAUDE_LOGIN`; behavior row for the token fallback; regression rows for the four `T15` cases of the agent-skills `test_sonnet_run.sh` (loaded from file when unset, caller value kept, Keychain opt-out honoured, missing file leaves it unset), `replaced`, OVCAQ 00059. The launch reads a secret file: it must never write the token value into a request file, launch instruction or log. AP 00015's `provider_runner_auth_expired` route stays the fallback when no token is available. |
+
 ## Uncommitted claude-autopilot edits (2026-10-27/28)
 
 Not committed, not changed. Read only. The repo is frozen, so these edits
