@@ -1,6 +1,6 @@
 # Backlog review - agent-plugins - 2026-12-10
 
-Verdict: NO-GO (2 Blocking open: the 00015 half of Blocking 1, the 00016 half of Blocking 6). The text synced from `feature/00020` is not reviewed.
+Verdict: NO-GO (1 Blocking open: the 00015 half of Blocking 1). The 00016 half of Blocking 6 closed 2026-12-10: master's 00016 `eligibility:` line now carries `done/00111-*`, the same one-line change as `feature/00020` at 30d0d1e (the branch's other two hunks revert master's 6f0c37f explicit-PRD edit, so they were not copied). The text synced from `feature/00020` is not reviewed. Do not run a loop on master until `feature/00020` lands: master's `wip/00020` would be resumed while its worktree builds it.
 
 Mode: report-only at first. Steps 8-9 did not run in the review session. The user walked the decisions later on 2026-12-10; see "Decisions applied".
 Measured on `master` at `6f0c37f`, 2026-12-10. The working tree is dirty (see Blocking 1).
