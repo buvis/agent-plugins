@@ -107,6 +107,15 @@ Registry personas dispatch by name:
   `Agent type 'rita' not found`, listing `autopilot:rita` among the available
   types. This bites every lane that names a persona — Alice, Blake, Eve, Bob's
   Claude fallback, Eve's Claude substitute — and any lane added later. Prefix it.
+- **When the named type is unavailable.** This package ships the persona files,
+  not agent registrations, so `autopilot:<persona>` resolves only on a host that
+  registers them (a failed dispatch reads `Agent type '<name>' not found`). Then
+  dispatch the host's generic agent (`general-purpose` on Claude Code) with the
+  persona file's body (frontmatter stripped, placeholders filled) as the prompt,
+  the lens's explicit model and effort, and the persona's `tools` set from
+  § Tool sets: a reviewer never gets `Edit` or `Write`, and Ivan keeps the edit
+  tools his allowlist needs. Record `route: <persona> generic <model>`. This is a
+  route change and spends no retry.
 - **CLI lanes** — the skill assembles persona body + substitutions into a
   prompt file and passes it to the runner with `-f`, unchanged.
 - **Workflow lanes** — the orchestrating skill reads the seven bodies and

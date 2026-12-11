@@ -116,8 +116,11 @@ so files under `hooks/tests/` are never picked up.
 
 ```bash
 # Read-only: the ported diagnosis (the source doctor's `check` verb)
-python3 <absolute path of ../../scripts/autopilot.py> --diagnose
+python3 <absolute path of ../../scripts/autopilot.py> --diagnose --project-root <project root>
 ```
+
+`--project-root` is required; the facade exits 2 without it. Pass the project
+root (`git rev-parse --show-toplevel`).
 
 The source `repair` verb is not ported (intake 00107): it restored
 missing/empty/stale/syntax-broken known hooks from their canonical source and

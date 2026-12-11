@@ -171,6 +171,11 @@ def place_lines(path: Path, skill: str, root: Path, entries: dict[int, int | Non
                                         lines, entries)
         chosen |= placed
         errors += problems
+    # A line on an adapted-out edge would leave a row the closure check rejects.
+    errors += [f"{rows[index]['source_path']}:{rows[index]['source_line']}: {rows[index]['reference']}: "
+               f"edge is adapted-out; restore its status before placing line {line}"
+               for index, line in sorted(chosen.items())
+               if line is not None and rows[index].get("status") == "adapted-out"]
     if errors:
         return errors
     for index, line in sorted(chosen.items()):

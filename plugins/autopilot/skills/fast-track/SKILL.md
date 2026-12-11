@@ -46,6 +46,15 @@ exactly.
 A dispatch block's `prompt:` line names its rendered file and stands for that
 sentence with the path filled in.
 
+**Named agent types.** `autopilot:ivan`, `autopilot:alice`, `autopilot:blake` and
+`autopilot:eve` resolve only on a host that registers the persona files; this
+package ships the files, not the registration. When a dispatch fails with
+`Agent type '<name>' not found`, or the host has no named-agent registry, send the
+same prompt to the host's generic agent (`general-purpose`) at the block's `model:`.
+A reviewer gets read tools only, never `Edit` or `Write`; Ivan gets his allowlist.
+Report `route: <persona> generic <model>`. This is a route change and spends no
+retry.
+
 `<prompt renderer>` in the render blocks is the host's prompt renderer,
 `render_prompt.py`; this package does not ship it. Without it, build each
 prompt by hand from the template the block names: replace each `{NAME}`

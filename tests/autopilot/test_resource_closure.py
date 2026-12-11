@@ -391,6 +391,25 @@ def test_relines_maps_equal_counts_kth_to_kth_and_writes_only_with_write(tmp_pat
     assert mapping.read_bytes() == encode(map_document(expected))
 
 
+def test_relines_refuses_to_place_a_line_on_an_adapted_out_edge(tmp_path: Path) -> None:
+    held = edge_at(10, "scripts/x.py") | {"destination_line": None, "status": "adapted-out"}
+    pkg, mapping, _ = relines_fixture(tmp_path, "\n## Steps\n\nRun `python3 scripts/x.py`.\n", [held])
+    before = mapping.read_bytes()
+    for extra in ((), ("--write",)):
+        result = run_relines(pkg, mapping, *extra)
+        assert result.returncode == 2, (extra, result.stdout, result.stderr)
+        assert "adapted-out" in result.stderr and "scripts/x.py" in result.stderr, result.stderr
+        assert mapping.read_bytes() == before, extra
+
+
+def test_relines_still_keeps_an_adapted_out_edge_dropped_with_an_explicit_null(tmp_path: Path) -> None:
+    held = edge_at(10, "scripts/x.py") | {"destination_line": None, "status": "adapted-out"}
+    pkg, mapping, _ = relines_fixture(tmp_path, "\n## Steps\n\nNo script here.\n", [held])
+    result = run_relines(pkg, mapping, "--map", "10=null", "--write")
+    assert result.returncode == 0, result.stderr
+    assert mapping.read_bytes() == encode(map_document([placed(held, None)]))
+
+
 def test_relines_for_a_skill_without_edges_changes_nothing(tmp_path: Path) -> None:
     pkg, mapping, _ = relines_fixture(tmp_path, EQUAL_BODY, [edge_at(10, "scripts/x.py", "e2")])
     before = mapping.read_bytes()

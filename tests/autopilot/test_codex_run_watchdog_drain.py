@@ -87,6 +87,49 @@ def test_watchdog_still_stops_a_hung_fresh_run_after_a_failed_resume(tmp_path):
     assert elapsed < 2 + MARGIN, elapsed
 
 
+# --- AP00015 PR review: the watchdog stops the whole run, and covers the copilot fallback -------------------
+
+SURVIVOR_DELAY = 6  # a subprocess the watchdog leaves alive touches its marker this many seconds after launch
+
+
+def survivor_marker(tmp_path):
+    return tmp_path / "survivor-marker"
+
+
+def survivor_body(tmp_path, hold_output: bool) -> str:
+    redirect = "" if hold_output else " >/dev/null 2>&1"
+    return f"( sleep {SURVIVOR_DELAY}; touch {survivor_marker(tmp_path)} ){redirect} &\n"
+
+
+@pytest.mark.parametrize("hold_output", [False, True], ids=["detached-from-output", "holds-output"])
+def test_watchdog_stops_tool_subprocesses_of_a_hung_codex(tmp_path, hold_output):
+    body = survivor_body(tmp_path, hold_output) + "exec sleep 30\n"
+    result, elapsed, _ = timed_run(tmp_path, body, 0, 2)
+    assert result.returncode == 124, (elapsed, stderr_lines(result))
+    time.sleep(SURVIVOR_DELAY)
+    assert not survivor_marker(tmp_path).exists(), "a tool subprocess outlived exit 124 and could keep editing"
+
+
+def test_watchdog_stops_tool_subprocesses_after_codex_already_exited(tmp_path):
+    result, elapsed, _ = timed_run(tmp_path, survivor_body(tmp_path, True), 0, 3)
+    assert result.returncode == 124, (elapsed, stderr_lines(result))
+    time.sleep(SURVIVOR_DELAY)
+    assert not survivor_marker(tmp_path).exists(), "a tool subprocess outlived exit 124 and could keep editing"
+
+
+def test_watchdog_stops_a_hung_copilot_fallback(tmp_path):
+    env, logs = codex_env(tmp_path, codex=False, copilot=True, copilot_body="exec sleep 20\n")
+    started = time.monotonic()
+    result = run_codex_runner(tmp_path, env, extra={"AUTOPILOT_CODEX_TIMEOUT": "2"})
+    elapsed = time.monotonic() - started
+    assert result.returncode == 124, (elapsed, stderr_lines(result))
+    assert "ERROR: copilot exceeded AUTOPILOT_CODEX_TIMEOUT" in stderr_lines(result)
+    assert b"copilot-ran" in result.stdout
+    assert elapsed < 2 + MARGIN, elapsed
+    assert recorded_argv(logs, "copilot") is not None
+    assert list((tmp_path / "tmp").iterdir()) == []
+
+
 @pytest.mark.parametrize("rc", [0, 3])
 def test_codex_whose_subprocess_detaches_from_the_output_finishes_at_once_with_its_own_code(tmp_path, rc):
     body = DETACHED + "echo detached-codex-output\necho detached-codex-stderr >&2\n"

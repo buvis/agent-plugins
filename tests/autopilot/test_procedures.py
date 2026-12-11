@@ -509,9 +509,18 @@ def test_codex_falls_back_to_copilot_when_codex_is_missing(tmp_path, flags, expe
     assert b"copilot-ran" in result.stdout
 
 
-@pytest.mark.parametrize("case", ["missing-prompt-file", "blank-prompt", "emit-without-o", "resume-without-o", "no-cli"])
+def test_codex_runner_exits_3_when_neither_cli_is_installed_so_the_caller_takes_the_native_route(tmp_path):
+    env, logs = codex_env(tmp_path, codex=False)
+    result = run_codex_runner(tmp_path, env, prompt="Review the staged diff.\n")
+    assert result.returncode == 3, stderr_lines(result)
+    assert "ERROR: neither 'codex' nor 'copilot' CLI found on PATH" in stderr_lines(result)
+    assert recorded_argv(logs, "codex") is None
+    assert list((tmp_path / "tmp").iterdir()) == []
+
+
+@pytest.mark.parametrize("case", ["missing-prompt-file", "blank-prompt", "emit-without-o", "resume-without-o"])
 def test_codex_usage_errors_exit_1_without_running_codex(tmp_path, case):
-    env, logs = codex_env(tmp_path, codex=case != "no-cli")
+    env, logs = codex_env(tmp_path)
     args = {"missing-prompt-file": ["-f", str(tmp_path / "absent.md")], "emit-without-o": ["--emit-thread-id",
             str(tmp_path / "tid.txt")], "resume-without-o": ["--resume-thread", "thread-42"]}.get(case, [])
     prompt = {"missing-prompt-file": None, "blank-prompt": " \n\t\n"}.get(case, "Review the staged diff.\n")
@@ -520,8 +529,6 @@ def test_codex_usage_errors_exit_1_without_running_codex(tmp_path, case):
     assert stderr_lines(result) != []
     assert recorded_argv(logs, "codex") is None
     assert list((tmp_path / "tmp").iterdir()) == []
-    if case == "no-cli":
-        assert "ERROR: neither 'codex' nor 'copilot' CLI found on PATH" in stderr_lines(result)
 
 
 def test_codex_help_exits_0_without_running_codex(tmp_path):

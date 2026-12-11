@@ -16,7 +16,7 @@ Do not dispatch a generic agent that would inherit coordinator effort. Keep
 all persona, test-author, adversary, allowlist and evidence obligations intact.
 The model ladder and human-gated Fable authorization remain authoritative.
 Alice and Blake use their named reviewer definitions at high effort; external
-Claude task reviews go through the host's sonnet runner (`sonnet-run.sh`) with `--effort high`; a host without that runner gives Pat to the native `autopilot:pat` agent at the same model and records `route: pat native <model>`. External implementations
+Claude task reviews go through the host's sonnet runner (`sonnet-run.sh`) with `--effort high`; a host without that runner gives Pat to the native `autopilot:pat` agent at the same model and records `route: pat native <model>`, or to its generic agent with the model and effort set explicitly when it does not register that type (`route: pat generic <model>`). External implementations
 use `--effort medium` for Sonnet, `--effort high` for Opus, and `--effort xhigh`
 only for a human-authorized Fable rescue. Host adapters for other providers
 retain their own explicit role mappings.

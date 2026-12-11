@@ -103,7 +103,8 @@ hits its budget is handled by § Timed-out commands above and reported as
 ## Recorded verification result
 
 The full-suite bullet in § What to run above is itself run through the
-`run_verification` function of the plugin's shipped `../../scripts/verification.py` — never as a bare suite command, and never
+`run_verification` function of the plugin's shipped `../../scripts/verification.py` — never as a bare suite command (the one
+exception is the uncertified run below), and never
 followed by a second, separate invocation just to produce a record; there is
 one full-suite run, not two.
 
@@ -115,12 +116,23 @@ written on an otherwise-clean tree. Ignore `docs/dev/tmp/` first.
 
 - The counts come from the runner's own summary line. A run whose output
   carries **no parseable counts writes no record at all** — `run_verification`
-  always runs the gate (it never reuses a prior record) and never
+  never reuses a prior record when it runs the gate, and never
   writes a partial one, and the reader then runs the suite itself rather
   than guessing.
 - A dirty working tree (anything outside the store, before the run or
   introduced by it) also writes no record — `run_verification` refuses to
-  certify a tree it cannot itself vouch for.
+  certify a tree it cannot itself vouch for. A tree already dirty before the
+  run returns `dirty-tree` and spawns nothing, so no suite output exists yet.
+- **Uncertified run (foreign edits you must not touch).** `work.task` leaves a
+  user's unrelated edits untouched, so cleaning or ignoring `dirty_paths` is not
+  always possible. When `run_verification` returns `dirty-tree` and every
+  dirty path is foreign, run the full-suite command once as a bare foreground
+  Bash call at the settled HEAD, using the same timeout class. Report its real
+  output as `verification: uncertified (dirty tree: <dirty paths>)` with the
+  command, its exit code and the runner's own summary line. This is the only
+  case where a bare suite run is allowed. It writes no record and certifies
+  nothing: never hand-write a record for it, and never present it as a recorded
+  result.
 - A command that timed out writes no record either — a timeout is "attempted,
   no verdict," and the verb never invents one. Report the timeout in the phase
   report (§ Timed-out commands above); do not treat its absence from

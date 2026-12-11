@@ -8,6 +8,10 @@
 
 ### Fixed
 
+- **autopilot**: `codex-run.sh` now stops the whole process group of a timed-out codex run (exit 124), including tool subprocesses that outlive codex itself, and enforces `AUTOPILOT_CODEX_TIMEOUT` on the copilot fallback. A host with neither CLI gets exit 3 (route unavailable), so the caller takes the native route without spending a retry.
+- **autopilot**: A controller-less run of `plan-tasks` uses a PRD path the caller gives, `use-codex` shows `--project-root` on `--diagnose`, `review-work-completion` describes the packaged `--stage-review` request as it is (inputs you prepare, no gathered diff or gate), and the review and fast-track skills fall back to the host's generic agent where `autopilot:<persona>` is not registered.
+- **autopilot**: `work` reports a full-suite run on a tree with foreign edits as `verification: uncertified (dirty tree: ...)` instead of stalling on `dirty-tree`.
+- **autopilot**: `map_slice.py relines` refuses to place a line on an `adapted-out` edge.
 - **autopilot**: A controller call that starts while another call is publishing the first workflow state no longer answers `recovery_required`. While one of its two lock-free inspections of the project sees a wrong link count and the publishing call holds the state lock, it checks again. When no call holds the lock, it checks once more under a shared lock, so that no call can publish during that check. It still refuses, at once, a state file whose link count is wrong while no call holds the lock.
 - **autopilot**: Allow Claude's main session to start an in-session Agent even when Claude marks the hook process as a child. Agent calls from subagents still hit the recursion guard.
 - **autopilot**: Bash guards no longer treat a commit message, search pattern or test filter that names `push` as a push, even when the quoted text holds `;`, `&&` or `|`.

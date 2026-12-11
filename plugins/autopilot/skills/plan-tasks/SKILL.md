@@ -39,6 +39,10 @@ Create implementation tasks from PRD documents.
 
 ### 1. List available PRDs
 
+**A PRD path the caller gave** (`prd_path`) is the PRD: use it as given, even
+when it sits outside `wip` and `backlog`, and skip steps 1 and 2. Everything
+below applies only when the caller named no PRD.
+
 List PRDs:
 ```bash
 ls docs/dev/project-management/prds/wip

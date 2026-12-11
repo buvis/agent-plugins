@@ -143,7 +143,7 @@ def write_exe(path: Path, text: str) -> None:
 
 
 def codex_env(tmp_path: Path, body: str = "", rc: int = 0, uname: str = "Darwin", sandbox_rc: int = 0,
-              codex: bool = True, copilot: bool = False) -> tuple[dict, Path]:
+              codex: bool = True, copilot: bool = False, copilot_body: str = "") -> tuple[dict, Path]:
     """Fakes first on a minimal PATH, so no real codex, copilot, uname or sandbox-exec can run."""
     fake, logs, tmp, home = (tmp_path / name for name in ("fake-bin", "logs", "tmp", "home"))
     for directory in (fake, logs, tmp, home):
@@ -154,7 +154,8 @@ def codex_env(tmp_path: Path, body: str = "", rc: int = 0, uname: str = "Darwin"
     if codex:
         write_exe(fake / "codex", (CODEX_PREAMBLE + body + f"\nexit {rc}\n").replace("@LOG@", str(logs)))
     if copilot:
-        write_exe(fake / "copilot", f"#!/bin/bash\nprintf '%s\\0' \"$@\" > \"{logs}/copilot.argv\"\necho copilot-ran\n")
+        write_exe(fake / "copilot", f"#!/bin/bash\nprintf '%s\\0' \"$@\" > \"{logs}/copilot.argv\"\necho copilot-ran\n"
+                  + copilot_body)
     env = {
         "PATH": f"{fake}:/usr/bin:/bin", "HOME": str(home), "TMPDIR": str(tmp),
         "AUTOPILOT_NO_MISE": "1", "AUTOPILOT_SANDBOX_EXEC": str(sandbox),

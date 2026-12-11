@@ -43,6 +43,9 @@ Dispatch via the sonnet runner (helper-script dispatch — the **Subagent Watchd
 The runner command is in § Sonnet runner command below. A host without the
 sonnet runner gives Pat to the native `autopilot:pat` agent at the same model
 and records `route: pat native <model>`, the native route of § Result handling.
+A host that does not register `autopilot:pat` gives him to its generic agent
+instead, with Pat's read-only tools, the same rendered prompt and the model and
+effort set explicitly, and records `route: pat generic <model>`.
 
 Run it as a plain foreground Bash call (the Bash tool's `timeout`, 600000 ms,
 the tool's maximum, bounds it), never with `run_in_background`. A headless loop session that ends

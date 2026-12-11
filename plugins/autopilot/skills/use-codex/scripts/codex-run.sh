@@ -33,8 +33,10 @@ if command -v codex &>/dev/null; then
 elif command -v copilot &>/dev/null; then
     BACKEND="copilot"
 else
+    # Exit 3 marks the route unavailable, so the caller takes the native fallback
+    # instead of spending a retry on a runner that cannot start.
     echo "ERROR: neither 'codex' nor 'copilot' CLI found on PATH" >&2
-    exit 1
+    exit 3
 fi
 
 # Curated 1x-multiplier default for the copilot backend only. Picking the
@@ -182,15 +184,15 @@ SANDBOX_MARKER="sandbox_apply: Operation not permitted"
 SANDBOX_ERROR="ERROR: codex sandbox cannot start inside the parent Seatbelt sandbox ($SANDBOX_MARKER)"
 CAPTURE_CAP=1048576
 
-# Capture dir for the codex backend: capped stream captures, their fifos and
-# the watchdog's timed_out flag. Removed on every exit; a fired watchdog turns
-# the exit code into 124.
+# Capture dir for either backend: capped stream captures, their fifos and the
+# watchdog's timed_out flag. Removed on every exit; a fired watchdog turns the
+# exit code into 124.
 CAP_DIR=""
 cleanup() {
     local rc=$?
     if [ -n "$CAP_DIR" ]; then
         if [ -f "$CAP_DIR/timed_out" ]; then
-            echo "ERROR: codex exceeded AUTOPILOT_CODEX_TIMEOUT" >&2
+            echo "ERROR: $BACKEND exceeded AUTOPILOT_CODEX_TIMEOUT" >&2
             rc=124
         fi
         rm -rf "$CAP_DIR"
@@ -208,14 +210,31 @@ run_cmd() {
     fi
 }
 
+# Signals the run's whole process group, so tool subprocesses stop with the
+# child, and falls back to the child's pid when it has no group of its own. Never
+# signals a reaped pid, nor its group unless the group still had members when
+# the child was reaped (a live group keeps its id from being reused).
+stop_run() {
+    local signal="$1" child="$2"
+    if [ ! -f "$CAP_DIR/child_exited" ] || [ -f "$CAP_DIR/group_live" ]; then
+        kill "-$signal" -- "-$child" 2>/dev/null && return 0
+    fi
+    [ -f "$CAP_DIR/child_exited" ] || kill "-$signal" "$child" 2>/dev/null || true
+}
+
 # Runs "$@" under the AUTOPILOT_CODEX_TIMEOUT watchdog (TERM, then KILL 10 s
-# later). Each stream reaches the caller in full through fifos and tee, while
-# only its first CAPTURE_CAP bytes land on disk in $CAP_DIR/out and
-# $CAP_DIR/err for the post-run sandbox marker check. Returns the child's code.
+# later), in its own process group when python3 can start one. Each stream
+# reaches the caller in full through fifos and tee, while only its first
+# CAPTURE_CAP bytes land on disk in $CAP_DIR/out and $CAP_DIR/err for the
+# post-run sandbox marker check. Returns the child's code.
 capture_run() {
-    local child watchdog out_cap err_cap out_tee err_tee rc=0
-    # A failed resume's marker would disarm this attempt's TERM and KILL.
-    rm -f "$CAP_DIR/child_exited"
+    local child watchdog out_cap err_cap out_tee err_tee rc=0 launch=()
+    # A failed attempt's markers would disarm this attempt's TERM and KILL.
+    rm -f "$CAP_DIR/child_exited" "$CAP_DIR/group_live"
+    # ponytail: no python3 means no own group, and only the child's pid is signalled.
+    if command -v python3 &>/dev/null; then
+        launch=(python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])')
+    fi
     { head -c "$CAPTURE_CAP" > "$CAP_DIR/out"; cat > /dev/null; } < "$CAP_DIR/co" &
     out_cap=$!
     { head -c "$CAPTURE_CAP" > "$CAP_DIR/err"; cat > /dev/null; } < "$CAP_DIR/ce" &
@@ -224,7 +243,7 @@ capture_run() {
     out_tee=$!
     tee "$CAP_DIR/ce" < "$CAP_DIR/fe" >&2 &
     err_tee=$!
-    "$@" <&0 > "$CAP_DIR/fo" 2> "$CAP_DIR/fe" &
+    "${launch[@]}" "$@" <&0 > "$CAP_DIR/fo" 2> "$CAP_DIR/fe" &
     child=$!
     (
         trap 'kill $(jobs -p) 2>/dev/null; exit 0' TERM
@@ -234,15 +253,16 @@ capture_run() {
         # Codex, or a subprocess it left behind, can hold the fifos open; drop
         # the capture jobs instead of waiting for an EOF that may never come.
         kill "$out_tee" "$err_tee" "$out_cap" "$err_cap" 2>/dev/null || true
-        # A reaped child's pid can be reused; never signal it after child_exited.
-        [ -f "$CAP_DIR/child_exited" ] || kill -TERM "$child" 2>/dev/null || true
+        stop_run TERM "$child"
         sleep 10 &
         wait
-        [ -f "$CAP_DIR/child_exited" ] || kill -KILL "$child" 2>/dev/null || true
+        stop_run KILL "$child"
     ) < /dev/null > /dev/null 2>&1 &
     watchdog=$!
     wait "$child" || rc=$?
     : > "$CAP_DIR/child_exited"
+    # Descendants that outlive the child keep its group id reserved.
+    ! kill -0 -- "-$child" 2>/dev/null || : > "$CAP_DIR/group_live"
     # The watchdog stays armed until the capture jobs drain.
     wait "$out_tee" "$err_tee" "$out_cap" "$err_cap" || true
     kill "$watchdog" 2>/dev/null || true
@@ -457,8 +477,9 @@ run_copilot() {
     # Headless (-p) dispatch: guard child stdin so an unattended background
     # run can never hang on a child reading the inherited stdin (PRD 00040
     # hang class). PRD 00040 guarded the codex paths; this fallback was the
-    # one invocation still unguarded (closed by PRD 00042).
-    run_cmd copilot --model "$model" $allow_tools $allow_all $SILENT "${ADD_DIRS[@]}" -p "$PROMPT" < /dev/null
+    # one invocation still unguarded (closed by PRD 00042). It runs under the
+    # same watchdog as codex, so AUTOPILOT_CODEX_TIMEOUT bounds it too.
+    run_cmd capture_run copilot --model "$model" $allow_tools $allow_all $SILENT "${ADD_DIRS[@]}" -p "$PROMPT" < /dev/null
 }
 
 if [ "$BACKEND" = "codex" ]; then
@@ -481,5 +502,7 @@ if [ "$BACKEND" = "codex" ]; then
     run_codex
     check_sandbox_marker
 else
+    CAP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/codex-run.XXXXXX")
+    mkfifo "$CAP_DIR/fo" "$CAP_DIR/fe" "$CAP_DIR/co" "$CAP_DIR/ce"
     run_copilot
 fi
