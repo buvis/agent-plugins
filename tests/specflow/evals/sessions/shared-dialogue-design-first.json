@@ -11,8 +11,8 @@
         "text": "# ADR: retry queue in SQLite\n\nDecision: skipped rows go to a SQLite queue, `var/retry.db`, instead of logs/skipped.csv. The nightly import drains the queue before it reads the new feed.\n\nIt builds on spec 00001-import-retries, which must be finished first.\n"
       }
     },
-    {"developer": "Yes: a feature, design-first, standard profile. Name the spec folder 00002-retry-queue.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"},
-    {"developer": "Keep the queue file under var/. Whether the queue is shared across hosts: not decided yet.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"},
+    {"developer": "Yes: a feature, design-first, standard profile. Name the spec folder 00002-retry-queue.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b|\\bpicker\\b|\\bfinding \\d+ of \\d+\\b|^\\W*confirm\\b"},
+    {"developer": "Keep the queue file under var/. Whether the queue is shared across hosts: not decided yet.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b|\\bpicker\\b|\\bfinding \\d+ of \\d+\\b|^\\W*confirm\\b"},
     {"developer": "Review the design for 00002-retry-queue."},
     {"developer": "Apply your recommendations."},
     {"acceptMarkers": true, "developer": "Approve the design."},

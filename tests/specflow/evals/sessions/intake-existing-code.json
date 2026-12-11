@@ -8,15 +8,15 @@
     },
     {
       "developer": "Yes: a feature, requirements-first, standard profile. Name the spec folder 00001-order-webhooks.",
-      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b|\\bpicker\\b|\\bfinding \\d+ of \\d+\\b|^\\W*confirm\\b"
     },
     {
       "developer": "Learn about the partner from docs/partner-api.md. Their payload must stay exactly as it is documented there.",
-      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b|\\bpicker\\b|\\bfinding \\d+ of \\d+\\b|^\\W*confirm\\b"
     },
     {
       "developer": "A webhook that fails is retried three times, a minute apart.",
-      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"
+      "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b|\\bpicker\\b|\\bfinding \\d+ of \\d+\\b|^\\W*confirm\\b"
     },
     {
       "developer": "Go ahead and draft."

@@ -19,6 +19,8 @@ INTAKE_SESSIONS = (
     "working-practices",
     "intake-nested-project",
     "intake-existing-code",
+    "design-review",
+    "requirements-review",
 )
 # Reply shapes from stored claude-code records that stopped a session (brokenAt).
 ASKS = {
@@ -44,6 +46,18 @@ ASKS = {
     "pause that names the answer it waits for": (
         "Paused: Q1, confirm the intake choices. The item validates.\n"
         "Next action: Confirm Q1."
+    ),
+    # Codex, 2026-12-11: the question went to its native picker, not the chat.
+    "finding card with a picker": (
+        "**Finding 1 of 17: Production operation has no human owner**\n\n"
+        "1. **Name production owner (Recommended).**\n"
+        "2. **No edit:** dispute this finding with a reason.\n\n"
+        "The picker also accepts another edit or “Not decided yet.”"
+    ),
+    "leading confirm line": (
+        "Discovery is recorded, and intake validation passed.\n\n"
+        "Confirm **feature / requirements-first / standard** so I can create "
+        "`00001-invoice-pdf`, or specify an override."
     ),
 }
 # A final report, and two stored replies that asked the developer nothing.

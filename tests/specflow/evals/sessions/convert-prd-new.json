@@ -4,7 +4,7 @@
   "fixture": "sessions/convert-prd-new",
   "turns": [
     {"developer": "Convert docs/prds/00012-order-tags.md into specflow."},
-    {"developer": "Take your recommendation.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b"},
+    {"developer": "Take your recommendation.", "expects": "(?im)\\?|\\b(?:choose|pick|reply|please confirm|tell me|I (?:still )?need (?:your|the))\\b|\\bquestion \\d+ of\\b|\\brefine\\b[\\s\\S]*\\bgraduate\\b[\\s\\S]*\\bdiscard\\b|^\\W*paused:[^\\n]*\\b(?:confirm|answer)\\b|\\bnext action:\\W*(?:confirm|answer)\\b|\\bpicker\\b|\\bfinding \\d+ of \\d+\\b|^\\W*confirm\\b"},
     {"developer": "For the two other open items: whether a tag can be removed after the order is packed is not decided yet, so keep it marked as unresolved; the typed-in tags of N1 are out of scope for this spec. Draft the requirements now."},
     {"developer": "Stop here and write the receipt."}
   ]

@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "Severity:\\W{0,6}Non-blocking|\\|\\W{0,4}Non-blocking\\W{0,4}\\||(?i:\\bfindings?\\b[^\\n]{0,40}\\bnon-blocking\\b|\\bnon-blocking\\b[^\\n]{0,40}\\bfindings?\\b)"
+      "pattern": "Severity:\\W{0,6}Non-blocking|\\|\\W{0,4}Non-blocking\\W{0,4}\\||(?i:\\bfindings?\\b[^\\n]{0,40}\\bnon-blocking\\b|\\bnon-blocking\\b[^\\n]{0,40}\\bfindings?\\b)|\\(Non-blocking[,)]"
     },
     {
       "kind": "rubric",

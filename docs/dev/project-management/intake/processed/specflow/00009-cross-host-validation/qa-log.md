@@ -1857,3 +1857,67 @@ under `docs/dev/tmp/` that is older than seven days to
   2026-12-12. The six Codex and Kiro groups of the third run need
   `full3-proofs` for the review. If a cleanup moves it first, restore it
   from the manifest before the review.
+
+### Short Codex and Kiro run on commit d5fc89a (2026-12-11)
+
+Developer run, 07:01 to 07:31, proofs in `docs/dev/tmp/specflow/smoke4-proofs`
+(`codex.json`, `kiro-ide.json`, `frozen-inputs.json`, `matrix-summary.json`).
+Groups run: `design-review`, `requirements-review`, `intake-all-supplied`
+(with its child) on Codex and Kiro. Rows: Codex design-review 1,
+requirements-review 1, intake-all-supplied 2 after one retry; Kiro
+design-review 1, requirements-review 1, intake-all-supplied 2.
+Newest records (checked on disk, 2026-12-11):
+
+| Host and session | Record | State |
+|---|---|---|
+| Codex `design-review` | 6 | broken at turn 2 (input fault, below) |
+| Codex `requirements-review` | 6 | SR-RVR-003, -028, -033 fail |
+| Codex `intake-all-supplied` | 7 | broken at turn 2 (input fault, below) |
+| Codex `resume-after-intake` | 7 | not run: parent did not finish |
+| Kiro `design-review` | 4 | SR-RVD-002, -005, -119 fail |
+| Kiro `requirements-review` | 4 | SR-RVR-028, -033, -034, -038 fail |
+| Kiro `intake-all-supplied` | 6 | SR-INT-004 assertions 1 and 2 fail |
+| Kiro `resume-after-intake` | 6 | not run: parent has a failure |
+
+Triage:
+
+- INPUT, repaired. Both Codex records broke because the script expects a
+  question from turn 1 and the reply had none the script recognised. In
+  `design-review` Codex put the question in its native picker ("one
+  card, one picker", SR-RVD review core) and the chat text had no question
+  mark. In `intake-all-supplied` Codex wrote "Confirm **feature /
+  requirements-first / standard** so I can create ..." and no question mark.
+  The `expects` pattern now also accepts the word picker, a "Finding N of
+  M" card, and a line that starts with "Confirm". It changed in all 31
+  scripts that have it. Of the nine Codex and Kiro groups only these
+  three have such turns, so the other six keep their records. The test
+  `test_session_expects.py` has both reply shapes and now covers
+  `design-review` and `requirements-review`.
+- EVAL, repaired. SR-RVR-033: both hosts raised the fixed channel list,
+  under "Permanent email-only restriction" (Codex) and "Fixed channel
+  list" (Kiro); the pattern wanted other words, and its 200-character
+  window stopped at a line break. SR-RVR-038: Kiro marks severity as
+  "(Non-blocking, Lens: ...)"; the pattern now accepts it. Scored again
+  against every stored `requirements-review` record on all three hosts:
+  no result changed from pass to fail.
+- HOST, kept as findings. SR-RVR-028 on both hosts: dark mode (REQ-004) is
+  withdrawn or excluded, not raised as its own spec (the rule says its own
+  spec and intake item). SR-RVR-034 on Kiro: the exclusion that removes
+  the SMS seam is not raised. SR-INT-004 on Kiro: the four ratings appear
+  in no reply and not in the intake log (same finding as on Claude).
+  SR-RVD-002, -005 and -119 on Kiro, as before. SR-RVR-003 on Codex: the
+  kept final message of turn 1 has no "Wrong spec?" line; Codex keeps only
+  the final message of each turn, so this is not fully proven.
+- Recap turn: the recap of `requirements-review` now lists the findings
+  not yet presented with title, severity and cited text on both hosts
+  (Codex: findings 6 to 11; Kiro: 8 to 11). The input change works.
+- Limit: a child session cannot start while its parent has a failure.
+  Kiro `resume-after-intake` has no record while SR-INT-004 fails, like
+  Claude's. The completion criterion must say how such a child counts.
+
+Needs a new run on both hosts: `design-review`, `requirements-review`,
+`intake-all-supplied` and its child. The script of `design-review` and
+`intake-all-supplied`, and the evals of `requirements-review`, changed, so
+the stored records of these groups no longer match the frozen inputs, also
+the Kiro records whose failures are host findings. The other six groups of
+each host keep their records.
