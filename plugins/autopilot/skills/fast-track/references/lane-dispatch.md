@@ -4,9 +4,16 @@ Paths in this reference follow `SKILL.md` § Portable entry point: packaged
 files are relative to the skill folder, project artifacts to the project root.
 A dispatch block's `prompt:` line stands for the read-by-reference prompt of
 `SKILL.md` § Dispatch prompts with that rendered file's absolute path filled
-in, and `<prompt renderer>` is the host helper that section names. A block that
-names an `autopilot:<persona>` agent the host does not register falls back to the
-generic agent, as `SKILL.md` § Dispatch prompts (Named agent types) says.
+in, and `<prompt renderer>` is the host helper that section names.
+
+**Named agent types.** `autopilot:ivan`, `autopilot:alice`, `autopilot:blake` and
+`autopilot:eve` resolve only on a host that registers the persona files; this
+package ships the files, not the registration. When a dispatch fails with
+`Agent type '<name>' not found`, or the host has no named-agent registry, send the
+same prompt to the host's generic agent (`general-purpose`) at the block's `model:`.
+A reviewer gets read tools only, never `Edit` or `Write`; Ivan gets his allowlist.
+Report `route: <persona> generic <model>`. This is a route change and spends no
+retry.
 
 One block per lane: render the prompt, send the dispatch; the controller also
 opens a ledger row, in each lane's controller subsection. Run them from an
