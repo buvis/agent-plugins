@@ -49,8 +49,9 @@ FROZEN = {
     # adapted-out and reclassified statuses, and the new header and
     # packaged-resource edges with source_line null. Re-pinned for the AP00015
     # cycle-1 rework: relined edges, and the fast-track item-row and count
-    # edges moved to lane-dispatch.md.
-    "resource_edges": "2f0afb5a25bbf4728c6f5343af3bf9849850a4fcaf74803380a0a6505f14327d",
+    # edges moved to lane-dispatch.md. Re-pinned for the AP00015 Copilot review
+    # fixes: edges relined after the skill text edits.
+    "resource_edges": "60fdef5d9208ea2dbde38d7bbecaa75a07db73115cc30c1c26d569aa47a8a010",
     "evidence_policy": "661002b2cf3e89314a8da8c45cf8c9642a91a6e4429d24ff2ab349f8d8485339",
     "owner_bindings": "bbc225221cb8cdc514c1abddaa6e5cfd5aa69a5442103cd4b74f46b9f3b07e46",
     # Re-pinned for AP00015: only the source re-pin rows changed.
@@ -93,7 +94,7 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
     "tools/autopilot/probe-host.py",
     "tools/autopilot/build-compatibility.py",
 })
-OTHER_ASSETS_SHA = "2cfff1be058129e62505afe88812f4ed9e3e64405cc10e9ff02f355ef781aa35"
+OTHER_ASSETS_SHA = "78852cdeb8ca9e4d3d6c09b7cdc497bc4de369fb4fecfae7e61fb7ae73327286"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
