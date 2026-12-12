@@ -44,11 +44,12 @@ RESEALED_BEHAVIOR_IDS = frozenset({
     "CLI-177", "CLI-178", "CLI-179", "CLI-180", "CLI-181", "CLI-182", "CLI-183", "CLI-184",
     "BEH-377", "BEH-398",
 })
-PRE_RESEAL_SOURCE_COMMIT = "5227816f8cfbc089b80c7180cc4644bc6b3f40d2"
+# Master tip the AP00020 branch was merged onto: its map is the pre-reseal baseline.
+PRE_RESEAL_SOURCE_COMMIT = "7d0ceda623ec5d38a7caeab9d8b6131bfd13d94a"
 FROZEN = {
     # Re-pinned for AP00015: only the source re-pin rows changed. Re-pinned for
     # AP00020: the delivery_prd of the resealed CLI/BEH rows.
-    "behaviors": "PLACEHOLDER",
+    "behaviors": "02ad84d1989ca1704aca61954b18d1f6557fd7961d94fb80bc7f86ba7e76da92",
     # Re-pinned once, for the five compatibility/codex/hooks.json edges: the
     # packaged codex hook asset now spells its own ${AUTOPILOT_PLUGIN_ROOT},
     # so an edge still naming ${CLAUDE_PLUGIN_ROOT} no longer matches the
@@ -105,7 +106,7 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
 # Re-pinned for task 14's review-policy-v1.json digest repin (the file
 # changed under an earlier task without its map row's digest following), and
 # again for the AP00020 merge onto AP00015.
-OTHER_ASSETS_SHA = "PLACEHOLDER"
+OTHER_ASSETS_SHA = "136a747b7856d7be1921c079c8010ae91fcf27647b8f5c6b084cc746918dc1d2"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {

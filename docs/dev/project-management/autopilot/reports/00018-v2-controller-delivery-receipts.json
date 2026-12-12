@@ -5,8 +5,8 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00013-helper-delivery-receipts.json",
     "artifact_sha256": "90aebab748d73c5a2f858ddd7b8763ffeb0ddc4a03ef302c198d1948c3099e0e"
   },
-  "package_revision": "83ec72249d2b75de9fa58739a4fab8a877f8e326",
-  "delivery_identity": "AP00020 controller delivery pins after review/custody/verification capability export",
+  "package_revision": "2dd44f8cddbc2372e67a0adc250d0f5da9c9984b",
+  "delivery_identity": "AP00020 controller delivery pins after review/custody/verification capability export, merged onto master (AP00015)",
   "schema_compatibility": "prd 00018 is the unchanged generator's controller delivery schema label, not the identity of this refresh.",
   "historical_observations": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00085-build/historical/00018-v2-controller-delivery-receipts.json",

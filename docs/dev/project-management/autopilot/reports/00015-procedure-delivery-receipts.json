@@ -3,9 +3,9 @@
   "prd": "00015",
   "supersedes": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-    "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65"
+    "artifact_sha256": "39b0119a61cf8f25cd3aede51c8be13d85393e9214b56e33c26f342bf9906e10"
   },
-  "package_revision": "062567452ed2159fe446c45f31a09cb110e898d8",
+  "package_revision": "2dd44f8cddbc2372e67a0adc250d0f5da9c9984b",
   "paths": [
     "plugins/autopilot/CHANGELOG.md",
     "plugins/autopilot/README.md",
