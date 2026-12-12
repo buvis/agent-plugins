@@ -1,0 +1,11 @@
+revision 8cc5a8bcb4a4152f3f3c8f14c5e3f3ce31d79866
+test runs: 100 passed, 0 failed of 100
+stress-1: bad 0 loops 720
+stress-2: bad 0 loops 710
+stress-3: bad 0 loops 715
+stress-4: bad 0 loops 715
+stress-5: bad 0 loops 720
+stress-6: bad 0 loops 720
+stress-7: bad 0 loops 715
+stress-8: bad 0 loops 725
+stress total: 5740 loops, 22960 CLI calls, 0 RUN lines

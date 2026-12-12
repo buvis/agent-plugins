@@ -622,10 +622,10 @@ class ClaudeTranslateHookTest(unittest.TestCase):
                     self.assertEqual(calls[0].context["dispatch_skill"], expected)
                     self.assertEqual(calls[0].context["child_depth"], 0)
 
-    def test_agent_dispatch_depth_counts_an_agent_id_or_a_child_session(self) -> None:
+    def test_agent_dispatch_depth_uses_the_native_agent_id(self) -> None:
         table = (
             ({}, None, 0), ({"agent_id": ""}, None, 0), ({"agent_id": "agent-7"}, None, 1),
-            ({}, "", 0), ({}, "child-3", 1), ({"agent_id": "agent-7"}, "child-3", 1),
+            ({}, "", 0), ({}, "1", 0), ({"agent_id": "agent-7"}, "1", 1),
         )
         for extra, env_value, depth in table:
             with self.subTest(extra=extra, env=env_value):

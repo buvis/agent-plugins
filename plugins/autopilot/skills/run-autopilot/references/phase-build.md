@@ -1,5 +1,9 @@
 # Build Gate (`phase: "build"`)
 
+## Overview
+
+> Requires: `run-autopilot.run` (controller-required).
+
 Routed here when `state.phase` is `"build"`, `state.json` is missing, or the
 state is `"paused"`/aborted (the Phase 0 handlers below own that resume).
 `build` is ONE session — selection, catchup, design, planning, work — with no
@@ -8,6 +12,8 @@ membership. Core `SKILL.md` (always loaded) carries the shared mechanics and
 the test-pinned invariants this file references.
 
 ## Phase 0: PRD Selection
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Read `docs/dev/project-management/autopilot/session-brief.md` if it exists (PRD 00201). Its Where section replaces the state reads below; open only the files its Read next section lists. When its phase disagrees with `state.json`, fall back to the state reads.
 
@@ -276,6 +282,8 @@ reference.
 
 ## Phase 1: Catchup
 
+> Requires: `run-autopilot.run` (controller-required).
+
 **Skip if:** the batch cache is fresh (the batch-cache freshness check below holds — the capsule is already current), OR `state.catchup_mode == "skip"`. The skip is by ARTIFACT (capsule freshness), not `phases_completed` membership.
 
 When skipped via `catchup_mode == "skip"`: do not invoke `/git-ferry:catchup`. Set `state.catchup_mode = "skipped"` (so subsequent re-entries also skip), keep `phase: "build"` and `next_phase: "build"`, and proceed to Phase 1.5 (Design).
@@ -311,6 +319,8 @@ After either path completes, proceed to Phase 1.5 (Design). Stay on `phase: "bui
 
 ## Phase 1.5: Design (build-gate sub-step)
 
+> Requires: `run-autopilot.run` (controller-required).
+
 Between catchup (Phase 1) and planning (Phase 2), in the SAME build session. Design turns the PRD's requirements (the WHAT) into a reviewed implementation design doc (the HOW) before tasks are planned. This is a BUILD-GATE SUB-STEP: `state.phase` stays `"build"`, there is **no** new phase enum value, **no** `phases_completed` entry, and **no** session handoff. The skip is by ARTIFACT (the design doc), exactly like catchup's capsule-freshness skip.
 
 Let `<prd-stem>` = `state.prd` with its trailing `.md` removed. The design doc artifact path is `docs/dev/project-management/designs/<prd-stem>-design.md`.
@@ -343,6 +353,8 @@ The cap hook's headroom rule never fires between tasks (no task is in progress, 
 
 ## Phase 2: Planning
 
+> Requires: `run-autopilot.run` (controller-required).
+
 **Skip if:** `state.tasks` contains any pending or completed tasks (tasks already exist). This skip is by ARTIFACT (tasks exist), not `phases_completed` membership.
 
 ### Replan mode
@@ -370,6 +382,8 @@ Invoke `/autopilot:plan-tasks` with the selected PRD, using the Skill tool in th
 After completion, `state.tasks` is already current — every `task-add` call `/autopilot:plan-tasks` made wrote it directly. Stay on `phase: "build"` and `next_phase: "build"`. Do NOT add anything to `phases_completed`. Then run the **gate-edge headroom check** (Phase 1.5 above) at this plan->work edge: hand off to a fresh build session when `TURN_TRIPWIRE - count < FIRST_TASK_CALLS_ESTIMATE` or `USAGE_CAP - total < FIRST_TASK_USAGE_ESTIMATE`, else flow continues DIRECTLY into Phase 3 (work) in this same session — there is no other planning→work handoff.
 
 ## Phase 3: Work
+
+> Requires: `run-autopilot.run` (controller-required).
 
 **Skip if:** All tasks completed, none pending (read directly from `state.tasks`). This skip is by ARTIFACT (all tasks done), not `phases_completed` membership. When all tasks are done, the build is complete → hand off to the review session (see below).
 

@@ -1,0 +1,3399 @@
+{
+  "schema_version": 1,
+  "behaviors": {
+    "P01": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "P02": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "P06": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "P08": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "R03": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "R04": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "R06": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "R08": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "R09": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "R10": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "R26": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "SK-02": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "SK-03": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "SK-04": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "SK-06": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "SK-07": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "SK-08": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-001": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-004": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "OPT-008": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-011": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "OPT-012": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-014": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "OPT-015": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-016": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "OPT-017": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-018": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "OPT-019": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-022": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "OPT-023": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "OPT-025": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "OPT-026": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "OPT-030": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "OPT-033": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-034": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-035": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-037": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-038": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-039": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-045": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-047": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-048": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "OPT-049": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "OPT-051": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "OPT-054": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-058": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "OPT-059": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-060": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-061": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-062": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-063": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "OPT-065": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-066": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "OPT-070": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-071": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-073": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "OPT-074": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-075": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-077": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-079": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-081": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-082": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-083": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "OPT-087": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-088": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-090": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-094": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-095": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-100": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-101": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-102": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-105": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "OPT-108": {
+      "class": "local",
+      "command": "design-solution.design-rework"
+    },
+    "OPT-111": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "OPT-113": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-114": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-115": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-119": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-124": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "OPT-125": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-127": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "OPT-128": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "OPT-129": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-132": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-134": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-135": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-136": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-137": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-138": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-139": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-140": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "OPT-141": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-143": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "OPT-146": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "OPT-147": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-011": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-012": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-013": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-014": {
+      "class": "local",
+      "command": "design-solution.design-rework"
+    },
+    "BEH-015": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-016": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-017": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-018": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-019": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-020": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-021": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-022": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "BEH-023": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-024": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-025": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-026": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-027": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-028": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-029": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-030": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-031": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-032": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-033": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "BEH-034": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-035": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-036": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-037": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-038": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-039": {
+      "class": "controller-dependent",
+      "command": "plan-tasks.replan"
+    },
+    "BEH-040": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-041": {
+      "class": "controller-dependent",
+      "command": "plan-tasks.persist-tasks"
+    },
+    "BEH-042": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-043": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-044": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-045": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-046": {
+      "class": "controller-dependent",
+      "command": "plan-tasks.persist-tasks"
+    },
+    "BEH-047": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-048": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-049": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-050": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-051": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-052": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-053": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-054": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-055": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-056": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-057": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-058": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-059": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-060": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-061": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-062": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-063": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-064": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-121": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-122": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-123": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-124": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-125": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-126": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-127": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-128": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-129": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-130": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-131": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-132": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-133": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-134": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-135": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-136": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-137": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-138": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-139": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-140": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-141": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-142": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-143": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-144": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-145": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-146": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-147": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-148": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-149": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-150": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-151": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-152": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "BEH-153": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-154": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-155": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-156": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-157": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-158": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-159": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-160": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-161": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-162": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-163": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-164": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-165": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "BEH-166": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "BEH-167": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-168": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-169": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-170": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-171": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "BEH-174": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-175": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-176": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-177": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-178": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-179": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-180": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-181": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-182": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-183": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-184": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-185": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-186": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-187": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-188": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "BEH-189": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-190": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-191": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-192": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-193": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-194": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-195": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "BEH-196": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-197": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-198": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-199": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-200": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-201": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-202": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-203": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-204": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-205": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-206": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-207": {
+      "class": "local",
+      "command": "review-plan.review"
+    },
+    "BEH-434": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-435": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-436": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-437": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-438": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-439": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-440": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-441": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-442": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-443": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-444": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-445": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-446": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-447": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-448": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-449": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-450": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-451": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-452": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-453": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-454": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-455": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-456": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-457": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-458": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-459": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-476": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-477": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-478": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-479": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-480": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-481": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "BEH-482": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-483": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-484": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-485": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-486": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-487": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-488": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-489": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-490": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-491": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-492": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-493": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-494": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-495": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-496": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-497": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-498": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-499": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-500": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-501": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-502": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-503": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-504": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-505": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-506": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-507": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-508": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-509": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-510": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-511": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-512": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-513": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-514": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-515": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-516": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-517": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-518": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-519": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-520": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-521": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-522": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-523": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-524": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-525": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-526": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-527": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-528": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-529": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-530": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-531": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-532": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-533": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-534": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-535": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-536": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-537": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-538": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-539": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-540": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-541": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-542": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-543": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-544": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-545": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-546": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-547": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-548": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-549": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "BEH-550": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "BEH-551": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-552": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-553": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-554": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-555": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-556": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "BEH-557": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-001": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "UTIL-004": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-005": {
+      "class": "local",
+      "command": "design-solution.design"
+    },
+    "UTIL-006": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-007": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-008": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-010": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "UTIL-011": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "UTIL-012": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-013": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-014": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-015": {
+      "class": "local",
+      "command": "review-blindly.review"
+    },
+    "UTIL-016": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-017": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-018": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "UTIL-022": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "UTIL-023": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "UTIL-026": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-030": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-032": {
+      "class": "local",
+      "command": "review-work-completion.review"
+    },
+    "UTIL-034": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "UTIL-037": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-040": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-046": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "UTIL-051": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-053": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-054": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "UTIL-055": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-056": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-057": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "UTIL-058": {
+      "class": "controller-dependent",
+      "command": "fast-track.record"
+    },
+    "UTIL-060": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "UTIL-062": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "UTIL-071": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "UTIL-077": {
+      "class": "controller-dependent",
+      "command": "plan-tasks.persist-tasks"
+    },
+    "UTIL-085": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "UTIL-091": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "environment:AUTOPILOT_DISPATCH_DEPTH": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "environment:CODEX_SESSION_ID": {
+      "class": "local",
+      "command": "use-codex.run"
+    },
+    "environment:GEMINI_BACKEND": {
+      "class": "local",
+      "command": "use-gemini.run"
+    },
+    "environment:CLAUDE_PLUGIN_ROOT": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "environment:_AUTOPILOT_COORDINATOR_EFFORT": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "environment:_AUTOPILOT_LOOP": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "environment:_AUTOPILOT_MODEL_BUILD": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "environment:CLAUDE_UNATTENDED": {
+      "class": "local",
+      "command": "review-work-completion.review"
+    },
+    "environment:_AUTOPILOT_TRACON": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "environment:_AUTOPILOT_EFFORT_REVIEW_RERUN": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.review-batch"
+    },
+    "environment:_AUTOPILOT_EFFORT_REVIEW": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.review-batch"
+    },
+    "environment:_AUTOPILOT_WRITE_SCOPE": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "environment:_AUTOPILOT_WRITE_SCOPE_EXTRA": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "environment:_AUTOPILOT_AGOGE_CAP": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "environment:_AUTOPILOT_SESSION_IDLE": {
+      "class": "advanced-runtime",
+      "command": "run-autopilot.loop"
+    },
+    "environment:_AUTOPILOT_SESSION_MAX": {
+      "class": "advanced-runtime",
+      "command": "run-autopilot.loop"
+    },
+    "environment:_AUTOPILOT_SESSION_MAX_REVIEW": {
+      "class": "advanced-runtime",
+      "command": "run-autopilot.loop"
+    },
+    "environment:_AUTOPILOT_SESSION_WARN": {
+      "class": "advanced-runtime",
+      "command": "run-autopilot.loop"
+    },
+    "environment:_AUTOPILOT_PRD_BUDGET_USD": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "environment:_AUTOPILOT_AGOGE_AUTHORIZED": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "environment:_AUTOPILOT_MCP_CONFIG": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "environment:_AUTOPILOT_PARK_BACKOFF": {
+      "class": "advanced-runtime",
+      "command": "run-autopilot.loop"
+    },
+    "environment:_AUTOPILOT_DIED_RETRIES_MAX": {
+      "class": "advanced-runtime",
+      "command": "run-autopilot.loop"
+    },
+    "environment:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": {
+      "class": "advanced-runtime",
+      "command": "run-autopilot.loop"
+    },
+    "environment:_AUTOPILOT_LIMIT_WAIT_MAX": {
+      "class": "advanced-runtime",
+      "command": "run-autopilot.loop"
+    },
+    "environment:_AUTOPILOT_LOOPS_DIR": {
+      "class": "advanced-runtime",
+      "command": "run-autopilot.loop"
+    },
+    "environment:_AUTOPILOT_ESCALATION": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "environment:_AUTOPILOT_MODEL_REVIEW": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.review-batch"
+    },
+    "environment:_AUTOPILOT_LANES": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    },
+    "environment:CODEX_THREAD_ID": {
+      "class": "local",
+      "command": "use-codex.run"
+    },
+    "environment:CODEX_CI": {
+      "class": "local",
+      "command": "use-codex.run"
+    },
+    "environment:CODEX_SANDBOX": {
+      "class": "local",
+      "command": "use-codex.run"
+    },
+    "environment:CODEX_SANDBOX_NETWORK_DISABLED": {
+      "class": "local",
+      "command": "use-codex.run"
+    },
+    "environment:GEMINI_FALLBACK_TIMEOUT": {
+      "class": "local",
+      "command": "use-gemini.run"
+    },
+    "environment:GEMINI_PIN_OK": {
+      "class": "local",
+      "command": "use-gemini.run"
+    },
+    "frontmatter:lane": {
+      "class": "local",
+      "command": "fast-track.card"
+    },
+    "frontmatter:default_model": {
+      "class": "local",
+      "command": "plan-tasks.plan"
+    },
+    "frontmatter:qwen": {
+      "class": "controller-dependent",
+      "command": "run-autopilot.run"
+    }
+  },
+  "regressions": {
+    "skills/work/scripts/fixtures/prd00136-cycle1/test_dispatch.py.txt": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/fixtures/prd00136-cycle1/test_enforce_write_scope.py.txt": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/fixtures/prd00136-cycle1/test_handler_run_parity.py.txt": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_adversarial_cap_prose.py::test_total_tess_budget_is_four": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_taskcreate_turns_dedupe_multiple_calls_in_one_turn": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_taskcreate_turns_counted_once_per_turn_across_separate_turns": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_taskcreate_turns_zero_when_none_present": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_statectl_bash_calls_counted_per_call_not_per_turn": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_bash_calls_not_matching_statectl_pattern_are_excluded": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_prompt_authoring_write_calls_matched_for_both_glob_patterns": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_write_calls_outside_prompt_glob_patterns_are_not_counted": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_completed_tasks_counts_only_statectl_completion_verbs": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_task_set_status_counts_only_when_the_status_is_completed": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_completed_tasks_counts_each_call_even_when_batched_in_one_turn": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_count_completed_tasks_survives_unbalanced_quotes_and_a_missing_id": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_agent_dispatches_are_counted": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_statectl_ratio_rounds_to_two_decimal_places": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_zero_completed_tasks_prints_the_explicit_line_and_no_ratio": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_ratio_counts_distinct_task_done_ids": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_statectl_ratio_formatted_with_two_decimals_for_whole_number": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_stdout_report_has_exact_line_format_in_order": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_non_assistant_type_lines_are_ignored": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_malformed_json_lines_are_skipped_when_some_valid_lines_exist": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_malformed_json_lines_emit_stderr_warning_naming_skipped_count": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_exit_code_two_when_no_line_is_parseable_json": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_exit_code_two_when_transcript_file_is_empty": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_exit_code_one_when_transcript_file_does_not_exist": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_exit_code_one_when_transcript_file_is_not_readable": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_exit_code_zero_on_normal_run_regardless_of_zero_counts": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_completed_tasks_deduplicates_repeated_completion_of_same_task_id": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_completed_tasks_does_not_collapse_distinct_task_ids_when_one_repeats": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_directory_passed_as_transcript_exits_one_with_one_line_stderr_message": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_string_valued_message_content_is_skipped_without_raising": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_content_list_with_non_object_entry_is_skipped_without_raising": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_build_overhead.py::test_synthetic_fixture_report_matches_expected_metrics_without_machine_local_transcript": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_exits_ok_when_level_at_or_below_max": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_exits_pressure_when_level_above_max": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_boundary_level_equal_to_max_is_ok": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_exits_unknown_when_sysctl_missing": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_exits_unknown_when_sysctl_output_unparseable": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_unexpected_exception_exits_unknown": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_stdout_is_exactly_one_line": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_exits_unknown_when_sysctl_times_out": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_sysctl_call_is_bounded_by_a_timeout": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_exits_unknown_with_key_and_stderr_when_sysctl_exits_nonzero": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_exits_unknown_on_unparseable_max_level_argument": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_stdout_stays_one_line_when_sysctl_stderr_has_embedded_newlines": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_stdout_stays_one_line_when_sysctl_exception_message_has_embedded_newlines": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_unknown_reason_is_non_empty_after_prefix_for_bad_argv": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_help_flag_exits_successfully": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_stdout_stays_one_line_when_bad_argv_contains_embedded_newline": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_memory_pressure.py::test_exits_unknown_when_argument_parsing_raises_system_exit": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_foreign_dirty_paths_do_not_count_as_qwen_edits": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_test_mutation_rejects_attempt_and_restores_only_canonical_tests": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_staged_mutation_cannot_hide_behind_clean_worktree_content": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_real_implementation_edit_proceeds_without_staging": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_foreign_commit_prevents_test_restoration": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_guard_error_never_reports_success": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_index_only_implementation_change_is_not_a_worktree_edit": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_dirty_owned_path_prevents_dispatch": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_git_index_shortcuts_cannot_hide_mutated_test_content": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_failed_helper_still_checks_tests_but_never_claims_no_edit": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_noncommittable_implementation_edit_escalates_without_empty_commit": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_index_deletion_with_unchanged_disk_does_not_count_as_implementation": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_qwen_output.py::test_implementation_deletion_is_a_real_edit_without_live_staging": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_reflow.py::test_a_targeted_edit_stays_silent_and_exits_zero": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_reflow.py::test_a_whole_file_reflow_is_flagged_with_its_hunk_count": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_reflow.py::test_a_path_outside_any_repo_fails_loud_on_stderr": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_reflow.py::test_git_dir_and_work_tree_reach_git_for_a_bare_repo_home": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_reflow.py::test_the_threshold_is_the_flagging_boundary": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_reflow.py::test_several_paths_report_only_the_ones_over_the_threshold": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_reflow.py::test_the_tripwire_never_touches_the_files_it_measures": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_reports_module_constant_no_test_reads": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_accepts_module_constant_read_in_an_assertion": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_an_underscore_prefixed_binding": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_name_used_only_in_a_parametrize_string": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_conftest_binding": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_future_import": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_pytest_magic_module_name": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_star_import": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_an_importorskip_guard": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_reports_an_import_that_is_bound_and_never_used": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_name_listed_in_dunder_all": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_fixture_used_only_as_a_test_argument": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_reports_a_reassignment_with_no_read_between_naming_the_first_line": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_accepts_a_reassignment_whose_previous_value_was_read": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_counts_augmented_assignment_as_a_read": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_loop_target_rebinding": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_an_except_as_target": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_with_target_rebinding": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_comprehension_target_rebinding": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_never_reports_a_match_capture_rebinding": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_reports_a_shadow_a_nested_def_would_otherwise_hide": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_skips_a_function_that_calls_locals": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_skips_a_function_that_declares_a_global": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_unparseable_file_exits_2_and_names_the_file_on_stderr": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_one_uninspectable_path_forces_exit_2_beside_clean_files": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_split_hygiene.py::test_clean_file_exits_0_and_a_violating_file_exits_1": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_touched_ranges_strips_the_b_prefix_from_the_diff_path": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_touched_ranges_header_without_a_count_is_a_single_line": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_touched_ranges_pure_deletion_hunk_contributes_no_range": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_touched_function_over_fifty_lines_is_reported": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_untouched_function_over_fifty_lines_in_same_file_is_not_reported": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_all_deletions_diff_never_reports_a_function_line": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_deletion_hunk_with_trailing_context_does_not_report_the_function_it_surrounds": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_hunk_with_an_addition_still_contributes_its_range_and_reports_the_function": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_file_crossing_eight_hundred_lines_is_reported": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_file_already_over_eight_hundred_lines_before_the_diff_is_not_reported": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_deleted_file_hunks_do_not_count_against_the_previous_file": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_unparseable_file_still_reports_a_file_crossing": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_pooled_ranges_do_not_leak_a_root_files_hunk_onto_a_same_named_nested_file": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_equal_depth_ambiguous_matches_are_skipped_with_the_rest_still_reported": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_file_arithmetic_uses_only_the_matched_files_own_counts": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_match_normalises_dot_slash_and_double_slash_diff_paths": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_non_python_changed_file_is_skipped_silently": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_violations_skips_a_missing_path_and_still_reports_the_surviving_path": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_violations_notes_a_skipped_unreadable_path_on_stderr": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_violations_skips_a_file_with_invalid_utf8_bytes": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_clean_diff_via_main_exits_zero_with_empty_output": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_violating_diff_via_main_exits_one_and_prints_the_lines": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_main_exits_two_when_a_changed_file_could_not_be_read": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_main_exits_two_when_a_changed_file_is_an_ambiguous_diff_path_tie": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_violations_records_an_unreadable_path_in_the_skipped_list": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_main_exits_two_and_names_the_path_when_the_diff_file_is_missing": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_main_exits_two_and_names_the_path_for_invalid_utf8_diff_bytes": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_cli_subprocess_exits_one_and_prints_violation_lines": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_cli_subprocess_exits_zero_and_prints_nothing_for_a_clean_diff": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_main_exits_two_when_a_candidate_is_absent_from_the_diff": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_untracked_full_add_block_reports_the_file_crossing": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_untracked_full_add_block_reports_an_over_limit_function": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_pure_deletion_hunk_on_a_present_file_still_exits_zero": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_two_spellings_of_one_path_are_one_key": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits.py::test_a_content_free_block_is_inspected_not_skipped": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits_prd00136.py::test_prd00136_cycle1_replay_reports_exactly_the_two_reviewer_findings": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits_prd00136.py::test_prd00136_cycle1_replay_exits_one_with_the_two_lines": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_check_style_limits_prd00136.py::test_diff_paths_covers_every_new_side_path_in_the_replayed_diff": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_command_budget_prose.py::test_the_budgets_and_the_separation_rule_live_in_one_file": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_command_budget_prose.py::test_every_budget_class_keeps_its_number": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_command_budget_prose.py::test_a_class_with_no_larger_budget_records_its_first_timeout": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_command_budget_prose.py::test_a_step_7_timeout_is_recorded_where_it_can_actually_be_written": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_command_budget_prose.py::test_the_verification_call_sites_name_the_separation_rule": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_command_budget_prose.py::test_every_persona_that_carries_the_prologue_carries_both_rules": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_command_budget_prose.py::test_both_records_enumerate_the_verification_timeout_value": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_step_2_9_runs_devon_once": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_outcomes_table_has_no_re_check_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_attempt_logging_lists_exploit_fixed": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_devon_lists_every_weak_point": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_tess_answers_each_weak_point": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_feedback_to_tess_drops_weak_points_placeholder": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_orchestrator_never_dismisses_a_weak_point": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_correction_retry_does_not_contradict_tess_budget": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_attempt_logging_lists_weak_point_fields": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_attempt_logging_lists_devon_exploit_field": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_attempt_logging_devon_mirror_not_pending": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_devon_runs_on_tests_an_earlier_task_wrote": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_tess_skip_does_not_skip_devon": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_red_check_runs_on_earlier_task_tests": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_devon_round_prose.py::test_changelog_unreleased_has_one_changed_heading": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_flags_missing_contract": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_mid_sentence_contract_mention_still_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_indented_contract_line_satisfies_requirement": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_contractor_word_not_accepted_as_contract": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_heading_contractual_not_accepted_as_contract": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_markdown_heading_contract_line_satisfies_requirement": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_flags_missing_acceptance_criteria": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_acceptance_criteria_satisfied_as_substring_mid_line": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_flags_dangling_referenced_file": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_pass_when_all_present_and_files_exist": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_existing_skills_path_resolved_against_repo_root_not_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_location_line_creation_target_not_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_markdown_table_new_row_creation_target_not_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_creation_verb_proximity_target_not_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_location_creation_target_deep_in_file_not_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_creation_verb_target_deep_in_file_not_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_markdown_doc_extension_not_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_json_config_extension_not_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_glob_pattern_path_not_flagged": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_verdict_is_spec_gap_when_multiple_gaps_present": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_returncode_zero_even_with_gaps": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_diagnose_task.py::test_missing_task_file_exits_2_with_stderr_error": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_work_skill_body_stays_under_the_500_line_ceiling": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_every_reference_the_body_points_at_exists": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_tess_dispatch_is_rendered_through_render_prompt_py": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_ivan_dispatch_is_rendered_through_render_prompt_py": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_pat_dispatch_is_rendered_through_render_prompt_py": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_no_dispatch_step_instructs_authoring_the_code_quality_rules_block": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_task_authored_prose_flags_never_cross_the_shell_via_set": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_5_7_gives_in_task_medium_findings_one_retry_stamped_medium_retry": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_5_6_treats_an_empty_description_as_absent": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_2_7_includes_a_harness_contract_when_one_exists": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_2_8_runs_the_shape_check_before_the_four_check_rubric": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_3_defines_failing_tests_for_test_only_tasks": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_3_points_at_the_micro_lane_and_the_lane_carries_its_revert": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_5_runs_the_reflow_tripwire_over_the_stage_list": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_2_captures_a_task_base_sha_for_every_task": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_5_6_skips_the_deslop_pass_on_a_test_only_diff": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_5_7_skips_the_review_and_renders_the_two_new_placeholders": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_per_task_review_carries_the_tool_less_dispatch_and_the_output_gate": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_attempt_logging_enumerates_both_new_review_values": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_pat_persona_carries_both_new_placeholders": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_5_7_mints_a_reviewer_session_id_and_moves_the_review_base": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_5_7_mints_the_reviewer_id_with_python_before_uuidgen": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_per_task_review_carries_the_delta_rerun_and_its_fallback": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_the_delta_rerun_advances_its_base_and_never_resumes_a_dead_session": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_the_correction_retry_never_reuses_the_session_id_it_already_created": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_the_rerun_template_keeps_all_three_placeholders": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_the_rerun_template_will_not_let_an_unresolved_finding_vanish": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_attempt_logging_enumerates_the_resume_failure_note": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_the_simplification_mandate_maps_simplifications_to_low": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_step_5_65_runs_split_hygiene_over_the_test_subset": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_split_hygiene_fix_is_deletion_only_and_derives_its_own_file_list": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_both_records_enumerate_every_split_hygiene_value": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_prose.py::test_the_deslop_prompt_no_longer_asks_for_a_removal_it_forbids": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_every_render_block_in_the_body_carries_both_flags_for_its_persona": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_the_hand_built_dispatches_open_their_rows_with_start": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_step_6_5_writes_the_leave_row_before_the_stop": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_every_render_block_in_the_skill_passes_its_own_persona_as_kind": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_the_reference_defines_the_rows_the_outcomes_and_the_never_blocks_rule": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_attempt_logging_points_at_the_ledger_and_keeps_timing_out_of_the_record": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_every_handoff_site_writes_its_edge": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_the_review_leave_rows_follow_their_phase_done_calls": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_retention_lists_the_ledger_mirror_as_durable": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_the_changelog_names_the_ledger": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_the_watchdog_kill_closes_the_row_exactly_once": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_a_codex_deadline_kill_maps_to_one_outcome": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_the_hand_built_lanes_measure_and_open_in_one_call": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_a_re_dispatch_keeps_its_id_and_closes_it_again": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_the_review_session_stamps_its_resume_edge_before_the_cycle_skip": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_dispatch_telemetry_prose.py::test_the_canonical_handoff_procedure_writes_the_leave_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_tess_and_ivan_carry_the_narrow_sentence": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_tess_retry_prompt_carries_the_narrow_sentence": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_adversarial_prompt_carries_narrow_in_feedback_section": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_devon_runner_is_the_tasks_test_files": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_devon_rules_forbid_a_directory_run": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_devon_process_step_runs_test_runner_command": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_devon_rule_six_is_a_single_physical_line": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_devon_context_selection_includes_test_runner_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_work_skill_names_rework_mode": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_narrow_runs_prose.py::test_render_tess_prompt_contains_narrow_once": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_two_findings_parse_with_uppercase_severities": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_no_findings_marks_an_empty_review": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_closure_lines_parse_with_their_verdict": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_prose_around_the_contract_lines_is_ignored": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_a_finding_dressed_as_markdown_is_still_a_finding": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_a_closure_dressed_as_markdown_is_still_a_closure": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_closure_is_recognised_whatever_its_case": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_a_severity_line_missing_its_fields_is_rejected_by_name": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_a_closure_with_an_unknown_verdict_is_rejected": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_a_reply_with_no_contract_line_is_rejected": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_no_findings_alongside_a_finding_is_rejected": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_an_empty_reply_is_a_runner_failure_not_a_contract_failure": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_a_missing_file_is_a_runner_failure": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_parse_review.py::test_a_valid_reply_prints_json_on_stdout": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust.py::test_stale_multifile_uses_existing_codex_fences": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust.py::test_empty_write_set_fails_closed_even_with_files_exclusion": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust.py::test_exactly_one_distinct_nonempty_path_reaches_qwen": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust.py::test_named_test_only_task_never_dispatches_qwen": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust.py::test_repository_ancestors_do_not_change_task_classification": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust.py::test_multifile_does_not_replace_prior_exclusion": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust.py::test_qwen_output_failure_consumes_one_shot_and_selects_sonnet": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust.py::test_clean_qwen_implementation_proceeds_to_commit_and_gate": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust_prose.py::test_runtime_fence_precedes_the_routing_table": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust_prose.py::test_guard_is_required_before_dispatch_and_before_staging": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust_prose.py::test_watchdog_does_not_run_mutated_tests_before_result_handling": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust_prose.py::test_dispatch_self_check_accepts_the_effective_fences": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust_prose.py::test_state_schema_attempt_shape_admits_runtime_files_exclusion": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust_prose.py::test_attempt_payload_example_admits_runtime_files_exclusion": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust_prose.py::test_authorities_name_each_output_cause_once": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust_prose.py::test_mutation_recovery_retains_safe_reset_and_sonnet_edge": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_qwen_trust_prose.py::test_qwen_guidance_names_qualified_scope_and_pending_multifile_evidence": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_open_ids_lists_only_unclosed_starts": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_end_after_a_start_row_computes_elapsed_from_queued_at": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_a_second_end_on_the_same_id_is_its_own_row_measured_from_the_one_start": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_end_with_no_start_row_records_a_null_elapsed_and_exits_zero": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_end_names_a_skipped_unparseable_line_even_when_the_start_row_is_found": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_end_after_handoff_reports_null_elapsed": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_end_without_handoff_keeps_elapsed": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_end_after_handoff_with_detail_prepends_the_spans_handoff_prefix": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_end_ignores_a_handoff_outside_the_open_window": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_retry_row_copies_kind_and_task": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_retry_of_unknown_id_exits_1": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_retry_with_no_autopilot_dir_prints_a_token_and_writes_nothing": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_handoff_closes_open_rows_as_lost": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_handoff_resume_closes_open_rows_as_lost": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_handoff_leaves_closed_rows_alone": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_handoff_closes_ivan_row_from_task_commit": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_handoff_closes_tess_row_from_test_commit": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_handoff_closes_pat_row_from_review_artifact": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch.py::test_handoff_still_marks_lost_without_artifact": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_append_row.py::test_both_the_working_file_and_the_ledger_mirror_receive_the_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_append_row.py::test_a_missing_ledger_directory_is_created_before_the_mirror_append": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_append_row.py::test_an_unresolvable_autopilot_dir_writes_nothing_and_exits_zero": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_append_row.py::test_an_unwritable_file_drops_the_row_loudly_and_exits_zero": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_append_row.py::test_concurrent_appends_from_parallel_processes_all_survive": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_handoff.py::test_handoff_writes_its_site_edge_stamp_phase_and_prd": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_open_ids.py::test_open_ids_on_a_missing_working_file_returns_an_empty_list": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_open_ids.py::test_open_ids_preserves_first_seen_order_across_multiple_open_ids": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_open_ids.py::test_open_ids_skips_unparseable_lines_and_names_the_skipped_count_on_stderr": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_open_ids.py::test_open_ids_dedupes_an_id_with_two_start_rows_and_no_end": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_open_ids.py::test_open_ids_closes_an_id_whose_end_row_appears_before_its_start_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_read_failures.py::test_open_ids_returns_empty_list_when_the_working_file_is_unreadable": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_read_failures.py::test_open_ids_returns_empty_list_when_the_working_file_is_not_utf8": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_read_failures.py::test_handoff_over_an_unreadable_working_file_exits_zero_and_reports_both_failures": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_read_failures.py::test_handoff_over_a_non_utf8_working_file_still_appends_its_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_read_failures.py::test_end_over_an_unreadable_working_file_does_not_also_report_no_start_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_read_failures.py::test_end_over_one_unparseable_line_warns_exactly_once": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_start.py::test_start_with_a_prompt_file_measures_it_and_prints_the_count_then_the_id": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_record_dispatch_start.py::test_start_on_an_unreadable_prompt_file_exits_2_and_opens_no_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_step_order_prose.py::test_tests_commit_before_devon": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_step_order_prose.py::test_step_2_resumes_from_a_wip_commit": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_style_gate_prose.py::test_style_gate_names_the_untracked_sweep": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_style_gate_prose.py::test_style_gate_wires_the_untracked_sweep_into_itself": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_style_gate_prose.py::test_skill_md_calls_the_gate_at_the_task_boundary": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_style_gate_prose.py::test_the_style_fix_dispatch_has_its_own_allowlist": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_style_gate_prose.py::test_every_step_5_6_exit_reaches_the_gate": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_style_gate_prose.py::test_the_style_gate_runs_the_script_and_declares_compute_mech_facts": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_style_gate_prose.py::test_step_7_stop_condition_permits_a_recorded_style_gate_failure": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_style_gate_prose.py::test_style_gate_bare_repo_git_flags_govern_both_diff_invocations": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_style_gate_prose.py::test_style_gate_branches_on_a_gate_that_could_not_run": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_step_3c_prints_the_exact_stale_marker_note_ending_in_removed": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_step_3c_removes_both_markers_right_after_the_stale_note": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_step_3b_requires_every_marker_field_to_be_a_string": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_step_3b_names_a_non_string_field_value_as_malformed": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_step_3h_sets_next_phase_to_the_marker_phase_never_a_literal_build": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_step_3h_leave_row_carries_the_marker_phase_as_both_phase_and_site": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_malformed_marker_bullet_removes_both_marker_files": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_task_boundary_handoff_names_the_four_typed_json_fields": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_task_boundary_handoff_treats_a_nonempty_legacy_marker_as_a_build_request": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_task_boundary_handoff_treats_an_empty_legacy_marker_as_the_current_phase": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_task_boundary_handoff_no_longer_assumes_every_handoff_is_mid_build": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_task_boundary_handoff_states_the_stale_marker_stderr_note": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_task_boundary_handoff_gives_malformed_json_its_own_distinct_note": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_task_boundary_handoff_removes_both_markers_and_continues_as_absent_on_mismatch": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_task_boundary_handoff_never_hands_off_on_an_unreadable_state_json": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_task_boundary_handoff_keeps_review_as_the_target_for_a_valid_empty_marker_in_review": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_task_boundary_handoff_prose.py::test_step_6_5_trigger_summary_no_longer_names_an_unconditional_build_next_phase": {
+      "class": "controller-dependent",
+      "command": "work.handoff"
+    },
+    "skills/work/scripts/test_tess_size_limits_prose.py::test_tess_prompt_states_both_limits": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_tess_size_limits_prose.py::test_tess_retry_prompt_treats_style_lines_as_issues": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_tess_size_limits_prose.py::test_tess_prompt_names_devons_exploit_classes": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_tess_size_limits_prose.py::test_quality_gate_checks_exploit_classes": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_tess_size_limits_prose.py::test_quality_gate_runs_the_style_script_on_test_files": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_fable_task_always_routes_to_claude_at_fable": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_ui_task_routes_to_gemini_at_task_tier_only_when_gemini_is_available": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_explicit_is_ui_false_overrides_the_ui_excluded_reason": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_opus_backend_task_routes_to_claude_at_opus": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_opus_task_is_never_intercepted_by_codex": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_qwen_eligible_task_with_healthy_preflight_routes_to_qwen": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_untripped_qwen_breaker_does_not_fence_qwen": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_legacy_plan_without_qwen_eligible_routes_to_claude_at_tier": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_non_files_exclusion_reasons_are_not_codex_eligible": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_files_exclusion_reason_routes_to_codex_at_task_tier": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_codex_rung_off_preserves_row7_claude_verdict": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_unusable_codex_probe_preserves_row7_claude_verdict": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_legacy_escalation_blocks_codex_interception_on_files_tasks": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_terminal_codex_attempt_is_not_re_intercepted_to_codex": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_non_terminal_codex_attempt_does_not_suppress_interception": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_qwen_fenced_task_routes_to_codex_at_task_tier": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_codex_rung_off_preserves_the_fenced_claude_verdict": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_unhealthy_codex_probe_preserves_the_fenced_claude_verdict": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_codex_rung_off_preserves_row6_for_every_preflight_failure": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_tripped_breaker_outranks_the_memory_gate": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_legacy_escalation_lifts_the_breaker_fence_back_to_qwen": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_legacy_escalation_blocks_codex_on_the_qwen_preflight_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_only_the_exact_value_off_disables_the_codex_rung": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_probe_needed_when_no_verdict_is_cached": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_probe_needed_when_cached_verdict_is_for_another_batch": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_probe_needed_when_cached_slice_has_no_batch_id": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_cached_verdict_for_the_same_batch_is_reused": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_cached_verdict_is_reused_for_any_batch_id_not_just_the_default": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_memory_gate_fires_even_when_a_preflight_verdict_is_present": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_memory_gate_fires_on_an_untripped_breaker": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_tripped_breaker_fires_before_the_preflight_is_read": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_only_the_exact_value_legacy_blocks_the_codex_interception": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_legacy_escalation_blocks_interception_alongside_an_active_rung": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_qwen_eligible_false_without_a_reason_is_not_codex_eligible": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_only_a_healthy_verdict_admits_the_codex_interception": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_the_rung_toggle_never_moves_a_healthy_qwen_task": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_legacy_task_without_model_routes_at_sonnet": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_legacy_task_is_never_treated_as_opus": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_legacy_task_that_is_qwen_eligible_still_reaches_the_qwen_row": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_legacy_task_with_files_exclusion_reaches_codex_interception_at_sonnet": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_qwen_probe_needed_when_no_verdict_is_cached": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_qwen_probe_needed_when_cached_verdict_is_for_another_batch": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_qwen_probe_needed_when_cached_slice_has_no_batch_id": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_cached_qwen_verdict_for_the_same_batch_is_reused": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_qwen_probe_needed_again_after_a_health_signal_clears_the_cache": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_qwen_probe_still_not_needed_after_an_ordinary_gate_failure": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_new_imported_contract_path_records_new_module": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_existing_imported_contract_path_runs_the_check": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_mixed_new_and_existing_imported_contract_paths_skip": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_missing_contract_path_not_imported_still_runs": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_empty_contract_runs_the_check": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_two_mediums_in_one_file_take_the_micro_lane": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_a_task_outside_rework_never_takes_the_micro_lane": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_three_findings_fall_back_to_the_normal_lane": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_three_distinct_files_fall_back_to_the_normal_lane": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_a_critical_finding_never_takes_the_micro_lane": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_severity_case_does_not_smuggle_a_critical_through": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_an_unparsed_findings_block_is_not_eligible": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_the_same_file_at_two_lines_counts_once": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_directory_segments_and_basename_patterns_are_test_paths": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_a_release_checks_registration_counts_as_test_code_in_test_only_diff": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_a_release_checks_only_diff_is_not_test_only": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_release_checks_near_misses_stay_production": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_a_test_with_its_registration_still_skips_both_lanes": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_near_miss_paths_stay_production": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_a_diff_with_one_production_path_is_not_test_only": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_an_empty_diff_is_not_test_only": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_a_test_only_task_skips_both_lanes_outside_rework": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_a_rework_task_keeps_its_reviewer": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing.py::test_a_production_path_stamps_nothing": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_watchdog_timeout_is_infra_and_aborts": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_watchdog_timeout_outranks_every_other_signal": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_missing_output_is_infra_when_the_watchdog_did_not_fire": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_missing_output_outranks_no_edit_and_the_gate_failure_count": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_no_edit_true_is_infra_and_never_escalates": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_infra_arms_never_carry_an_escalation_stamp": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_gate_zero_failures_is_pass_and_proceed": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_indeterminate_no_edit_detector_falls_through_to_pass": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_no_edit_true_and_no_edit_none_diverge_on_an_otherwise_identical_fixture": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_one_gate_failure_is_capability_retry_not_escalation": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_indeterminate_no_edit_with_one_gate_failure_falls_through_to_retry": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_two_or_more_gate_failures_escalates_to_claude_at_the_task_tier": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_indeterminate_no_edit_with_two_gate_failures_falls_through_to_escalation": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_attempt_outcome.py::test_output_always_has_exactly_the_six_contract_keys": {
+      "class": "controller-dependent",
+      "command": "work.queue"
+    },
+    "skills/work/scripts/test_work_routing_ladder_fence.py::test_model_ladder_relative_path_resolves_to_a_real_file": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing_ladder_fence.py::test_codex_eligible_agrees_with_every_clause_extracted_from_the_real_ladder": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing_ladder_fence.py::test_extractor_distinguishes_an_altered_exclusion_reason_from_the_real_one": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing_ladder_fence.py::test_extractor_raises_when_the_codex_rung_section_has_no_fenced_predicate": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing_ladder_fence.py::test_extractor_raises_when_the_fence_joins_clauses_with_a_non_or_combinator": {
+      "class": "local",
+      "command": "work.task"
+    },
+    "skills/work/scripts/test_work_routing_ladder_fence.py::test_extractor_does_not_raise_for_a_single_clause_fence_with_no_combinator": {
+      "class": "local",
+      "command": "work.task"
+    }
+  }
+}

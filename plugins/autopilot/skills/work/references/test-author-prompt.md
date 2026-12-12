@@ -54,9 +54,7 @@ gate rule and the total-Tess budget; the rubric and the retry render live here.
 
 **Run the computed shape check first**, on every test file Tess wrote or changed:
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/detect_tautological_tests.py <test file>...
-```
+The check is the host's tautological-test detector `detect_tautological_tests.py`; its command is in § Shape check command below. A host without that detector goes straight to the four checks below and judges each test's shape by reading.
 
 It prints one `[MECH] {emoji} <test> <reason> | File: <path>:<line> | Task: general` line per test whose shape cannot fail (a constant or self-comparing assert, an `A or B` hedge, a swallowed exception, `raises(Exception)`, no assertion at all) and always exits 0. **Every `[MECH]` line is a check-4 failure**: copy it verbatim into the `QUALITY_FEEDBACK` file, then judge the four checks below by reading. The script sees shape only; a test that restates the code in a perfectly valid shape is still check 4's to catch by hand. The same script runs at review (`review-work-completion` step 3), so a shape that slips past here comes back as a `mech-check` finding and a rework cycle — cheaper to fix now.
 
@@ -70,6 +68,22 @@ Before committing Tess's tests, review them in the main session against this che
 
 If any check fails, dispatch Tess again with specific feedback about what's weak. Render the retry the same way as the initial dispatch — never author it by hand:
 
+Build the prompt from the `tess-retry-prompt.md` template: replace each `{NAME}` placeholder with its value, write it to a scratch file (`docs/dev/tmp/dispatch-tess-<task-id>-retry-<n>.txt`), and measure its bytes against the 50 000-byte budget. `QUALITY_FEEDBACK` comes from `docs/dev/tmp/tess-<task-id>-gate-<n>.txt`, `TASK_DESCRIPTION` from the same scratch file step 2.7 used, and `TASK_ACCEPTANCE_CRITERIA` from `docs/dev/tmp/tess-<task-id>-acceptance.txt`. The controller's renderer command is in § Retry render command below.
+
+Write the gate findings (one per line) to the `QUALITY_FEEDBACK` scratch file with the Write tool. Max 2 quality gate retries.
+
+#### Shape check command
+
+> Requires: `work.queue` (controller-required).
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/detect_tautological_tests.py <test file>...
+```
+
+#### Retry render command
+
+> Requires: `work.queue` (controller-required).
+
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/skills/work/references/tess-retry-prompt.md \
   --out docs/dev/tmp/dispatch-tess-<task-id>-retry-<n>.txt \
@@ -78,17 +92,21 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUG
   --set-file TASK_ACCEPTANCE_CRITERIA=docs/dev/tmp/tess-<task-id>-acceptance.txt --dispatch-kind tess --dispatch-task <task-id>
 ```
 
-Write the gate findings (one per line) to the `QUALITY_FEEDBACK` scratch file with the Write tool. Max 2 quality gate retries.
-
 ### Style limits on the test files
 
 Once the four checks pass, run the step-5.65 gate over the test files only, so an oversized test file is split by a Tess retry now (cheap, tests-only) instead of an Ivan style-fix dispatch after implementation (PRD 00197; `tess-prompt.md` rule 12 already tells her the limits). Build the diff the way `references/style-gate.md` § Diff construction does, over this task's test files alone: `git diff <task_base_sha> --output=${TMPDIR:-/tmp}/test-diff-<task-id>.txt -- <tracked test files>` (`--output=` goes before `--`; after it git reads it as a pathspec and prints the diff to stdout instead), then `git diff --no-index -- /dev/null <file> >> ${TMPDIR:-/tmp}/test-diff-<task-id>.txt` per untracked test file (exit 1 is the normal case; only exit ≥2 is a failure), then `mv ${TMPDIR:-/tmp}/test-diff-<task-id>.txt docs/dev/tmp/test-diff-<task-id>.txt`. Then:
 
+The checker is the host's style-limit checker `check_style_limits.py`, given `--diff docs/dev/tmp/test-diff-<task-id>.txt` and each new or changed test file as an absolute path; its command is in § Test style checker command below. A host without that checker takes the exit-2 route below.
+
+Exit 0 is clean. Exit 1 is a quality-gate failure: write the violation lines to the `QUALITY_FEEDBACK` scratch file and render the retry above; it counts toward the two quality-gate retries. Exit 2 (the script could not run) is not a Tess failure: name it in the task output and proceed, step 5.65 measures the same files again after implementation.
+
+#### Test style checker command
+
+> Requires: `work.queue` (controller-required).
+
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_style_limits.py --diff docs/dev/tmp/test-diff-<task-id>.txt <each new or changed test file as an absolute path>
 ```
-
-Exit 0 is clean. Exit 1 is a quality-gate failure: write the violation lines to the `QUALITY_FEEDBACK` scratch file and render the retry above; it counts toward the two quality-gate retries. Exit 2 (the script could not run) is not a Tess failure: name it in the task output and proceed, step 5.65 measures the same files again after implementation.
 
 ## Retry Prompt (after quality gate failure)
 

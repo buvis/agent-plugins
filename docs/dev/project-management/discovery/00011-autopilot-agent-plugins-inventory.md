@@ -992,6 +992,8 @@ Fenced sample headings and non-normative design-rationale history are excluded; 
 | BEH-564 | On-disk sources (all under `<root>/docs/dev/project-management/autopilot/`) | [skills/run-autopilot/scripts/README.md:133](../../../../../claude-autopilot/skills/run-autopilot/scripts/README.md#L133) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |
 | BEH-565 | Code map | [skills/run-autopilot/scripts/README.md:144](../../../../../claude-autopilot/skills/run-autopilot/scripts/README.md#L144) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |
 | BEH-566 | Troubleshooting | [skills/run-autopilot/scripts/README.md:165](../../../../../claude-autopilot/skills/run-autopilot/scripts/README.md#L165) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |
+| BEH-567 | Backlog blocked when every pick failed eligibility | [skills/run-autopilot/cli/loop_act.py:223](../../../../../claude-autopilot/skills/run-autopilot/cli/loop_act.py#L223) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |
+| BEH-568 | `wave.json` worktree path accepts both layouts | [skills/run-autopilot/cli/wave.py:425](../../../../../claude-autopilot/skills/run-autopilot/cli/wave.py#L425) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |
 
 ## Named helpers and dependencies
 

@@ -1,5 +1,22 @@
 # Decisions
 
+## AP00015 closeout projection (2026-12-10)
+
+Source: [AP00015 audit](../reviews/00015-autopilot-workflow-parity-v1-audit.md).
+
+| Date | Decision | Rationale | Source |
+|------|----------|-----------|--------|
+| 2026-12-10 | Ship a packaged per-command capability map, per-skill section markers, owner classes, integrations.py, reports.py and a ported codex-run.sh. | Only design that passes the local scenarios and gives AP00016 a data-level seam. | batch-202611301243 PRD 00015 |
+| 2026-12-10 | Exclude source-map.json and source-inventory.json from plan token estimates; edit them only through map_slice.py or scratch scripts. | Their byte size would mark every task oversized although no task reads them whole. | batch-202611301243 PRD 00015 |
+| 2026-12-10 | Name regression scenarios by source path and test identity, not by source regression id. | The design formula fails for 14 whole-script rows; the path form holds for all 4956. | batch-202611301243 PRD 00015 |
+| 2026-12-10 | Treat roles with no preferred integration as native lenses with provider native_provider; routed lenses take their integration's provider. | Holds on Codex and Gemini hosts as well as Claude Code. | batch-202611301243 PRD 00015 |
+| 2026-12-10 | Keep controller-only steps in marked sections and leave local steps runnable with no unshipped helper. | work.task never writes task status or attempts; a host without an optional integration falls back and drops no lens. | batch-202611301243 PRD 00015 |
+| 2026-12-10 | Floor the replan budget at 65000 with a 45000-byte re-split in recovery.md and state-schema.md. | The old 40000 floor sat below the 55000 estimator overhead. | batch-202611301243 PRD 00015 |
+| 2026-12-10 | Measure the plan byte check on the full Ivan prompt (persona, embedded tests, context), not on the writable files. | A plan could pass 45000 bytes and still dispatch an oversized prompt. | batch-202611301243 PRD 00015 |
+| 2026-12-10 | Stage Blake's blind inputs only when Blake is in the roster, and reject basename clashes in the blind root. | A solo Alice roster crashed on staging, and clashing names let one artifact overwrite another. | batch-202611301243 PRD 00015 |
+| 2026-12-10 | Keep the codex runner deadline active through output draining and clear stale child_exited markers per attempt. | A surviving subprocess or a failed resume left the runner waiting with no deadline. | batch-202611301243 PRD 00015 |
+| 2026-12-10 | Mint the AP00015 procedure receipt after the last package byte change and re-seal the map from it. | The receipt must pin final package bytes. | batch-202611301243 PRD 00015 |
+
 ## AP00085 closeout projection (2026-11-29)
 
 Source: [AP00085 audit](../reviews/00085-autopilot-worktree-prd-scope-v1-audit.md).

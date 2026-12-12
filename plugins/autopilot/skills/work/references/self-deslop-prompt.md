@@ -6,7 +6,7 @@ per-task code review (step 5.7).
 
 `/autopilot:work` step 5.6 substitutes the placeholders below before dispatching the
 subagent. **`{{slop_catalog}}` is filled in at dispatch time** by reading the
-current `${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/prompts/de-sloppify.md`, extracting the
+current run-autopilot skill's `prompts/de-sloppify.md`, extracting the
 `## What to remove` section verbatim, and inlining it here. The subagent
 receives one self-contained prompt with no extra filesystem reads required.
 This keeps `prompts/de-sloppify.md` as the single source of truth for slop
@@ -108,7 +108,7 @@ Return one of:
 ## Test-only diffs
 
 SKILL.md step 5.6 applies `test_only_diff` (from
-`skills/work/scripts/work_routing.py`) to
+the host's routing helper `work_routing.py`) to
 `git diff --name-only <task_base_sha>..HEAD` **before** the 30-line/2-file rule.
 When every changed path is test or fixture code, there is no dispatch: record
 `self_deslop: "skipped:test-only"` and proceed to step 5.65. The stamp is
@@ -129,10 +129,10 @@ is everything the caller needs once the skip rule did NOT fire.
 
 **Prompt construction.** Build the subagent prompt from `references/self-deslop-prompt.md` by substituting:
 
-- `{{task_subject}}` from `tasks[i].name`, `{{task_description}}` from `tasks[i].description` (full text, falling back to the name-only body when `description` is absent or an empty string), and `{{task_acceptance_criteria}}` from a **text-extraction** of the `Acceptance criteria:` section of that same `tasks[i].description` (falling back to the literal string `(none recorded)` when absent) — all read directly from the current task's `state.tasks` entry, already in hand from step 1's pending scan. The criteria are parsed out of the stored body; there is no `acceptance_criteria` field to read.
+- `{{task_subject}}` from `tasks[i].name`, `{{task_description}}` from `tasks[i].description` (full text, falling back to the name-only body when `description` is absent or an empty string), and `{{task_acceptance_criteria}}` from a **text-extraction** of the `Acceptance criteria:` section of that same `tasks[i].description` (falling back to the literal string `(none recorded)` when absent) — all read directly from the current task's `state.tasks` entry, already in hand since step 1. The criteria are parsed out of the stored body; there is no `acceptance_criteria` field to read.
 - `{{test_files}}` from the tests Tess wrote in step 2.7 (the same set step 5.5 just ran).
 - `{{diff_files}}` from `git diff-tree --no-commit-id --name-only -r HEAD`.
-- `{{slop_catalog}}` from the `## What to remove` section of `${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/prompts/de-sloppify.md` — read the file at dispatch time and inline the section verbatim. This keeps the deslop prompt as the single source of truth for slop patterns; when it grows entries, the next step-5.6 dispatch picks them up without a code change here.
+- `{{slop_catalog}}` from the `## What to remove` section of the run-autopilot skill's `prompts/de-sloppify.md` — read the file at dispatch time and inline the section verbatim. This keeps the deslop prompt as the single source of truth for slop patterns; when it grows entries, the next step-5.6 dispatch picks them up without a code change here. A host without that file fills `{{slop_catalog}}` with the line `(no catalog on this host)`; the pass still runs on the rest of this template and records its outcome in the table below.
 
 | Subagent outcome | `self_deslop` value | Steps 5.65 and 5.7 then see |
 |------------------|---------------------|------------------------|
@@ -154,7 +154,14 @@ The `/autopilot:work` step 5.6 caller, NOT the subagent, is responsible for:
   non-trivial diffs.
 - The fresh-Agent-dispatch requirement (not the implementor's session).
 - The 15-minute watchdog and `TaskStop` on timeout.
-- Carrying the outcome into step 6's `task-done` payload as the attempt
-  record's `self_deslop` field (never a separate indexed state write).
+- Recording the outcome as the `self_deslop` value in the task's evidence
+  (never a separate indexed state write).
 
 See `SKILL.md` step 5.6 for the full contract.
+
+#### Attempt record write
+
+> Requires: `work.queue` (controller-required).
+
+- Carrying the outcome into step 6's `task-done` payload as the attempt
+  record's `self_deslop` field (never a separate indexed state write).

@@ -49,11 +49,11 @@
       "task": "a",
       "tests": "tests/autopilot/test_controller_staging_limits.py, tests/autopilot/test_controller_bootstrap_recovery.py, tests/autopilot/test_controller_owner_recovery.py, tests/autopilot/test_controller_capacity.py, tests/autopilot/test_controller_owner.py, tests/autopilot/test_controller_bootstrap.py, tests/autopilot/test_controller_owner_v2.py, tests/autopilot/test_controller_kernel.py, tests/autopilot/test_controller_kernel_adversarial.py, tests/autopilot/test_controller_store_guards_v2.py",
       "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_staging_limits.py tests/autopilot/test_controller_bootstrap_recovery.py tests/autopilot/test_controller_owner_recovery.py tests/autopilot/test_controller_capacity.py tests/autopilot/test_controller_owner.py tests/autopilot/test_controller_bootstrap.py tests/autopilot/test_controller_owner_v2.py tests/autopilot/test_controller_kernel.py tests/autopilot/test_controller_kernel_adversarial.py tests/autopilot/test_controller_store_guards_v2.py -q --tb=line -p no:cacheprovider",
-      "passed": 89,
+      "passed": 106,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 141.09
+      "duration_seconds": 135.91
     },
     {
       "task": "b",
@@ -63,7 +63,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 6.58
+      "duration_seconds": 6.12
     },
     {
       "task": "c",
@@ -73,7 +73,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 2.4
+      "duration_seconds": 12.53
     },
     {
       "task": "d",
@@ -83,7 +83,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 5.13
+      "duration_seconds": 4.72
     }
   ],
   "real_host": {

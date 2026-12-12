@@ -41,7 +41,13 @@ budget (step 5.6 dispatches at `state.tasks[i].model`).
 Two back-to-back infrastructure failures (lost result / watchdog-killed hang)
 on the same task, silently re-dispatched in a loop, caused a multi-hour stall.
 One re-dispatch is recovery; a second failure on the same task is a pattern —
-stop and escalate with `stall_reason: subagent_infra_failure`.
+stop and report the stall in the run report.
+
+#### Stall reason
+
+> Requires: `work.queue` (controller-required).
+
+The controller escalates with `stall_reason: subagent_infra_failure`.
 
 ## Why the pipeline is tier-gated (PRD 00044)
 
@@ -92,7 +98,6 @@ depends on them being there.
 | 15 | § 4 result table and the codex carve-out | 342-350 | `gate-failure.md` § Step 4 result table | the Success row and the pointer | none |
 | 16 | § 5.5 per-language narrow-scope commands | 388-391 | `gate-failure.md` § Narrow scope | the narrowest-scope rule | none |
 | 17 | § 2.85 (§ 2.9 until PRD 00202) test-commit SHA capture block | then 268-272 | `gate-failure.md` § Test-commit SHA | capture-it-here and the `<test_commit_sha>` name | none |
-| 18 | § 6 `task-done` write semantics | 462-464 | `attempt-logging.md` § task-done semantics | the do-NOT-set-separately rule and the `task-start` pair | none |
 | 19 | § Attempt logging `implementor` / `preflight_outcome` / `qwen_excluded_reason` bullets | 145-147 | `attempt-logging.md` § Dispatch-provenance fields | the `pipeline` bullet (a pinned tier enumeration) | `test_fablectl.py` `check_line_enumerations` scans `SKILL.md`, not this reference - tier enumerations must not move |
 | 20 | § Passing values flag table and the `--set-cmd` quoting rule | 126-137 | `subagent-dispatch.md` § Passing values to render_prompt.py | the never-`--set` rule and the dispatch-target preflight | `test_dispatch_prose.py::test_task_authored_prose_flags_never_cross_the_shell_via_set` (an absence check - unaffected) |
 | 21 | § 3 Gemini availability check and design-authority pointer | 406, 158 | `gemini-integration.md` § Availability | one line naming both references | none |
@@ -106,6 +111,16 @@ remaining body is rules, pinned sentences, decision tables and the
 always-read skeleton the PRD's Non-Goals fence off, so the next ~8 lines would
 have had to come out of orientation content (§ Dependencies, the per-task loop
 letters) rather than situational machinery.
+
+Row 18 moved controller write semantics and sits in § Row 18 below.
+
+#### Row 18
+
+> Requires: `work.queue` (controller-required).
+
+| # | Block | Lines | Destination | Keep in SKILL.md | Test that reads it |
+|---|---|---|---|---|---|
+| 18 | § 6 `task-done` write semantics | 462-464 | `attempt-logging.md` § task-done semantics | the do-NOT-set-separately rule and the `task-start` pair | none |
 
 ## Why per-task verification stays narrow
 
@@ -129,8 +144,8 @@ relevant module interfaces instead of making the implementor hunt for them.
 
 ## Why the routing model is kept in sync by review
 
-`scripts/work_routing.py` is a decision model of step 3's table and the codex
-interception, tested in isolation by `scripts/test_work_routing.py`; it is kept
+`work_routing.py` is a decision model of step 3's table and the codex
+interception, tested in isolation by `test_work_routing.py`; it is kept
 in sync with the prose by review, not by a test that flips red when the prose
 changes. The one exception is the `codex_eligible` fence itself:
 `test_work_routing.py` extracts it live from `model-ladder.md` § Codex rung, so

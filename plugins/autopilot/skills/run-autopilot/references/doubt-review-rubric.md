@@ -1,5 +1,9 @@
 # Doubt-Review Rubric
 
+## Overview
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 This rubric applies binary pass/fail rules to the output of Phase 8 doubt-review. For each residual finding, the reviewer must categorize it as FIX, VERIFY, or KNOWN. The rubric ensures consistent categorization and that no finding is silently dropped.
 
 Rule ids use the `D` prefix (PRD 00108). The three review rubrics once shared a
@@ -9,6 +13,8 @@ consensus set keeps the `R` prefix, blind took `B`, doubt took `D`. Ids are
 stable within a set: the prefix changed, no rule was renumbered.
 
 ## Rules
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 ### Full Categorization
 

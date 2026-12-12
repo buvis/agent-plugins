@@ -1,5 +1,9 @@
 # Dashboard State Sync
 
+## Task status sync
+
+> Requires: `work.queue` (controller-required).
+
 The dashboard (tracon; `render_stream.py` fallback) reads `docs/dev/project-management/autopilot/state.json` directly, so `state.tasks[].status` must stay accurate — set at task start (step 2) and task end (step 6) — with `tasks_completed` matching it. The pidash sync hooks are retired (PRD 00063); nothing else maintains these.
 
 Apply every such change with `statectl`, never the editing tools — the sole-writer rule in `run-autopilot` SKILL.md § State Management, which also documents the one human fallback. **Use the compound task verbs for the lifecycle transitions**, not a sequence of field writes:

@@ -226,7 +226,7 @@ class PolicyContractTest(unittest.TestCase):
     def test_source_binding_digests_equal_exact_pinned_inventory_rows(self) -> None:
         inv = load(ROOT / "tools/autopilot/source-inventory.json")
         pin = load(ROOT / "tools/autopilot/source-pin.json")
-        self.assertEqual(pin["commit"], "e960ef1cc43e72bf92593b2f16c7a37c71ea7e48")
+        self.assertEqual(pin["commit"], "7e17947b948375ac43c2ea6aacf4a2ec3a25d42a")
         self.assertEqual(inv["source_commit"], pin["commit"])
         self.assertEqual(inv["source_repository"], pin["source_repository"])
         rows = {r["source_path"]: r for r in [*inv["source_files"], *inv["assets"]]}

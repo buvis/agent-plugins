@@ -3,11 +3,22 @@ name: design-solution
 description: Use when turning a PRD into a reviewed design doc (the HOW) before planning tasks - architecture fit, exact interfaces, reuse, alternatives, then an autonomous adversarial review. Triggers on "design solution", "design this PRD".
 argument-hint: "<prd-path> [--rework <review-file>]"
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `design-solution`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
-
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
 # Design Solution
 
@@ -30,10 +41,10 @@ PRD-owned.
 - Own files: `references/cardinal-sins.md` (the severity taxonomy, inlined into
   every reviewer prompt). It ships with this pack; `review-design-doc` keeps its
   own copy for its own use, so edit the two together when the taxonomy changes.
-- Pack skills (files read at runtime): `use-codex` (`scripts/codex-run.sh`)
+- Pack skills (files read at runtime): `use-codex` (`../use-codex/scripts/codex-run.sh`)
 - CLI: `codex` (review dispatch). Unavailable: fall back to the Claude subagent
   reviewer documented in the review step
-- Optional: `~/.claude/rules-library/rationalizations.md` (host-local; supplies
+- Optional: `rationalizations.md` in the host's rules library (host-local; supplies
   the synonym sets for the reuse sweep). Absent: run the sweep with your own
   verb/noun synonyms and say so in the sweep's summary line.
 - Optional: cartographer atlas `~/.local/share/agents/cartographer/projects/<hash>/atlas.md`
@@ -128,7 +139,7 @@ context files that exist. Identify the capabilities and features the PRD asks fo
 
 Search the codebase (Bash `rg`; the native Grep tool is absent in this build,
 see rules/tools.md) for existing helpers and patterns that already do what the PRD
-needs, per the synonym sets in `~/.claude/rules-library/rationalizations.md` (when present)
+needs, per the synonym sets in the host's rules library `rationalizations.md` (when present)
 ("Synonyms-to-grep"). For each capability:
 
 - Search **both** the verb and the noun synonyms (e.g. `format` / `render` /
@@ -180,7 +191,7 @@ verification pass. Ceiling: **3 dispatches**.
 - a short summary of the PRD (the problem + the capabilities), and
 - the **severity taxonomy**:
   - the cardinal-sins list, inlined by reading
-    `${CLAUDE_PLUGIN_ROOT}/skills/design-solution/references/cardinal-sins.md` at dispatch
+    `references/cardinal-sins.md` at dispatch
     time (read it and paste its content into the prompt - do **not** copy the
     list into this skill file; that file is this skill's source of truth), plus
   - three-line definitions of the other severities:
@@ -212,25 +223,44 @@ the shape:
    subagent that shells out to a CLI hangs), absolute paths:
    ```
    Bash tool (run_in_background: true):
-     ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -f "{codex_prompt_file_abs}" -o "{abs_repo_path}/docs/dev/tmp/design-codex-output-{id}.txt"
+     CODEX_RUN=<absolute path of ../use-codex/scripts/codex-run.sh>
+     "$CODEX_RUN" -f "{codex_prompt_file_abs}" -o "{out}"; echo $? > "{out}.exit"
    ```
+   `{out}` is the `-o` output file,
+   `{abs_repo_path}/docs/dev/tmp/design-codex-output-{id}.txt`; `{out}.exit`
+   records the runner's exit code once codex has exited.
    codex is **read-only** by default (no `-a`/`-y` -> `--sandbox read-only`) and
    never edits files; the prompt is self-contained (the same package the Claude
    reviewer gets), so no `-d`. Then wait with ONE foreground Bash call, the Bash
-   tool's timeout parameter set to 600000: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py --budget 570 <the -o path above>`.
+   tool's timeout parameter set to 600000, running this bounded poll:
+   ```
+   for i in $(seq 570); do [ -f "{out}.exit" ] && break; sleep 1; done; if [ -f "{out}.exit" ]; then echo DONE; else echo WAITING; fi
+   ```
+   It prints DONE once the background codex command has exited, and WAITING
+   when its budget of 570 seconds runs out first.
    On WAITING run it once more; a second WAITING is the deadline below. Between
    the launch and the read of the `-o` file run nothing else about the lane: no
    pgrep, ps, wc or sleep, no Monitor or ScheduleWakeup, no reading of the helper
    scripts. Once that wait returns DONE, read the `-o` output file for codex's
-   findings.
+   findings. The wait command above is the one allowed wait; its own `sleep 1`
+   is part of it, and nothing else waits on the lane.
 3. **Dispatch 3 - codex verification** (conditional). Runs **only if dispatch 2
    found cardinal sins or blockers**; a fresh codex call is acceptable. Open
    cardinal sins/blockers remaining after it terminate the review non-zero (step 5).
 
-**Claude fallback on codex outage.** If codex is unavailable - `codex-run.sh`
-missing/non-executable, it exits non-zero, the timed wait ceiling trips, or its
-output is unparseable as findings - degrade that dispatch to a fresh Claude
-reviewer subagent (identical prompt). Append, loudly, `dispatch <n>: codex
+**Claude fallback on codex outage.** Classify every codex result with
+`integrations.classify_runner_result` and act on `integrations.next_action` (the
+runner auth rule). The exit code is the number in `{out}.exit` and the output
+text is `{out}` (a runner that refused before codex started may leave `{out}`
+unwritten: read it as empty); the integrations module has no CLI, so call it in one Bash call:
+```
+python3 -c 'import os, sys; sys.path.insert(0, sys.argv[1]); import integrations as i; out = sys.argv[2]; text = open(out).read() if os.path.exists(out) else ""; print(i.next_action(i.classify_runner_result(int(sys.argv[3]), text), int(sys.argv[4])))' <shell-quoted absolute path of ../../scripts> <shell-quoted {out}> <exit code> <retries left>
+```
+On `route_unavailable` (exit 3, exit 4, or an auth failure on
+any non-zero exit), when the timed wait ceiling trips, or when its output is
+unparseable as findings, degrade that dispatch to a fresh Claude reviewer
+subagent (identical prompt) at the model that dispatch was assigned, and spend
+no retry on it. Append, loudly, `dispatch <n>: codex
 unavailable, Claude fallback` before its summary line, and use the reviewer token
 `claude-fallback` in that line. **Never PAUSE on a codex outage** - the review
 completes unattended either way (mirrors Phase 8's codex-with-Claude fallback).

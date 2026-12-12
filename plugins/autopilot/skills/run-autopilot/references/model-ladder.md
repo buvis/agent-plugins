@@ -1,11 +1,17 @@
 # Model-Escalation Ladder
 
+## Overview
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 This file declares the escalation ladder for `/autopilot:work`: every rung, budget, and
 switch that governs which backend runs a task and when it escalates.
 Consumers (`plan-tasks`, `work`, `phase-review`) cite this file instead of
 restating it. Every number appears exactly once, here.
 
 ## Rungs
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 Lowest to highest:
 
@@ -27,6 +33,8 @@ only one no skill may take on its own: `opus` exhaustion does not escalate to
 
 ## Tier -> backend map
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 | Tier | Backend |
 |------|---------|
 | `haiku` | Claude Haiku |
@@ -42,6 +50,8 @@ The INITIAL tier authority is plan-tasks step 4.7's classifier (the
 classifier; it does not re-derive it.
 
 ## Per-rung budgets
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 | Rung(s) | Budget |
 |---------|--------|
@@ -63,6 +73,8 @@ Worst-case examples:
 
 ## Capability ladders
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 - `qwen -> sonnet` (skips haiku AND skips codex)
 - `codex -> claude at the task's own tier` (haiku -> Haiku, sonnet -> Sonnet)
 - `haiku -> sonnet -> opus`
@@ -80,6 +92,8 @@ tasks use the effective `files` exclusion for the existing Codex interception,
 while zero paths fail closed to Claude at tier. Planner metadata is unchanged.
 
 ## Fable rescue
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 The `opus -> fable` edge is a human gate, not a ladder step. In ladder terms:
 
@@ -102,6 +116,8 @@ and what each `fablectl` exit means — lives in `references/recovery.md`
 
 ## Infra vs capability
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 - An **infra** failure (qwen preflight failure, subagent watchdog timeout /
   lost result) is NOT a capability failure: it falls back at the SAME tier,
   never increments the qwen capability breaker, never enters diagnosis.
@@ -110,6 +126,8 @@ and what each `fablectl` exit means — lives in `references/recovery.md`
   capability ladder, after diagnosis.
 
 ## Codex rung
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 - **Position**: between `qwen` and the Claude tiers, exactly as the order
   line in § Rungs already states. The `qwen -> sonnet` capability edge
@@ -177,6 +195,8 @@ and what each `fablectl` exit means — lives in `references/recovery.md`
 
 ## Memory gate
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 `/autopilot:work` step 3 routing row 4 (`work/SKILL.md`) reroutes a qwen-eligible task
 to Claude at its original tier when the host is short on RAM, via:
 
@@ -225,6 +245,8 @@ keeps firing even under `_AUTOPILOT_ESCALATION=legacy`.
 
 ## Ordering
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 There are TWO separately-scoped orderings, NOT one single linear chain:
 
 1. **Routing-time order** (per task, at implementor selection): qwen breaker
@@ -240,6 +262,8 @@ Do NOT collapse these into a single `infra > breaker > repair > escalate`
 chain. They are scoped to different moments.
 
 ## Kill-switches
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 - `_AUTOPILOT_ESCALATION=legacy`: read by `/autopilot:work` step 5.5. When set to
   `legacy`, skips diagnosis, repair, escalation, attribution stamping, AND the
@@ -275,6 +299,8 @@ chain. They are scoped to different moments.
 
 ## Tuning
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 `skills/run-autopilot/scripts/tune_routing.py` reads
 `docs/dev/project-management/autopilot/ledger/attempts.jsonl` and writes
 `docs/dev/project-management/audit-results/routing-proposal-<date>.md` (plus a `.patch` when
@@ -284,6 +310,8 @@ sets a kill-switch. The operator applies a proposal by hand and reverts it
 with `git revert`.
 
 ## Decay
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 Escalation without decay is a ratchet, and every silent ratchet refunds the
 savings the cheaper defaults earned. These rows are the single statement of

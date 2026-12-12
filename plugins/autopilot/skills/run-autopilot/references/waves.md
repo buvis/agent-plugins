@@ -1,5 +1,9 @@
 # Waves (parallel lanes over one backlog)
 
+## Overview
+
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
+
 A wave runs several autopilot loops at once, one per **lane**: a slice of the PRD
 backlog whose PRDs name no overlapping paths. `docs/dev/project-management/autopilot/wave.json` is
 the whole control surface - `cli/wave.py` plans it, `cli/wave_launch.py` launches,
@@ -12,6 +16,8 @@ lock on the sibling `wave.json.lock` for their whole body and reload `wave.json`
 under it, so two operators cannot interleave.
 
 ## `autopilot wave plan [--max-lanes N]`
+
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
 
 Cuts `docs/dev/project-management/prds/backlog/*.md` into at most N lanes (default 3) and writes the
 cut as a `planned` wave. Two PRDs share a lane when they name the same path, when
@@ -27,8 +33,11 @@ lane holding the fewest PRDs. Lanes are numbered core-touching first (most core
 paths first, where core means a force-shared file or anything under
 `skills/run-autopilot/cli/` or `skills/run-autopilot/references/`), so the lane
 most entangled with the pack's core is `l1`. Lane `l<n>` gets branch
-`wave/<wave id>/l<n>` and worktree `<repo>-l<n>` beside the repo. The plan is
-printed, one block per lane plus the held-back list.
+`wave/<wave id>/l<n>` and worktree `<repo>-l<n>` beside the repo. When
+`AUTOPILOT_WORKTREE_ROOT` is set, every wave worktree (lanes and the assembly)
+goes under `$AUTOPILOT_WORKTREE_ROOT/<repo>/` instead, with the same names; a
+wave planned beside the repo before the variable was set stays valid. The plan
+is printed, one block per lane plus the held-back list.
 
 It refuses with exit 1 and writes nothing when `wave.json` is unreadable or not
 valid JSON, when it is structurally invalid, when the wave it holds is still live
@@ -40,6 +49,8 @@ PRD to another lane, drop a lane, fix a path. `launch` re-checks the whole file
 before it creates anything.
 
 ## `autopilot wave launch`
+
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
 
 The wave's one destructive step. Every check runs before anything is created, and
 each refusal is exit 1 with the reason on stderr:
@@ -61,6 +72,8 @@ still leaves an accurate record of the earlier ones.
 
 ## `autopilot wave status`
 
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
+
 Read-only: no lock, and neither `wave.json` nor any lane is touched. Prints a
 header row and one row per lane - `lane`, `pid`, `prd`, `phase`, `next_phase`, the
 four lifecycle counts (`backlog`, `wip`, `done`, `hold`), `phase_end`, `signal`,
@@ -74,6 +87,8 @@ empty (the lane finished its PRDs), `unfinished` otherwise (the loop died with
 work left). An empty cell prints `-`.
 
 ## `autopilot wave abort`
+
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
 
 Stops the wave and gives the PRDs back. It refuses to touch a structurally
 invalid `wave.json` (exit 1). Otherwise, per lane in order:
@@ -114,6 +129,8 @@ where `wave status` shows it. A wave left `abort_failed` is still live, so
 
 ## `autopilot wave assemble`
 
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
+
 Merges every drained lane back into one assembly branch off `base_sha`, in
 `order` - the order `wave plan` assigned each lane, not wave.json's list
 order. A lane merges only when it is drained (its `state.json`'s
@@ -147,6 +164,8 @@ yet `assembled`, in the same order.
 
 ## What a lane worktree holds
 
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
+
 `<repo>-l<n>`, beside the main checkout, is a full autopilot workspace of its own:
 
 - its own git checkout, created at the wave's `base_sha`, on its own branch
@@ -163,6 +182,8 @@ yet `assembled`, in the same order.
   lane.
 
 ## Review and land
+
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
 
 ### `autopilot wave review`
 
@@ -196,6 +217,8 @@ land refuses rather than force anything). Returns `0` once landed. Raises
 `ValueError` if the status is neither `converged` nor `review_failed`.
 
 ## wave run
+
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
 
 `autopilot wave run [--max-lanes N] [--review-slots N] [--yes]` chains every
 step above into one call: `plan`, `launch`, a wait loop that reloads
@@ -243,6 +266,8 @@ operator-shell layer, outside this PRD's scope: a one-line dotfiles change,
 `caffeinate -is python3 "$_skill/cli/__main__.py" wave run "$@"`.
 
 ## Operator notes
+
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
 
 **1. `WAVE_FORCE_SHARED` is this repo's own list.** The three paths it names -
 `skills/run-autopilot/SKILL.md`, `skills/run-autopilot/references/state-schema.md`

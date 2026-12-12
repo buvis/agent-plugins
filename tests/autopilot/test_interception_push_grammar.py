@@ -220,9 +220,10 @@ class RealAdapterEvaluateHookTest(unittest.TestCase):
                     decision = interception.evaluate_hook("claude", "PreToolUse", _agent(prompt), env={}, seam=None)
                     self.assertIs(decision.allowed, allowed, msg=decision.outcomes)
 
-    def test_a_child_session_dispatch_is_refused_for_depth(self) -> None:
-        for extra, env_value, allowed in (({"agent_id": "agent-7"}, None, False), ({}, "child-3", False),
-                                          ({}, None, True)):
+    def test_only_a_native_agent_id_triggers_the_depth_refusal(self) -> None:
+        for extra, env_value, allowed in (({"agent_id": "agent-7"}, None, False),
+                                          ({"agent_id": "agent-7"}, "1", False),
+                                          ({}, "1", True), ({}, None, True)):
             with self.subTest(extra=extra, env=env_value):
                 with _child_env(env_value):
                     decision = interception.evaluate_hook(

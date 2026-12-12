@@ -34,6 +34,7 @@ import json
 import os
 import stat
 import secrets
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -57,6 +58,75 @@ class StateError(Exception):
 
 class StateIOError(StateError):
     """Raised when state bytes cannot be read or durably published."""
+
+
+class StateLinkCountError(StateIOError):
+    """Raised when a regular state file has a link count other than one.
+
+    The count is briefly two while a create-only publication holds both the
+    temporary and the final name, so readers that do not hold the state lock
+    retry it with `retry_link_count`; a count that stays wrong is refused."""
+
+
+# The (st_dev, st_ino) of every StateStore lock this context holds, so an
+# inspection made under one never waits on its own exclusive lock.
+_HELD_LOCKS: ContextVar[frozenset[tuple[int, int]]] = ContextVar(
+    "held_state_locks", default=frozenset())
+
+
+def share_lock_unless_writer(lock: Path) -> int | None:
+    """Take LOCK_SH on `lock` without waiting or creating anything.
+
+    Return the descriptor that holds it; -1 when there is nothing to take
+    (no lock file, or a lock this context already holds); None while another
+    open description holds LOCK_EX. Any other failure is a StateIOError."""
+    try:
+        descriptor = os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return -1
+    except OSError as error:
+        raise StateIOError(f"cannot probe state lock {lock}: {error}") from error
+    held = False
+    try:
+        try:
+            opened = os.fstat(descriptor)
+            if (opened.st_dev, opened.st_ino) in _HELD_LOCKS.get():
+                return -1
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return None
+        except OSError as error:
+            raise StateIOError(f"cannot probe state lock {lock}: {error}") from error
+        held = True
+        return descriptor
+    finally:
+        if not held:
+            os.close(descriptor)
+
+
+def retry_link_count[T](action: Callable[[], T], lock: Path, *,
+                        delay: float = 0.02) -> T:
+    """Run a side-effect-free inspection again while it sees a wrong link
+    count and a writer holds `lock`.
+
+    Every link-then-unlink publication runs under LOCK_EX on `lock`, and the
+    unlink precedes the release. So once no writer holds the lock, one more
+    run under LOCK_SH, which no writer can enter, settles it: a count that is
+    still wrong raises."""
+    while True:
+        try:
+            return action()
+        except StateLinkCountError:
+            descriptor = share_lock_unless_writer(lock)
+            if descriptor is not None:
+                break
+            time.sleep(delay)
+    try:
+        return action()
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
 
 
 class StateResourceLimitError(StateIOError):
@@ -227,19 +297,23 @@ class StateStore:
     @contextmanager
     def _locked(self, *, exclusive: bool) -> Iterator[None]:
         directory = descriptor = -1
-        token = None
+        token = held = None
         try:
             directory = os.open(self._path.parent, os.O_RDONLY | os.O_DIRECTORY)
             token = self._directory_fd.set(directory)
             self._verify_directory()
             descriptor = self._open_lock()
             fcntl.flock(descriptor, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+            opened = os.fstat(descriptor)
+            held = _HELD_LOCKS.set(_HELD_LOCKS.get() | {(opened.st_dev, opened.st_ino)})
             self._verify_directory()
             self._verify_open_artifact(self._lock_path, descriptor, "state lock")
             yield
         except OSError as error:
             raise StateIOError(f"state lock failed {self._lock_path}: {error}") from error
         finally:
+            if held is not None:
+                _HELD_LOCKS.reset(held)
             if descriptor >= 0:
                 try:
                     fcntl.flock(descriptor, fcntl.LOCK_UN)

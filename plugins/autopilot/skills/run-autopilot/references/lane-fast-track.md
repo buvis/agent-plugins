@@ -1,5 +1,9 @@
 # Fast-track lane runbook
 
+## Overview
+
+> Requires: `run-autopilot.run` (controller-required).
+
 The procedure Phase 0 step 5.5 (`references/phase-build.md`) follows when
 `state.lane_effective == "fast-track"`: a card-sized PRD (at most two cards
 of at most 12 paths each, `cli/lane.plan_cards`) runs the existing fast-track
@@ -9,6 +13,8 @@ closes with the same `lane_reviewed` transition the solo lane uses. Phases
 steps, in this order; the section that stops the lane says so.
 
 ## 1. Render
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Fast-track's staging precondition first, one Bash call:
 
@@ -31,6 +37,8 @@ stays `fast-track`, so the report reads `Lane: full (classified fast-track,
 uncardable)`).
 
 ## 2. Mirror
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Capture `work_start_sha` and `repo_root` (and `git_dir` for a bare-repo
 root) first, on every entry, exactly per the Phase 3 invariants (core
@@ -55,6 +63,8 @@ key. Capture the printed id per card (an already-mirrored card keeps the id
 its task carries).
 
 ## 3. Run
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Run from the first card whose task's `status` is not `completed`: a
 re-entry after a crash skips the cards already committed instead of
@@ -89,6 +99,8 @@ re-implementing them over their own commits. For each such card in order:
 
 ### Stall
 
+> Requires: `run-autopilot.loop` (ovcaq-required).
+
 A card whose exit rule prints `branch` stops the runbook, as does a card
 that stopped or a red batch suite. Run the Loop-mode stall procedure
 (`references/recovery.md`) with the site `fast_track_blocked`:
@@ -108,6 +120,8 @@ Then continue the batch (end the turn; the loop relaunches on `next_phase:
 "build"`).
 
 ## 4. Consolidate
+
+> Requires: `run-autopilot.run` (controller-required).
 
 After the last card, consolidate every card's table into one review file the
 gate accepts, `docs/dev/project-management/reviews/<prd-stem>-review-1.md`, written with the
@@ -150,6 +164,8 @@ card's `suite: batch` run, and `codex_rung_guard: not fired` always (no
 codex-implemented task exists in this lane).
 
 ## 5. Close
+
+> Requires: `run-autopilot.run` (controller-required).
 
 `autopilot phase-done --outcome lane_reviewed` (the `("build",
 "lane_reviewed")` row of `cli/transitions.py`: `phase`/`next_phase: "done"`

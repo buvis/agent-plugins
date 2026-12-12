@@ -26,6 +26,13 @@ were retired (their operational record was false blocks, not caught defects).
 
 ## Gate contract
 
+The local review checks the file by reading it against the shape above; it
+runs no gate command and never certifies.
+
+### Controller gate command
+
+> Requires: `review-work-completion.certify` (controller-required).
+
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/check_review_file.py \
   --review-file <path> [--reviewers alice,bob,...]

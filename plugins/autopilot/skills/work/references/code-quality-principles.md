@@ -1,10 +1,10 @@
 # Code Quality Principles
 
 Rules injected into implementor (Ivan) prompts. Ivan runs as a Codex/Gemini
-subagent and does NOT inherit the user's global `~/.claude/rules/`, so the
+subagent and does NOT inherit the user's global host rules, so the
 dispatch prompt must carry these rules itself.
 
-The **Prompt Snippet** section below is baked verbatim into `${CLAUDE_PLUGIN_ROOT}/agents/ivan.md`,
+The **Prompt Snippet** section below is baked verbatim into the plugin's `agents/ivan.md`,
 so every Ivan dispatch that renders from that persona carries it by
 construction — initial implementation (step 3), test-failure retry (5.5),
 review-fix retry (5.7) and regression fix (step 7).

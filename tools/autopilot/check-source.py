@@ -15,7 +15,7 @@ from collections import Counter
 from pathlib import Path, PurePosixPath
 
 
-PIN = "e960ef1cc43e72bf92593b2f16c7a37c71ea7e48"
+PIN = "7e17947b948375ac43c2ea6aacf4a2ec3a25d42a"
 REPOSITORY = "https://github.com/buvis/claude-autopilot"
 
 
@@ -106,7 +106,7 @@ def _load_snapshots(tools: Path) -> tuple[dict, dict]:
     mapping = json.loads((tools / "source-map.json").read_bytes())
     _require(pin == {
         "schema_version": 1, "source_repository": REPOSITORY,
-        "commit": PIN, "pinned_at": "2026-10-24",
+        "commit": PIN, "pinned_at": "2026-12-03",
     }, "Unexpected pinned source identity")
     for document in (inventory, mapping):
         _require(document["schema_version"] == 1 and document["source_commit"] == PIN,
@@ -206,8 +206,8 @@ def _audit_assets(inventory: dict, mapping: dict, files: dict, sections: dict) -
 def _behavior_rows(inventory: dict, mapping: dict) -> tuple[dict, dict]:
     behaviors = _index(inventory["behaviors"], "source_behavior_id")
     expected = []
-    for group, count in (("expanded_inventory_ids", 1034), ("principal_inventory_ids", 42),
-                         ("configuration_field_ids", 302), ("code_only_ids", 3)):
+    for group, count in (("expanded_inventory_ids", 1036), ("principal_inventory_ids", 42),
+                         ("configuration_field_ids", 303), ("code_only_ids", 3)):
         _require(len(inventory[group]) == count, f"Inventory group size mismatch: {group}")
         expected.extend(inventory[group])
     _require(len(set(expected)) == len(expected) and set(expected) == set(behaviors)

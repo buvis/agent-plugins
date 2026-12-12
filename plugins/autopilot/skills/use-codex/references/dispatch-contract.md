@@ -2,7 +2,7 @@
 
 Canonical shared contract for the four dispatch skills: `use-codex`, `use-gemini`, `use-qwen`, `use-sonnet`. Each skill's SKILL.md keeps only backend-specific content (model/multiplier policy, flag quick-reference, prerequisites) and points here for everything below. When wording here and in a SKILL.md disagree, this file wins.
 
-Every skill dispatches through its helper: `~/.agents/skills/use-<backend>/scripts/<backend>-run.sh` (backend: codex, gemini, qwen, sonnet).
+Every skill dispatches through its helper: `scripts/<backend>-run.sh` in that skill's folder (backend: codex, gemini, qwen, sonnet). This package ships only the codex helper, `scripts/codex-run.sh`; the other backends' skills name their native fallback instead.
 
 ## Prompt Delivery
 
@@ -11,7 +11,7 @@ Every skill dispatches through its helper: `~/.agents/skills/use-<backend>/scrip
 ```bash
 # Write prompt to temp file, then run
 echo 'Your prompt here (can contain "quotes", parens(), etc.)' > /tmp/model-prompt.txt
-~/.agents/skills/use-<backend>/scripts/<backend>-run.sh -f /tmp/model-prompt.txt
+scripts/<backend>-run.sh -f /tmp/model-prompt.txt
 ```
 
 Prompts pass via argument or `-f` file; callers never pipe a prompt into the run script's own stdin. (use-sonnet's headless dispatch pipes the prompt into the *child's* stdin internally - see Child Stdin Policy below - which is a different boundary from how a caller invokes the run script.)
@@ -37,7 +37,7 @@ A run-script call can run for many minutes. When you need to do other work while
 ## Following Up
 
 - Attended sessions: after every run-script command, use `AskUserQuestion` to confirm next steps.
-- Unattended sessions (`CLAUDE_UNATTENDED=1`): never call `AskUserQuestion`; take the documented default, log it as `defaulted:<decision>` in the run report, and follow `${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/references/unattended-contract.md`.
+- Unattended sessions (`CLAUDE_UNATTENDED=1`): never call `AskUserQuestion`; take the documented default, log it as `defaulted:<decision>` in the run report, and follow `../run-autopilot/references/unattended-contract.md`.
 - By default each run is independent - a follow-up task is a new run with a new prompt, so restate the relevant context. Where the backend supports resuming, the resumed session carries the original run's model and context over (see each SKILL.md for its resume flags).
 - Restate the permission mode when proposing follow-up actions (attended sessions).
 
@@ -58,7 +58,7 @@ A non-zero exit is not one failure — recognize the class and act per its row b
 | **CLI died mid-run** | non-zero exit with a truncated/partial `-o` file (crash, OOM-kill, SIGKILL) | **Salvage** what landed in the `-o` file, mark it **PARTIAL** in the run report, and treat the run as FAILED-with-partial — never present a truncated result as the full answer. |
 | **Empty output despite rc 0** | helper exited 0 but the `-o` file is empty (0 bytes) or whitespace-only | Treat as **FAILED**, not success (a silent empty result reads as a passed review that never happened). **Quote the run's stderr** in the report — the real cause is usually there. |
 
-**Codex exit-4 salvage (`codex_review_run.py` callers only).** Exit 4 and the `codex-review-last.jsonl` sidecar are produced by `run-autopilot/scripts/codex_review_run.py`, **not** by `codex-run.sh` — that helper returns codex's real exit code and writes no sidecar. So this row applies to callers dispatching through `codex_review_run.py` (the review path); a caller using `codex-run.sh` directly never sees exit 4 and has nothing to salvage. Exit 4 means codex ran but the wrapper flagged failure (e.g. quota), and it has a documented FALSE-POSITIVE mode: the quota/error markers can match codex's own command-line args or gateguard ERROR noise while codex actually finished, and the `-o` file may be unwritten even though the work completed. Before treating exit 4 as the Quota class above, check the sidecar (its last-run JSONL): if it holds a COMPLETE result (the expected findings/verdict content), **salvage it and treat the run as succeeded**. Only when nothing salvageable is in the sidecar → FAILED. `review-work-completion` carries the review-specific `D{n}:`-verdict variant (the doubt lens Bob runs). Memory: `project_codex_review_run_exit4_false_positive`.
+**Codex exit-4 salvage (`codex_review_run.py` callers only).** Exit 4 and the `codex-review-last.jsonl` sidecar are produced by the source host's run-autopilot `codex_review_run.py` (not shipped in this package), **not** by `codex-run.sh` — that helper returns codex's real exit code and writes no sidecar. So this row applies to callers dispatching through `codex_review_run.py` (the review path); a caller using `codex-run.sh` directly never sees exit 4 and has nothing to salvage. Exit 4 means codex ran but the wrapper flagged failure (e.g. quota), and it has a documented FALSE-POSITIVE mode: the quota/error markers can match codex's own command-line args or gateguard ERROR noise while codex actually finished, and the `-o` file may be unwritten even though the work completed. Before treating exit 4 as the Quota class above, check the sidecar (its last-run JSONL): if it holds a COMPLETE result (the expected findings/verdict content), **salvage it and treat the run as succeeded**. Only when nothing salvageable is in the sidecar → FAILED. `review-work-completion` carries the review-specific `D{n}:`-verdict variant (the doubt lens Bob runs). Memory: `project_codex_review_run_exit4_false_positive`.
 
 ### Implementor-mode divergence (codex, PRD 00105)
 

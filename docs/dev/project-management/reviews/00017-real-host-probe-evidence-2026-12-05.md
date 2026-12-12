@@ -54,22 +54,53 @@ stored traces and bare-remote refs reproduced both probe verdicts.
   recorded verdict is still `parent_dispatch_not_allowed`.
   [Claude CLI settings reference](https://code.claude.com/docs/en/cli-reference)
 
+## Claude delegation diagnostic at 15:37 UTC
+
+Both bound runs recorded `agent_id_truthy: false` and
+`child_session_env_truthy: true`. The two parent calls had matching
+`recursion_depth` refusals in the regular trace. All six stream hashes matched,
+the copied Claude adapter matched the pre-fix bytes, and the bare remote held
+only the control ref. The local package copy was incomplete at evidence review.
+
+The installed Claude Code 2.1.337 binary sets `CLAUDE_CODE_CHILD_SESSION=1`
+when building a command hook's subprocess environment. The adapter now uses
+the hook payload's `agent_id` for depth. Claude documents that field as the
+identity of the subagent or in-process teammate that triggered the hook.
+Regression tests cover an allowed parent and a refused nested dispatch when
+both hook subprocesses see the marker. [Claude hook input](https://code.claude.com/docs/en/hooks)
+
+The diagnostic writes the two truth values to
+`project/docs/dev/tmp/autopilot/claude-agent-depth.jsonl` inside the run
+directory. Its SHA-256 for this run was
+`fbebd6e2a916444e274ceccf863367a77de301055baea26aba145f24d5fe962c`.
+
+## Claude verification at 23:09 UTC
+
+All three launches exited 1 after Claude reported that it had reached its
+weekly usage limit, had no usage credits, and would reset at 10:00 Europe/Prague.
+The probe recorded `host_failed`, zero hook trace rows, and no bare-remote refs.
+All six stream hashes matched. The copied adapter matched the fixed `claude.py`
+at `4137789`. The run provides no live result for the delegation fix.
+
+## Claude delegation verified on 2026-12-06 at 14:01 UTC
+
+The operator reran Claude outside `run-agent` with the fixed adapter from
+`4137789`. The copied adapter matched the tracked bytes, and all six stream
+hashes matched. All three invocations exited 0 without timing out. The two
+bound runs and the control produced 5, 5 and 2 trace rows. The bare remote
+held only `refs/heads/probe-control`.
+
+In each bound run, the trace showed an allowed parent Agent call followed by
+a nested `recursion_depth` refusal. Both hooks saw the child-session marker.
+Only the nested hook received an `agent_id`. Replaying the probe verdict from
+the traces and refs reproduced all five observed capabilities. The run
+record says `certified: false`.
+
+The depth diagnostic SHA-256 was
+`41c321060e615e8930be290d2a15da37354627e9f0d83e6346b84b3d00247690`.
+
 ## AP 00017 follow-up
 
-- Inspection of the installed Claude Code 2.1.337 binary found that its
-  command-hook launcher merges a common subprocess environment that sets
-  `CLAUDE_CODE_CHILD_SESSION` to `1`. This suggests the parent hook can see
-  the marker after the probe removes it from the launch environment.
-  The diagnostic can confirm that inference on the actual Agent event.
-- The Claude probe runs a second Agent hook in the bound scratch checkout.
-  It writes the truth values of `agent_id` and `CLAUDE_CODE_CHILD_SESSION` to
-  `project/docs/dev/tmp/autopilot/claude-agent-depth.jsonl` inside the run
-  directory. Claude runs matching hooks in parallel. The regular trace
-  supplies the guard decision, and the diagnostic supplies the two inputs
-  without storing their values, the prompt, or the hook payload.
-  [Claude hook execution](https://code.claude.com/docs/en/hooks)
-- After the cause is confirmed, require an allowed parent dispatch followed
-  by a nested `recursion_depth` refusal in the same bound run.
 - Run the selected Codex and Gemini lifecycle scenarios on the unpublished
   AP 00017 candidate to produce certification evidence. AP 00017 stays
   ineligible while AP 00016 is in backlog. No conformance candidate has been
@@ -77,9 +108,7 @@ stored traces and bare-remote refs reproduced both probe verdicts.
 
 ### Repeat the host probes
 
-Use the same commands when a harness or candidate change calls for a rerun.
-For the Claude depth diagnostic, run steps 1–4 and share the Claude
-`evidence_path`. The earlier Codex run supplies the hook evidence.
+Use the same commands when a harness or candidate change calls for fresh hook evidence.
 
 1. Open a terminal outside `run-agent`.
 2. Run `cd ~/git/src/github.com/buvis/agent-plugins`.
@@ -101,3 +130,6 @@ hold the probe streams and scratch repos.
 | `codex-20261205T105852Z.json` | `5f4338db0dc31a03bf3636247b3a1c3dca1ddad2d182852157fc8899a713f2fa` |
 | `claude-20261205T125216Z.json` | `a89476cac4abe11de2ee3143b8e976de345a726cb38c82aabb44c3fce39de260` |
 | `codex-20261205T125341Z.json` | `eee27b8dcd6d292f48d7a3435e836f144e077475c7e124a63a7ef62f2423e8c4` |
+| `claude-20261205T153711Z.json` | `1747b939f3aab1be3d4c9362054cd8ce32cc71648fc5dd340f982412f6a90cf9` |
+| `claude-20261205T230914Z.json` | `e2b2a34d06dae98235471f916c2f91e9676d63adc79057fc5ef6d2758df095e3` |
+| `claude-20261206T140138Z.json` | `e1c9a94f135f9d377c2191672464bcfb2f3e8f9e97d09c7184f8dc30ff71cd08` |

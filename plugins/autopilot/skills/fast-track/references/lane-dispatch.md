@@ -1,17 +1,27 @@
 # Lane Dispatch
 
-> **Paths in this pack.** This pack's root is `${CLAUDE_PLUGIN_ROOT}`. That line
-> is substituted when the skill loads and never inside a reference like this
-> one, so swap the real directory in by hand when you meet the placeholder
-> here. Never hand the literal placeholder to a shell: it expands to the empty
-> string and the path silently becomes `/...`.
+Paths in this reference follow `SKILL.md` § Portable entry point: packaged
+files are relative to the skill folder, project artifacts to the project root.
+A dispatch block's `prompt:` line stands for the read-by-reference prompt of
+`SKILL.md` § Dispatch prompts with that rendered file's absolute path filled
+in, and `<prompt renderer>` is the host helper that section names.
 
-One block per lane: render the prompt, open the ledger row, send the dispatch.
-Run them from an attended session. With `_AUTOPILOT_LOOP` set the lane refuses
-the run, because two reviewers live in background Bash and a headless turn
-kills it.
+**Named agent types.** `autopilot:ivan`, `autopilot:alice`, `autopilot:blake` and
+`autopilot:eve` resolve only on a host that registers the persona files; this
+package ships the files, not the registration. When a dispatch fails with
+`Agent type '<name>' not found`, or the host has no named-agent registry, send the
+same prompt to the host's generic agent (`general-purpose`) at the block's `model:`.
+A reviewer gets read tools only, never `Edit` or `Write`; Ivan gets his allowlist.
+Report `route: <persona> generic <model>`. This is a route change and spends no
+retry.
 
-Ten kinds reach the ledger: `fast-track:tess`, `fast-track:ivan`,
+One block per lane: render the prompt, send the dispatch; the controller also
+opens a ledger row, in each lane's controller subsection. Run them from an
+attended session, or in a loop session with the Watcher (`SKILL.md`
+§ Preconditions and § Controller loop session): two reviewers live in
+background Bash and a headless turn kills it.
+
+Ten kinds reach the controller's ledger: `fast-track:tess`, `fast-track:ivan`,
 `fast-track:fanout`, `fast-track:alice`, `fast-track:blake`, `fast-track:eve`,
 `fast-track:bob`, `fast-track:carl`, `fast-track:victor` and
 `fast-track:delta`.
@@ -21,7 +31,7 @@ Ten kinds reach the ledger: `fast-track:tess`, `fast-track:ivan`,
 Runs only when the card's `## Tests` section is empty. It reads the card alone.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/skills/work/references/tess-prompt.md \
+<prompt renderer> ../work/references/tess-prompt.md \
   --out docs/dev/tmp/fast-track-<item>-tests.txt \
   --set TASK_SUBJECT=<item> \
   --set-cmd TASK_DESCRIPTION="cat docs/dev/tmp/fast-track-<item>-goal.txt docs/dev/tmp/fast-track-<item>-files.txt" \
@@ -32,15 +42,21 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUG
   --require-file <each Files entry that exists today>
 ```
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:tess --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-tests.txt
-```
-
 ```text
 Agent tool:
   subagent_type: general-purpose
   model: <the card's model>
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-tests.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-tests.txt> per § Dispatch prompts
+```
+
+### Controller row: tess
+
+> Requires: `fast-track.record` (controller-required).
+
+Before the dispatch the controller opens the row:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:tess --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-tests.txt
 ```
 
 ## Ivan: the implementor
@@ -51,7 +67,7 @@ constraints followed by the repo's `AGENTS.md` (its `CLAUDE.md` when it has no
 own reading of the fix.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/ivan.md \
+<prompt renderer> ../../references/personas/ivan.md \
   --out docs/dev/tmp/fast-track-<item>-ivan.txt \
   --set-cmd FAILING_TESTS="cat $(printf '%q ' <the test files>)" \
   --set-cmd ARCHITECTURE_CONTEXT="cat docs/dev/tmp/fast-track-<item>-constraints.txt $(printf '%q ' <absolute path of the repo's AGENTS.md>)" \
@@ -61,15 +77,11 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUG
   --require-parent <each Files entry the card creates>
 ```
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:ivan --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-ivan.txt
-```
-
 ```text
 Task tool:
   subagent_type: autopilot:ivan
   model: <the card's model>
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-ivan.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-ivan.txt> per § Dispatch prompts
 ```
 
 A rework opens a second `fast-track:ivan` row for a fresh implementor, at most
@@ -78,24 +90,35 @@ once per item. Its render takes the same shape with
 `--set-file FAILING_TESTS=docs/dev/tmp/fast-track-<item>-findings.txt`, the
 confirmed findings standing in for the test files as the spec.
 
+### Controller row: ivan
+
+> Requires: `fast-track.record` (controller-required).
+
+Before the dispatch the controller opens the row:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:ivan --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-ivan.txt
+```
+
 ## The roster: five lenses in one message
 
 Three Task calls and two background Bash commands go out together, in one
 message, so every lens reads the same change and the roster costs one turn.
-Open the five rows first, one Bash call each, then send them.
+The controller opens the five rows first, one Bash call each, then sends them.
 
 The implementation-aware lanes (consensus, codex, gemini) share one render
-shape, with `agents/alice.md`, `agents/bob.md` and `agents/carl.md` as the
-persona.
+shape, with `../../references/personas/alice.md`,
+`../../references/personas/bob.md` and `../../references/personas/carl.md` as
+the persona.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/<persona>.md \
+<prompt renderer> ../../references/personas/<persona>.md \
   --out docs/dev/tmp/fast-track-<item>-<lane>.txt \
   --set CONTEXT_FILE=<absolute path of the context file> \
   --set DIFF_FILE=<absolute path of the staged diff> \
   --set PACK_FILE="(no pack available this cycle)" \
-  --set-file REVIEW_CHECKLIST=${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/references/review-dimensions.md \
-  --set-file RUBRIC=${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/references/rubric.md \
+  --set-file REVIEW_CHECKLIST=../review-work-completion/references/review-dimensions.md \
+  --set-file RUBRIC=../review-work-completion/references/rubric.md \
   --set-file OUTPUT_FORMAT=docs/dev/tmp/fast-track-output-format.md
 ```
 
@@ -105,27 +128,34 @@ The consensus lens has two backends and one row. Open
 `fast-track:fanout` when `~/.claude/workflows/review-fanout.workflow.js` sits
 on disk.
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:fanout --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-consensus.txt
-```
-
 ```text
 Workflow tool:
-  scriptPath: <absolute path of ~/.claude/workflows/review-fanout.workflow.js>
+  name: review-fanout
   args: diff, diff_bytes, diff_path, rubric_text, prd_text, changed_files, head_sha, date, cycle, agent_name, personas
 ```
 
 With that file absent, the `autopilot:alice` subagent carries the lens, under
 `fast-track:alice`, and the report names the backend that ran.
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:alice --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-consensus.txt
-```
-
 ```text
 Task tool:
   subagent_type: autopilot:alice
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-consensus.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-consensus.txt> per § Dispatch prompts
+```
+
+#### Controller rows: consensus
+
+> Requires: `fast-track.record` (controller-required).
+
+The controller opens `fast-track:fanout` before the Workflow call, or
+`fast-track:alice` before the Task call:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:fanout --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-consensus.txt
+```
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:alice --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-consensus.txt
 ```
 
 ### Blake: the blind lens
@@ -133,46 +163,54 @@ Task tool:
 Blake receives the card and never the diff. He locates the code himself and
 judges it against what the card asks for, so his render call names no diff at
 all: `--set-file PRD=<absolute path of the staged card>`, `--set-file
-RUBRIC=${CLAUDE_PLUGIN_ROOT}/skills/review-blindly/references/rubric.md` and
+RUBRIC=../review-blindly/references/rubric.md` and
 the same `--set-file OUTPUT_FORMAT=`. An unfilled placeholder exits 1, so all
 three go in.
+
+```text
+Task tool:
+  subagent_type: autopilot:blake
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-blake.txt> per § Dispatch prompts
+```
+
+#### Controller row: blake
+
+> Requires: `fast-track.record` (controller-required).
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:blake --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-blake.txt
 ```
 
-```text
-Task tool:
-  subagent_type: autopilot:blake
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-blake.txt
-```
-
 ### Eve: the doubt lens
 
-`agents/eve.md` renders with `--set PACK_FINDINGS="(no pack available this
+`../../references/personas/eve.md` renders with `--set PACK_FINDINGS="(no pack available this
 cycle)"`. Append six run inputs to the rendered file: the card, the diff range
 `<base-sha>..HEAD`, the changed-file list, the findings precedent, the
 mechanical test checks, and the `## Agent Output Format` block from
-`${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/references/output-formats.md`.
+`../review-work-completion/references/output-formats.md`.
 That sixth input buys the consolidator its input: each FIX item comes back as
 an `[EVE] {emoji} {description} | File: {path}` line as well.
+
+```text
+Task tool:
+  subagent_type: autopilot:eve
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-eve.txt> per § Dispatch prompts
+```
+
+#### Controller row: eve
+
+> Requires: `fast-track.record` (controller-required).
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:eve --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-eve.txt
 ```
 
-```text
-Task tool:
-  subagent_type: autopilot:eve
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-eve.txt
-```
-
 ### Bob: codex
 
-Bob's prompt is `agents/bob.md` plus Eve's doubt sections, composed the way
-review-work-completion composes it. Render `agents/bob.md` with the shared
+Bob's prompt is `../../references/personas/bob.md` plus Eve's doubt sections, composed the way
+review-work-completion composes it. Render `../../references/personas/bob.md` with the shared
 shape above, then, with the Write tool, append the `## Two lenses` and
-`## Rubric verdicts` sections of `${CLAUDE_PLUGIN_ROOT}/agents/eve.md` to
+`## Rubric verdicts` sections of `../../references/personas/eve.md` to
 `docs/dev/tmp/fast-track-<item>-codex.txt` and replace `{PACK_FINDINGS}`
 inside them with `(no pack available this cycle)`.
 
@@ -180,21 +218,33 @@ Bob runs as a direct background Bash command, never inside a subagent: a
 subagent cannot hold a background job, and one that shells out to a CLI hangs
 until the item stalls. Pass absolute paths.
 
-Bob's file is the inlined shape of ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/references/retry-policy.md § Inlined prompt (Bob's first dispatch): its head block (the one that says INLINED BELOW as text), with (no pack available this cycle) as the context pack line, the repo root, and the card's gate commands with their results as the test-results lines; the context file verbatim; its mid block with the item's <base-sha>..HEAD range; the staged diff verbatim inside a diff fence; then the render above with that section's two persona edits. Write it over docs/dev/tmp/fast-track-<item>-codex.txt before the row opens; the row, the command and the output path do not change. Codex's own sandbox cannot start inside the operator's seatbelt, so a path he must cat is a lane lost on the first run and on the retry alike; the inlined file is what he reads.
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:bob --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-codex.txt
-```
+Bob's file is the inlined shape of ../review-work-completion/references/retry-policy.md § Inlined prompt (Bob's first dispatch): its head block (the one that says INLINED BELOW as text), with (no pack available this cycle) as the context pack line, the repo root, and the card's gate commands with their results as the test-results lines; the context file verbatim; its mid block with the item's <base-sha>..HEAD range; the staged diff verbatim inside a diff fence; then the render above with that section's two persona edits. Write it over docs/dev/tmp/fast-track-<item>-codex.txt before the row opens; the row, the command and the output path do not change. Codex's own sandbox cannot start inside the operator's seatbelt, so a path he must cat is a lane lost on the first run and on the retry alike; the inlined file is what he reads.
 
 ```text
 Bash tool:
   run_in_background: true
-  command: ${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -f <absolute path of fast-track-<item>-codex.txt> -o <absolute path of codex-output-<item>.txt>
+  command: ../use-codex/scripts/codex-run.sh -f <absolute path of fast-track-<item>-codex.txt> -o <absolute path of codex-output-<item>.txt>
 ```
 
-Exit 3 means codex itself is unavailable. Hand the same rendered prompt to a
-`general-purpose` Task subagent then, and save its return as this lane's
-output.
+Classify the codex result with `integrations.classify_runner_result`
+(`../../scripts/integrations.py`). A codex review that
+`integrations.classify_runner_result` marks `refusal_shape` goes to the one
+retry with the inlined prompt file, never to a Claude substitute.
+`SKILL.md` § Roster gives the call and the by-reading rule for a host without
+Python.
+
+A `route_unavailable` result (exit 3, exit 4, or an auth failure on a non-zero
+exit) keeps the `general-purpose` substitute at the lens's assigned model and
+spends no retry, because codex itself is unavailable. Hand it the same rendered
+prompt and save its return as this lane's output.
+
+#### Controller row: bob
+
+> Requires: `fast-track.record` (controller-required).
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:bob --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-codex.txt
+```
 
 ### Carl: gemini
 
@@ -202,14 +252,24 @@ Carl runs only when `gemini-run.sh` and its backend CLI (`copilot`, or native
 `gemini`) resolved in the preconditions. Same shape as Bob: background Bash,
 never inside a subagent, absolute paths.
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:carl --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-gemini.txt
-```
-
 ```text
 Bash tool:
   run_in_background: true
-  command: ${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh -f <absolute path of fast-track-<item>-gemini.txt> -o <absolute path of gemini-output-<item>.txt>
+  command: gemini-run.sh -f <absolute path of fast-track-<item>-gemini.txt> -o <absolute path of gemini-output-<item>.txt>
+```
+
+Classify the gemini result with `integrations.classify_runner_result` the way
+Bob's lane classifies the codex result. A `route_unavailable` result (exit 3,
+exit 4, or an auth failure on a non-zero exit) keeps the `general-purpose`
+substitute at the lens's assigned model and spends no retry, because gemini
+itself is unavailable. Every other failure takes the one retry.
+
+#### Controller row: carl
+
+> Requires: `fast-track.record` (controller-required).
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:carl --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-gemini.txt
 ```
 
 ## Victor: adversarial verification
@@ -217,7 +277,7 @@ Bash tool:
 One dispatch per CRITICAL or HIGH row that earns verification.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/victor.md \
+<prompt renderer> ../../references/personas/victor.md \
   --out docs/dev/tmp/fast-track-<item>-verify-<n>.txt \
   --set-file FINDING_TITLE=docs/dev/tmp/fast-track-<item>-finding-<n>-title.txt \
   --set FINDING_SEVERITY=<CRITICAL or HIGH> \
@@ -226,19 +286,23 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUG
   --set-file FINDING_PROOF=docs/dev/tmp/fast-track-<item>-finding-<n>-proof.txt
 ```
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:victor --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-verify-<n>.txt
-```
-
 ```text
 Task tool:
   subagent_type: general-purpose
   model: sonnet
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-verify-<n>.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-verify-<n>.txt> per § Dispatch prompts
 ```
 
 `refuted: false` confirms the finding, and it costs a rework. Uncertainty
 refutes: only a shown broken path confirms.
+
+### Controller row: victor
+
+> Requires: `fast-track.record` (controller-required).
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:victor --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-verify-<n>.txt
+```
 
 ## Delta: the review after a rework
 
@@ -248,22 +312,41 @@ confirmed findings, the range, its changed-file list and the card appended as
 run inputs.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/agents/eve.md \
+<prompt renderer> ../../references/personas/eve.md \
   --out docs/dev/tmp/fast-track-<item>-delta.txt \
   --set PACK_FINDINGS="(no pack available this cycle)"
-```
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:delta --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-delta.txt
 ```
 
 ```text
 Task tool:
   subagent_type: autopilot:eve
-  prompt: the contents of docs/dev/tmp/fast-track-<item>-delta.txt
+  prompt: Read <absolute path of docs/dev/tmp/fast-track-<item>-delta.txt> per § Dispatch prompts
+```
+
+### Controller row: delta
+
+> Requires: `fast-track.record` (controller-required).
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind fast-track:delta --task <item> --prompt-file docs/dev/tmp/fast-track-<item>-delta.txt
 ```
 
 ## Close every row
+
+A local run opens no row, so it closes none; the controller's close step
+follows.
+
+Close each lane's row the moment that lane returns. Rows closed together at
+the end all record the slowest lane's time (item 00243: the blind lens took
+418 s and the doubt lens 164 s, and both rows read 969 s). If the
+Workflow tool refuses the fanout call, close the `fast-track:fanout` row as
+`error` right away and dispatch the `autopilot:alice` fallback, under its own
+`fast-track:alice` row, in the very next message, without waiting for the
+other lanes (item 00243 started its fallback 14 minutes late).
+
+### Controller rows: close
+
+> Requires: `fast-track.record` (controller-required).
 
 Each dispatch closes the row it opened, with the id the `start` call printed.
 
@@ -276,6 +359,12 @@ carries the reason: `--outcome error --detail "exit <n>"` for a CLI lane that
 exited non-zero.
 
 ## The item row
+
+A local run records no item row; the controller's row follows.
+
+### Controller row: item
+
+> Requires: `fast-track.record` (controller-required).
 
 After the exit rule, one row closes the item itself.
 
@@ -295,4 +384,20 @@ a session's own clock is not trustworthy enough to take at face value. When
 (one epoch line, under the project root the autopilot-dir walk-up finds) and
 uses it as `ts_start`. No lane step writes that file today - it is optional
 and, when present, operator-written; pass `--started <epoch seconds of the
-first dispatch>` from the lane itself, as `SKILL.md`'s item row does.
+first dispatch>` from the lane itself, as the command below does.
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/record_item.py --item <item> --card <card.md> --model <model> --started <epoch seconds of the first dispatch> --outcome committed --rework 0 --findings <JSON array of the raised findings> --confirmed <n>
+```
+
+The row lands in `docs/dev/project-management/autopilot/loop-metrics.jsonl`
+and its `ledger/` mirror. Then count what the item spent, out of the rows the
+`start` calls appended:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/fast-track/scripts/fast_track_plan.py count docs/dev/project-management/autopilot/dispatch-metrics.jsonl <item>
+```
+
+It prints one `fast-track:<kind> <n>` line per kind the item opened, sorted by
+kind, and exits 2 on a row it cannot parse. Copy those lines into the report as
+printed; they are the item's cost per lane.

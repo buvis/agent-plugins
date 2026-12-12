@@ -117,7 +117,8 @@ def translate_hook(event: str, payload: Mapping[str, object]) -> tuple[DutyCall,
         return (DutyCall(GuardDuty.POST_HANDOFF, context),)
     if event == "PreToolUse" and tool == "Agent":
         match = _SKILL_NAME.search(tool_input.get("prompt", ""))
-        depth = int(bool(payload.get("agent_id") or os.environ.get(CHILD_SESSION_ENV)))
+        # Claude sets the child-session marker on the hook subprocess itself.
+        depth = int(bool(payload.get("agent_id")))
         context = {"dispatch_skill": match.group(1) if match else "", "child_depth": depth}
         return (DutyCall(GuardDuty.DELEGATION, context),)
     return codex.translate_shared_hook(event, payload)

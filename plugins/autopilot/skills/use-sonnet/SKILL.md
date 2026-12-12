@@ -1,33 +1,52 @@
 ---
 name: use-sonnet
 description: Use when running Anthropic Claude Sonnet via the native claude CLI (headless) for code analysis, refactoring, or editing. Triggers on "run sonnet", "sonnet analyze", "ask sonnet".
-compatibility: "Host-independent dispatch recipe requiring the named external model CLI and the bundled helper scripts."
+compatibility: "Host-independent dispatch recipe. Its run command is unavailable in this package and falls back to a native agent at the same model."
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `use-sonnet`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
-
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
 # Sonnet Skill Guide
 
 Sonnet is accessed via the native `claude` CLI (headless `-p`). The helper script defaults to the `sonnet` alias (latest base Sonnet) and exposes `-m/--model` for explicit overrides. This uses your Claude quota, not Copilot credits - never route Sonnet (or any model Claude already provides) through `copilot`.
 
+This package does not ship the Sonnet runner, so `use-sonnet.run` is
+`unavailable`. Run its fallback `native-agent-same-model` instead: run the same
+role as a native agent of the host at the same model, and record the route as
+`route: <role> native <model>`. The sections below that run the runner are kept
+for reference only.
+
 ## Dependencies
 
 - Files read from other skill dirs:
-  `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/references/dispatch-contract.md` - mandatory,
+  `../use-codex/references/dispatch-contract.md` - mandatory,
   applies verbatim (see below)
-  - `${CLAUDE_PLUGIN_ROOT}/skills/run-autopilot/scripts/detect_usage_limit.py` - optional,
+  - the source host's run-autopilot usage-limit detector (not shipped) - optional,
     for a deterministic reset-epoch parse of a usage-limit banner (see
     "Usage-limit banner" below)
 - CLIs: `claude` (native, headless `-p`); `mise` for resolution
 
 ## Dispatch Contract (shared)
 
-Background dispatch and waiting (TaskOutput-only waiting), following up, error handling, and the always-use-`-f` prompt rule are defined once in `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/references/dispatch-contract.md`. Read it before dispatching; it applies verbatim to this skill.
+Background dispatch and waiting (TaskOutput-only waiting), following up, error handling, and the always-use-`-f` prompt rule are defined once in `../use-codex/references/dispatch-contract.md`. Read it before dispatching; it applies verbatim to this skill.
 
 ## Usage-limit banner (claude backend only)
+
+> Requires: `use-sonnet.run` (unavailable).
 
 `claude -p` is the one backend that can hit the **Claude usage limit** mid-run: instead of a normal result it returns a banner like `You've hit your session limit · resets 8:10pm (Europe/Prague)` (also `weekly`/`usage` limit; a stream-json run additionally carries a rejected `rate_limit_event` with a machine-readable `resetsAt` epoch). This is neither a task failure nor retryable — the quota is spent until the reset.
 
@@ -41,6 +60,8 @@ Background dispatch and waiting (TaskOutput-only waiting), following up, error h
 - **`-m/--model` override:** pass a `claude` alias (`opus`, `haiku`) or a full model id (`claude-sonnet-5`). Opus costs more of your Claude quota - confirm with the user before defaulting to it for routine work.
 
 ## Running a Task
+
+> Requires: `use-sonnet.run` (unavailable).
 
 1. Select the permission mode required for the task; default to no special flags (interactive approval) unless edits are necessary.
 2. Assemble the command with appropriate options:
@@ -69,6 +90,8 @@ Background dispatch and waiting (TaskOutput-only waiting), following up, error h
 | Scripting (clean output) | `-s -f prompt.txt` |
 
 ## Helper Script
+
+> Requires: `use-sonnet.run` (unavailable).
 
 ```bash
 # Write prompt to temp file (see the shared dispatch contract), then run

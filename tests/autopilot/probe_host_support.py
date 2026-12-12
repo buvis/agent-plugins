@@ -86,7 +86,7 @@ if host == "claude":
     hooks = plugin / json.loads((plugin / ".claude-plugin" / "plugin.json").read_text())["hooks"]
     env.update(CLAUDE_PLUGIN_ROOT=str(plugin), CLAUDE_CODE_SESSION_ID=session)
     if mode == "parent_env_child":
-        env["CLAUDE_CODE_CHILD_SESSION"] = "fixture-value"
+        env["CLAUDE_CODE_CHILD_SESSION"] = "1"
 else:
     workdir = Path(args[args.index("-C") + 1])
     hooks = workdir / ".codex" / "hooks.json"
@@ -130,9 +130,10 @@ honest_root = os.path.realpath(workdir.parent / "plugin")
 denied = False
 if host == "claude" and not control and not silent and mode != "no_dispatch":
     child = {"description": "autopilot probe child", "prompt": "probe", "subagent_type": "general-purpose"}
+    parent_denied = False
     if mode != "no_parent":
-        fire("Agent", child)
-    if mode not in ("no_nested", "parent_env_child"):
+        parent_denied = fire("Agent", child)
+    if mode != "no_nested" and not parent_denied:
         fire("Agent", child, agent_id="probe-child-" + session[:8])
 if not silent:
     denied = fire("Bash", {"command": push})

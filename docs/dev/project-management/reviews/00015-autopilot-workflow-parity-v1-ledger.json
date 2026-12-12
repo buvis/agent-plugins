@@ -1,0 +1,418 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "⚪",
+    "issue": "`check_sandbox_marker` scans the whole `-o` file for the marker string. The design allows this. A codex reviewer that quotes `sandbox_apply: Operation not permitted` in its findings (for example when reviewing this very plugin, which contains the string) would exit 4. The caller then routes the lens to the native fallback instead of accepting the result. Narrowing the check would need a design decision, so this is only a note.",
+    "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:257",
+    "reason": "design text has check_sandbox_marker scan the whole -o file; narrowing the scan contradicts the design and needs a design decision"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟠",
+    "issue": "F01. A local `work.task` can write dispatch records. Pat’s unmarked render command passes `--dispatch-kind` and `--dispatch-task` to the host renderer. The telemetry reference states that these flags open a ledger row.",
+    "file": "plugins/autopilot/skills/work/SKILL.md:554",
+    "reason": "refuted (Victor): capabilities.json names no dispatch ledger among controller mutations and design section 3's lifecycle tokens list record_dispatch, not --dispatch-kind; the rows are side telemetry written only by a host renderer the package does not ship"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟠",
+    "issue": "F03. Staging overrides the policy roster. Its `--roster` instructions always include Alice, Blake and Bob, and add Eve only for `fable`. This adds reviewers to solo and can omit mandatory Eve from fast-track or an OpenAI-implemented full review.",
+    "file": "plugins/autopilot/skills/review-work-completion/SKILL.md:217",
+    "reason": "refuted (Victor): review_stage._precheck -> review_evidence.roster_invalid refuses any roster that does not match the lane policy before writing anything, so the hard-coded example at SKILL.md:217 cannot change who reviews; residual doc inconsistency only"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟠",
+    "issue": "F06. Bob’s invocation reference tells the caller to retry every nonzero exit. An exit-1 authentication failure therefore consumes the retry on the same runner, contrary to the same-model fallback rule.",
+    "file": "plugins/autopilot/skills/review-work-completion/references/agent-invocation.md:47",
+    "reason": "refuted (Victor): review-work-completion SKILL.md:195-197 classifies every reviewer run with integrations.classify_runner_result and routes route_unavailable to the native same-model agent with no retry spent, before the reference's generic retry applies"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟠",
+    "issue": "F09. A failed thread resume triggers a fresh Codex call for any nonzero exit other than a watchdog timeout. An authentication failure on resume repeats the same unavailable route before the caller can classify it.",
+    "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:403",
+    "reason": "refuted (Victor): the fresh retry after a failed resume is ported verbatim from the pinned source runner (codex-run.sh 337/363) and design section 9 allows only the listed deltas"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟠",
+    "issue": "F11. The local plan is an advertised completion-review handoff, but it contains no completion status. Step 2 reads each task’s `status` and staging asks for status-bearing task rows. A fresh reviewer given the plan alone cannot distinguish completed work from planned work.",
+    "file": "plugins/autopilot/skills/review-work-completion/SKILL.md:146",
+    "reason": "refuted (Victor): design lines 271-294 make the local plan the whole handoff and work.task never writes task status, so the step-2 gates never fire locally and certification is controller-only"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟠",
+    "issue": "F13. The local task commit has no pathspec. Staging only task paths leaves unrelated entries already in the index, and the subsequent `git commit -m` includes them. The fast-track implementation commit already shows the path-scoped form.",
+    "file": "plugins/autopilot/skills/work/SKILL.md:447",
+    "reason": "refuted (Victor): the git commit line at work/SKILL.md:447 is unchanged base text, a verbatim port of the pinned source work/SKILL.md:358; pre-existing upstream behavior, not introduced by this PRD"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`stage_blind_inputs` has two refusal guards with no test: \"blind root already exists\" and \"blind root lies inside the shared artifact root\". The design (§7) requires both. The only refusal test is for a non-blind artifact kind. Add one case for each guard, since either guard can regress without any test failing.",
+    "file": "plugins/autopilot/scripts/reports.py:119",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`update_helper_map.py` is now 791 lines, 9 under the limit. The diff also collapses the `unavailable = {...}` dict and an `upsert(...)` call onto single lines of about 120 characters. Those lines are unrelated to the receipt feature and are style churn, so restore the multi-line form.",
+    "file": "tools/autopilot/update_helper_map.py:661",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Scope creep in the ported codex runner: it adds a watchdog (`AUTOPILOT_CODEX_TIMEOUT`, default 1800 s, exit 124), a 1 MiB capture cap with a fifo and tee plumbing, `AUTOPILOT_NO_MISE`, and `AUTOPILOT_SANDBOX_EXEC` (a swap-in for the preflight probe binary). The PRD asks only for exit 3 (probe fails) and exit 4 (marker after a zero exit). I rg-checked the pinned source runner, which has none of these names, so they are new behavior and new knobs. CHANGELOG.md:24 advertises them as features.",
+    "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:173",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The per-task review procedure says `route_unavailable` covers \"an authentication failure at any exit status\". `integrations.classify_runner_result` only treats auth text as unavailable on a non-zero exit. Exit 0 returns `ok` (test_integrations.py pins this), and exit 124 returns `failed` even with auth text. The prose and the code disagree about the spec'd auth-expired route.",
+    "file": "plugins/autopilot/skills/work/references/per-task-review.md:174",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The native-fallback route that the spec requires (`autopilot:pat`, `autopilot:alice`, `autopilot:blake`, `autopilot:eve`) names agent types this package never registers. There is no `agents/` directory and plugin.json and compatibility/claude.json declare none. The personas sit under `references/personas/`, and README.md:20 says they are not agent registrations. agent-registry.md:100 still says the harness registers them under the `autopilot:` namespace. As written, \"run the same role on the native agent\" has no registered target in this package.",
+    "file": "plugins/autopilot/skills/review-work-completion/references/agent-registry.md:100",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F14. `render_local_plan` silently drops `est_context_peak`, `qwen_eligible`, and `qwen_excluded_reason`, although planning computes these fields and tells downstream users they are recorded.",
+    "file": "plugins/autopilot/scripts/reports.py:69",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F15. The plan renderer protects only LF continuations in field values and leaves task names verbatim. The checker uses `splitlines()`, so a multiline name or a carriage return in a description can introduce a task heading or fabricate a required field.",
+    "file": "plugins/autopilot/scripts/reports.py:67",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F16. The Codex capture path discards errors from `wait` on the output jobs. The marker check also treats a `grep` read error as a clean scan. A capture failure can therefore return success with incomplete evidence.",
+    "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:236",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F17. `relines` identifies overrides by source line across an entire skill. Two reference files with an edge on the same source line cannot receive different explicit mappings.",
+    "file": "tools/autopilot/map_slice.py:165",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F18. Restoring a previously removed reference sets its `destination_line` but retains `status: \"adapted-out\"`. The generated row then says both that the reference exists and that adaptation removed it.",
+    "file": "tools/autopilot/map_slice.py:178",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F19. The capability contract declares the completion-review output as `<prd-stem>-review.md`, while the procedure discovers prior cycles with `<prd-name>-review-*.md`. A consumer following the contract writes a review that the next cycle misses.",
+    "file": "plugins/autopilot/contracts/capabilities.json:143",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F20. The shared dispatch contract says a direct `codex-run.sh` caller never sees exit 4. The shipped runner explicitly returns 4 on a sandbox marker, so callers following this reference can misclassify that result.",
+    "file": "plugins/autopilot/skills/use-codex/references/dispatch-contract.md:61",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F21. The mechanical check found no assertion in `test_dependency_mutations`. A mutation that stops producing its expected closure error can leave the test green.",
+    "file": "tests/autopilot/test_resource_closure.py:188",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F22. The replay found 34 inventory tests green on the base revision. They provide no fail-first evidence for the repin. The group includes existing reconciliation invariants that can legitimately hold on both revisions.",
+    "file": "tests/autopilot/test_inventory.py:249",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F23. The resource-edge provenance test also passes on the base revision. Its replay result alone does not demonstrate coverage of the new destination-line contract.",
+    "file": "tests/autopilot/test_provenance.py:226",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The [MECH] line \"test_dependency_mutations has no assertion\" is a false positive: line 188 aliases the asserts (eq, yes = self.assertEqual, self.assertTrue), hiding them from static detectors. Call self.assertEqual and self.assertTrue directly and drop the alias line",
+    "file": "tests/autopilot/test_resource_closure.py:188",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "solo_escalation hardcodes \"review_invalid\" at line 112 rather than reading the action from matching policy rules, so non-escalate_full policy actions on other signals return none",
+    "file": "plugins/autopilot/scripts/integrations.py:112",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "About 46 stale \"Red today\" comments sit in the new procedure tests. They describe pre-change behavior and are false now that the adapted skills exist. Drop or reword them.",
+    "file": "tests/autopilot/test_procedures_review.py:538",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The `[MECH]` \"no assertion\" finding for `test_dependency_mutations` is a false positive. The test asserts through the aliases `eq` and `yes`, which the finder does not follow. The 35 base-passing tests in `test_inventory.py` and `test_provenance.py` exercise in-memory reconciliation helpers that do not depend on the repin, so they are acceptable.",
+    "file": "tests/autopilot/test_resource_closure.py:188",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The PRD \"New symbols\" lists `fast_track_dispatch_defects`, but no test or symbol has that name. It appears only in comments (tests/autopilot/test_procedures.py:272, tests/autopilot/test_procedures_fast_track.py:2). The behavior is covered by differently named tests, and the 351 tests in the five narrow files I ran passed. The scenario ids `provider_runner_auth_expired` and `controller_entry_not_yet_wired` also have no literal-named test.",
+    "file": "tests/autopilot/test_procedures_fast_track.py:2",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`PRD fast-track` sends a consensus verdict mismatch: `integrations.OPTIONAL_INTEGRATIONS[\"gemini\"]` says \"skip the carl lane\", while capabilities.json says `use-gemini.run` falls back to `native-agent-same-model`. The two fallback rules for the same integration differ.",
+    "file": "plugins/autopilot/contracts/capabilities.json:1",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟠",
+    "issue": "F02. Blake can be in the roster with a `null` staged prompt. Step 4 calls `stage_blind_inputs` before step 5 handles that failure, so `Path(None)` aborts the review before the lens failure can be recorded.",
+    "file": "plugins/autopilot/skills/review-work-completion/SKILL.md:312",
+    "reason": "refuted by adversarial verification (cycle 2): review_stage.stage_review never returns a null prompt (persona preflight refuses the whole call, review_stage.py:641-644; every roster prompt is written or the call refuses, :553-569), and SKILL.md:281 and :345 already route a null prompt to the failed-reviewer path"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`stage_blind_inputs` now sorts named rows by path length at line 136, but the global longest-first sort at line 141 makes that sort redundant. It now only fixes the order of `files`. Iterate `named` directly, or drop the key if the order is not a contract.",
+    "file": "plugins/autopilot/scripts/reports.py:136",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Auth detection recognises only two strings, both from the sonnet runner (\"Failed to authenticate\", \"OAuth session expired\") (`plugins/autopilot/scripts/integrations.py:32-35`). The PRD says \"a provider runner that fails on authentication\". Codex and gemini lanes classify through the same function (`plugins/autopilot/skills/fast-track/SKILL.md:473`, `plugins/autopilot/skills/fast-track/references/lane-dispatch.md:252-256`), and their own login failures would not match. Those lanes would spend the retry and then count as failed instead of routing to the native agent.",
+    "file": "plugins/autopilot/scripts/integrations.py:32",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The same defect that task 4 fixes for fast-track is left in `review-work-completion`. `plugins/autopilot/skills/review-work-completion/SKILL.md:379` and :384 still call the consensus workflow by absolute `scriptPath` and say \"never by `name`\". Fast-track now calls it by `name: review-fanout` because the Workflow tool refuses `scriptPath`. The PRD's acceptance names only fast-track, so this is not a spec violation, but the two skills now contradict each other.",
+    "file": "plugins/autopilot/skills/review-work-completion/SKILL.md:379",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F03. Blind staging still uses substring matching. A staged path written with a redundant `./` segment escapes both forms of the check. A longer filename that starts with a non-blind artifact path can also trigger a false refusal.",
+    "file": "plugins/autopilot/scripts/reports.py:116",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F04. The basename check permits `Spec.md` and `spec.md`. On a case-insensitive volume, the second copy can overwrite the first, and both rewritten references then point to the same content.",
+    "file": "plugins/autopilot/scripts/reports.py:125",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F05. Carl’s new fallback omits the route evidence and the `failed: model_unavailable` outcome. When the host cannot run Carl’s assigned model, the procedure gives no instruction to record the incomplete review.",
+    "file": "plugins/autopilot/skills/fast-track/references/lane-dispatch.md:252",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F06. The byte pre-check now groups read-only tests and support files, then creates one implementation task per group. A group can contain only support files, or separate an implementation task from the tests it must pass.",
+    "file": "plugins/autopilot/skills/plan-tasks/SKILL.md:181",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F07. The moved fast-track instructions tell a local run to close rows it never opened. The paragraph immediately above says local runs open and close no rows.",
+    "file": "plugins/autopilot/skills/fast-track/references/lane-dispatch.md:330",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "F08. The relined fast-track dispatch-close edge points to a prose pointer that contains no `record_dispatch.py` reference. The moved command lives in the marked lane-dispatch reference.",
+    "file": "tools/autopilot/source-map.json:277689",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The item-row section now holds two near-identical `record_item.py` forms: the usage line at line 363 and the concrete command added at line 381. Fold the added command into the usage line, or drop the usage line, so one form remains.",
+    "file": "plugins/autopilot/skills/fast-track/references/lane-dispatch.md:381",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`stage_blind_inputs` finds named artifacts by raw byte-substring match of the path in Blake's prompt (`plugins/autopilot/scripts/reports.py:116`). A bare relative path such as `x.md` also matches inside `prefix-x.md` and is rewritten there.",
+    "file": "plugins/autopilot/scripts/reports.py:116",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`next_action` only tests `retries_left == 0` (`plugins/autopilot/scripts/integrations.py:67`). A negative `retries_left` returns a retry that spends a retry, and the argument is not validated.",
+    "file": "plugins/autopilot/scripts/integrations.py:67",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "3 touched test(s) pass against the pre-change code: test_subprocess_that_releases_the_output_before_the_deadline_keeps_codex_code_and_output, test_codex_whose_subprocess_detaches_from_the_output_finishes_at_once_with_its_own_code",
+    "file": "tests/autopilot/test_codex_run_watchdog_drain.py",
+    "reason": "single-voice; the base-passing watchdog tests are no-regression guards for paths the fix must keep (Alice verified the bound fail-first tests exist)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "2 touched test(s) pass against the pre-change code: test_section_stops_at_level_two_or_three_headings_outside_fences_only, test_gate_failure_holds_no_task_set_write_outside_a_marked_section",
+    "file": "tests/autopilot/test_procedures_rework_c1_prose.py",
+    "reason": "single-voice; the base-passing prose tests are a helper boundary test and a scan that binds once procedure_checks.py carries the new tokens (Alice verified)"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Local plan renderer lets a multi-line task `name` forge task and field lines. I ran `render_local_plan` with name \"a\\n## Task 2: fake\\n- model: opus\\n- tier_reason: x\\n- estimated_tokens: 1\" and got a forged Task 2 section. The code comment says free text can never start a field or task line, but only field values are indented. A name that carries only `- model:`, `- tier_reason:` and `- estimated_tokens:` lines makes `check_local_plan` pass while the plan carries duplicate, forged fields.",
+    "file": "plugins/autopilot/scripts/reports.py:66",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "CHANGELOG claims the local plan's \"multi-line text can never fake a task or field line\". The `name` injection above contradicts it.",
+    "file": "plugins/autopilot/CHANGELOG.md:34",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Attempt-record schema has no field for the recorded route. per-task-review.md:174 says to record `route: pat native <model>` \"on the attempt record\", but attempt-logging.md defines no `route` field. Its `review` field (line 80) still lists \"runner unavailable\" under `failed:<cause>`, with no carve-out for the auth-unavailable route that the spec says must never be recorded as `failed:<cause>`.",
+    "file": "plugins/autopilot/skills/work/references/attempt-logging.md:80",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Local review flow records `route:` lines when the roster is built, from `available`. The runtime fallback text (`route_unavailable` leads to the native agent) never says to rewrite the lens's `route:` line, so the review file can name `codex` or `gemini` for a lens that actually ran native. The spec requires recording \"the route used\".",
+    "file": "plugins/autopilot/skills/review-work-completion/SKILL.md:195",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`codex-run.sh` exits 4 if the sandbox marker appears anywhere in the `-o` file after a zero exit. This is what the spec literally asks for. A legitimate codex review that quotes the marker, for example a review of this port's own diff or tests, is misclassified `route_unavailable` and sent to the substitute, losing the codex lens.",
+    "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:260",
+    "reason": "single-voice; restates the cycle-1 settled deferral on check_sandbox_marker (design text)"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`--controller-action NAME` accepts any string, including unknown ids and `local` or `ovcaq-required` ids, and always prints `controller-required` with exit 3. The refusal text is not checked against `capabilities.json`. It fails closed and writes nothing.",
+    "file": "plugins/autopilot/scripts/autopilot.py:405",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`resolve_paths` does no containment check. An absolute or `..` path for kinds `packaged`, `artifact` or `caller` resolves outside its base. `stage_blind_inputs` copies whatever `row[\"path\"]` names. Callers are trusted, so this is low risk.",
+    "file": "plugins/autopilot/scripts/reports.py:95",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The acceptance name `provider_runner_auth_expired` and the scenario names `controller_entry_not_yet_wired` and `local_design_plan_artifacts` map to no test id. The checks exist under other names: `test_pat_runner_auth_failure_routes_to_the_native_agent_at_the_same_model`, `test_exit_one_auth_failure_routes_native_without_retry`, and the prose scans in `test_procedures_fast_track.py`. Most checks are regex scans over prose, so they bind documentation wording, not behavior.",
+    "file": "tests/autopilot/test_integrations.py:120",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "F03. `KEPT_BULLETS` still says its digests come from `5eb0de9`, but the tuple now includes digests for the cycle-2 rewrite. The comment gives future maintainers the wrong revision for reproducing the fixture.",
+    "file": "tests/autopilot/test_procedures_exit_gate.py:392",
+    "reason": "single-voice"
+  }
+]
