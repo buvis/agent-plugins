@@ -39,12 +39,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 # Loaded by path: tools/autopilot is not a package and is not on sys.path when
-# this file is itself loaded by path.
-SUCCESSOR_SPEC = importlib.util.spec_from_file_location(
-    "helper_map_successor", HERE / "helper_map_successor.py"
+# this file is itself loaded by path. helper_map_procedure loads helper_map_successor.
+PROCEDURE_SPEC = importlib.util.spec_from_file_location(
+    "helper_map_procedure", HERE / "helper_map_procedure.py"
 )
-helper_map_successor = importlib.util.module_from_spec(SUCCESSOR_SPEC)
-SUCCESSOR_SPEC.loader.exec_module(helper_map_successor)
+helper_map_procedure = importlib.util.module_from_spec(PROCEDURE_SPEC)
+PROCEDURE_SPEC.loader.exec_module(helper_map_procedure)
+helper_map_successor = helper_map_procedure.helper_map_successor
 refresh_listed_row = helper_map_successor.refresh_listed_row
 validate_receipts = helper_map_successor.validate_receipts
 validate_successor_receipts = helper_map_successor.validate_successor_receipts
@@ -67,6 +68,7 @@ DEFAULT_SUCCESSOR_RECEIPTS = (
 DEFAULT_HOST_RECEIPTS = (
     "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json"
 )
+DEFAULT_PROCEDURE_RECEIPTS = helper_map_procedure.DEFAULT_PROCEDURE_RECEIPTS
 HOST_RECEIPT_PRD = helper_map_successor.HOST_RECEIPT_PRD
 CONTROLLER_PREFIXES = helper_map_successor.CONTROLLER_PREFIXES
 CONTROLLER_CONTRACT = helper_map_successor.CONTROLLER_CONTRACT
@@ -505,13 +507,14 @@ def register_controller_asset(
     owner_expected_outcome: str = (
         "The packaged AP00018 controller asset exists at the recorded digest."
     ),
+    delivery_prd: str = "00018",
 ) -> None:
     digest = hashlib.sha256((root / path).read_bytes()).hexdigest()
     row = asset_row(path, digest, dict(cited))
     row["adaptation_reason"] = adaptation_reason
     row["acceptance_cases"][0]["expected_outcome"] = expected_outcome
     owner = owner_row(path)
-    owner["delivery_prd"] = "00018"
+    owner["delivery_prd"] = delivery_prd
     owner["acceptance_cases"] = [
         {"case_id": f"authored-{path}", "expected_outcome": owner_expected_outcome}
     ]
@@ -564,11 +567,11 @@ def refresh_listed_rows(
             row["evidence"].update(artifact_id=path, artifact_sha256=sha)
 
 
-def apply_host_receipt(result: dict, root: Path, receipts: dict, artifact: dict) -> None:
+def apply_host_receipt(result: dict, root: Path, receipts: dict, artifact: dict, later: frozenset[str]) -> None:
     revision = receipts["package_revision"]
     cited = {"status": "passed", **artifact, "tested_package_revision": revision}
     listed = set(receipts["paths"])
-    verify_listed_paths_match_revision(root, revision, listed)
+    verify_listed_paths_match_revision(root, revision, listed - later)
     refresh_listed_rows(result["assets"], root, listed, cited, HOST_RECEIPT_PRD)
 
 
@@ -642,6 +645,8 @@ def apply(
     successor_artifact: dict | None = None,
     host: dict | None = None,
     host_artifact: dict | None = None,
+    procedure: dict | None = None,
+    procedure_artifact: dict | None = None,
 ) -> dict:
     if "helper_dispositions" in document:
         validate(document["helper_dispositions"], document)
@@ -653,33 +658,28 @@ def apply(
     has_host = host is not None or host_artifact is not None
     if has_host:
         validate_host_receipts(host, successor_artifact)
+    later = helper_map_procedure.check_procedure_receipts(procedure, procedure_artifact, host_artifact)
     result = copy.deepcopy(document)
     result["helper_dispositions"] = build_dispositions(document)
-    unavailable = {
-        "status": "unavailable",
-        "artifact_id": None,
-        "artifact_sha256": None,
-        "tested_package_revision": None,
-    }
+    unavailable = {"status": "unavailable", "artifact_id": None, "artifact_sha256": None, "tested_package_revision": None}
     evidence = dict(unavailable)
     if receipts is not None and artifact is not None:
         evidence.update(status="passed", **artifact)
     for path in HELPER_PATHS:
         digest = hashlib.sha256((root / path).read_bytes()).hexdigest()
-        upsert(
-            result["assets"],
-            "destination_path",
-            asset_row(path, digest, dict(evidence)),
-        )
+        upsert(result["assets"], "destination_path", asset_row(path, digest, dict(evidence)))
         upsert(result["authored_file_owners"], "path", owner_row(path))
     revision = (receipts or {}).get("package_revision")
     refresh_shared_evidence(result["assets"], root, evidence, unavailable, revision)
     if has_successor:
-        host_listed = frozenset(host["paths"]) if has_host else frozenset()
+        host_listed = (frozenset(host["paths"]) if has_host else frozenset()) | later
         apply_successor(result, root, successor, successor_artifact, host_listed)
     register_ap00014_assets(result, root)
     if has_host:
-        apply_host_receipt(result, root, host, host_artifact)
+        apply_host_receipt(result, root, host, host_artifact, later)
+    helper_map_procedure.apply_procedure_receipts(
+        result, root, procedure, procedure_artifact, register_controller_asset, refresh_listed_rows
+    )
     refresh_ap00014_digests(result["assets"], root)
     return result
 
@@ -723,6 +723,7 @@ def run(arguments: argparse.Namespace) -> int:
     host, host_artifact = load_artifact(
         arguments.host_receipts, DEFAULT_HOST_RECEIPTS, root
     )
+    procedure, procedure_artifact = load_artifact(arguments.procedure_receipts, DEFAULT_PROCEDURE_RECEIPTS, root)
     rendered = encode(
         apply(
             json.loads(raw),
@@ -733,6 +734,8 @@ def run(arguments: argparse.Namespace) -> int:
             successor_artifact=successor_artifact,
             host=host,
             host_artifact=host_artifact,
+            procedure=procedure,
+            procedure_artifact=procedure_artifact,
         )
     )
     if arguments.check:
@@ -772,6 +775,7 @@ def main() -> int:
         help="AP00014 host receipts JSON; defaults to "
         f"ROOT/{DEFAULT_HOST_RECEIPTS} when that file exists",
     )
+    helper_map_procedure.add_procedure_argument(parser)
     parser.add_argument(
         "--check", action="store_true", help="Exit 0 only if the map is generated"
     )

@@ -104,17 +104,88 @@ def apply(path: Path, before: dict, replacement: list[dict], *, write: bool) -> 
         if len(diff.encode()) > DIFF_LIMIT:
             raise ValueError("diff budget exceeded; split this update before applying")
         if write and rendered != raw:
-            fd, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-            try:
-                with os.fdopen(fd, "wb") as stream:
-                    stream.write(rendered)
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                os.chmod(temporary, path.stat().st_mode & 0o777)
-                os.replace(temporary, path)
-            finally:
-                Path(temporary).unlink(missing_ok=True)
+            replace_atomically(path, rendered)
         return diff
+
+
+def replace_atomically(path: Path, rendered: bytes) -> None:
+    fd, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(rendered)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.chmod(temporary, path.stat().st_mode & 0o777)
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def reline_group(source: str, reference: str, group: list[tuple[int, dict]], lines: list[str],
+                 entries: dict[int, int | None]) -> tuple[dict[int, int | None], list[str]]:
+    """Place one (source_path, reference) group, edges sorted by source_line; return (index -> line, errors)."""
+    found = [number for number, line in enumerate(lines, 1) if reference in line]
+    if len(group) == len(found):
+        chosen = {index: line for (index, _), line in zip(group, found)}
+    elif all(edge["source_line"] in entries for _, edge in group):
+        chosen = {}
+    else:
+        return {}, [f"{source}:{edge['source_line']}: {reference}: ambiguous, {len(group)} edges for "
+                    f"{len(found)} destination lines; pass --map for each" for _, edge in group]
+    chosen |= {index: entries[edge["source_line"]] for index, edge in group if edge["source_line"] in entries}
+    drop = max(len(group) - len(found), 0)
+    nulls = list(chosen.values()).count(None)
+    errors = []
+    for index, edge in group:
+        line, tag = chosen[index], f"{source}:{edge['source_line']}: {reference}"
+        if line is None and nulls > drop:
+            errors.append(f"{tag}: {nulls} null entries but the reference count dropped by {drop}")
+        elif line is not None and line not in found:
+            errors.append(f"{tag}: destination line {line} does not hold the reference")
+        elif line is not None and list(chosen.values()).count(line) > 1:
+            errors.append(f"{tag}: destination line {line} is given to more than one edge")
+    return chosen, errors
+
+
+def relines(path: Path, skill: str, root: Path, entries: dict[int, int | None], *, write: bool) -> list[str]:
+    """Set destination_line on the skill's edges; return errors (the map is untouched when any)."""
+    with path.with_suffix(path.suffix + ".lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return place_lines(path, skill, root, entries, write=write)
+
+
+def place_lines(path: Path, skill: str, root: Path, entries: dict[int, int | None], *, write: bool) -> list[str]:
+    raw = path.read_bytes()
+    document = json.loads(raw)
+    rows = document["resource_edges"]
+    groups: dict[tuple[str, str], list[tuple[int, dict]]] = {}
+    for index, row in enumerate(rows):
+        if row.get("source_path", "").startswith(f"skills/{skill}/") and type(row.get("source_line")) is int:
+            groups.setdefault((row["source_path"], row["reference"]), []).append((index, row))
+    known = {row["source_line"] for group in groups.values() for _, row in group}
+    errors = [f"--map {key}: no edge of skill {skill} has source line {key}" for key in entries if key not in known]
+    chosen: dict[int, int | None] = {}
+    for (source, reference), group in groups.items():
+        lines = (root / source).read_text().splitlines()
+        placed, problems = reline_group(source, reference, sorted(group, key=lambda item: item[1]["source_line"]),
+                                        lines, entries)
+        chosen |= placed
+        errors += problems
+    # A line on an adapted-out edge would leave a row the closure check rejects.
+    errors += [f"{rows[index]['source_path']}:{rows[index]['source_line']}: {rows[index]['reference']}: "
+               f"edge is adapted-out; restore its status before placing line {line}"
+               for index, line in sorted(chosen.items())
+               if line is not None and rows[index].get("status") == "adapted-out"]
+    if errors:
+        return errors
+    for index, line in sorted(chosen.items()):
+        print(f"{rows[index]['source_path']}:{rows[index]['source_line']}: {rows[index]['reference']} -> {line}")
+    document["resource_edges"] = [
+        row | {"destination_line": chosen[index]} | ({"status": "adapted-out"} if chosen[index] is None else {})
+        if index in chosen else row for index, row in enumerate(rows)]
+    if write and chosen:
+        replace_atomically(path, encode(document))
+    return []
 
 
 def main() -> int:
@@ -131,9 +202,24 @@ def main() -> int:
     update.add_argument("--snapshot", type=Path, required=True)
     update.add_argument("--replacement", type=Path, required=True)
     update.add_argument("--write", action="store_true", help="Default is a read-only diff preview")
+    reline = commands.add_parser("relines")
+    reline.add_argument("--skill", required=True)
+    reline.add_argument("--package-root", type=Path, required=True)
+    reline.add_argument("--map", dest="entries", action="append", default=[],
+                        help="<source_line>=<destination_line|null>; repeat for each edge to place by hand")
+    reline.add_argument("--write", action="store_true", help="Default is a read-only preview")
     args = parser.parse_args()
     try:
-        if args.command == "show":
+        if args.command == "relines":
+            pairs = [(int(source), None if target == "null" else int(target))
+                     for source, _, target in (entry.partition("=") for entry in args.entries)]
+            keys = [source for source, _ in pairs]
+            errors = [f"--map {key}: source line given more than once" for key in sorted(set(keys))
+                      if keys.count(key) > 1]
+            errors = errors or relines(args.map, args.skill, args.package_root, dict(pairs), write=args.write)
+            if errors:
+                parser.exit(2, "".join(f"map_slice: {error}\n" for error in errors))
+        elif args.command == "show":
             result = snapshot(args.map, args.collection, args.path, args.first, args.last)
             if args.out.resolve() == args.map.resolve():
                 raise ValueError("snapshot output must not overwrite the map")

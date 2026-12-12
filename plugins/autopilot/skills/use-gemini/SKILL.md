@@ -1,18 +1,35 @@
 ---
 name: use-gemini
 description: Use when running Google Gemini via the native Gemini CLI for code analysis, refactoring, or editing. Triggers on "run gemini", "gemini analyze", "ask gemini".
-compatibility: "Host-independent dispatch recipe requiring the named external model CLI and the bundled helper scripts."
+compatibility: "Host-independent dispatch recipe. Its run command is unavailable in this package and falls back to a native agent at the same model."
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `use-gemini`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
-
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
 # Gemini Skill Guide
 
-Gemini runs through the helper script `scripts/gemini-run.sh`, which maps a
+Gemini runs through the source host's helper script (the Gemini runner), which maps a
 stable flag interface onto two backends and resolves the mise-managed binary.
+
+This package does not ship the Gemini runner, so `use-gemini.run` is
+`unavailable`. Run its fallback `native-agent-same-model` instead: run the same
+role as a native agent of the host at the same model, and record the route as
+`route: <role> native <model>`. The sections below that run the runner are kept
+for reference only.
 
 > **Backend:** The helper prefers the GitHub Copilot CLI and falls back to the
 > native `gemini` CLI when copilot is absent, or when its default prompt run
@@ -23,14 +40,14 @@ stable flag interface onto two backends and resolves the mise-managed binary.
 ## Dependencies
 
 - Files read from other skill dirs:
-  `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/references/dispatch-contract.md` - mandatory,
+  `../use-codex/references/dispatch-contract.md` - mandatory,
   applies verbatim (see below)
 - CLIs: `copilot` (preferred) or the native `gemini` CLI; `mise which` for
   resolution of either
 
 ## Dispatch Contract (shared)
 
-Background dispatch and waiting (TaskOutput-only waiting), following up, error handling, and the always-use-`-f` prompt rule are defined once in `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/references/dispatch-contract.md`. Read it before dispatching; it applies verbatim to this skill.
+Background dispatch and waiting (TaskOutput-only waiting), following up, error handling, and the always-use-`-f` prompt rule are defined once in `../use-codex/references/dispatch-contract.md`. Read it before dispatching; it applies verbatim to this skill.
 
 Gemini-specific delta: if the helper reports no backend CLI found, or the Copilot monthly quota is exhausted, report that and stop - do not silently fall back to another tool. For a quota error you may offer `GEMINI_BACKEND=gemini` (native CLI) as an alternative.
 
@@ -49,6 +66,8 @@ itself, once started, is bounded: `GEMINI_FALLBACK_TIMEOUT` (seconds, default
 fallback still running at the deadline is killed and reported as exit 4.
 
 ## Model Selection
+
+> Requires: `use-gemini.run` (unavailable).
 
 - **Copilot backend (default):** spends Copilot AI credits per call (multiplier
   set by the model; not exposed headlessly - check the interactive `/model`
@@ -105,6 +124,8 @@ stdout for salvage. Diagnostics stay on stderr, outside the review text.
 
 ## Running a Task
 
+> Requires: `use-gemini.run` (unavailable).
+
 1. Select the permission mode required for the task; default to no special flags (interactive approval) unless edits are necessary.
 2. Assemble the command with appropriate options:
    - `-m, --model MODEL` to override the CLI default model
@@ -133,6 +154,8 @@ stdout for salvage. Diagnostics stay on stderr, outside the review text.
 Gotcha: in repos where `docs/dev/project-management` is a symlink outside the workspace (buvis convention: `-> ~/.local/tmp/claude-dev`), gemini cannot read through it - pass `-d ~/.local/tmp/claude-dev` so those files resolve (verified fix).
 
 ## Helper Script
+
+> Requires: `use-gemini.run` (unavailable).
 
 ```bash
 # Write prompt to temp file (see the shared dispatch contract), then run

@@ -1,20 +1,28 @@
 ---
 name: review-work-completion
 description: Use after all tasks are completed to validate implementation against PRD requirements via multi-agent consensus review; for a spec-only blind lens use review-blindly. Triggers on "review work", "check completed work", "are we done".
-compatibility: "Requires Bob personal Claude/autoclaude environment or equivalent host adapters for sub-agents, state, and review handoffs."
+compatibility: "Runs one review in a host that can dispatch sub-agents and run git and python3; certification is a controller-required command."
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `review-work-completion`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
-
-> **Paths in this pack.** This pack's root is `${CLAUDE_PLUGIN_ROOT}` - that line
-> is substituted when this skill loads, so what you just read is the real
-> directory. Files under `references/` are read at runtime and are **not**
-> substituted: when one shows `${CLAUDE_PLUGIN_ROOT}/...`, swap in the root above
-> before running anything. Never pass the literal placeholder to a shell - it
-> expands to the empty string and the path silently becomes `/...`.
+> **Paths in this pack.** Packaged paths here and in `references/` are relative
+> to this skill's folder. Resolve each one to an absolute path before you run
+> anything or hand it to a subagent or CLI with another working directory.
 
 > Claude reviewer effort: Alice and Blake use their named agent definitions
 > with `effort: high`. If rendering their persona into a generic prompt, dispatch
@@ -41,12 +49,12 @@ degradation rules - see it, this list does not repeat them. What step 1 does
 not name:
 
 - Personal skills: `use-codex` (hard - `scripts/codex-run.sh`, STOP if missing)
-- The agent registry `${CLAUDE_PLUGIN_ROOT}/agents/` (hard - every reviewer prompt is
+- The agent registry `../../references/personas/` (hard - every reviewer prompt is
   assembled from it; conventions and the roster in
   `references/agent-registry.md`). A missing or unparseable roster file is a
   failed reviewer, never a fallback prompt.
 - Files read from other skill dirs:
-  - `${CLAUDE_PLUGIN_ROOT}/skills/review-blindly/references/rubric.md` - inlined into
+  - `../review-blindly/references/rubric.md` - inlined into
     Blake's blind prompt at its `{RUBRIC}` placeholder
 - CLIs: `python3`, `git`
 - Optional (graceful degradation, detailed in step 1): `use-gemini`
@@ -66,19 +74,59 @@ are prompt disciplines carried by the roster, not separate phases:
 
 ### 1. Validate prerequisites
 
+Start only as the first skill of a new session. If this session already ran `work.task`,
+`fast-track.card` or `design-solution` for this PRD, stop and print
+`review-work-completion: start a fresh session for this review`.
+
+**Resolve the inputs.** The handoff is files only: the review-target PRD path, the diff range
+`<base>..HEAD` (the caller passes `--base <sha>`), and the task files or local plan; nothing from the
+work session's conversation is passed. The lane is the explicit `--lane full|fast-track|solo` argument;
+when absent, the PRD frontmatter `lane:` value; when absent, `full`. Hold it as `LANE` for step 3.
+
 Check these exist:
 
-1. `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh` - executable
+1. `../use-codex/scripts/codex-run.sh` - executable
 2. `docs/dev/project-management/prds/wip/` contains at least one `.txt` or `.md` file
 
 (Alice is a native Claude subagent - no CLI prerequisite.)
 
-**Ambiguous-target guard (standalone runs).** This skill reviews **one** PRD's work per run. When NO autopilot state names the PRD — `docs/dev/project-management/autopilot/state.json` is absent or carries no `prd` field (a manual/standalone `/autopilot:review-work-completion`) — AND `docs/dev/project-management/prds/wip/` holds **2+** PRDs, the target is ambiguous. Do NOT merge them into one review:
+**Ambiguous-target guard (standalone runs).** This skill reviews **one** PRD's work per run. When the caller names no PRD path (a manual/standalone `/autopilot:review-work-completion`) AND `docs/dev/project-management/prds/wip/` holds **2+** PRDs, the target is ambiguous. Do NOT merge them into one review:
 
 - **Interactive:** name every wip PRD and ask which to review via `AskUserQuestion`; scope the run to the chosen one (its path is the "review-target PRD" step 3 reads).
 - **Unattended (`CLAUDE_UNATTENDED` set, or otherwise no human to ask):** STOP and report the ambiguity, naming all wip PRDs — never guess which one (`rules/communication.md` unattended rule).
 
 Under autopilot, `state.prd` names the PRD, so this guard does not apply — review that PRD's work. A single wip PRD is unambiguous and passes straight through.
+
+**Carl binary check (only when not batch-skipped):** check the `use-gemini` skill's `gemini-run.sh` runner is executable AND a backend CLI resolves - `copilot` (preferred; pin owned by the helper) OR native `gemini` (`mise which`/`command -v` succeeds for either). If both pass, Carl is active; binary presence alone does not establish model availability. If neither CLI resolves, skip Carl and record `Carl: unavailable (no backend CLI)` in the final review file. Do not run a live probe here; the opt-in operator probe lives in `use-gemini/SKILL.md`. Step 5 classifies dispatch results: exit 4 records `Carl: permanently unavailable` with the stderr reason; a quota or other runtime failure records a one-off failure. Carl on copilot spends Copilot AI credits.
+
+Create if missing: `docs/dev/tmp/`, `docs/dev/project-management/reviews/`
+
+**Path convention:** All `docs/dev/project-management/` paths in this skill are relative to the project root. When passing file paths to subagents or external scripts, always use absolute paths (e.g. `$PWD/docs/dev/tmp/...`) so they resolve correctly regardless of the subagent's working directory.
+
+**Resolve the consensus engine.** Alice's leg runs on one of three engines. Read `consensus_engine` straight from the wip PRD's frontmatter.
+
+| value | Alice's leg |
+|-------|-------------|
+| `legacy` (default — also every absent or invalid value) | Today's single Task subagent. No Workflow call, nothing else changes. |
+| `workflow` | The `review-fanout` workflow **is** Alice's leg (step 5). |
+| `shadow` | Both. Legacy Alice gates the cycle; the workflow runs beside her, non-gating, and its result is recorded as an observation (step 8). |
+
+An invalid value falls back to `legacy` with one logged warning line (same rule as `rework_cap` / `doubt_reviewer`). Hold the resolved value as `CONSENSUS_ENGINE` for steps 5 and 8.
+
+**Resolve the doubt reviewer.** Read `doubt_reviewer` straight from the wip PRD's frontmatter. An invalid value falls back to `codex` with one logged warning line. Hold the resolved value for the later roster and consolidation steps. Eve joins the batch when the resolved value is `fable`.
+
+**If CLI/script check fails, STOP and report:**
+
+```text
+Cannot proceed: {missing prerequisite}
+```
+
+The local run reads no batch record and no task attempts: it goes straight to the Carl binary check,
+and the codex doubt-roster guard below runs only under the controller.
+
+#### Controller batch state
+
+> Requires: `review-work-completion.certify` (controller-required).
 
 **Optional - Carl (Gemini), batch check first:** read
 `state.batch.unavailable_reviewers` before probing any binary. Missing field
@@ -89,37 +137,13 @@ for step 6 and omit Carl from `reviewers:`. This applies to every later cycle
 and PRD in the same batch. On a standalone run with no `state.json`, do not
 create state; fall through to the binary check below.
 
-**Carl binary check (only when not batch-skipped):** check `${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh` is executable AND a backend CLI resolves - `copilot` (preferred; pin owned by the helper) OR native `gemini` (`mise which`/`command -v` succeeds for either). If both pass, Carl is active; binary presence alone does not establish model availability. If neither CLI resolves, skip Carl and record `Carl: unavailable (no backend CLI)` in the final review file. Do not run a live probe here; the opt-in operator probe lives in `use-gemini/SKILL.md`. Step 5 classifies dispatch results: exit 4 records `Carl: permanently unavailable` with the stderr reason; a quota or other runtime failure records a one-off failure. Carl on copilot spends Copilot AI credits.
-
-Create if missing: `docs/dev/tmp/`, `docs/dev/project-management/reviews/`
-
-**Path convention:** All `docs/dev/project-management/` paths in this skill are relative to the project root. When passing file paths to subagents or external scripts, always use absolute paths (e.g. `$PWD/docs/dev/tmp/...`) so they resolve correctly regardless of the subagent's working directory.
-
-**Resolve the consensus engine.** Alice's leg runs on one of three engines. Read `state.consensus_engine` from `docs/dev/project-management/autopilot/state.json` (autopilot parses the PRD frontmatter once, at Phase 0); on a standalone run with no state file, read `consensus_engine` straight from the wip PRD's frontmatter.
-
-| value | Alice's leg |
-|-------|-------------|
-| `legacy` (default — also every absent or invalid value) | Today's single Task subagent. No Workflow call, nothing else changes. |
-| `workflow` | The `review-fanout` workflow **is** Alice's leg (step 5). |
-| `shadow` | Both. Legacy Alice gates the cycle; the workflow runs beside her, non-gating, and its result is recorded as an observation (step 8). |
-
-An invalid value falls back to `legacy` with one logged warning line (same rule as `rework_cap` / `doubt_reviewer`). Hold the resolved value as `CONSENSUS_ENGINE` for steps 5 and 8.
-
-**Resolve the doubt reviewer.** Read `state.doubt_reviewer` from `docs/dev/project-management/autopilot/state.json`; on a standalone run with no state file, read `doubt_reviewer` straight from the wip PRD's frontmatter. An invalid value falls back to `codex` with one logged warning line. Hold the resolved value for the later roster and consolidation steps. Eve joins the batch when the resolved value is `fable`.
-
 **Codex doubt-roster guard.** After resolving `doubt_reviewer`, when `docs/dev/project-management/autopilot/state.json` exists and `any(state.tasks[]?.attempts[]?.implementor == "codex")` is true, force the resolved value to `fable` — the doubt leg must not be codex alone. This adds **Eve** as the fifth lens alongside Bob; Bob/codex still runs, so the guard adds a voice rather than removing one. This override is in-memory only: do NOT write `state.doubt_reviewer` or invoke `statectl` for it. The stored field keeps whatever Phase 0 parsed, and Phase 0 remains its single writer. Count the codex-implemented tasks for step 6's review-file record.
 
 `/autopilot:work` writes `attempts[].implementor` into the same `state.json` via `statectl`, whether invoked directly or under autopilot, so the guard fires on this path too whenever the file exists. The real gap: `state.json` exists only from `/autopilot:run-autopilot`'s Phase 0 (which creates it) until batch end (which deletes or archives it), so a PRD that never ran under autopilot, or whose batch has already closed, leaves the guard with no attempts record to consult.
 
-**If CLI/script check fails, STOP and report:**
-
-```text
-Cannot proceed: {missing prerequisite}
-```
-
 ### 2. Check task status
 
-Read `state.tasks` from `docs/dev/project-management/autopilot/state.json` (walk up from cwd to find the autopilot dir) — it is the canonical, complete task store, so nothing needs hydrating first. The gates below read each entry's `status`; an empty `state.tasks`, or an absent state file (a standalone run has none), is "no tasks exist".
+Read the task files or local plan from the handoff (step 1) — they are the complete task list for this PRD, so nothing needs hydrating first. The gates below read each entry's `status`; an empty list, or no task files at all (a standalone run may have none), is "no tasks exist".
 
 **If no tasks exist:** proceed without task context, noting the absence in the review file.
 
@@ -142,7 +166,7 @@ Read the **review-target PRD** from `docs/dev/project-management/prds/wip/` — 
 
 **Determine review scope (full vs incremental).** List existing review files for this PRD with Bash `ls` (the native `Glob` tool is absent in this build): `docs/dev/project-management/reviews/<prd-name>-review-*.md` (PRD filename without the `.md` extension).
 
-- **No prior review file** → cycle 1, a **full review**. When `state.work_start_sha` is set in `docs/dev/project-management/autopilot/state.json` (running under autopilot), pass `--since <state.work_start_sha>` to `review-stage` — the PRD's whole work range, the same value `COVERAGE_DIFF_RANGE` uses below. Without it, the `gather-context.sh` run inside `review-stage` diffs against the detected base branch, which is empty (and refused with exit 3) for a repo worked on directly on that branch. Without `state.work_start_sha` (an interactive, non-autopilot run), omit `--since`.
+- **No prior review file** → cycle 1, a **full review**. When the caller passed `--base <sha>` (step 1), pass `--since <sha>` to `review-stage` — the PRD's whole work range, the same value `COVERAGE_DIFF_RANGE` uses below. Without it, the `gather-context.sh` run inside `review-stage` diffs against the detected base branch, which is empty (and refused with exit 3) for a repo worked on directly on that branch. Without `--base` (an interactive run with no handoff), omit `--since`.
 - **A prior review file exists** → this is a rework cycle, an **incremental review**. Read the highest-numbered prior file's `head_sha` frontmatter field.
   - `head_sha` present → pass `--since <head_sha>` to `review-stage`. The diff then covers only the rework commits since that cycle, not the whole PRD branch — the prior cycle already reviewed the full diff. Also read that file's consolidated findings; step 4 hands them to the reviewers to verify.
   - `head_sha` absent (file predates this field) → fall back to a full review (omit `--since`).
@@ -150,54 +174,101 @@ Read the **review-target PRD** from `docs/dev/project-management/prds/wip/` — 
 
 Capture the current HEAD now — `git rev-parse HEAD` — and hold it; step 8 stamps it into this cycle's review file as `head_sha`.
 
-Also capture the diff range for the review scope (recorded in the review file; the doubt lens reviews this range). For an **incremental review** the diff range is `<prior-cycle-head-sha>` (the same SHA passed to `review-stage --since`). For a **full review**: when running under autopilot and `state.work_start_sha` is set in `docs/dev/project-management/autopilot/state.json`, use `<work_start_sha>..HEAD` (the PRD's whole work range — this is the scope the doubt lens reviews); otherwise compute it via `git merge-base HEAD origin/HEAD` (fallback: `git merge-base HEAD master`, then `git merge-base HEAD develop`). Store this as `COVERAGE_DIFF_RANGE`.
+Also capture the diff range for the review scope (recorded in the review file; the doubt lens reviews this range). For an **incremental review** the diff range is `<prior-cycle-head-sha>` (the same SHA passed to `review-stage --since`). For a **full review**: when the caller passed `--base <sha>`, use `<base>..HEAD` (the PRD's whole work range — this is the scope the doubt lens reviews); otherwise compute it via `git merge-base HEAD origin/HEAD` (fallback: `git merge-base HEAD master`, then `git merge-base HEAD develop`). Store this as `COVERAGE_DIFF_RANGE`.
+
+**Build the roster.** Build it with `integrations.plan_lenses` (one lens per `roles.roster` job of `LANE`),
+passing step 1's Carl binary check and resolved doubt reviewer. Record, in the review file, one line
+`route: <role> <integration id|native> <model>` per lens; when `diversity_gap` is true write
+`diversity: gap (implementor <provider>, reviewers <provider>)`. When an integration is absent,
+every lens still runs on the native route at the same model. The `--roster` flag below names the
+lenses it returns.
+
+The local run takes the `plan_lenses` inputs from what it can read: `implementor_provider` from the
+caller or the task files (the provider of the model that implemented the work), `native_provider`
+from the host running this skill, the review policy from `../../contracts/review-policy-v1.json`, and
+the models from the lane's procedure. When the implementor is unknown, the run treats it as the native
+provider and says so in the review file. The local `codex_rung_guard:` line comes from the same input:
+`fired (N codex-implemented task(s))` when the caller-named implementor is codex or openai
+(`plan_lenses` then adds Eve), else `not fired`. N is the count of codex-implemented tasks the caller
+or the task files name; when they give no count, N is 1. Step 6 takes N from here on a local run.
+
+**Reviewer runs.** Classify each reviewer run with `integrations.classify_runner_result` and act on
+`integrations.next_action`. On `route_unavailable` run the same role as the native agent at the same
+model and spend no retry.
+
+**Solo lane escalation.** On the solo lane, once step 6 has consolidated the findings, call
+`integrations.solo_escalation(policy, signals)` with the signals the run observed (`unnamed_path`,
+`security_diff`, `check_failed`, `critical_finding`, `high_unresolved`, `suite_red`, `review_failed`,
+`review_invalid`). On `escalate_full` write the line `escalation: escalate_full (<signal>, ...)` into
+the review file and stop with `solo review escalated: rerun with --lane full`. On `retry_once` run
+Alice's consensus pass once more. Routing stays with the controller: the local run proposes; it never
+switches lanes itself.
 
 **Stage the cycle with one call (PRD 00249).** From the project root, run:
 
 ```bash
-autopilot review-stage --cycle-id {id} --state docs/dev/project-management/autopilot/state.json --gate-command "<project gate command>" --roster <personas> [--since <sha>] [--replay-cmd "<per-file pytest invocation>"] [--settled-ledger <path>] [--prior-findings <path>]
+python3 ../../scripts/autopilot.py --stage-review <request.json>
 ```
 
+`<request.json>` carries the `review_stage.stage_review` fields (`cycle_id`, `tasks`, the PRD, design, context and diff texts, and `expected_context` with the resolved roster), built from the inputs below.
+
+The packaged call writes files from the texts it is given and does nothing else: it gathers no diff, runs no test suite, builds no engram pack, opens no dispatch row, reads no workflow state and starts no reviewer. The local run prepares every input itself. The request's keyword fields are: `project_root`, `artifact_root` (`docs/dev/tmp`), `cycle_id`, `tasks`, `prd_text`, `design_text`, `context_text`, `diff_text`, `expected_context` (the resolved roster and input manifest, in the form the packaged evidence contract defines), `input_texts` (each input ref `expected_context` lists, mapped to its text), and the optional `pack_text`, `settled_text`, `prior_findings_text` and `test_gate_text`. Write it to `docs/dev/tmp/review-request-{id}.json` with the Write tool. The rest of this procedure calls this call `review-stage` and names some inputs as flags, as the source command did; here each is a request field you fill in by hand.
+
 - `{id}`: one id for the whole cycle (a timestamp or UUID; letters, digits, `.`, `_`, `-` only). Every `docs/dev/tmp/review-*-{id}.*` file, every prompt and every `-o` output path in step 5 shares it.
-- `--gate-command`: the project's full test-gate command (this pack: `dev/bin/release-checks`). `review-stage` reuses `last-verification.json` when it still certifies HEAD, else runs this command once.
-- `--roster`: comma-separated persona names of the reviewers step 1 made active: `alice,blake,bob`, plus `carl` when Carl is active and `eve` when the resolved doubt reviewer is `fable`. Always pass it: without it the CLI derives the roster from `state.review_lenses`, which knows neither Carl's batch skip nor his binary check.
+- `--gate-command` is `test_gate_text`: run the project's full test-gate command (this pack: `dev/bin/release-checks`) once yourself, in the foreground, with the facade's `--verify` flag (`--verify --project-root <project root> --head-sha <HEAD> --artifact docs/dev/tmp/review-verification-{id}.json --log docs/dev/tmp/review-gate-{id}.log -- <suite argv>`), and pass the one `Tests:` counts line from its printed result and log, suffixed `(suite run this cycle)`. `review-stage` itself runs no suite and reuses no record; `--verify` is the only run. A tree dirty with edits you must not touch is refused (`dirty-tree`): run the suite once bare and suffix the counts `(uncertified: dirty tree)`.
+- `--roster` is the `resolved_roster` rows of `expected_context`: the reviewers step 1 made active (`alice,blake,bob`, plus `carl` when Carl is active and `eve` when the resolved doubt reviewer is `fable`), from `plan_lenses`, never from workflow state. The helper renders exactly the personas that roster names.
 - `--since`: per the scope rules above; omit it for a full review with no `state.work_start_sha`.
-- `--replay-cmd`: the project's per-file pytest invocation (`python3 -m pytest`, unless the project runs one test file another way; this pack: `uv run --no-project --with pytest python -m pytest`). Omitting it skips the fail-first replay.
+- The diff range is `diff_text`: `git diff <since>..HEAD` per the scope rules above, else `git diff <COVERAGE_DIFF_RANGE>`. Write it to `docs/dev/tmp/review-diff-{id}.diff` and read it back for the text. An empty diff stops the run: a review of nothing must never converge, so fix the range and re-run once, else STOP and report.
+- `--replay-cmd` has no packaged counterpart: the fail-first replay helper is not shipped, so leave it out.
 - `--settled-ledger`, `--prior-findings`: pass the ledger path and the prior-findings path you already loaded straight to this call; `review-stage` builds the ledger/incremental block itself for every consensus/doubt-lens persona that is supposed to see it. Blake's blind-lens prompt deliberately stays history-free: his branch never reads the ledger or the incremental block, by design.
+- In the request these are the texts `settled_text` and `prior_findings_text`: read each file and pass its content, not its path.
 
-**Standalone runs (no `state.json`).** Drop `--state` and pass what it would have supplied: `--tasks-json <file>` (a JSON array of `state.tasks`-shaped objects — `id`, `name`, `status`, `description`, plus `commit` and `companions` for a folded task — or `[]` when step 2 found no tasks; write it to `docs/dev/tmp/review-tasks-{id}.json` with the Write tool), `--prd <absolute path of the review-target PRD>`, and `--design-doc docs/dev/project-management/designs/<prd-stem>-design.md` when that file exists (`<prd-stem>` = the wip PRD filename minus `.md`). Under `--state`, `review-stage` reads `state.prd`, `state.tasks` and `state.design_doc` itself and refuses those three flags.
+**Task, PRD and design inputs.** The local run passes them as texts: `tasks` is a JSON array of `state.tasks`-shaped objects (`id`, `name`, `status`, `description`, plus `commit` and `companions` for a folded task), or `[]` when step 2 found no tasks; `prd_text` is the full text of the review-target PRD; `design_text` is the text of `docs/dev/project-management/designs/<prd-stem>-design.md` when that file exists (`<prd-stem>` = the wip PRD filename minus `.md`), else `null`.
 
-**What the call does** (`skills/run-autopilot/cli/review_stage.py`; it runs the existing scripts unchanged):
+**What the call does** (`../../scripts/review_stage.py`):
 
 - Writes `docs/dev/tmp/review-tasks-{id}.md`, **one row per task — never merged**: a task folded into another's commit keeps its own row with the shared commit and companion task ids, so the cycle-N task→commit table stays unambiguous.
 - Writes `docs/dev/tmp/review-prd-{id}.md`: the PRD, plus the design doc's full text under `## Design Doc` when one exists, so reviewers can tell "implemented as designed" from drift. The PRD remains the requirements authority. Blind review and doubt review must stay PRD-only (a blind reviewer tests requirements without design bias), so the design doc belongs on neither surface.
-- Runs `gather-context.sh` with your `--since`, which writes the context and diff files to `docs/dev/tmp/`.
-- Appends to the context file the mechanical-facts block (`compute_mech_facts.py`, PRD 00095: per-function line counts from `ast`, so a reviewer citing it cannot get a line count wrong, and step 6's gate discards any finding that contradicts it), then the two mechanical test checks: `detect_tautological_tests.py` (test functions whose shape cannot fail) and, with `--replay-cmd`, `replay_tests_against_base.py` (changed tests that PASS against the pre-change code, so they do not pin this change). Every `[MECH]` line in those two blocks is a finding step 6 absorbs, and they are Eve's fifth run input (step 4).
-- Builds this cycle's engram context pack at `docs/dev/tmp/engram-pack-{id}.md` and appends its "Findings precedent" section, then the test-gate `Tests:` line.
+- Writes the diff you passed to `docs/dev/tmp/review-diff-{id}.diff` (nothing when `diff_text` is `null`) and the context you passed to `docs/dev/tmp/review-context-{id}.md`, with a `## Test gate` block from `test_gate_text`.
+- Appends no mechanical-facts block and runs no tautology or fail-first replay check: those helpers are not shipped, and Eve's mechanical-checks input reads `(no mechanical test checks this cycle)`.
+- Builds no engram context pack. It writes `docs/dev/tmp/review-pack-{id}.md` only when you pass `pack_text`; without one the prompts carry `(no pack available this cycle)`.
 - Renders every roster prompt (step 4).
-- With `--state` only: REPLACES `state.review_lenses` with one `"running"` key per active lens (tracon renders these as the review phase's sub-steps; step 6 flips them to `"done"`/`"failed"`), and opens one dispatch row per CLI reviewer on the roster (`record_dispatch.py start --kind bob|carl --task review-{id}`).
 
 **Read its summary.** It prints one JSON line on stdout. Hold these keys:
 
-- `context_file`, `diff_file`, `prd_file`, `tasks_file`: the staged inputs (`diff_file` is `null` when no diff was written).
-- `prompts`: `{persona: prompt path}`. A `null` value means that reviewer failed (step 4).
-- `dispatch_rows`: `{"bob": id, "carl": id}` for step 6's `end` calls; `null` where no row was opened.
-- `pack`: `"ok"` or `"failed (<reason>)"`. A failure is non-fatal and never blocks the cycle: the prompts already carry `(no pack available this cycle)` for `{PACK_FILE}` and `{PACK_FINDINGS}`; note the failure in the review file. A review without the pack is degraded, not invalid. Blake never receives a pack, by design.
-- `gate.tests_line`: this cycle's computed counts. Step 6 still composes the `Tests:` line; when this run parsed counts (and the tree was clean) it wrote `last-verification.json` at HEAD, through the same `verification.run_gate()` `autopilot verify` also wraps — this clause stays true, `run_gate` is still the writer. Step 6 takes its `Tests:` line from this `gate.tests_line` (the `## Test gate` context section), which `review-stage` already derived through `reuse_verdict`; step 6 makes no reuse decision of its own. `gate.log` names the full combined stdout/stderr log this run streamed to, and the staged context carries a `## Test gate` block with `gate.tests_line` — Blake's prompt gets it too (`references/agent-invocation.md` § Blake: Test gate), so he never reruns the suite to check a claim he can read here.
-- `errors`: every best-effort failure (lens stamp, dispatch row). Name each one in the review file.
+- `ok`: `true` when the cycle was staged. On `false` the report carries `error` and `detail`, and nothing was written.
+- `artifacts`: one `{kind, path, sha256}` row per staged file and prompt.
+- `prompts`: `{persona: prompt path}`, one per roster persona. A persona the roster names but that has no prompt is a failed reviewer (step 4).
+- `input_manifest`: the input refs each persona's prompt may reach.
+
+It returns no test-gate line, no dispatch rows and no pack status: the gate counts are the line you passed as `test_gate_text`, and a missing pack is the `(no pack available this cycle)` text in the prompts, noted in the review file as a degraded review, not an invalid one. Blake never receives a pack, by design.
 
 Pass every staged path to subagents and CLIs as an absolute path (resolve a relative one against the project root): subagents misresolve relative `docs/dev/project-management/` paths as `~/docs/dev/project-management/`.
 
-**A non-zero exit stages nothing to review.** Read its stderr. Exit 3 is `gather-context.sh` refusing an empty diff (no base branch, or nothing since `--since`): a review of nothing must never converge, so fix the range (e.g. pass `state.work_start_sha`) and re-run once, else STOP and report. Exit 1 or 2 is a usage or input problem (a bad `--cycle-id`, a standalone flag beside `--state`, an unreadable state or tasks file): fix it and re-run once, else STOP and report.
+**A non-zero exit stages nothing to review.** Read its stderr and the report's `error`. Exit 2 is a usage or input problem (`invalid-input`, `unsafe-output` or `write-failed`: a bad `cycle_id`, a PRD text that does not match `expected_context`, a path the helper refuses to write): fix the request and re-run once, else STOP and report. Exit 1 is another refusal (`persona-unavailable`): STOP and report.
 
 **Read the settled-decisions ledger (PRD 00095).** Read `docs/dev/project-management/reviews/<prd-stem>-ledger.json` (`<prd-stem>` = the review-target PRD's filename minus `.md`; absent on cycle 1, which is normal). When it exists and parses, hold its entries for step 4 — they become the "Settled decisions — do not re-raise" section of the implementation-aware prompts — and hold the path for step 6's `--ledger` flag. A malformed ledger is logged and skipped, never fatal.
 
 **Bare-repo homes (e.g. `~/.buvis`: `git --git-dir=~/.buvis --work-tree=~`) — the fallback path.** `gather-context.sh` assumes a normal checkout, so `review-stage` fails here — do not fight it. Stage the cycle by hand instead; `review-stage` stays primary for normal repos.
 
 1. Generate the diff with `git --git-dir=<bare-dir> --work-tree=<tree> diff <COVERAGE_DIFF_RANGE>` (the range captured above), and write it plus the tasks, PRD and context files to `/tmp/` with the Write tool (tasks one row per task, as above).
-2. Append the mechanical blocks to that context file, passing the changed-file list you built: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/compute_mech_facts.py <changed file>...`, then `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/detect_tautological_tests.py <changed file>...`. Both need only readable paths and always exit 0. The fail-first replay is skipped: there is no worktree to add.
+2. Leave the mechanical blocks out of that context file: their helpers are not in this package (the controller form of this item is below). The fail-first replay is skipped: there is no worktree to add.
 3. Run `git rev-parse --show-toplevel` from the project root with no extra flags. The pack resolves `repo_root` the same way, and here it exits non-zero, so `engram pack` is never attempted: substitute `(no pack available this cycle)` for `{PACK_FILE}` and `{PACK_FINDINGS}` and write `pack: skipped (no git worktree)` in the review file — a skip, not a failure, and no retry.
-4. Render the prompts per step 4's fallback, and under autopilot open the roster and dispatch rows per step 5's fallback.
+4. Render the prompts per step 4's fallback. Under autopilot, the controller opens the roster and dispatch rows itself.
+
+The local run stages from the files above only: it writes no lens records and opens no dispatch rows.
+
+#### Controller staging
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+The controller passes `--state docs/dev/project-management/autopilot/state.json` in place of `--tasks-json`, `--prd` and `--design-doc`. Under `--state`, `review-stage` reads `state.prd`, `state.tasks` and `state.design_doc` itself and refuses those three flags.
+
+- With `--state` only: REPLACES `state.review_lenses` with one `"running"` key per active lens (tracon renders these as the review phase's sub-steps; step 6 flips them to `"done"`/`"failed"`), and opens one dispatch row per CLI reviewer on the roster (`record_dispatch.py start --kind bob|carl --task review-{id}`).
+
+Bare-repo fallback, item 2 on the controller host:
+
+2. Append the mechanical blocks to that context file, passing the changed-file list you built: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/compute_mech_facts.py <changed file>...`, then `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/detect_tautological_tests.py <changed file>...`. Both need only readable paths and always exit 0. The fail-first replay is skipped: there is no worktree to add.
 
 ### 4. Prepare agent prompts
 
@@ -208,8 +279,8 @@ incremental addendum below are `review-stage` flags, not hand edits (only the
 bare-repo fallback appends them by hand).
 
 **Every prompt is assembled from the agent registry.** `review-stage` reads the
-persona's file under `${CLAUDE_PLUGIN_ROOT}/agents/`, strips its frontmatter,
-and substitutes its placeholders through `work/scripts/render_prompt.py` — the
+persona's file under `../../references/personas/`, strips its frontmatter,
+and substitutes its placeholders — the
 substitution table and the conventions live in `references/agent-registry.md`.
 There is no fallback prompt: a persona whose prompt is `null` in `prompts` is a
 failed reviewer, handled by `references/retry-policy.md`.
@@ -242,6 +313,15 @@ him `rg --files` reaches neither. Paths only — no diff, no file list, no
 review history, so the blind lens stays blind. The verbatim block lives in
 `references/agent-invocation.md` § Blake: Filesystem notes.
 
+**Blake's own root (design §7).** When Blake is in the roster, after the stage call, pass its summary and
+`docs/dev/tmp/<prd-stem>-blind-<cycle>/` to `reports.stage_blind_inputs`
+(`../../scripts/reports.py`). It copies only the files Blake's prompt names
+into that root, refuses any file outside his blind inputs, and rewrites his
+prompt there. Dispatch Blake on the returned `prompt` and hand him only that
+root. Write `blind_isolation: prompt-and-directory` in the review file. A
+roster without Blake (the solo lane runs Alice only) skips this step and writes
+no `blind_isolation` line.
+
 Per persona (the table `review-stage` applies):
 
 | Persona | Source | Substitutions |
@@ -256,27 +336,27 @@ Per persona (the table `review-stage` applies):
 
 > This is an **incremental review** of the rework done since the previous review cycle — the diff is scoped to changes since then. Two jobs: (1) for each prior finding listed below, verify it is now resolved in the code; (2) review the scoped diff for any regression the rework introduced. You need not re-review unchanged code; the previous cycle already reviewed the full implementation.
 
-**Bare-repo fallback (step 3's carve-out).** With no `review-stage` run, run the same fail-closed preflight yourself, then render each active persona with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py <persona file> --out <absolute prompt path> --set-file <PLACEHOLDER>=<value file>` per the table above, the paths pointing at the `/tmp` inputs. For Bob, the persona file is a `/tmp` copy of `agents/bob.md` with the two `agents/eve.md` sections appended; Eve's run inputs and Blake's Filesystem notes go after the render. A non-zero exit fails that reviewer. Then make the same two appends (settled decisions, incremental addendum) by hand: with no `review-stage` run there are no flags, so on this path they remain hand edits.
+**Bare-repo fallback (step 3's carve-out).** With no `review-stage` run, run the same fail-closed preflight yourself, then render each active persona by hand per the table above: take its file from the agent registry above, strip the frontmatter, and replace each placeholder with its value file's text, the paths pointing at the `/tmp` inputs. For Bob, the persona file is a `/tmp` copy of `agents/bob.md` with the two `agents/eve.md` sections appended; Eve's run inputs and Blake's Filesystem notes go after the render. A placeholder left unfilled fails that reviewer. Then make the same two appends (settled decisions, incremental addendum) by hand: with no `review-stage` run there are no flags, so on this path they remain hand edits.
+
+#### Controller prompt rendering
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+On the bare-repo fallback the controller renders each active persona with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py <persona file> --out <absolute prompt path> --set-file <PLACEHOLDER>=<value file>` per the table above, the paths pointing at the `/tmp` inputs. A non-zero exit fails that reviewer.
 
 ### 5. Run agent review
 
-**Use the staged prompts, except Bob's.** Each reviewer runs on its prompt path from step 3's summary `prompts` (absolute). A reviewer whose prompt is `null` is not dispatched; it counts as failed per `references/retry-policy.md`. Under autopilot, `review-stage` already stamped `state.review_lenses`.
+**Use the staged prompts, except Bob's and Blake's.** Each reviewer runs on its prompt path from step 3's summary `prompts` (absolute). Blake runs on the `prompt` that `reports.stage_blind_inputs` returned, from his own blind root, never on the shared staged path. A reviewer whose prompt is `null` is not dispatched; it counts as failed per `references/retry-policy.md`. Under autopilot, the controller records the lenses itself.
 
-**Bob's prompt is always the inlined shape (`references/retry-policy.md` § Inlined prompt (Bob's first dispatch)).** Before dispatching him, build it at the same path his `prompts` entry already names (`docs/dev/tmp/bob-prompt-{id}.md`), overwriting the staged content `review-stage` rendered there — that staged render is never sent to codex. The Bash command in `references/agent-invocation.md` § Bob (Codex) then reads this path as `{bob_prompt_file_absolute_path}`, cycle-1 or incremental per that section. **`review-stage` measured the staged render for Bob's dispatch row, so that row's `prompt_bytes` understates what codex received** (9 KB against the inlined prompt's hundreds of KB): when the row's size matters, re-measure the file after the overwrite and open the row by hand with `record_dispatch.py start --kind bob --task review-{id} --prompt-file <the inlined prompt>`.
+**Bob's prompt is always the inlined shape (`references/retry-policy.md` § Inlined prompt (Bob's first dispatch)).** Before dispatching him, build it at the same path his `prompts` entry already names (`docs/dev/tmp/bob-prompt-{id}.md`), overwriting the staged content `review-stage` rendered there — that staged render is never sent to codex. The Bash command in `references/agent-invocation.md` § Bob (Codex) then reads this path as `{bob_prompt_file_absolute_path}`, cycle-1 or incremental per that section. **`review-stage` measured the staged render for Bob's dispatch row, so that row's `prompt_bytes` understates what codex received** (9 KB against the inlined prompt's hundreds of KB): when the row's size matters, re-measure the file after the overwrite and open the row by hand (§ Controller dispatch rows below).
 
-**Launch ALL active reviewers in a SINGLE message so they run concurrently.** Alice, Blake, and Eve (when active) are Task subagent calls (native Claude tools), dispatched as `autopilot:alice`, `autopilot:blake`, `autopilot:eve` - the bare persona name is not a registered agent type and fails the dispatch outright (`references/agent-registry.md` § Dispatch mechanism). Every one of those Agent calls, and the Watcher below, carries `run_in_background: true` - never `false`, never omitted: an Agent dispatched with `run_in_background: false` makes the harness hold the background Bash calls in the same message until that Agent returns, while the Watcher only returns once those Bash lanes have written their outputs, so one `false` idles the cycle for the Watcher's whole 6-run budget (~57 min, seen twice on 2026-09-26). Bob and Carl are parallel **background Bash** commands (`run_in_background: true`) - never wrap a CLI reviewer (codex/gemini) in a subagent, it hangs and strands the whole cycle (see `references/agent-invocation.md`). Put the Task calls, the Watcher (below, if `$_AUTOPILOT_LOOP` is set), and the background Bash calls in the one message - if any CLI reviewer is in the dispatch, the Watcher goes in the same message or nothing holds the session open to see it finish.
+**Launch ALL active reviewers in a SINGLE message so they run concurrently.** Alice, Blake, and Eve (when active) are Task subagent calls (native Claude tools), dispatched as `autopilot:alice`, `autopilot:blake`, `autopilot:eve` - the bare persona name is not a registered agent type and fails the dispatch outright (`references/agent-registry.md` § Dispatch mechanism). This package ships the persona files, not the registrations: where `autopilot:<persona>` is unavailable, dispatch the generic agent as that section's fallback says. Every one of those Agent calls, and the Watcher below, carries `run_in_background: true` - never `false`, never omitted: an Agent dispatched with `run_in_background: false` makes the harness hold the background Bash calls in the same message until that Agent returns, while the Watcher only returns once those Bash lanes have written their outputs, so one `false` idles the cycle for the Watcher's whole 6-run budget (~57 min, seen twice on 2026-09-26). Bob and Carl are parallel **background Bash** commands (`run_in_background: true`) - never wrap a CLI reviewer (codex/gemini) in a subagent, it hangs and strands the whole cycle (see `references/agent-invocation.md`). Put the Task calls, the Watcher (below, on a controller loop run), and the background Bash calls in the one message - if any CLI reviewer is in the dispatch, the Watcher goes in the same message or nothing holds the session open to see it finish.
 
-**Ledger each CLI reviewer dispatch.** Under autopilot, `review-stage` already opened one dispatch row per CLI reviewer; hold its `dispatch_rows` ids for step 6's `end` call. Open a row by hand with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind bob --task review-{id} --prompt-file <absolute prompt path>` (`--kind carl` for Carl), and hold the printed id, in three cases: a dispatched CLI reviewer whose `dispatch_rows` id is `null` (the failure is in `errors`), a retry (`references/retry-policy.md`), which opens its row with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py retry <original-id>` instead (`<original-id>` is the id already held from the first dispatch's `start` call), and the bare-repo fallback.
-
-**Bare-repo fallback (step 3's carve-out), autopilot runs.** With no `review-stage` run, also REPLACE `state.review_lenses` yourself (merge into state.json, do NOT replace sibling fields) with one key per active lens set to `"running"`: `consensus` (Alice), `blind` (Blake), `doubt` (Bob), plus `ui` (Carl) and `fable` (Eve) only when active. tracon renders these as the review phase's sub-steps; step 6 flips them to `"done"`/`"failed"`.
+**Ledger each CLI reviewer dispatch.** The local run opens no dispatch rows: it records each CLI reviewer's exit code and `-o` output path in the review file. The controller's rows are in § Controller dispatch rows below.
 
 **Eve unavailable (codex doubt-roster guard active).** When Eve's dispatch fails after her one-retry budget (`references/agent-invocation.md` for the retry/unavailability semantics), dispatch a Claude Task subagent with Bob's exact assembled doubt prompt as a substitute for her, so a non-codex doubt voice still exists, and use its output as Eve's. Step 6 records which of the three `codex_rung_guard` outcomes resulted.
 
-**Watcher (headless keep-alive — dispatch only when `$_AUTOPILOT_LOOP` is set).** Headless `claude -p` kills background Bash tasks ~5s after the final result; only a live subagent holds the session open (2026-07-12 loop death: every Claude subagent reviewer finished first, the CLI exited at turn end and killed codex mid-review, the loop halted). So in the SAME dispatch message, launch one extra Task subagent named Watcher (general-purpose, `run_in_background: true`) whose entire prompt is:
-
-> Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py --budget 570 <absolute -o output path of each CLI reviewer dispatched>` as ONE foreground Bash call with the Bash tool's timeout parameter set to 600000. If the last stdout line is `WAITING`, run the same command again — up to 6 times total. Return the script's final output verbatim (`DONE`, or `WAITING` plus the pending files after 6 runs (~57 min)). Do nothing else: no reading the output files, no review commentary.
-
-The Watcher is scaffolding, not a reviewer: its return is never saved, consolidated, or counted by the retry policy. Once every reviewer has either produced output (including a Bob fallback's) or reached a terminal failure/unavailability result, `TaskStop` the Watcher if it is still running, then proceed to step 6. A rejected Carl deliberately publishes no output file; classify his process exit and do not wait for that missing file. A `WAITING` return after 6 runs (~57 min) means a still-running CLI reviewer stalled — treat that reviewer as failed per `references/retry-policy.md`. When the Watcher is skipped, the Stop hook `hooks/guard_stop_on_live_lanes.py` (PRD 00213) holds the session open while either background lane (codex or gemini) is alive and names the `-o` files to await.
+**Watcher (headless keep-alive).** The local run dispatches no Watcher: it waits for each background reviewer's completion notice in this session. A rejected Carl deliberately publishes no output file; classify his process exit and do not wait for that missing file. The controller's Watcher is in § Controller watcher below.
 
 **Do not Write or Edit ANY reviewer output (Alice's and Blake's included) until ALL reviewers have reported.** The CLIs self-write via `-o`; subagent-returned text is saved only in step 6, after every reviewer has completed - even if a subagent returns first.
 
@@ -292,17 +372,9 @@ recorded with their code and reason. Continue with the remaining reviewers.
 On success, record the selected backend/model from the runner's stderr, including
 any fallback, and require non-empty reviewer text before counting Carl as run.
 
-**Latch Carl for the batch (autopilot only).** On exit 4 and when `state.json`
-exists, append `carl` once to `state.batch.unavailable_reviewers` (default `[]`)
-and set `state.batch.unavailable_reviewer_details.carl` to
-`{"cycle": state.cycle, "prd": state.prd}`. Merge both into `state.json` in one
-write, sibling fields untouched (including other batch fields and reviewer
-entries); never overwrite the first failure's origin on subsequent cycles.
-Do not latch exit 3, quota, transient failures, or a successful native fallback.
-Standalone reviews create no state. The latch survives per-PRD reset because
-`cli/records.py` preserves `batch` in full, and expires with the batch. A new
-batch tries Carl again; an operator can remove his list entry and detail at a
-session boundary after repair to re-enable him within this batch.
+**Latch Carl for the batch (autopilot only).** Standalone reviews create no
+state and latch nothing; the controller's batch latch is in § Controller Carl
+latch below.
 
 **Alice on the workflow engine** (`CONSENSUS_ENGINE` is `workflow` or `shadow`; skip this whole block on `legacy`). The workflow call goes in the SAME single dispatch message as the other reviewers — it is a foreground tool call whose inner agents are live subagents, so it holds a headless session open exactly as a Task subagent does. The Watcher rule above is unchanged: it exists for the background-Bash CLI reviewers.
 
@@ -315,7 +387,7 @@ Workflow({
 
 Invoke by absolute `scriptPath`, never by `name` — the named-workflow registry resolves `.claude/workflows/` relative to the project root, and when the project root *is* the config directory that path is ambiguous.
 
-`review-fanout.workflow.js` is **not shipped with this pack**: it is a host-local workflow file, conventionally `~/.claude/workflows/review-fanout.workflow.js`. If it is absent, the `workflow` and `shadow` engines are unavailable — fall back to `legacy`, which is the default and needs no such file, and log one warning line.
+`review-fanout.workflow.js` is **not shipped with this pack**: it is a host-local workflow file, conventionally `workflows/review-fanout.workflow.js` in the host's user configuration directory. If it is absent, the `workflow` and `shadow` engines are unavailable — fall back to `legacy`, which is the default and needs no such file, and log one warning line.
 
 Build `args` from the context already gathered in step 3:
 
@@ -324,12 +396,12 @@ Build `args` from the context already gathered in step 3:
 | `diff` | The diff file's text, **truncated by you to at most 400000 bytes** (`MAX_DIFF_BYTES`). The payload crosses the tool boundary as JSON, so the cap is the caller's job. |
 | `diff_bytes` | The diff file's **real** byte size before truncation (`wc -c`). |
 | `diff_path` | Absolute path to the full diff file. Mandatory whenever `diff_bytes` exceeds 400000; the dimension agents are told to read it. |
-| `rubric_text` | `${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/references/rubric.md`, verbatim — the consensus `R{n}` set (the workflow's verdict-line schema expects exactly these rules). Alice's `R{n}: pass\|fail` verdict lines are generated from it, and `references/retry-policy.md` fails a reviewer that omits them. The blind and doubt sets carry their own `B`/`D` prefixes since PRD 00108, so there is no longer a same-name collision to guard against. |
+| `rubric_text` | `references/rubric.md`, verbatim — the consensus `R{n}` set (the workflow's verdict-line schema expects exactly these rules). Alice's `R{n}: pass\|fail` verdict lines are generated from it, and `references/retry-policy.md` fails a reviewer that omits them. The blind and doubt sets carry their own `B`/`D` prefixes since PRD 00108, so there is no longer a same-name collision to guard against. |
 | `prd_text`, `prd_path`, `changed_files`, `context_path` | From step 3's gathered context. |
 | `pack_path` | Absolute path to this cycle's engram context pack (`engram-pack-{id}.md`, produced by the pack step in step 3). Optional; when set, it puts the pack in front of every dimension persona, not just Alice's own top-level judgment. |
 | `head_sha`, `date`, `cycle`, `agent_name` | `head_sha` from step 3; `date` as `YYYY-MM-DD` (the sandbox cannot call `Date()`); `cycle` = this review cycle; `agent_name` = `ALICE`. |
 | `tests_line` | Omit on the live path — the counts are decided by step 3 and composed into the `Tests:` line at step 6. Shadow runs substitute it at step 8. |
-| `personas` | **Required** (PRD 00109). An object mapping each of `rita`, `cora`, `grace`, `toby`, `mallory`, `trent`, `victor` to the body of `${CLAUDE_PLUGIN_ROOT}/agents/<name>.md` with its frontmatter stripped. The workflow carries no prompt text of its own; a missing or blank body is an `INVALID_ARGS` throw, never a weaker review. Read all seven regardless of whether the security dimension arms — the workflow decides that itself. |
+| `personas` | **Required** (PRD 00109). An object mapping each of `rita`, `cora`, `grace`, `toby`, `mallory`, `trent`, `victor` to the body of `../../references/personas/<name>.md` with its frontmatter stripped. The workflow carries no prompt text of its own; a missing or blank body is an `INVALID_ARGS` throw, never a weaker review. Read all seven regardless of whether the security dimension arms — the workflow decides that itself. |
 
 **Why the bodies travel as args rather than `agentType`.** The workflow could name a persona and let the harness supply it as the subagent's system prompt, but that splits the prompt into system + user and can only ever emit persona-then-inputs. Victor's prompt interleaves the finding's fields *between* persona text, so that split reorders his bytes and breaks the parity the goldens pin. Passing bodies keeps every lane byte-identical to its pre-registry prompt. The cost: the `tools` pins in those seven files do not apply on this path. Both facts are recorded in `references/agent-registry.md` § Dispatch mechanism.
 
@@ -350,11 +422,47 @@ Read these before proceeding:
 - `references/agent-invocation.md` - invocation commands for each agent
 - `references/retry-policy.md` - retry and format compliance rules
 
+#### Controller dispatch rows
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+When Bob's dispatch row's size matters, the controller opens it by hand with `record_dispatch.py start --kind bob --task review-{id} --prompt-file <the inlined prompt>`.
+
+**Ledger each CLI reviewer dispatch.** Under autopilot, `review-stage` already opened one dispatch row per CLI reviewer; hold its `dispatch_rows` ids for step 6's `end` call. Open a row by hand with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py start --kind bob --task review-{id} --prompt-file <absolute prompt path>` (`--kind carl` for Carl), and hold the printed id, in three cases: a dispatched CLI reviewer whose `dispatch_rows` id is `null` (the failure is in `errors`), a retry (`references/retry-policy.md`), which opens its row with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py retry <original-id>` instead (`<original-id>` is the id already held from the first dispatch's `start` call), and the bare-repo fallback.
+
+**Bare-repo fallback (step 3's carve-out), autopilot runs.** With no `review-stage` run, also REPLACE `state.review_lenses` yourself (merge into state.json, do NOT replace sibling fields) with one key per active lens set to `"running"`: `consensus` (Alice), `blind` (Blake), `doubt` (Bob), plus `ui` (Carl) and `fable` (Eve) only when active. tracon renders these as the review phase's sub-steps; step 6 flips them to `"done"`/`"failed"`.
+
+#### Controller watcher
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+**Watcher (headless keep-alive — dispatch only when `$_AUTOPILOT_LOOP` is set).** Headless `claude -p` kills background Bash tasks ~5s after the final result; only a live subagent holds the session open (2026-07-12 loop death: every Claude subagent reviewer finished first, the CLI exited at turn end and killed codex mid-review, the loop halted). So in the SAME dispatch message, launch one extra Task subagent named Watcher (general-purpose, `run_in_background: true`) whose entire prompt is:
+
+> Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/await_reviewer_outputs.py --budget 570 <absolute -o output path of each CLI reviewer dispatched>` as ONE foreground Bash call with the Bash tool's timeout parameter set to 600000. If the last stdout line is `WAITING`, run the same command again — up to 6 times total. Return the script's final output verbatim (`DONE`, or `WAITING` plus the pending files after 6 runs (~57 min)). Do nothing else: no reading the output files, no review commentary.
+
+The Watcher is scaffolding, not a reviewer: its return is never saved, consolidated, or counted by the retry policy. Once every reviewer has either produced output (including a Bob fallback's) or reached a terminal failure/unavailability result, `TaskStop` the Watcher if it is still running, then proceed to step 6. A rejected Carl deliberately publishes no output file; classify his process exit and do not wait for that missing file. A `WAITING` return after 6 runs (~57 min) means a still-running CLI reviewer stalled — treat that reviewer as failed per `references/retry-policy.md`. When the Watcher is skipped, the Stop hook `hooks/guard_stop_on_live_lanes.py` (PRD 00213) holds the session open while either background lane (codex or gemini) is alive and names the `-o` files to await.
+
+#### Controller Carl latch
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+**Latch Carl for the batch (autopilot only).** On exit 4 and when `state.json`
+exists, append `carl` once to `state.batch.unavailable_reviewers` (default `[]`)
+and set `state.batch.unavailable_reviewer_details.carl` to
+`{"cycle": state.cycle, "prd": state.prd}`. Merge both into `state.json` in one
+write, sibling fields untouched (including other batch fields and reviewer
+entries); never overwrite the first failure's origin on subsequent cycles.
+Do not latch exit 3, quota, transient failures, or a successful native fallback.
+Standalone reviews create no state. The latch survives per-PRD reset because
+`cli/records.py` preserves `batch` in full, and expires with the batch. A new
+batch tries Carl again; an operator can remove his list entry and detail at a
+session boundary after repair to re-enable him within this batch.
+
 ### 6. Consolidate findings
 
 **Report the batch skip.** When step 1 batch-skipped Carl, write this line in
 the review file's top matter, using the first failure's `cycle` and `prd` from
-`state.batch.unavailable_reviewer_details.carl`, not this cycle's values:
+the controller's record of Carl's first failure, not this cycle's values:
 
 `carl: skipped (permanently unavailable since cycle {n} of {prd})`
 
@@ -364,32 +472,27 @@ key this cycle. A manually populated legacy list without origin still suppresses
 dispatch: use `unknown` for each missing origin value rather than inventing one.
 The cycle that first receives exit 4 records the failure per step 5 instead.
 
-**Close out the lens roster (autopilot runs).** When `state.review_lenses` was stamped (by `review-stage` in step 3, or by hand on the bare-repo fallback), set each lens to `"done"`, or `"failed"` for a reviewer that failed per `references/retry-policy.md` (a lens rescued by a fallback — e.g. Bob's Claude fallback — is `"done"`). Skip on standalone runs.
+**Close out the lens roster (autopilot runs).** When the controller recorded the lenses (in step 3, or on the bare-repo fallback), it sets each lens to `"done"`, or `"failed"` for a reviewer that failed per `references/retry-policy.md` (a lens rescued by a fallback — e.g. Bob's Claude fallback — is `"done"`). Skip on standalone runs.
 
 Save each subagent reviewer's returned text to `docs/dev/tmp/` — **Alice** to `alice-output-{id}.txt`, **Blake** to `blake-output-{id}.txt`, **Eve** (when she ran) or her Claude substitute (when it ran instead) to `eve-output-{id}.txt`, and Bob's Claude fallback (when it ran) to `bob-output-{id}.txt`. Bob's and Carl's CLI outputs are already on disk - their `-o` flag wrote them straight to `bob-output-{id}.txt` / `carl-output-{id}.txt` in step 5.
 
-**Close the CLI reviewer dispatch rows.** A `start` row closes when its dispatch reaches a terminal state — the background command exited — not when an output file is read: a terminal failure may publish no `-o` file at all (Carl's exit 4 publishes none), and an unclosed row makes the ledger under-report dispatches. The call is `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py end <id> <flags>`, taking the `<flags>` of the first row below that matches:
+**Close the CLI reviewer dispatch rows.** The local run opened none; it records each CLI reviewer's terminal state (exit code, usable output or not) in the review file. The controller closes its rows per § Controller dispatch close below.
 
-| Terminal state | `<flags>` |
-|---|---|
-| the output holds a usable review, first run | `--outcome ok` |
-| the output holds a usable review, produced by the retry | `--outcome ok --detail retry` |
-| the retry itself failed | `--outcome error --detail "retry: exit <n>"` |
-| non-zero exit, nothing usable published | `--outcome error --detail "exit <n>"` |
-| exit 0 but the output is unusable — malformed issue lines, or incomplete per-rule verdicts (`references/retry-policy.md` §§ Format Compliance, Per-Rule Verdict Completeness) | `--outcome error --detail "format-invalid"` |
-
-The rows are mutually exclusive. Bob's Claude fallback (a Task subagent, not a CLI dispatch) gets no ledger row.
-
-Then run:
+Then run the host's consolidation helper (`consolidate_findings.py`; this package does not ship it, so without it use the model-side consolidation below):
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/consolidate_findings.py \
+consolidate_findings.py \
   ALICE:$PWD/docs/dev/tmp/alice-output-{id}.txt \
   BLAKE:$PWD/docs/dev/tmp/blake-output-{id}.txt \
   BOB:$PWD/docs/dev/tmp/bob-output-{id}.txt \
   CARL:$PWD/docs/dev/tmp/carl-output-{id}.txt \
   --ledger $PWD/docs/dev/project-management/reviews/<prd-stem>-ledger.json --ledger-dismiss BLAKE
 ```
+
+**Model-side consolidation (no helper).** Read each reviewer's output file, merge the findings that
+name the same issue at the same file, set each merged finding's consensus to the count of lenses that
+raised it, and sort by consensus then severity. Read the mechanical facts in the context file and drop
+a finding that they contradict. Note in the review file that consolidation was model-side.
 
 **Drop the two `--ledger` flags when no ledger file exists** (cycle 1). With them, Blake findings matching a settled entry are excluded from the table and from task creation, and listed instead under a trailing `### Auto-dismissed (ledger)` section naming the reason each matched — copy that section into the review file, so a wrong dismissal is visible rather than silent. The filter is **Blake-only**: an implementation-aware reviewer re-raising despite the step-4 prompt feed is signal, not noise, and stays in the table.
 
@@ -409,9 +512,33 @@ Pass only agents that produced output (omit the `CARL:` pair when Carl was skipp
 
 **Record the Codex doubt-roster guard.** Emit the fired rule in the cycle's review file as `codex_rung_guard: fired (N codex-implemented task(s))`, using the count from step 1, or emit `codex_rung_guard: not fired` when the predicate is false. When the guard fired, the fired form has three possible outcomes: Eve produced usable output → the plain fired form as above, with no suffix; Eve failed after her retry budget and the Claude-subagent fallback (step 5) recovered a non-codex doubt voice in her place → append `; eve unavailable, doubt lens fell back to claude`; neither Eve nor that fallback produced output → the constraint is NOT met, so append `; constraint UNMET` instead. The line must never report plain `fired` when the constraint did not hold. Consolidation owns this line; `run-autopilot` must not write it.
 
-**Record the doubt-rubric verdicts (autopilot runs).** When `docs/dev/project-management/autopilot/state.json` exists, parse the five `D{n}: pass|fail` lines from Bob's output (or his Claude fallback's) and REPLACE `state.doubts_rubric_verdicts` with the five entries `{"rule_id": "D{n}", "verdict": "pass"|"fail"}`; when Eve also ran, read her raw `D{n}:` lines too and write one entry per rule per reviewer with `source` tags (`"codex"` / `"fable"`). Verdicts are re-recorded every cycle; the final cycle's are the durable ones (the batch report renders them). Skip this entirely on standalone (non-autopilot) runs.
+**Record the doubt-rubric verdicts (autopilot runs).** A standalone run keeps them only as Bob's `D{n}:` lines in the review file; the controller records them per § Controller doubt verdicts below.
 
 Outputs consolidated issues sorted by consensus then severity. See `references/output-formats.md` for output format details.
+
+#### Controller dispatch close
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+The controller runs the consolidation helper as `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/consolidate_findings.py` with the pairs and flags above.
+
+**Close the CLI reviewer dispatch rows.** A `start` row closes when its dispatch reaches a terminal state — the background command exited — not when an output file is read: a terminal failure may publish no `-o` file at all (Carl's exit 4 publishes none), and an unclosed row makes the ledger under-report dispatches. The call is `python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/record_dispatch.py end <id> <flags>`, taking the `<flags>` of the first row below that matches:
+
+| Terminal state | `<flags>` |
+|---|---|
+| the output holds a usable review, first run | `--outcome ok` |
+| the output holds a usable review, produced by the retry | `--outcome ok --detail retry` |
+| the retry itself failed | `--outcome error --detail "retry: exit <n>"` |
+| non-zero exit, nothing usable published | `--outcome error --detail "exit <n>"` |
+| exit 0 but the output is unusable — malformed issue lines, or incomplete per-rule verdicts (`references/retry-policy.md` §§ Format Compliance, Per-Rule Verdict Completeness) | `--outcome error --detail "format-invalid"` |
+
+The rows are mutually exclusive. Bob's Claude fallback (a Task subagent, not a CLI dispatch) gets no ledger row.
+
+#### Controller doubt verdicts
+
+> Requires: `review-work-completion.certify` (controller-required).
+
+**Record the doubt-rubric verdicts (autopilot runs).** When `docs/dev/project-management/autopilot/state.json` exists, parse the five `D{n}: pass|fail` lines from Bob's output (or his Claude fallback's) and REPLACE `state.doubts_rubric_verdicts` with the five entries `{"rule_id": "D{n}", "verdict": "pass"|"fail"}`; when Eve also ran, read her raw `D{n}:` lines too and write one entry per rule per reviewer with `source` tags (`"codex"` / `"fable"`). Verdicts are re-recorded every cycle; the final cycle's are the durable ones (the batch report renders them). Skip this entirely on standalone (non-autopilot) runs.
 
 ### 7. Follow-up tasks (removed, PRD 00249)
 
@@ -429,15 +556,21 @@ Stamp the `codex_thread_id` frontmatter field with the thread id from `docs/dev/
 
 Stamp the `reviewers:` frontmatter field with the comma-separated lowercase names of every reviewer that actually ran (e.g. `reviewers: alice,blake,bob,carl`) — `check_review_file.py` reads it to verify each section.
 
-**Stamp `consensus_run_id`** with the `runId` the Workflow tool returned, whenever the engine ran (`workflow` or `shadow`) — same pattern as `codex_thread_id`, and the forensic handle for that cycle's run. It is deliberately not written to `state.json`: `resumeFromRunId` is same-session only, so a stored id would outlive its own usefulness.
+**Stamp `consensus_run_id`** with the `runId` the Workflow tool returned, whenever the engine ran (`workflow` or `shadow`) — same pattern as `codex_thread_id`, and the forensic handle for that cycle's run. It is deliberately not written to the controller's run state: `resumeFromRunId` is same-session only, so a stored id would outlive its own usefulness.
 
-**Shadow runs (`CONSENSUS_ENGINE == "shadow"`).** The workflow's `review_markdown` carries the literal token `{{TESTS_LINE}}` (step 5 passed no `tests_line`). Substitute the `Tests:` line composed in step 6 for that token — a file still carrying the token cannot pass `check_review_file.py` — then write the result to `docs/dev/tmp/<prd-base>-consensus-shadow-{cycle}.md`. **Never** to `docs/dev/project-management/reviews/`: step 3's `-review-*.md` glob finds the prior cycle there, and a shadow file in that directory would be mistaken for one. Gate the shadow file with `check_review_file.py --reviewers alice`, then record in the real review file, under Alice's section, the engine's `stats_line` and any verdict divergence from legacy Alice — as an observation, never as a finding. The shadow never gates.
+**Shadow runs (`CONSENSUS_ENGINE == "shadow"`).** The workflow's `review_markdown` carries the literal token `{{TESTS_LINE}}` (step 5 passed no `tests_line`). Substitute the `Tests:` line composed in step 6 for that token — a file still carrying the token cannot pass `check_review_file.py` — then write the result to `docs/dev/tmp/<prd-base>-consensus-shadow-{cycle}.md`. **Never** to `docs/dev/project-management/reviews/`: step 3's `-review-*.md` glob finds the prior cycle there, and a shadow file in that directory would be mistaken for one. Gate the shadow file with the same shape check as the review file, limited to Alice's section, then record in the real review file, under Alice's section, the engine's `stats_line` and any verdict divergence from legacy Alice — as an observation, never as a finding. The shadow never gates.
 
 Include all findings even if zero issues. Give each reviewer that ran a `## <Name>` section (their findings, or a one-line all-clear; Bob's keeps his `D{n}:` verdict lines), and end the file with the `Verdict:` and `Tests:` lines composed in step 6.
 
 Place the `codex_rung_guard:` line composed in step 6 in the top matter: directly after the `Diff range:` block, before the body sections.
 
-**Gate the saved file (PRD 00016).** Run the shape check and fix the file if it fails — do not report a completed review over a failing gate:
+**Gate the saved file (PRD 00016).** Run the shape check and fix the file if it fails — do not report a completed review over a failing gate. The local run checks the file by reading it against `references/output-formats.md`: the frontmatter, one `## <Name>` section per reviewer in `reviewers:`, the `codex_rung_guard:` line, one `route:` line per lens, the `diversity:` line when the roster has a diversity gap, the `blind_isolation: prompt-and-directory` line when Blake ran, the `escalation:` line when a solo run escalated, and the closing `Verdict:` and `Tests:` lines. The controller's gate command is in § Controller review close below.
+
+The local review writes the review file and stops; it never certifies.
+
+#### Controller review close
+
+> Requires: `review-work-completion.certify` (controller-required).
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/check_review_file.py --review-file $PWD/docs/dev/project-management/reviews/<review-file> --require-codex-guard

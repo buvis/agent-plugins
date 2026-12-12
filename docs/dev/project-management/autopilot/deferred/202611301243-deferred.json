@@ -1,0 +1,15 @@
+{
+  "batch_id": "202611301243",
+  "items": [
+    {
+      "type": "review-defer",
+      "cycle": 1,
+      "ref": "R4",
+      "severity": "low",
+      "issue": "codex-run.sh check_sandbox_marker scans the whole -o file, so a review that quotes the sandbox marker string exits 4 and is routed to the native fallback",
+      "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:257",
+      "reason": "design text specifies scanning the -o file; narrowing it needs a design decision",
+      "prd": "00015-autopilot-workflow-parity-v1.md"
+    }
+  ]
+}

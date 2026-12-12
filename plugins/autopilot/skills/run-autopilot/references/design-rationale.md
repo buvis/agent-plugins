@@ -1,11 +1,17 @@
 # Design Rationale (incident history)
 
+## Overview
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 The WHY behind autopilot's load-bearing rules. The rules themselves live where
 they are enforced (core `SKILL.md` and the `phase-*.md` gate files); this file
 holds the incident stories so the hot path stays lean. Nothing here is
 normative — if a statement here ever contradicts a rule file, the rule file wins.
 
 ## Verified moves and the lifecycle mkdir (warden 00011)
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 A bare `mv wip/x.md done` with `done/` absent does not fail — it renames the
 PRD to a stray file named `done` and the run continues unaware. The warden-00011
@@ -19,6 +25,8 @@ never directories that hold durables (the Retention contract).
 
 ## Batch-identity rollover discriminator (stale-id forensics)
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 A `batch.id` minted weeks earlier kept being inherited across genuinely
 separate batches because Phase 0 preserved any surviving `state.batch`. The fix
 keys "genuinely closed" on `phase == "done"` AND `next_phase == ""` — only the
@@ -30,6 +38,8 @@ would wipe the in-progress batch's `completed_prds` and mint a spurious id.
 
 ## Persisted cycle increment (warden 00020)
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 The review loop ran cycles 1-3 but only bumped `state.cycle` in memory, so the
 persisted value stayed 1. That blinded BOTH the cap gate (`cycle >= cap` never
 fired — no cap-pause after cap cycles) and the wrapper-era thrash guard (the
@@ -37,6 +47,8 @@ progress key froze). Hence the rule in `phase-review.md` § After `/autopilot:wo
 returns: the increment is a durable write to `state.json`, not optional.
 
 ## Per-cycle review handoff (00067) — extra boots are cheap
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 Splitting the review loop into one cycle per session adds at most 2 extra
 session boots per PRD (cap 3). Each boot re-reads the ~57K-token boot prefix,
@@ -48,6 +60,8 @@ dollars.
 
 ## No mid-turn questions in loop mode (2026-06-15)
 
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
+
 An unattended session asked a mid-turn `AskUserQuestion` with no human present;
 the loop sat idle 31 minutes once and 145 minutes again the same day. Loop mode
 therefore bans `AskUserQuestion` outright: sites that would ask instead pause
@@ -56,12 +70,16 @@ post-PRD-00017 — stall the single PRD and let the batch continue.
 
 ## Git push failures defer (2026-06-15, locked signing agent)
 
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
+
 A locked commit-signing agent on an unattended host is an expected condition,
 not an error worth halting a batch for: it stalled the loop 145 minutes. The
 Error Handling row therefore logs to `deferred_decisions[]`, leaves commits
 local (the user pushes manually per Phase 9), and continues.
 
 ## Headless sessions, no signal file (PRD 00014)
+
+> Policy reference: `run-autopilot.loop` (ovcaq-required); not executable here.
 
 The pre-00014 loop coordinated sessions through a signal file plus Stop-hook
 choreography (exit-2 re-prompts, backgrounded-task liveness probes, foreign
@@ -72,6 +90,8 @@ strand/thrash postmortems patched it before 00014 deleted it. Headless
 
 ## De-slop moved into the review roster
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 A standalone codex de-slop pass once ran from the `autoclaude` wrapper after
 every commit. It was an unconditional external call that fell silently dead
 when codex hit its usage limit — de-slopping just stopped, invisibly. Folding
@@ -80,12 +100,16 @@ means the lens degrades loudly instead of vanishing.
 
 ## Commit history left as-is (Phase 9)
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 Phase 9 once ran a cherry-pick regroup engine that squashed/reordered the PRD's
 commits. It never pushed — the user re-reviewed and pushed manually anyway — so
 it was pure risk (conflict aborts, backup branches) for no shipped benefit.
 Autopilot now leaves history alone; the user squashes manually before pushing.
 
 ## The hand-off is a hook, not a sentence (PRD 00211)
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 Every hand-off site ends "print the banner and end the turn", and the core
 Execution Model says "run all phases in sequence without stopping". On
@@ -101,6 +125,8 @@ guard.
 
 ## Rotation scars are not release notes (PRD 00202)
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 A `chore(<scope>): wip - rotated mid-task` subject is a rotation scar, not a
 release note: `chore` is an accepted type in aegis `validate_commit_msg.py` and
 needs no CHANGELOG entry; step 2 of the next work session reads the body and
@@ -108,12 +134,16 @@ resumes at the step it names.
 
 ## Batch catchup cache (Phase 1)
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 Between PRDs in the same batch on the same branch, a full `/git-ferry:catchup` re-gather
 (diff, blast radius, reverse deps, GitHub state) costs ~60-95s and ~50K tokens
 per PRD with no information gain — the capsule is already accurate. Hence the
 4-hour/same-HEAD delta-refresh cache.
 
 ## Escalation diagnosis before tier bump (Phase 6)
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 The `haiku → sonnet → opus` rework chain assumes a review failure means the
 model wasn't capable enough. The observed dominant failure mode is different: a
@@ -126,6 +156,8 @@ findings are predominantly spec-misread.
 
 ## Review-file gate stays on Stop (PRD 00016)
 
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 `review_coverage_hook.py` exit-2-blocks a done hand-off whose review file is
 missing or malformed. Exit-2 Stop-hook blocking is proven to work in `-p` mode
 (00014 spike, probe (c) — `docs/dev/tmp/00014-headless-spike.md`), so the gate
@@ -133,6 +165,8 @@ survives the headless conversion as an in-session artifact-completeness check,
 not loop orchestration.
 
 ## Superpowers deliberately not used
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 | Superpower | Reason |
 |-----------|--------|
@@ -146,6 +180,8 @@ not loop orchestration.
 | `writing-skills` | Meta-skill for creating skills, not a workflow gate |
 
 ## Note on review layering
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 Per-task review (`/autopilot:work` step 5.7) and the review gate's lens battery
 (consensus, blind, doubt — every review cycle) are complementary, not

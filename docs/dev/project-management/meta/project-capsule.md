@@ -1,6 +1,25 @@
 # Project Capsule: buvis agent-plugins
 
-Generated: 2026-11-29
+Generated: 2026-12-03
+
+## 2026-12-03 AP00015 work-start catchup (read this first)
+
+Full catchup (cache 3 days old). Same batch `202611301243`, same worktree and branch. Design (`designs/00015-autopilot-workflow-parity-v1-design.md`, 978 lines) and the 17-task plan are committed (`be356ac`, `25d4495`); no task started, `work_start_sha` unset. `origin/master` is now three commits past the fork point `03cbea7`: `d3bf21a`, `831c602`, `2664db6` (docs: verification.record task in PRD 00021). None touches files this PRD's tasks list. GitHub (2026-12-03): issues #22, #20, #19, #18 unchanged; PRs #23 (dependabot setup-python 7.1.0, new), #21, #17, #16, #15; no releases. Master `Validate` green (2026-12-01); the dependency branches fail CI (routine, pre-merge). Related context: repo hits AP00016 (0.0164), specflow discovery 00001:310 (0.0161), AP00017 (0.0159), AP00019 done (0.0156), AP00014 v2 done (0.0154) - nothing new. Portfolio stamp (exit 1): memory stale=8/dead=0, transcripts stale=8/dead=17324, prd stale=4/dead=162, code stale=25/dead=99. Index and harvest not re-run this refresh.
+
+## 2026-11-30 AP00015 build catchup (history)
+
+Batch `202611301243` (freshly minted; no prior state.json in this worktree) selects AP00015 (skill procedures and runtime boundaries) on `feature/00015-autopilot-workflow-parity` in worktree `~/git/src/worktrees/agent-plugins/feature-00015-autopilot-workflow-parity`. Fork point `03cbea7`; `origin/master` is two commits ahead (`d3bf21a` AP00014 R9/R10 tests, `831c602` intakes 00108-00110). Branch diff empty apart from the backlog→wip PRD move. Full lane, `rework_cap: 3`, `default_model: opus`, `plan_expansion: allow`; eligibility (00013 and 00014 in `done/`) holds. No design doc yet (`design: run`). custody_pending 0; catchup-probe skip list empty.
+
+AP00015 invariants (from the PRD):
+- Before any mapped edit: repin the source and land the open rows in `reviews/00012-post-pin-source-drift.md`; fix replan budget defects D1-D3 from `plans/00018-replan-3.md` (40000 floor below the 55000 estimator overhead) when adapting `recovery.md`, `plan-tasks/SKILL.md`, `state-schema.md`.
+- Local skills produce artifacts only; stateful commands stay gated (refuse before state mutation) until AP00016 wires the controller. Never advertise a lifecycle capability as local.
+- Keep every lens (Alice/Blake/Bob, fast-track Alice/Blake/Eve/Bob + conditional Carl, solo consensus); tool absence never drops a lens. Runner auth failure = unavailable route: run the same role natively at the same model, record route, spend no retry.
+- Close intake 00086 fast-track dispatch defects in the port (`name: review-fanout`, read-by-reference prompts, codex runner exit 3/4 sandbox checks, codex all-R-failed retry with inlined prompt).
+- Any byte change to packaged files stales the delivery receipt and source map (`tools/autopilot/update_helper_map.py`); re-seal last.
+
+GitHub (2026-11-30): issues #22 (autoclaude loop resumes onto an interactive session's state after memory wait, new), #20, #19, #18; PRs #21 (00104 drift row), #17, #16, #15; no releases. Master `Validate` green on latest completed runs; one in progress. The 2026-11-24 red stays historical.
+
+Related context (topic `autopilot workflow parity Autopilot skill procedures and runtime boundaries`): repo hits are the PRD itself (0.0164), AP00016 controller integration (0.0161, the PRD that un-gates stateful commands), specflow discovery `00001-specflow-port-autopilot-phases.md:310` (0.0159), AP00017 conformance (0.0156), AP00019 (0.0154). Portfolio adds a cellar transcript, a braid transcript and claude-autopilot review 00208 (hand-off re-entry, Bob). `engram index` failed (sqlite UNIQUE constraint on chunks), so repo hits may be stale. Portfolio stamp (exit 1): memory stale=6/dead=0, transcripts stale=8/dead=14307, prd stale=3/dead=197, code stale=27/dead=66. Harvest exit 1 on the usual frontmatter-less files. Task restore not run (autopilot owns the task list).
 
 ## AP00085 build handoff history (2026-11-29)
 
@@ -107,6 +126,12 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 - 00005 builds the maintainer-only rule inventory (`tools/specflow/rules/`, `tools/specflow/check_rules.py`) and the eval formats (`tests/specflow/evals/`). Each reference task of 00006 and 00007 writes its tagged rule texts and evals and adds its area to the CI step `check_rules.py --area VAL,...`.
 
 ## Active Work
+
+### Batch 202611301243 (AP00015, 2026-11-30)
+- [x] 00015-autopilot-workflow-parity-v1.md (done, 3 cycles; converged at cycle 3 with tail sweep task 24 on `feature/00015-autopilot-workflow-parity`; 1 low deferred note on codex-run.sh sandbox-marker scan scope)
+- [ ] backlog: 00016, 00017, 00020, 00021, 00094, 00096, 00097, 00104
+
+Observations: the 14 MB source map must be edited through map_slice.py or scratch scripts; the procedure receipt must be re-minted after the last package byte change.
 
 ### Batch 202611291453 (AP00014 v2 attempt 3, 2026-11-29)
 - [x] 00014-autopilot-host-execution-v2.md (done, 1 cycle; nine cycle-3 repairs plus a converged D1 tail sweep (guards.py R1/R3/R8) verified and completed on `bugfix/ap00014-v2-cap-recovery`; 3 deferred decisions on hook-interception proof, one minted as hold stub 00104)

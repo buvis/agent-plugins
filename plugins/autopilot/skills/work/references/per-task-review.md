@@ -13,7 +13,7 @@ A `haiku`-tier task commits after per-task test verification (step 5.5) with **n
 ## Test-only diffs
 
 Before anything below, SKILL.md step 5.7 applies `test_only_gate` (from
-`skills/work/scripts/work_routing.py`) to
+the host's `work_routing.py` helper) to
 `git diff --name-only <task_base_sha>..HEAD`. When every changed path is test or
 fixture code and the task is **not** in rework mode, the whole step is skipped:
 no render, no dispatch, `review: "skipped:test-only"` on the attempt record and
@@ -39,11 +39,13 @@ Pat has.
 
 ## Dispatch
 
-Dispatch via the sonnet runner (helper-script dispatch — the **Subagent Watchdog** applies), after SKILL.md step 5.7's render call has written the prompt file:
-
-```bash
-bash ${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh -t "" -S "<pat_session_id>" -f docs/dev/tmp/review-task-<id>-prompt.md -o docs/dev/tmp/review-task-<id>.md
-```
+Dispatch via the sonnet runner (helper-script dispatch — the **Subagent Watchdog** applies), after SKILL.md step 5.7's render call has written the prompt file.
+The runner command is in § Sonnet runner command below. A host without the
+sonnet runner gives Pat to the native `autopilot:pat` agent at the same model
+and records `route: pat native <model>`, the native route of § Result handling.
+A host that does not register `autopilot:pat` gives him to its generic agent
+instead, with Pat's read-only tools, the same rendered prompt and the model and
+effort set explicitly, and records `route: pat generic <model>`.
 
 Run it as a plain foreground Bash call (the Bash tool's `timeout`, 600000 ms,
 the tool's maximum, bounds it), never with `run_in_background`. A headless loop session that ends
@@ -62,6 +64,14 @@ permissions.
 `-S "<pat_session_id>"` (step 5.7 item 1) fixes this conversation's id so a later
 cycle can resume it. Everything else about the first dispatch is unchanged, and
 when no id could be generated the flag is simply dropped.
+
+#### Sonnet runner command
+
+> Requires: `work.queue` (controller-required).
+
+```bash
+sonnet-run.sh -t "" -S "<pat_session_id>" -f docs/dev/tmp/review-task-<id>-prompt.md -o docs/dev/tmp/review-task-<id>.md
+```
 
 ## Delta re-runs
 
@@ -82,22 +92,15 @@ For cycle `<n>` (2 or 3):
    `docs/dev/tmp/review-task-<id>-prior-<n>.txt` with the **Write tool**. A
    finding line carries backticks and pipes, so it never crosses the shell as a
    `--set` word.
-2. Render the re-run prompt:
-
-   ```bash
-   python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/render_prompt.py ${CLAUDE_PLUGIN_ROOT}/skills/work/references/pat-rerun-prompt.md \
-     --out docs/dev/tmp/review-task-<id>-rerun-<n>.md \
-     --set-file PRIOR_FINDINGS=docs/dev/tmp/review-task-<id>-prior-<n>.txt \
-     --set-cmd DELTA_DIFF="git diff <last_reviewed_sha>..HEAD" \
-     --set UNCHANGED_NOTE="You already reviewed <task_base_sha>..<last_reviewed_sha> earlier in this conversation. That range is unchanged and is not repeated here." --dispatch-kind pat --dispatch-task <id>
-   ```
-
-3. Dispatch it with `-R` where the first dispatch had `-S`, same output file:
-
-   ```bash
-   bash ${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh -t "" -R "<pat_session_id>" -f docs/dev/tmp/review-task-<id>-rerun-<n>.md -o docs/dev/tmp/review-task-<id>.md
-   ```
-
+2. Render the re-run prompt: build it from the Pat re-run template by hand.
+   Replace each `{NAME}` placeholder with its value (`PRIOR_FINDINGS` from the
+   prior-findings file, `DELTA_DIFF` from the delta diff, `UNCHANGED_NOTE` from
+   § Delta re-run commands), write it to a scratch file, and measure its bytes
+   against the 50 000-byte budget.
+3. Dispatch it with `-R` where the first dispatch had `-S`, same output file.
+   The controller's render and runner commands are in § Delta re-run commands
+   below; a host without the sonnet runner takes the native route of § Result
+   handling.
 4. Advance `<last_reviewed_sha>` to the HEAD this dispatch just read, so cycle
    3's delta is cycle 2's fix alone and never the accumulated range.
 
@@ -110,6 +113,26 @@ a reply that broke the line shape is not a resume problem.
 generate an id, or § Resume failure dropped it, every cycle takes the full-diff
 dispatch of § Dispatch with neither `-S` nor `-R` — exactly today's behavior.
 Never dispatch `-R ""`.
+
+#### Delta re-run commands
+
+> Requires: `work.queue` (controller-required).
+
+Step 2's render:
+
+```bash
+render_prompt.py references/pat-rerun-prompt.md \
+  --out docs/dev/tmp/review-task-<id>-rerun-<n>.md \
+  --set-file PRIOR_FINDINGS=docs/dev/tmp/review-task-<id>-prior-<n>.txt \
+  --set-cmd DELTA_DIFF="git diff <last_reviewed_sha>..HEAD" \
+  --set UNCHANGED_NOTE="You already reviewed <task_base_sha>..<last_reviewed_sha> earlier in this conversation. That range is unchanged and is not repeated here." --dispatch-kind pat --dispatch-task <id>
+```
+
+Step 3's dispatch:
+
+```bash
+sonnet-run.sh -t "" -R "<pat_session_id>" -f docs/dev/tmp/review-task-<id>-rerun-<n>.md -o docs/dev/tmp/review-task-<id>.md
+```
 
 ## Resume failure
 
@@ -132,12 +155,45 @@ one: a second failure takes that row's `review: failed:<cause>` path.
 
 ## Result handling
 
-**Validate the reply first.** Every read of the output file, including each
-re-run inside the ladder below, goes through the parser:
+**Validate the reply first.** Every read of the output file, including each re-run inside the ladder below, is checked against the reporting contract:
+
+- Read Pat's reply lines in the reporting-contract shape:
+  `SEVERITY | path:line | issue | fix` (CRITICAL/HIGH/MEDIUM/LOW), `CLOSURE`
+  lines, or the single line `NO FINDINGS`. Count the CRITICAL and HIGH
+  findings and read each CLOSURE verdict; the ladder below reads them.
+- A reply in no valid shape is malformed: re-run Pat once with the correction
+  text and resume rules of § Parsed result. A second malformed reply records
+  `review: "failed:invalid_output"` in the task's evidence and the phase
+  report, then proceeds to step 6.
+- A missing or empty output file is the runner-failure row at the bottom of
+  the ladder below, not a contract failure.
+
+Then handle the parsed result:
+
+- **`CLOSURE | resolved|unresolved | ...` verdicts** (rework tasks only — the persona emits one per finding when the task description carries a `### Findings (verbatim)` block, per PRD 00095). A `resolved` verdict needs nothing. **Treat every `unresolved` verdict as a HIGH finding** and run it through the same loop as the row below: verify it against the code first, then dispatch Ivan with the confirmed gap. This exists because "the diff looks fine" and "the reported defect is gone" are different questions, and the review that answered only the first let a task ship with `_run_status` still swallowing `FileNotFoundError` while its review read "fixed inline". Step 5.5 already covers findings that produced a test; these verdicts are what closes the ones that did not.
+- **CRITICAL or HIGH findings** — treat like a failed verification: verify each finding against the code first and discard wrong ones (the reviewer can be wrong), then re-render `ivan.md` using the full retry command shape in `references/gate-failure.md` § Retry render, writing the confirmed findings to the `FAILING_TESTS` scratch file and passing `--set RETRY_INSTRUCTION="Apply ONLY the specific fixes listed below. Do not refactor surrounding code or address unrelated issues you notice."`. The code-quality rules block is already permanent in `ivan.md` — do not re-include it. Re-commit (step 5), re-verify (step 5.5), re-review through § Delta re-runs. Max 3 review cycles, then proceed with warning.
+- **MEDIUM outside this task's files, LOW only, or `NO FINDINGS`** - note them in the task output, proceed to step 6.
+- **Runner failure** (a failed runner call, or an output file missing or empty) — classify the result with `integrations.classify_runner_result` and act on `integrations.next_action`.
+  On `route_unavailable` (exit 3, exit 4, or an authentication failure at any exit status), run Pat as the native `autopilot:pat` agent at the same model and record `route: pat native <model>` on the attempt record and in the phase report; this spends no retry.
+  That route never records `review: failed:<cause>`. When the host cannot run that model, record the lens as `failed: model_unavailable`: the review is incomplete, and there is no silent downgrade.
+  Any other failure retries ONCE. On the second failure: record `review: failed:<cause>` in the task's evidence and the phase report (fail loud), then proceed to step 6 — the reviewer lane never blocks the batch; the PRD-level review lenses catch what it missed.
+
+The MEDIUM-inside-this-task's-files row stays in `SKILL.md` step 5.7: it is the
+one branch a passing review still has to stamp on the attempt record.
+
+#### Reply parser
+
+> Requires: `work.queue` (controller-required).
+
+The controller's reply gate runs the parser on every read of the output file:
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/parse_review.py docs/dev/tmp/review-task-<id>.md
 ```
+
+#### Parsed result
+
+> Requires: `work.queue` (controller-required).
 
 - **Exit 0** — the JSON on stdout (`no_findings`, `findings`, `closures`) is what
   the ladder below reads. Do not re-parse the raw text by hand.
@@ -165,13 +221,3 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/parse_review.py docs/dev/tmp/r
   dispatch.
 - **Exit 2** — the output file is missing or empty. That is the runner-failure
   row at the bottom of this list, not a contract failure.
-
-Then handle the parsed result:
-
-- **`CLOSURE | resolved|unresolved | ...` verdicts** (rework tasks only — the persona emits one per finding when the task description carries a `### Findings (verbatim)` block, per PRD 00095). A `resolved` verdict needs nothing. **Treat every `unresolved` verdict as a HIGH finding** and run it through the same loop as the row below: verify it against the code first, then dispatch Ivan with the confirmed gap. This exists because "the diff looks fine" and "the reported defect is gone" are different questions, and the review that answered only the first let a task ship with `_run_status` still swallowing `FileNotFoundError` while its review read "fixed inline". Step 5.5 already covers findings that produced a test; these verdicts are what closes the ones that did not.
-- **CRITICAL or HIGH findings** — treat like a failed verification: verify each finding against the code first and discard wrong ones (the reviewer can be wrong), then re-render `ivan.md` using the full retry command shape in `references/gate-failure.md` § Retry render, writing the confirmed findings to the `FAILING_TESTS` scratch file and passing `--set RETRY_INSTRUCTION="Apply ONLY the specific fixes listed below. Do not refactor surrounding code or address unrelated issues you notice."`. The code-quality rules block is already permanent in `ivan.md` — do not re-include it. Re-commit (step 5), re-verify (step 5.5), re-review through § Delta re-runs. Max 3 review cycles, then proceed with warning.
-- **MEDIUM outside this task's files, LOW only, or `NO FINDINGS`** - note them in the task output, proceed to step 6.
-- **Runner unavailable, exit nonzero, or output file missing/empty** — retry ONCE. On the second failure: record `review: failed:<cause>` in the task's attempt entry and the phase report (fail loud), then proceed to step 6 — the reviewer lane never blocks the batch; the PRD-level review lenses catch what it missed.
-
-The MEDIUM-inside-this-task's-files row stays in `SKILL.md` step 5.7: it is the
-one branch a passing review still has to stamp on the attempt record.

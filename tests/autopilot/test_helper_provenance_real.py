@@ -35,19 +35,27 @@ from test_helper_provenance import (
 )
 
 MAP = ROOT / "tools/autopilot/source-map.json"
-PIN = "e960ef1cc43e72bf92593b2f16c7a37c71ea7e48"
-INVENTORY_SHA = "f55c98bba2b4b3c94ce588b6c616258186dd0bb2164800b2d34271acc25dfb5d"
+PIN = "7e17947b948375ac43c2ea6aacf4a2ec3a25d42a"
+INVENTORY_SHA = "486a439b8b6805737f1635c917e15093348be827baed24134f3450992fbd52c0"
 # json.dumps(value, sort_keys=True) digests of the pre-generation committed map.
 FROZEN = {
-    "behaviors": "8c49f9a1b77d83fa1c9ef4ed711aa1ef9e6fa62b825309ad7e23e9cff30a7763",
+    # Re-pinned for AP00015: only the source re-pin rows changed.
+    "behaviors": "093f22ab06d3c708ac4fba11951ece19b5d7a524ff8b5224bd6d706e81c41f6f",
     # Re-pinned once, for the five compatibility/codex/hooks.json edges: the
     # packaged codex hook asset now spells its own ${AUTOPILOT_PLUGIN_ROOT},
     # so an edge still naming ${CLAUDE_PLUGIN_ROOT} no longer matches the
     # reference the closure test discovers in that asset.
-    "resource_edges": "c605a5f2164d1a89b6e8a7074595ef302957b47f29cf3726dade13a051990395",
+    # Re-pinned again for AP00015: adapted-file edges gain destination_line,
+    # adapted-out and reclassified statuses, and the new header and
+    # packaged-resource edges with source_line null. Re-pinned for the AP00015
+    # cycle-1 rework: relined edges, and the fast-track item-row and count
+    # edges moved to lane-dispatch.md. Re-pinned for the AP00015 Copilot review
+    # fixes: edges relined after the skill text edits.
+    "resource_edges": "60fdef5d9208ea2dbde38d7bbecaa75a07db73115cc30c1c26d569aa47a8a010",
     "evidence_policy": "661002b2cf3e89314a8da8c45cf8c9642a91a6e4429d24ff2ab349f8d8485339",
     "owner_bindings": "bbc225221cb8cdc514c1abddaa6e5cfd5aa69a5442103cd4b74f46b9f3b07e46",
-    "regression_cases": "e7331e78365b23d430469e0edbcd4be456b1fffe69ca16e2e27411c59dca3648",
+    # Re-pinned for AP00015: only the source re-pin rows changed.
+    "regression_cases": "141190f460a7acdb15054d9abdfba577eb474d90822b8fe303e4147ab31eb74e",
 }
 CONTROLLER_PREFIXES = ("plugins/autopilot/controller/", "plugins/autopilot/contracts/controller/")
 CONTROLLER_CONTRACT = "plugins/autopilot/contracts/controller-v1.json"
@@ -60,6 +68,9 @@ SUCCESSOR_RECEIPTS = (
 )
 HOST_RECEIPTS = (
     "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json"
+)
+PROCEDURE_RECEIPTS = (
+    "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json"
 )
 AP00014_ASSET_PATHS = (
     "plugins/autopilot/compatibility/claude.json",
@@ -83,7 +94,7 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
     "tools/autopilot/probe-host.py",
     "tools/autopilot/build-compatibility.py",
 })
-OTHER_ASSETS_SHA = "381542752d61f87dfecdcc0c88519adbcb37993f24d8edd5157416b8ce72ee4f"
+OTHER_ASSETS_SHA = "78852cdeb8ca9e4d3d6c09b7cdc497bc4de369fb4fecfae7e61fb7ae73327286"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
@@ -374,7 +385,31 @@ def host_evidence(host: dict) -> dict:
     }
 
 
-def assert_refreshed_evidence(assets: dict) -> None:
+def load_procedure_receipt() -> dict | None:
+    """Validate the default AP00015 procedure receipt and return it, or None if absent."""
+    if not (ROOT / PROCEDURE_RECEIPTS).is_file():
+        return None
+    procedure = json.loads((ROOT / PROCEDURE_RECEIPTS).read_bytes())
+    superseded = {
+        "artifact_id": HOST_RECEIPTS,
+        "artifact_sha256": digest((ROOT / HOST_RECEIPTS).read_bytes()),
+    }
+    assert load_tool().helper_map_successor.validate_procedure_receipts(
+        procedure, superseded
+    ) == []
+    return procedure
+
+
+def procedure_evidence(procedure: dict) -> dict:
+    return {
+        "status": "passed",
+        "artifact_id": PROCEDURE_RECEIPTS,
+        "artifact_sha256": digest((ROOT / PROCEDURE_RECEIPTS).read_bytes()),
+        "tested_package_revision": procedure["package_revision"],
+    }
+
+
+def assert_refreshed_evidence(assets: dict, mapping: dict) -> None:
     receipts_evidence = assets[sorted(HELPER_TARGETS)[0]]["evidence"]
     # The historical AP00013 receipt stays cited by the helpers.
     assert receipts_evidence["artifact_id"] == AP00013_RECEIPTS
@@ -382,14 +417,24 @@ def assert_refreshed_evidence(assets: dict) -> None:
     assert re.fullmatch(r"[0-9a-f]{40}", receipts["package_revision"])
     successor = load_successor_receipt()
     host = load_host_receipt()
-    # autopilot.py cites AP00013 until a host receipt lists it.
-    if host is not None and REFRESHED[0] in host["paths"]:
+    procedure = load_procedure_receipt()
+    assert procedure is not None, f"{PROCEDURE_RECEIPTS} is missing, yet the map cites it"
+    # Every other path the AP00015 receipt lists cites that receipt.
+    listed = [path for path in procedure["paths"] if path not in REFRESHED[1:]]
+    for path, row in single_assets(mapping, listed).items():
+        assert row["evidence"] == procedure_evidence(procedure), path
+    # autopilot.py cites AP00013 until a host or procedure receipt lists it.
+    if REFRESHED[0] in procedure["paths"]:
+        assert assets[REFRESHED[0]]["evidence"] == procedure_evidence(procedure)
+    elif host is not None and REFRESHED[0] in host["paths"]:
         assert assets[REFRESHED[0]]["evidence"] == host_evidence(host)
     else:
         assert assets[REFRESHED[0]]["evidence"] == receipts_evidence
     for path in REFRESHED[1:]:
         # The latest receipt in the chain that lists the path certifies it.
-        if host is not None and path in host["paths"]:
+        if path in procedure["paths"]:
+            latest = procedure
+        elif host is not None and path in host["paths"]:
             latest = host
         elif path in successor["paths"]:
             latest = successor
@@ -430,7 +475,7 @@ def test_new_helper_files_are_owned_and_digested_from_current_bytes(
         assert owner["owner_repository"] == "buvis/agent-plugins"
         assert owner["source_asset_id"] is None and owner["source_blob_sha256"] is None
         assert owner["acceptance_cases"]
-    assert_refreshed_evidence(assets)
+    assert_refreshed_evidence(assets, mapping)
     # Controller files are registered by AP00018, never claimed by AP00013 helpers.
     controller = [
         row["destination_path"]

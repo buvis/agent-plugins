@@ -15,6 +15,7 @@ import tarfile
 import tempfile
 import unittest
 
+from procedure_checks import portable_header
 from test_resource_closure import closure_errors
 
 import yaml
@@ -27,11 +28,15 @@ SETUP = "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97"
 # The plugins job's pins are bumped by Renovate (PRs #8 and #11); the autopilot job keeps its own.
 PLUGINS_SETUP = "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
 PLUGINS_PYTHON = "3.15"
-INVENTORY_SHA = "f55c98bba2b4b3c94ce588b6c616258186dd0bb2164800b2d34271acc25dfb5d"
+INVENTORY_SHA = "486a439b8b6805737f1635c917e15093348be827baed24134f3450992fbd52c0"
 EDGE_SHA = "b10e71c1b359f953f028cf9d84b7063e826c5df51e4791c3b7f89aa388ca8a93"
 OWNER_SHA = "d7ded009798a6d0437bda8384b0e8ac02bdd258e17bda0d098611160ab30fa52"
-GATE_SIZE = 742
-GATE_SHA = "2ea4600b2ec6756640e2e23a8d761160afc889c0a3c6af0caa6fac6d0edaec75"
+AP00015_OWNED = frozenset({
+    "plugins/autopilot/contracts/capabilities.json",
+    "plugins/autopilot/scripts/integrations.py",
+    "plugins/autopilot/scripts/reports.py",
+    "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
+})
 AP00014_OWNED = frozenset({
     "plugins/autopilot/compatibility/claude.json",
     "plugins/autopilot/compatibility/claude/hooks.json",
@@ -224,6 +229,8 @@ class TargetPackageTest(unittest.TestCase):
                 expected_owner = "00018"
             elif row["path"] in AP00014_OWNED:
                 expected_owner = "00014"
+            elif row["path"] in AP00015_OWNED:
+                expected_owner = "00015"
             else:
                 expected_owner = "00013"
             self.assertEqual(row["delivery_prd"], "00012" if index < 21 else expected_owner)
@@ -300,8 +307,8 @@ class TargetPackageTest(unittest.TestCase):
         self.assertEqual(len(source_ids), 92)
         self.assertEqual(len(set(source_ids)), len(source_ids))
         self.assertEqual(set(source_ids), set(inventory["required_asset_ids"]))
-        self.assertEqual(len(mapping["behaviors"]), 1381)
-        self.assertEqual(len(mapping["regression_cases"]), 4950)
+        self.assertEqual(len(mapping["behaviors"]), 1384)
+        self.assertEqual(len(mapping["regression_cases"]), 4956)
         expected = {a["destination_path"] for a in mapping["assets"]}
         actual = {p.relative_to(self.target).as_posix()
                   for p in self.package.rglob("*") if p.is_file()}
@@ -321,15 +328,20 @@ class TargetPackageTest(unittest.TestCase):
         skills = [r for r in rows if r["destination_path"].endswith("/SKILL.md")]
         self.assertEqual(len(personas), 18)
         self.assertEqual(len(skills), 11)
-        self.assertTrue(all(r["disposition"] == "preserved" for r in rows
-                            if "/references/" in r["destination_path"]))
+        # A reference may be adapted only with a section plan that gives each entry a reason.
+        self.assertTrue(all(
+            r["disposition"] == "preserved"
+            or (r["disposition"] == "adapted" and r["section_plan"]
+                and all(s["reason"].strip() for s in r["section_plan"]))
+            for r in rows if "/references/" in r["destination_path"]))
         for row in skills:
             with self.subTest(skill=row["destination_path"]):
                 data = (self.target / row["destination_path"]).read_bytes()
                 frontmatter_end = data.index(b"\n---\n", 4) + len(b"\n---\n")
-                self.assertEqual(digest(data[frontmatter_end:frontmatter_end + GATE_SIZE]), GATE_SHA)
-                restored = data[:frontmatter_end] + data[frontmatter_end + GATE_SIZE:]
-                self.assertEqual(digest(restored), row["source_blob_sha256"])
+                skill = Path(row["destination_path"]).parent.name
+                self.assertTrue(data[frontmatter_end:].decode().startswith(portable_header(skill)))
+                self.assertEqual(row["disposition"], "adapted")
+                self.assertTrue(row.get("section_plan"))
 
     def test_readme_retains_every_source_heading_with_completed_adaptation_receipts(self) -> None:
         source = next(a for a in self.inventory["assets"] if a["source_asset_id"] == "README.md")
@@ -374,7 +386,10 @@ class TargetPackageTest(unittest.TestCase):
             with self.subTest(edge=edge["reference"], source=edge.get("source_path", edge.get("source_behavior_id"))):
                 if edge["kind"] == "packaged-resource":
                     path = self.target / edge["destination_path"]
-                    self.assertTrue(path.is_file())
+                    if edge["reference"].endswith("/"):  # a packaged directory, e.g. references/personas/
+                        self.assertTrue(path.is_dir() and any(p.is_file() for p in path.iterdir()))
+                    else:
+                        self.assertTrue(path.is_file())
                     self.assertTrue(path.resolve().is_relative_to(self.package.resolve()))
                     self.assertTrue(edge["failure_rule"].strip())
                 elif edge["kind"] == "external-capability":

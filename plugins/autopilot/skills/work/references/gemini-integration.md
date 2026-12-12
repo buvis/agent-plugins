@@ -1,6 +1,8 @@
 # Gemini Integration
 
-How to invoke Gemini for task implementation via the `${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh` helper, which wraps the native Gemini CLI. Always pass the prompt with `-f <file>`. With no `-m`, the CLI uses its default model.
+How to invoke Gemini for task implementation via the host's `use-gemini` helper (`gemini-run.sh`), which wraps the native Gemini CLI. Always pass the prompt with `-f <file>`. With no `-m`, the CLI uses its default model.
+
+Without `gemini`, the task runs on Claude at the task's tier, and no mandatory review lens is dropped.
 
 ## Prompt Template
 
@@ -135,6 +137,6 @@ Challenge anything that feels generic or could be more distinctive.
 
 ## Availability (moved from SKILL.md step 3, PRD 00119-v2)
 
-**Gemini availability check.** "Gemini if available" means the `use-gemini` helper resolves AND can run a no-op probe. Concretely: `${CLAUDE_PLUGIN_ROOT}/skills/use-gemini/scripts/gemini-run.sh` is executable AND `mise which gemini` (or `command -v gemini`) exits 0. If either fails, fall back to Claude at `state.tasks[i].model` for that UI task. Treat a runtime helper-script failure (non-zero exit, no output) the same way: record the failure and re-dispatch the task to Claude at the task's tier.
+**Gemini availability check.** "Gemini if available" means the `use-gemini` helper resolves AND can run a no-op probe. Concretely: the host's `gemini-run.sh` helper is executable AND `mise which gemini` (or `command -v gemini`) exits 0. If either fails, fall back to Claude at `state.tasks[i].model` for that UI task. Treat a runtime helper-script failure (non-zero exit, no output) the same way: record the failure and re-dispatch the task to Claude at the task's tier.
 
 For visual tasks, Gemini can also challenge the spec before implementation — see § Design Authority above (trust its feedback on visual matters).

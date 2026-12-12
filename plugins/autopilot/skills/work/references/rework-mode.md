@@ -1,9 +1,15 @@
 # Rework Mode (step 1.5)
 
 Moved verbatim out of `SKILL.md` step 1.5 (PRD 00119-v2; situational: read only
-when `state.rework_task_ids` is a non-empty array). SKILL.md keeps the two-mode
+when the controller hands over a rework pass). SKILL.md keeps the two-mode
 filter table; the lifecycle, attempt-field and abort semantics live here.
 **Read this file before the first task of a rework pass.**
+
+In rework mode, the task runs at the tier it is given, and its evidence records the review cycle, that tier, and the escalation reason and prior tier when the task carries them. A rework pass that stops early reports the stop in the run report.
+
+#### Rework lifecycle, attempt fields and abort
+
+> Requires: `work.queue` (controller-required).
 
 **In rework mode, each task's status is set to `in_progress` at start** via `task-start` (overwriting whatever the prior status was — `pending` after Phase 6's reset, or `completed` on a defensive re-entry) and to `completed` at end — same lifecycle as a default-mode pass, so the dashboard reflects rework progress. `task-start` does not recompute `tasks_completed`, so reopening a previously-`completed` task leaves the count transiently stale until that task's next `task-done` recomputes it — accepted, not a bug to fix.
 
@@ -17,7 +23,7 @@ Cross-reference: `run-autopilot/references/state-schema.md` `rework_task_ids` ro
 
 Below a certain size the per-task ceremony costs more than the edit: a two-finding prose trim measured ~15 min and ~100K subagent tokens for a -25 net-line change. This lane spends none of that. It is a rework-only shortcut — a default-mode task has no findings block to size and no tests yet.
 
-**Eligibility.** Read the task's `### Findings (verbatim)` block, collect one severity and one file path per line, and call `micro_lane_eligible(severities, files, in_rework=True)` from `scripts/work_routing.py`: at most two findings, at most two distinct files (the `:line` suffix is stripped), none CRITICAL, block parsed at all. Then run `git status --porcelain` and require every named file to be clean at claim time — the lane's escape hatch is `git checkout --`, which would destroy a live edit of the user's. Either check failing means the normal lane, unchanged.
+**Eligibility.** Read the task's `### Findings (verbatim)` block, collect one severity and one file path per line, and check them by reading (the controller's helper is in § Eligibility helper below): at most two findings, at most two distinct files (the `:line` suffix is stripped), none CRITICAL, block parsed at all. Then run `git status --porcelain` and require every named file to be clean at claim time — the lane's escape hatch is `git checkout --`, which would destroy a live edit of the user's. Either check failing means the normal lane, unchanged.
 
 **What it skips.** Steps 2.7, 2.8, 2.85, 2.9 and 2.95: no Tess, no Devon, no test commit, no red check. The orchestrator makes the change itself with the **Edit tool only** — no subagent, no `sed`, no shell rewrite.
 
@@ -32,3 +38,9 @@ Compute `net_lines = insertions - deletions` and `file_count` (the step-5.6 form
 **Below the ceiling.** Step 5 stages and commits the edited files as usual, tripwire included. Step 5.5 runs the task's `Verify:` command, or the project's narrowest test command covering the touched modules when the task carries none. Step 5.6 records `self_deslop: "skipped:trivial"` without dispatching. Step 5.65 runs the style gate as on any other task - a micro edit under the 30-line ceiling can still be the change that carries a file past 800 lines. Step 5.7 runs Pat unchanged, with `BASE_SHA` = the parent of the lane commit; its retry rows also edit through the orchestrator rather than re-rendering Ivan.
 
 **The attempt record** carries `implementor: "orchestrator"`, `red_check: "n/a:micro-lane"`, and `review_cycle` as rework mode already sets it above. Two subagent dispatches are skipped and one reviewer is not — a lane that skipped Pat as well would be a lane with no check at all.
+
+#### Eligibility helper
+
+> Requires: `work.queue` (controller-required).
+
+The controller checks the same bounds with `micro_lane_eligible(severities, files, in_rework=True)` from `scripts/work_routing.py`.

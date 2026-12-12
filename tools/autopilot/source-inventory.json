@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "source_commit": "e960ef1cc43e72bf92593b2f16c7a37c71ea7e48",
+  "source_commit": "7e17947b948375ac43c2ea6aacf4a2ec3a25d42a",
   "source_repository": "https://github.com/buvis/claude-autopilot",
   "inventory_basis": {
     "expanded": {
       "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-      "sha256": "f873b0e1fc5f1c6058f9d52b823a8f913f50b5a10200241418a507d19e63fbc4",
-      "count": 1034
+      "sha256": "74a95f9f9fd711da8e6deb2f8f8f067c2756c3b456d7e5db8942070a41cac115",
+      "count": 1036
     },
     "principal": {
       "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-port.md",
@@ -150,9 +150,9 @@
     },
     {
       "source_path": "dev/bin/release-checks",
-      "git_blob_id": "fe27f66e105c2dbf7a97fb63b4e528acb3e13043",
-      "blob_sha256": "943f85b8f95e1af87e75d6182a1841f626d5d0797f62ba50309bf671c6506fac",
-      "size_bytes": 26240
+      "git_blob_id": "921295de46d5c9053191642ec0b425de5fa47f3d",
+      "blob_sha256": "0c24d1fae9822720377f19a173a3c862bc5847062f058e2edd42c2f6a93eeb40",
+      "size_bytes": 26367
     },
     {
       "source_path": "dev/bin/replay_delegation_guard.py",
@@ -1164,9 +1164,9 @@
     },
     {
       "source_path": "skills/review-work-completion/scripts/gather-context.sh",
-      "git_blob_id": "862be833cbb8d552e573467c7fe541be11918d09",
-      "blob_sha256": "926ef9bc4b0c24e73ddc39db6c83e1d20ebb96755aa59f3d5b0663509dff067d",
-      "size_bytes": 6392
+      "git_blob_id": "9fe097aaddb16f7e8836fe004ebeee1c95385519",
+      "blob_sha256": "4c5b8318be7a4ce69181497f717f5ea6e3117b4c2762a5670637d823194c9956",
+      "size_bytes": 6437
     },
     {
       "source_path": "skills/review-work-completion/scripts/replay_tests_against_base.py",
@@ -1265,6 +1265,12 @@
       "size_bytes": 4635
     },
     {
+      "source_path": "skills/review-work-completion/scripts/test_gather_context_root.sh",
+      "git_blob_id": "d017782d15db3cb05403069ed09865b1ff2dffff",
+      "blob_sha256": "ce806cf19797135617cc9fc8cdedbefe03a657fe083cc28c54a48a9701aca123",
+      "size_bytes": 1579
+    },
+    {
       "source_path": "skills/review-work-completion/scripts/test_lane_wait_prose.py",
       "git_blob_id": "0de10bc9d05d747d3cb42956ebdea345766018b3",
       "blob_sha256": "9f59ec3ce7e66d5ef11a44cdef62f2638943f80d81f0c38a7d00c4d31cefc22d",
@@ -1353,6 +1359,12 @@
       "git_blob_id": "49953e6764c26f33f0df374b0df17e3883e3cbdc",
       "blob_sha256": "85db823ff1861ad72f4fc7ebb897a791a759558142aa817815935fb18d390e84",
       "size_bytes": 2917
+    },
+    {
+      "source_path": "skills/run-autopilot/cli/conftest.py",
+      "git_blob_id": "1705020628fb32d3a0bb067cc0ff6e06d513cf7e",
+      "blob_sha256": "64ca541eb4cfedcc070626e9b814909654bc30f5fa6d706564f07f04dcfcd363",
+      "size_bytes": 335
     },
     {
       "source_path": "skills/run-autopilot/cli/convergence.py",
@@ -1710,9 +1722,9 @@
     },
     {
       "source_path": "skills/run-autopilot/cli/loop_act.py",
-      "git_blob_id": "cabc7f9cb924d1c6548e7535d519b092c614c02e",
-      "blob_sha256": "000791d51dd1619b3b91951496d7c09fb8df954c57f399bac5e4f312b8923b3a",
-      "size_bytes": 14230
+      "git_blob_id": "1c222a56b4771e7384178d95cf8c41dc925f6e68",
+      "blob_sha256": "857366e5072b313435d0c73f3ebe1fb6717c8bd149f56fe74f6fa3a134ed4b86",
+      "size_bytes": 15348
     },
     {
       "source_path": "skills/run-autopilot/cli/loop_decision.py",
@@ -2166,9 +2178,9 @@
     },
     {
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
-      "size_bytes": 10443
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
+      "size_bytes": 12562
     },
     {
       "source_path": "skills/run-autopilot/cli/test_loop_budget.py",
@@ -2730,9 +2742,9 @@
     },
     {
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "size_bytes": 26339
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "size_bytes": 27864
     },
     {
       "source_path": "skills/run-autopilot/cli/test_wave_assemble_migrate.py",
@@ -2868,15 +2880,15 @@
     },
     {
       "source_path": "skills/run-autopilot/cli/wave.py",
-      "git_blob_id": "0fe9ed3a79b57bc8d4ec8fc2a7671769705e0cb7",
-      "blob_sha256": "ad649c958bd78b2ad019ef0ae2124646d43132422e17cf486125648ea74b6294",
-      "size_bytes": 14855
+      "git_blob_id": "9ab4d619c9f968949c4e5cf1fb6f5bddea9685b4",
+      "blob_sha256": "a65b44e7366270b5d1dc2a928d3657a78ee7441700d2f41396ec1d69b07a6d9a",
+      "size_bytes": 15447
     },
     {
       "source_path": "skills/run-autopilot/cli/wave_assemble.py",
-      "git_blob_id": "eef851eb565476796e32ba45a1b07ea422fd582c",
-      "blob_sha256": "a7b078a415d0ada9bd1b45b6776a1e16740b2959ebf10507be0205eacf1e72ff",
-      "size_bytes": 23354
+      "git_blob_id": "87486ad1b2ee94f031dd2667e923b5848084a864",
+      "blob_sha256": "0204259c48fa2030da068487c971f2df58c5d4e42d92b98283c7db4384e5cd62",
+      "size_bytes": 23385
     },
     {
       "source_path": "skills/run-autopilot/cli/wave_cli.py",
@@ -3012,9 +3024,9 @@
     },
     {
       "source_path": "skills/run-autopilot/references/waves.md",
-      "git_blob_id": "39d193ac7b4ff7d7107a1e77816187f012420df2",
-      "blob_sha256": "06fb468da688a4db0cd84a903d78bfc0aeb8e403aed36119a0645ec3255659c3",
-      "size_bytes": 15037
+      "git_blob_id": "cd78a4ef482eaa440184891fc6a74e522215cb61",
+      "blob_sha256": "b7a39d6390c7a08f1afedd146f4188602951deb5e02f9b39bf06e565edc0b56d",
+      "size_bytes": 15269
     },
     {
       "source_path": "skills/run-autopilot/scripts/README.md",
@@ -7512,91 +7524,91 @@
     {
       "source_asset_id": "skills/run-autopilot/references/waves.md",
       "source_path": "skills/run-autopilot/references/waves.md",
-      "git_blob_id": "39d193ac7b4ff7d7107a1e77816187f012420df2",
-      "blob_sha256": "06fb468da688a4db0cd84a903d78bfc0aeb8e403aed36119a0645ec3255659c3",
+      "git_blob_id": "cd78a4ef482eaa440184891fc6a74e522215cb61",
+      "blob_sha256": "b7a39d6390c7a08f1afedd146f4188602951deb5e02f9b39bf06e565edc0b56d",
       "sections": [
         {
           "anchor": "waves-parallel-lanes-over-one-backlog",
           "heading": "Waves (parallel lanes over one backlog)",
           "start_line": 1,
-          "end_line": 262,
-          "sha256": "06fb468da688a4db0cd84a903d78bfc0aeb8e403aed36119a0645ec3255659c3"
+          "end_line": 265,
+          "sha256": "b7a39d6390c7a08f1afedd146f4188602951deb5e02f9b39bf06e565edc0b56d"
         },
         {
           "anchor": "autopilot-wave-plan---max-lanes-n",
           "heading": "`autopilot wave plan [--max-lanes N]`",
           "start_line": 14,
-          "end_line": 41,
-          "sha256": "3fda3f7b318ffbd959c9985565f549d7d894d859d4e224fa52f7b0677b3bb8b4"
+          "end_line": 44,
+          "sha256": "4d4dde464d9ba88a97c4afd50875554b26eda642662780b7becd2f6a0208ca06"
         },
         {
           "anchor": "autopilot-wave-launch",
           "heading": "`autopilot wave launch`",
-          "start_line": 42,
-          "end_line": 61,
+          "start_line": 45,
+          "end_line": 64,
           "sha256": "94c6ce30e111a4f9f3e8d1dfdbf67016e4ba73603b8e631e7ddcf9e318447544"
         },
         {
           "anchor": "autopilot-wave-status",
           "heading": "`autopilot wave status`",
-          "start_line": 62,
-          "end_line": 75,
+          "start_line": 65,
+          "end_line": 78,
           "sha256": "04f5957d0f8b90908542fc7667420c40b6c67afafde7f1055c70589263ed482c"
         },
         {
           "anchor": "autopilot-wave-abort",
           "heading": "`autopilot wave abort`",
-          "start_line": 76,
-          "end_line": 114,
+          "start_line": 79,
+          "end_line": 117,
           "sha256": "a798b618dbefdcbf2c0fbc722f105fd78666da46b4eaba87f1b95abc4ba72862"
         },
         {
           "anchor": "autopilot-wave-assemble",
           "heading": "`autopilot wave assemble`",
-          "start_line": 115,
-          "end_line": 147,
+          "start_line": 118,
+          "end_line": 150,
           "sha256": "afa6431943cc19b6dcea7089a7fcc0a5be8a8768843e771d8d273ad9728c8434"
         },
         {
           "anchor": "what-a-lane-worktree-holds",
           "heading": "What a lane worktree holds",
-          "start_line": 148,
-          "end_line": 164,
+          "start_line": 151,
+          "end_line": 167,
           "sha256": "f563dba5a77f3122ac089b9a7928dc62f13e34d49797694c966f0e4d13cac0b8"
         },
         {
           "anchor": "review-and-land",
           "heading": "Review and land",
-          "start_line": 165,
-          "end_line": 197,
+          "start_line": 168,
+          "end_line": 200,
           "sha256": "599396343190b436ff61243f868728d47c3aea8c6fa7bcf832576dc46f9e487e"
         },
         {
           "anchor": "autopilot-wave-review",
           "heading": "`autopilot wave review`",
-          "start_line": 167,
-          "end_line": 183,
+          "start_line": 170,
+          "end_line": 186,
           "sha256": "726dd1ece2462c39573782ed3946cf68f25a2ea8998e35f104a6ec9895331ea7"
         },
         {
           "anchor": "autopilot-wave-land",
           "heading": "`autopilot wave land`",
-          "start_line": 184,
-          "end_line": 197,
+          "start_line": 187,
+          "end_line": 200,
           "sha256": "8c609f64fe8fdab763955502adaf387dd5ea8920ee71096c0cd268224420cf1e"
         },
         {
           "anchor": "wave-run",
           "heading": "wave run",
-          "start_line": 198,
-          "end_line": 244,
+          "start_line": 201,
+          "end_line": 247,
           "sha256": "06ef2e18cd27afe3a33daa99ad7d825b9df208545ba11b6bccb5bd3f68586188"
         },
         {
           "anchor": "operator-notes",
           "heading": "Operator notes",
-          "start_line": 245,
-          "end_line": 262,
+          "start_line": 248,
+          "end_line": 265,
           "sha256": "cee61668b0f0e83b254f6d5e3e47e500001f358b2a47904836c2c9315ad31a95"
         }
       ],
@@ -17216,8 +17228,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "autopilot-wave-abort",
           "heading": "`autopilot wave abort`",
-          "start_line": 76,
-          "end_line": 114,
+          "start_line": 79,
+          "end_line": 117,
           "sha256": "a798b618dbefdcbf2c0fbc722f105fd78666da46b4eaba87f1b95abc4ba72862"
         }
       ],
@@ -17654,8 +17666,8 @@
           "anchor": "autopilot-wave-plan---max-lanes-n",
           "heading": "`autopilot wave plan [--max-lanes N]`",
           "start_line": 14,
-          "end_line": 41,
-          "sha256": "3fda3f7b318ffbd959c9985565f549d7d894d859d4e224fa52f7b0677b3bb8b4"
+          "end_line": 44,
+          "sha256": "4d4dde464d9ba88a97c4afd50875554b26eda642662780b7becd2f6a0208ca06"
         }
       ],
       "inventory_anchor": {
@@ -18504,8 +18516,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "wave-run",
           "heading": "wave run",
-          "start_line": 198,
-          "end_line": 244,
+          "start_line": 201,
+          "end_line": 247,
           "sha256": "06ef2e18cd27afe3a33daa99ad7d825b9df208545ba11b6bccb5bd3f68586188"
         }
       ],
@@ -19469,8 +19481,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "wave-run",
           "heading": "wave run",
-          "start_line": 198,
-          "end_line": 244,
+          "start_line": 201,
+          "end_line": 247,
           "sha256": "06ef2e18cd27afe3a33daa99ad7d825b9df208545ba11b6bccb5bd3f68586188"
         }
       ],
@@ -28493,8 +28505,8 @@
           "anchor": "autopilot-wave-plan---max-lanes-n",
           "heading": "`autopilot wave plan [--max-lanes N]`",
           "start_line": 14,
-          "end_line": 41,
-          "sha256": "3fda3f7b318ffbd959c9985565f549d7d894d859d4e224fa52f7b0677b3bb8b4"
+          "end_line": 44,
+          "sha256": "4d4dde464d9ba88a97c4afd50875554b26eda642662780b7becd2f6a0208ca06"
         }
       ],
       "inventory_anchor": {
@@ -28515,8 +28527,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "autopilot-wave-launch",
           "heading": "`autopilot wave launch`",
-          "start_line": 42,
-          "end_line": 61,
+          "start_line": 45,
+          "end_line": 64,
           "sha256": "94c6ce30e111a4f9f3e8d1dfdbf67016e4ba73603b8e631e7ddcf9e318447544"
         }
       ],
@@ -28538,8 +28550,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "autopilot-wave-status",
           "heading": "`autopilot wave status`",
-          "start_line": 62,
-          "end_line": 75,
+          "start_line": 65,
+          "end_line": 78,
           "sha256": "04f5957d0f8b90908542fc7667420c40b6c67afafde7f1055c70589263ed482c"
         }
       ],
@@ -28561,8 +28573,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "autopilot-wave-abort",
           "heading": "`autopilot wave abort`",
-          "start_line": 76,
-          "end_line": 114,
+          "start_line": 79,
+          "end_line": 117,
           "sha256": "a798b618dbefdcbf2c0fbc722f105fd78666da46b4eaba87f1b95abc4ba72862"
         }
       ],
@@ -28584,8 +28596,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "autopilot-wave-assemble",
           "heading": "`autopilot wave assemble`",
-          "start_line": 115,
-          "end_line": 147,
+          "start_line": 118,
+          "end_line": 150,
           "sha256": "afa6431943cc19b6dcea7089a7fcc0a5be8a8768843e771d8d273ad9728c8434"
         }
       ],
@@ -28607,8 +28619,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "what-a-lane-worktree-holds",
           "heading": "What a lane worktree holds",
-          "start_line": 148,
-          "end_line": 164,
+          "start_line": 151,
+          "end_line": 167,
           "sha256": "f563dba5a77f3122ac089b9a7928dc62f13e34d49797694c966f0e4d13cac0b8"
         }
       ],
@@ -28630,8 +28642,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "review-and-land",
           "heading": "Review and land",
-          "start_line": 165,
-          "end_line": 197,
+          "start_line": 168,
+          "end_line": 200,
           "sha256": "599396343190b436ff61243f868728d47c3aea8c6fa7bcf832576dc46f9e487e"
         }
       ],
@@ -28653,8 +28665,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "autopilot-wave-review",
           "heading": "`autopilot wave review`",
-          "start_line": 167,
-          "end_line": 183,
+          "start_line": 170,
+          "end_line": 186,
           "sha256": "726dd1ece2462c39573782ed3946cf68f25a2ea8998e35f104a6ec9895331ea7"
         }
       ],
@@ -28676,8 +28688,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "autopilot-wave-land",
           "heading": "`autopilot wave land`",
-          "start_line": 184,
-          "end_line": 197,
+          "start_line": 187,
+          "end_line": 200,
           "sha256": "8c609f64fe8fdab763955502adaf387dd5ea8920ee71096c0cd268224420cf1e"
         }
       ],
@@ -28699,8 +28711,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "wave-run",
           "heading": "wave run",
-          "start_line": 198,
-          "end_line": 244,
+          "start_line": 201,
+          "end_line": 247,
           "sha256": "06ef2e18cd27afe3a33daa99ad7d825b9df208545ba11b6bccb5bd3f68586188"
         }
       ],
@@ -28722,8 +28734,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "operator-notes",
           "heading": "Operator notes",
-          "start_line": 245,
-          "end_line": 262,
+          "start_line": 248,
+          "end_line": 265,
           "sha256": "cee61668b0f0e83b254f6d5e3e47e500001f358b2a47904836c2c9315ad31a95"
         }
       ],
@@ -31815,6 +31827,76 @@
       }
     },
     {
+      "source_behavior_id": "BEH-567",
+      "kind": "expanded",
+      "parent_id": "R02",
+      "category": "Documented behavior sections",
+      "text": "| BEH-567 | Backlog blocked when every pick failed eligibility | [skills/run-autopilot/cli/loop_act.py:223](../../../../../claude-autopilot/skills/run-autopilot/cli/loop_act.py#L223) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |",
+      "classification": "redesign",
+      "code_only": false,
+      "source_anchors": [
+        {
+          "path": "skills/run-autopilot/cli/loop_act.py",
+          "anchor": "L223",
+          "start_line": 223,
+          "end_line": 223,
+          "sha256": "6e00196e68bff690116452dd80ab821d6b035d5321b41133ba6ea4d14486345d",
+          "source_text": "        blocked = bool(gated) and not prds_done"
+        },
+        {
+          "path": "skills/run-autopilot/cli/loop_act.py",
+          "anchor": "L225",
+          "start_line": 225,
+          "end_line": 225,
+          "sha256": "8ff2a507306705d0c74c7890cbc17c9a16c91201728dfa2eca317d5d43788ddf",
+          "source_text": "            suffix += f\" {len(gated)} still gated by eligibility: {', '.join(gated)}.\""
+        },
+        {
+          "path": "skills/run-autopilot/cli/loop_act.py",
+          "anchor": "L226",
+          "start_line": 226,
+          "end_line": 226,
+          "sha256": "2740812a26321a1e8c0a1f4397220d4e5529e3714eeda10b3000226611860102",
+          "source_text": "        headline = \"Backlog blocked.\" if blocked else \"Backlog drained.\""
+        }
+      ],
+      "inventory_anchor": {
+        "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
+        "line": 995
+      }
+    },
+    {
+      "source_behavior_id": "BEH-568",
+      "kind": "expanded",
+      "parent_id": "R02",
+      "category": "Documented behavior sections",
+      "text": "| BEH-568 | `wave.json` worktree path accepts both layouts | [skills/run-autopilot/cli/wave.py:425](../../../../../claude-autopilot/skills/run-autopilot/cli/wave.py#L425) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |",
+      "classification": "redesign",
+      "code_only": false,
+      "source_anchors": [
+        {
+          "path": "skills/run-autopilot/cli/wave.py",
+          "anchor": "L425",
+          "start_line": 425,
+          "end_line": 425,
+          "sha256": "0aec506260b51acf59be15bb67abe8fcc95bff6b2db2f96830e82e4816c4fbcb",
+          "source_text": "        beside = f\"{repo.parent}/{repo.name}-l{order}\""
+        },
+        {
+          "path": "skills/run-autopilot/cli/wave.py",
+          "anchor": "L426",
+          "start_line": 426,
+          "end_line": 426,
+          "sha256": "3cd81f3155d9dcad0e702bdf56bafef3c7324a09af3af8bac568bac4cae2826b",
+          "source_text": "        if each[\"worktree\"] not in {_format_worktree(repo, order), beside}:"
+        }
+      ],
+      "inventory_anchor": {
+        "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
+        "line": 996
+      }
+    },
+    {
       "source_behavior_id": "UTIL-001",
       "kind": "expanded",
       "parent_id": "R10",
@@ -31834,7 +31916,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1002
+        "line": 1004
       }
     },
     {
@@ -31857,7 +31939,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1003
+        "line": 1005
       }
     },
     {
@@ -31880,7 +31962,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1004
+        "line": 1006
       }
     },
     {
@@ -31903,7 +31985,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1005
+        "line": 1007
       }
     },
     {
@@ -31926,7 +32008,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1006
+        "line": 1008
       }
     },
     {
@@ -31949,7 +32031,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1007
+        "line": 1009
       }
     },
     {
@@ -31972,7 +32054,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1008
+        "line": 1010
       }
     },
     {
@@ -31995,7 +32077,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1009
+        "line": 1011
       }
     },
     {
@@ -32018,7 +32100,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1010
+        "line": 1012
       }
     },
     {
@@ -32041,7 +32123,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1011
+        "line": 1013
       }
     },
     {
@@ -32064,7 +32146,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1012
+        "line": 1014
       }
     },
     {
@@ -32087,7 +32169,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1013
+        "line": 1015
       }
     },
     {
@@ -32110,7 +32192,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1014
+        "line": 1016
       }
     },
     {
@@ -32133,7 +32215,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1015
+        "line": 1017
       }
     },
     {
@@ -32156,7 +32238,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1016
+        "line": 1018
       }
     },
     {
@@ -32179,7 +32261,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1017
+        "line": 1019
       }
     },
     {
@@ -32202,7 +32284,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1018
+        "line": 1020
       }
     },
     {
@@ -32225,7 +32307,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1019
+        "line": 1021
       }
     },
     {
@@ -32248,7 +32330,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1020
+        "line": 1022
       }
     },
     {
@@ -32271,7 +32353,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1021
+        "line": 1023
       }
     },
     {
@@ -32294,7 +32376,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1022
+        "line": 1024
       }
     },
     {
@@ -32317,7 +32399,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1023
+        "line": 1025
       }
     },
     {
@@ -32340,7 +32422,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1024
+        "line": 1026
       }
     },
     {
@@ -32363,7 +32445,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1025
+        "line": 1027
       }
     },
     {
@@ -32386,7 +32468,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1026
+        "line": 1028
       }
     },
     {
@@ -32409,7 +32491,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1027
+        "line": 1029
       }
     },
     {
@@ -32432,7 +32514,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1028
+        "line": 1030
       }
     },
     {
@@ -32455,7 +32537,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1029
+        "line": 1031
       }
     },
     {
@@ -32478,7 +32560,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1030
+        "line": 1032
       }
     },
     {
@@ -32501,7 +32583,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1031
+        "line": 1033
       }
     },
     {
@@ -32524,7 +32606,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1032
+        "line": 1034
       }
     },
     {
@@ -32547,7 +32629,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1033
+        "line": 1035
       }
     },
     {
@@ -32570,7 +32652,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1034
+        "line": 1036
       }
     },
     {
@@ -32593,7 +32675,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1035
+        "line": 1037
       }
     },
     {
@@ -32616,7 +32698,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1036
+        "line": 1038
       }
     },
     {
@@ -32639,7 +32721,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1037
+        "line": 1039
       }
     },
     {
@@ -32662,7 +32744,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1038
+        "line": 1040
       }
     },
     {
@@ -32685,7 +32767,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1039
+        "line": 1041
       }
     },
     {
@@ -32708,7 +32790,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1040
+        "line": 1042
       }
     },
     {
@@ -32731,7 +32813,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1041
+        "line": 1043
       }
     },
     {
@@ -32754,7 +32836,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1042
+        "line": 1044
       }
     },
     {
@@ -32777,7 +32859,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1043
+        "line": 1045
       }
     },
     {
@@ -32800,7 +32882,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1044
+        "line": 1046
       }
     },
     {
@@ -32823,7 +32905,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1045
+        "line": 1047
       }
     },
     {
@@ -32846,7 +32928,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1046
+        "line": 1048
       }
     },
     {
@@ -32869,7 +32951,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1047
+        "line": 1049
       }
     },
     {
@@ -32892,7 +32974,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1048
+        "line": 1050
       }
     },
     {
@@ -32915,7 +32997,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1049
+        "line": 1051
       }
     },
     {
@@ -32938,7 +33020,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1050
+        "line": 1052
       }
     },
     {
@@ -32961,7 +33043,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1051
+        "line": 1053
       }
     },
     {
@@ -32984,7 +33066,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1052
+        "line": 1054
       }
     },
     {
@@ -33007,7 +33089,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1053
+        "line": 1055
       }
     },
     {
@@ -33030,7 +33112,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1054
+        "line": 1056
       }
     },
     {
@@ -33053,7 +33135,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1055
+        "line": 1057
       }
     },
     {
@@ -33076,7 +33158,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1056
+        "line": 1058
       }
     },
     {
@@ -33099,7 +33181,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1057
+        "line": 1059
       }
     },
     {
@@ -33122,7 +33204,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1058
+        "line": 1060
       }
     },
     {
@@ -33145,7 +33227,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1059
+        "line": 1061
       }
     },
     {
@@ -33168,7 +33250,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1060
+        "line": 1062
       }
     },
     {
@@ -33191,7 +33273,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1061
+        "line": 1063
       }
     },
     {
@@ -33214,7 +33296,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1062
+        "line": 1064
       }
     },
     {
@@ -33237,7 +33319,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1063
+        "line": 1065
       }
     },
     {
@@ -33260,7 +33342,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1064
+        "line": 1066
       }
     },
     {
@@ -33283,7 +33365,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1065
+        "line": 1067
       }
     },
     {
@@ -33306,7 +33388,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1066
+        "line": 1068
       }
     },
     {
@@ -33329,7 +33411,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1067
+        "line": 1069
       }
     },
     {
@@ -33352,7 +33434,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1068
+        "line": 1070
       }
     },
     {
@@ -33375,7 +33457,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1069
+        "line": 1071
       }
     },
     {
@@ -33398,7 +33480,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1070
+        "line": 1072
       }
     },
     {
@@ -33421,7 +33503,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1071
+        "line": 1073
       }
     },
     {
@@ -33444,7 +33526,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1072
+        "line": 1074
       }
     },
     {
@@ -33467,7 +33549,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1073
+        "line": 1075
       }
     },
     {
@@ -33490,7 +33572,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1074
+        "line": 1076
       }
     },
     {
@@ -33513,7 +33595,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1075
+        "line": 1077
       }
     },
     {
@@ -33536,7 +33618,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1076
+        "line": 1078
       }
     },
     {
@@ -33559,7 +33641,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1077
+        "line": 1079
       }
     },
     {
@@ -33582,7 +33664,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1078
+        "line": 1080
       }
     },
     {
@@ -33605,7 +33687,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1079
+        "line": 1081
       }
     },
     {
@@ -33628,7 +33710,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1080
+        "line": 1082
       }
     },
     {
@@ -33651,7 +33733,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1081
+        "line": 1083
       }
     },
     {
@@ -33674,7 +33756,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1082
+        "line": 1084
       }
     },
     {
@@ -33697,7 +33779,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1083
+        "line": 1085
       }
     },
     {
@@ -33720,7 +33802,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1084
+        "line": 1086
       }
     },
     {
@@ -33743,7 +33825,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1085
+        "line": 1087
       }
     },
     {
@@ -33766,7 +33848,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1086
+        "line": 1088
       }
     },
     {
@@ -33789,7 +33871,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1087
+        "line": 1089
       }
     },
     {
@@ -33806,13 +33888,13 @@
           "anchor": "waves-parallel-lanes-over-one-backlog",
           "heading": "Waves (parallel lanes over one backlog)",
           "start_line": 1,
-          "end_line": 262,
-          "sha256": "06fb468da688a4db0cd84a903d78bfc0aeb8e403aed36119a0645ec3255659c3"
+          "end_line": 265,
+          "sha256": "b7a39d6390c7a08f1afedd146f4188602951deb5e02f9b39bf06e565edc0b56d"
         }
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1088
+        "line": 1090
       }
     },
     {
@@ -33835,7 +33917,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1089
+        "line": 1091
       }
     },
     {
@@ -33858,7 +33940,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1090
+        "line": 1092
       }
     },
     {
@@ -33881,7 +33963,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1091
+        "line": 1093
       }
     },
     {
@@ -33904,7 +33986,7 @@
       ],
       "inventory_anchor": {
         "path": "docs/dev/project-management/discovery/00011-autopilot-agent-plugins-inventory.md",
-        "line": 1092
+        "line": 1094
       }
     },
     {
@@ -40691,8 +40773,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "wave-run",
           "heading": "wave run",
-          "start_line": 198,
-          "end_line": 244,
+          "start_line": 201,
+          "end_line": 247,
           "sha256": "06ef2e18cd27afe3a33daa99ad7d825b9df208545ba11b6bccb5bd3f68586188"
         }
       ]
@@ -40708,8 +40790,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "wave-run",
           "heading": "wave run",
-          "start_line": 198,
-          "end_line": 244,
+          "start_line": 201,
+          "end_line": 247,
           "sha256": "06ef2e18cd27afe3a33daa99ad7d825b9df208545ba11b6bccb5bd3f68586188"
         }
       ]
@@ -40821,6 +40903,23 @@
           "start_line": 62,
           "end_line": 82,
           "sha256": "1014bfec9f6eab5075416e9773026ec7f661f0d6066f4606b752a2d608e13fd3"
+        }
+      ]
+    },
+    {
+      "source_behavior_id": "environment:AUTOPILOT_WORKTREE_ROOT",
+      "kind": "environment",
+      "name": "AUTOPILOT_WORKTREE_ROOT",
+      "text": "`AUTOPILOT_WORKTREE_ROOT` is set, every wave worktree (lanes and the assembly)",
+      "code_only": false,
+      "source_anchors": [
+        {
+          "path": "skills/run-autopilot/references/waves.md",
+          "anchor": "autopilot-wave-plan---max-lanes-n",
+          "heading": "`autopilot wave plan [--max-lanes N]`",
+          "start_line": 14,
+          "end_line": 44,
+          "sha256": "4d4dde464d9ba88a97c4afd50875554b26eda642662780b7becd2f6a0208ca06"
         }
       ]
     },
@@ -41093,8 +41192,8 @@
           "path": "skills/run-autopilot/references/waves.md",
           "anchor": "autopilot-wave-status",
           "heading": "`autopilot wave status`",
-          "start_line": 62,
-          "end_line": 75,
+          "start_line": 65,
+          "end_line": 78,
           "sha256": "04f5957d0f8b90908542fc7667420c40b6c67afafde7f1055c70589263ed482c"
         }
       ]
@@ -41630,25 +41729,25 @@
         },
         {
           "path": "skills/run-autopilot/cli/wave.py",
-          "anchor": "L204",
-          "start_line": 204,
-          "end_line": 204,
+          "anchor": "L214",
+          "start_line": 214,
+          "end_line": 214,
           "sha256": "ce1864cac5bbc54c81b9a170631d355c8a0049ecba0c1be163e7693c5b7f8bee",
           "source_text": "    \"\"\"Hold an exclusive flock on the sibling `<wave_path>.lock` for the body.\"\"\""
         },
         {
           "path": "skills/run-autopilot/cli/wave.py",
-          "anchor": "L206",
-          "start_line": 206,
-          "end_line": 206,
+          "anchor": "L216",
+          "start_line": 216,
+          "end_line": 216,
           "sha256": "abdeff791baf9e66819c94527024d862cf03243ac94c38bc53c38092211f4ca0",
           "source_text": "        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)"
         },
         {
           "path": "skills/run-autopilot/cli/wave.py",
-          "anchor": "L321",
-          "start_line": 321,
-          "end_line": 321,
+          "anchor": "L331",
+          "start_line": 331,
+          "end_line": 331,
           "sha256": "301631e97995d5aea7156d6259a7a4e664c3d49b18e76dafc4a5ef520d1fe04a",
           "source_text": "    # 2**31 or more raises OverflowError out of os.killpg. abort() signals this."
         },
@@ -42899,6 +42998,8 @@
     "BEH-564",
     "BEH-565",
     "BEH-566",
+    "BEH-567",
+    "BEH-568",
     "UTIL-001",
     "UTIL-002",
     "UTIL-003",
@@ -43280,6 +43381,7 @@
     "environment:CODEX_SANDBOX_NETWORK_DISABLED",
     "environment:GEMINI_FALLBACK_TIMEOUT",
     "environment:GEMINI_PIN_OK",
+    "environment:AUTOPILOT_WORKTREE_ROOT",
     "frontmatter:catchup",
     "frontmatter:design",
     "frontmatter:doubt_reviewer",
@@ -44240,6 +44342,8 @@
     "BEH-564",
     "BEH-565",
     "BEH-566",
+    "BEH-567",
+    "BEH-568",
     "UTIL-001",
     "UTIL-002",
     "UTIL-003",
@@ -44667,6 +44771,7 @@
     "environment:CODEX_SANDBOX_NETWORK_DISABLED",
     "environment:GEMINI_FALLBACK_TIMEOUT",
     "environment:GEMINI_PIN_OK",
+    "environment:AUTOPILOT_WORKTREE_ROOT",
     "frontmatter:catchup",
     "frontmatter:design",
     "frontmatter:doubt_reviewer",
@@ -52005,6 +52110,14 @@
       "git_blob_id": "ad0c07db21ef073c506fc9f3a9ce7c7afe248e96",
       "source_blob_sha256": "a156c32fcdc4082118ca855339c430a29ddf8d796ac09f689fca49763f93ff20",
       "case_sha256": "a156c32fcdc4082118ca855339c430a29ddf8d796ac09f689fca49763f93ff20"
+    },
+    {
+      "source_regression_id": "skills/review-work-completion/scripts/test_gather_context_root.sh",
+      "source_path": "skills/review-work-completion/scripts/test_gather_context_root.sh",
+      "test_identity": "script-or-module",
+      "git_blob_id": "d017782d15db3cb05403069ed09865b1ff2dffff",
+      "source_blob_sha256": "ce806cf19797135617cc9fc8cdedbefe03a657fe083cc28c54a48a9701aca123",
+      "case_sha256": "ce806cf19797135617cc9fc8cdedbefe03a657fe083cc28c54a48a9701aca123"
     },
     {
       "source_regression_id": "skills/review-work-completion/scripts/test_lane_wait_prose.py::test_watcher_prompts_wait_in_long_calls",
@@ -62121,8 +62234,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_stand_down_marker_pauses_without_retry_or_park",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_stand_down_marker_pauses_without_retry_or_park",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 33,
       "end_line": 56,
       "case_sha256": "f3d954e35a8aad6aefbe4e8f75db4f285a5260fc5c23f96eb1c57bdd06106e1f",
@@ -62132,8 +62245,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_empty_stand_down_marker_reads_as_operator_pause",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_empty_stand_down_marker_reads_as_operator_pause",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 59,
       "end_line": 71,
       "case_sha256": "d5c96cb4d3ce3fc6d93908c0fb3c093ad3f86ced83e1fcdf8b3c009becc31f04",
@@ -62143,8 +62256,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_park_notification_names_the_reason",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_park_notification_names_the_reason",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 74,
       "end_line": 87,
       "case_sha256": "be5f14138824b95796fc607f03504ffcd73bda98cc302711d35f8e04f939a006",
@@ -62154,8 +62267,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_failed_invalidation_marks_the_child_entry_stale",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_failed_invalidation_marks_the_child_entry_stale",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 90,
       "end_line": 111,
       "case_sha256": "28cd765452b0196256c9c16bf2ea2ffccd9c4dd058d0cf3659d541386851ab1b",
@@ -62165,8 +62278,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_stale_entry_marker_does_not_leak_into_a_later_successful_launch",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_stale_entry_marker_does_not_leak_into_a_later_successful_launch",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 114,
       "end_line": 152,
       "case_sha256": "d102ba3a177d0586afeeea6534a456d86d774ae81f9aaba5e59d18b556962fe6",
@@ -62176,8 +62289,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_run_agoge_skips_a_zero_drain",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_run_agoge_skips_a_zero_drain",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 158,
       "end_line": 161,
       "case_sha256": "a499b1ff6333cc9e2fe0ab2de157aeed729dc7d1e2ef4ee75ed1528d5eab248e",
@@ -62187,8 +62300,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_run_agoge_launches_authorized_and_logs",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_run_agoge_launches_authorized_and_logs",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 176,
       "end_line": 191,
       "case_sha256": "ab3598f416dbcf1583b9cdefd4b16e687040a0981ed30cd9feca8b38b9e1ce3f",
@@ -62198,8 +62311,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_run_agoge_brake_removes_only_the_flag",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_run_agoge_brake_removes_only_the_flag",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 194,
       "end_line": 207,
       "case_sha256": "d0694f557a2a2774af45b9e3744c33451c53b990b043a196e3829f96a49ada1f",
@@ -62209,8 +62322,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_run_agoge_failure_is_swallowed_and_reported",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_run_agoge_failure_is_swallowed_and_reported",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 210,
       "end_line": 223,
       "case_sha256": "1996df1d869da75a5dfe7800bd0daaa1d8d411d5869d0fb204686015cdd961b0",
@@ -62220,8 +62333,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_run_agoge_scrubs_host_markers",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_run_agoge_scrubs_host_markers",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 237,
       "end_line": 249,
       "case_sha256": "385fba97500ed7f8efadd6349fe78360f31536ea1aa0d7e9d8d4822f466ce064",
@@ -62231,8 +62344,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_run_agoge_default_cap_is_two_hours",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_run_agoge_default_cap_is_two_hours",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 252,
       "end_line": 265,
       "case_sha256": "fffb8e58b72e7a017a41c840f11799a0cbd33c601ff680aee03a73b383e1d137",
@@ -62242,8 +62355,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_run_agoge_cap_env_overrides_the_default",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_run_agoge_cap_env_overrides_the_default",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 268,
       "end_line": 281,
       "case_sha256": "461d5d4a27eede83a412896f6506eea8e00c674d0d058f5624a8f17945ffc6db",
@@ -62253,11 +62366,44 @@
       "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_drained_branch_runs_purge_and_agoge_with_the_count",
       "source_path": "skills/run-autopilot/cli/test_loop_act.py",
       "test_identity": "test_drained_branch_runs_purge_and_agoge_with_the_count",
-      "git_blob_id": "fb566154ba8a502371fed2d498c2766941d1961d",
-      "source_blob_sha256": "245eb8069b4b529edd223129d062d3813fb80e047ffbb5a052a6b3fbf62114b2",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
       "start_line": 284,
       "end_line": 302,
       "case_sha256": "5baa482bc17a5611e3ea02452047110d36f8284bfe6afd23c19ae919694eefd1",
+      "parameterization": []
+    },
+    {
+      "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_every_pick_gated_says_blocked_and_names_the_prds",
+      "source_path": "skills/run-autopilot/cli/test_loop_act.py",
+      "test_identity": "test_every_pick_gated_says_blocked_and_names_the_prds",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
+      "start_line": 305,
+      "end_line": 325,
+      "case_sha256": "e605f4727731eb4c451dccff92ad3b63c66fd80532fdda82b61f6e6aaba721f8",
+      "parameterization": []
+    },
+    {
+      "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_a_drain_with_some_picks_gated_still_lists_them",
+      "source_path": "skills/run-autopilot/cli/test_loop_act.py",
+      "test_identity": "test_a_drain_with_some_picks_gated_still_lists_them",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
+      "start_line": 328,
+      "end_line": 339,
+      "case_sha256": "f55286c0507c2e8ac6b890fee3c3f2bb3b5e3580f1da044c80c89123b6eed391",
+      "parameterization": []
+    },
+    {
+      "source_regression_id": "skills/run-autopilot/cli/test_loop_act.py::test_gated_prds_ignores_malformed_entries_and_keeps_odd_names",
+      "source_path": "skills/run-autopilot/cli/test_loop_act.py",
+      "test_identity": "test_gated_prds_ignores_malformed_entries_and_keeps_odd_names",
+      "git_blob_id": "1b95a3e0cf642b35946f8c5939372a6979fa765a",
+      "source_blob_sha256": "f185e6aacfa6a6b9c5f207120e40e184bcd3ac371577b9de18d6d331a178f4c4",
+      "start_line": 342,
+      "end_line": 348,
+      "case_sha256": "c267691bb1ce797194db0a9659662ebfa709132e23ce1720d7196ff4d35b2951",
       "parameterization": []
     },
     {
@@ -79172,8 +79318,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_keep_both_keeps_both_sides_in_file_order",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_keep_both_keeps_both_sides_in_file_order",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
       "start_line": 52,
       "end_line": 70,
       "case_sha256": "c3757b6ebf3995d72dc66cabfb6c7cefbe1e7e5cc02a568cf23d1c0c1b527d5f",
@@ -79183,8 +79329,8 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_keep_both_leaves_a_clean_file_alone",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_keep_both_leaves_a_clean_file_alone",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
       "start_line": 73,
       "end_line": 87,
       "case_sha256": "77134057fea34023afaa4d1ec1854431aed70462c75f1e335d2a7062d158b2e4",
@@ -79194,21 +79340,43 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_assemble_merges_drained_lanes_in_order",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_assemble_merges_drained_lanes_in_order",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
       "start_line": 198,
       "end_line": 236,
       "case_sha256": "b223f1acf3b00c2b405b5d71df5f783867b8470cfc6824b4b257dc819f1d1199",
       "parameterization": []
     },
     {
+      "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_worktree_root_setting_moves_lane_and_assembly_worktrees_under_it",
+      "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
+      "test_identity": "test_worktree_root_setting_moves_lane_and_assembly_worktrees_under_it",
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 239,
+      "end_line": 255,
+      "case_sha256": "1d18431d97a40cb774e6707869b130084ef3abcbcad496d5e24eb7561d2f3b29",
+      "parameterization": []
+    },
+    {
+      "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_wave_planned_beside_the_repo_stays_valid_once_the_root_is_set",
+      "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
+      "test_identity": "test_wave_planned_beside_the_repo_stays_valid_once_the_root_is_set",
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 258,
+      "end_line": 268,
+      "case_sha256": "b9b6d96536769b8036c31bb02de33d5fdeb123d9109cf0a682d5f072a0b1577f",
+      "parameterization": []
+    },
+    {
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_append_only_conflicts_keep_both_sides_in_order",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_append_only_conflicts_keep_both_sides_in_order",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 239,
-      "end_line": 265,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 271,
+      "end_line": 297,
       "case_sha256": "f522eabcd359c8e64465febee1bbb385481d3e05874ff5c678e71c040d7fb22d",
       "parameterization": []
     },
@@ -79216,10 +79384,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_other_conflict_keeps_the_lane_and_records_assembly_conflict",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_other_conflict_keeps_the_lane_and_records_assembly_conflict",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 268,
-      "end_line": 310,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 300,
+      "end_line": 342,
       "case_sha256": "b5f28f9d89bf3034e47663738a3a66229d30a191adc3934a62a0b52ecdba3b4c",
       "parameterization": []
     },
@@ -79227,10 +79395,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_checks_failure_undoes_the_lane_merge_and_keeps_it",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_checks_failure_undoes_the_lane_merge_and_keeps_it",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 313,
-      "end_line": 353,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 345,
+      "end_line": 385,
       "case_sha256": "4c8d880e71e08f0296d964fe324adbd5304522ed7ea32af1f691535ac945287e",
       "parameterization": []
     },
@@ -79238,10 +79406,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_merge_lane_clears_stale_conflict_paths_before_a_later_checks_failed",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_merge_lane_clears_stale_conflict_paths_before_a_later_checks_failed",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 356,
-      "end_line": 402,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 388,
+      "end_line": 434,
       "case_sha256": "02d309f968ff8e206bc2fc9632fcb35279d37ac3a380da71d5f8094993528883",
       "parameterization": []
     },
@@ -79249,10 +79417,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_unfinished_lane_is_skipped_not_merged",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_unfinished_lane_is_skipped_not_merged",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 405,
-      "end_line": 425,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 437,
+      "end_line": 457,
       "case_sha256": "5ab71c6613b20e34c894108f81c7d9f1c233000f8f4d41535c947ae971b8faf0",
       "parameterization": [
         "pytest.mark.parametrize(\"next_phase\", [\"work\", \"review\"])"
@@ -79262,10 +79430,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_live_lane_refuses_assembly",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_live_lane_refuses_assembly",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 428,
-      "end_line": 454,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 460,
+      "end_line": 486,
       "case_sha256": "aab5d3279aff0480b9168bcff83e6cd662ab3a290603714b92caaf97e6bc8453",
       "parameterization": [
         "pytest.mark.parametrize(\"live_name\", [\"l1\", \"l2\", \"l3\"])"
@@ -79275,10 +79443,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_assemble_refuses_a_foreign_dirty_tree",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_assemble_refuses_a_foreign_dirty_tree",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 473,
-      "end_line": 486,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 505,
+      "end_line": 518,
       "case_sha256": "7233804e45de9bceb5e55e19a80bbda237e12958fd1cf27b46e610198188f27e",
       "parameterization": []
     },
@@ -79286,10 +79454,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_assemble_refuses_foreign_dirt_beside_dirt_inside_the_store",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_assemble_refuses_foreign_dirt_beside_dirt_inside_the_store",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 489,
-      "end_line": 502,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 521,
+      "end_line": 534,
       "case_sha256": "448556a851dac83602662ce62615ac9a8b1a346cc8c251eb2fc42a47f2a6dfcb",
       "parameterization": [
         "pytest.mark.parametrize(\"case\", FOREIGN_CASES)"
@@ -79299,10 +79467,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_assemble_ignores_a_tree_dirty_only_inside_the_store",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_assemble_ignores_a_tree_dirty_only_inside_the_store",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 505,
-      "end_line": 518,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 537,
+      "end_line": 550,
       "case_sha256": "d4c5ac1f473cddb6db007ea834baf9172d676305bd6fa5502c242389937d90c7",
       "parameterization": []
     },
@@ -79310,10 +79478,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_assemble_records_each_lanes_files_and_integrator_trailers",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_assemble_records_each_lanes_files_and_integrator_trailers",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 521,
-      "end_line": 567,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 553,
+      "end_line": 599,
       "case_sha256": "61dd8a6250fdc6a6204982795c09eb92daf64793b6200892e437cc61ed05cb18",
       "parameterization": []
     },
@@ -79321,10 +79489,10 @@
       "source_regression_id": "skills/run-autopilot/cli/test_wave_assemble.py::test_docs_name_the_site_and_the_summary",
       "source_path": "skills/run-autopilot/cli/test_wave_assemble.py",
       "test_identity": "test_docs_name_the_site_and_the_summary",
-      "git_blob_id": "43ceebe63a7989f293e3e83f7e59df0f251b70da",
-      "source_blob_sha256": "6b275caa583d4155d4ae221de0c3cd1bed7b364cf107cf8c30d6e09bef741605",
-      "start_line": 598,
-      "end_line": 635,
+      "git_blob_id": "4e494f9f0e6b11c62bc363c3615dc11a2bcbcf75",
+      "source_blob_sha256": "c5a65a973b9256654e9303cca463f86d7aaabcaf34a6f8013a8172d5f8076b6d",
+      "start_line": 630,
+      "end_line": 667,
       "case_sha256": "c885f9835aee893f8253d880764903afa81f6cb99decead43e6b37d954bf76e7",
       "parameterization": []
     },
@@ -100604,6 +100772,7 @@
     "skills/review-work-completion/scripts/test_gather_context_committed_range.sh",
     "skills/review-work-completion/scripts/test_gather_context_id.sh",
     "skills/review-work-completion/scripts/test_gather_context_paths.sh",
+    "skills/review-work-completion/scripts/test_gather_context_root.sh",
     "skills/review-work-completion/scripts/test_lane_wait_prose.py::test_watcher_prompts_wait_in_long_calls",
     "skills/review-work-completion/scripts/test_lane_wait_prose.py::test_design_review_waits_once_and_never_polls",
     "skills/review-work-completion/scripts/test_lane_wait_prose.py::test_no_prose_keeps_the_hundred_second_budget",
@@ -101520,6 +101689,9 @@
     "skills/run-autopilot/cli/test_loop_act.py::test_run_agoge_default_cap_is_two_hours",
     "skills/run-autopilot/cli/test_loop_act.py::test_run_agoge_cap_env_overrides_the_default",
     "skills/run-autopilot/cli/test_loop_act.py::test_drained_branch_runs_purge_and_agoge_with_the_count",
+    "skills/run-autopilot/cli/test_loop_act.py::test_every_pick_gated_says_blocked_and_names_the_prds",
+    "skills/run-autopilot/cli/test_loop_act.py::test_a_drain_with_some_picks_gated_still_lists_them",
+    "skills/run-autopilot/cli/test_loop_act.py::test_gated_prds_ignores_malformed_entries_and_keeps_odd_names",
     "skills/run-autopilot/cli/test_loop_budget.py::test_budget_park_lands_prd_in_hold_and_next_prd_launches",
     "skills/run-autopilot/cli/test_loop_budget.py::test_budget_resets_after_resume_from_hold",
     "skills/run-autopilot/cli/test_loop_budget.py::test_budget_zero_disables",
@@ -103046,6 +103218,8 @@
     "skills/run-autopilot/cli/test_wave_assemble.py::test_keep_both_keeps_both_sides_in_file_order",
     "skills/run-autopilot/cli/test_wave_assemble.py::test_keep_both_leaves_a_clean_file_alone",
     "skills/run-autopilot/cli/test_wave_assemble.py::test_assemble_merges_drained_lanes_in_order",
+    "skills/run-autopilot/cli/test_wave_assemble.py::test_worktree_root_setting_moves_lane_and_assembly_worktrees_under_it",
+    "skills/run-autopilot/cli/test_wave_assemble.py::test_wave_planned_beside_the_repo_stays_valid_once_the_root_is_set",
     "skills/run-autopilot/cli/test_wave_assemble.py::test_append_only_conflicts_keep_both_sides_in_order",
     "skills/run-autopilot/cli/test_wave_assemble.py::test_other_conflict_keeps_the_lane_and_records_assembly_conflict",
     "skills/run-autopilot/cli/test_wave_assemble.py::test_checks_failure_undoes_the_lane_merge_and_keeps_it",

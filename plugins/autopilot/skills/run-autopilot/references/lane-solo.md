@@ -1,5 +1,9 @@
 # Solo lane runbook
 
+## Overview
+
+> Requires: `run-autopilot.run` (controller-required).
+
 The procedure Phase 0 step 5.5 (`references/phase-build.md`) follows when
 `state.lane_effective == "solo"`: a PRD that names no production path (docs,
 prose, tests, config) builds in this one session, takes one zero-context
@@ -14,6 +18,8 @@ The session runs at `session_model` (default sonnet) or a promotion signal
 `default_model` is inert in solo, which dispatches no implementor.
 
 ## 1. Mirror
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Capture `work_start_sha` and `repo_root` (and `git_dir` for a bare-repo
 root) first, on every entry, exactly per the Phase 3 invariants (core
@@ -42,6 +48,8 @@ legacy-absent (`skills/plan-tasks/SKILL.md` step 4 is the payload contract).
 Capture the printed id per task.
 
 ## 2. Implement
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Per task, in order:
 
@@ -84,6 +92,8 @@ task (Phase 0 finds `state.lane_effective == "solo"` and re-enters here).
 
 ## 3. Suite
 
+> Requires: `run-autopilot.run` (controller-required).
+
 After the last task, run the repo suite once under
 `${CLAUDE_PLUGIN_ROOT}/skills/work/references/final-verification.md` § Recorded
 verification result: `autopilot verify --gate-command "<full suite command>"
@@ -94,6 +104,8 @@ fixed in-session as its own task-shaped commit before step 4; a suite that
 stays red is the `suite_red` signal below.
 
 ## 4. Escalation checks
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Code decides whether the finished build may take the single review pass:
 
@@ -134,6 +146,8 @@ production path or adds a security-ish line must escalate exactly as the
 build would have.
 
 ## 5. Review
+
+> Requires: `run-autopilot.run` (controller-required).
 
 One zero-context review of the whole range, under fast-track's consensus
 rule verbatim (`skills/fast-track/SKILL.md` § Roster): the `review-fanout`
@@ -236,6 +250,8 @@ no file and runs. `-review-1.md` is written only on the close exit of
 step 6.
 
 ## 6. Close
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Two exits, both through `autopilot phase-done`:
 

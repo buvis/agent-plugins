@@ -1,5 +1,9 @@
 # Batch Report Format
 
+## Overview
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 File: `docs/dev/project-management/autopilot/reports/{batch_id}-report.md`
 
 Created at first PRD completion, appended after each subsequent PRD. Never
@@ -10,6 +14,8 @@ time (pinned in core SKILL.md § "Phase 9 invariants"); the CLI builds the
 filename from state and never globs `reports/*.md`.
 
 ## Rendering (mechanic — lives in the CLI)
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 `autopilot render report` (cli/render_report.py, PRD 00107) owns the layout;
 `cli/golden/expected/report-section.md` pins it. Three forms:
@@ -23,6 +29,8 @@ filename from state and never globs `reports/*.md`.
   form instead of a full section (PRD 00017 loop-mode stall).
 
 ## What the batch summary carries about skips
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 `- PRDs skipped: N` renders directly under `- PRDs completed: N`, **always,
 zero included**. That is the point of the line: a drain whose whole backlog
@@ -44,6 +52,8 @@ Records without a `lane_effective` (bare strings, pre-lane dicts) append
 `; unclassified N`, only when N > 0.
 
 ## What a completed-PRD section carries
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 One `## {prd_filename}` section per PRD: completion stamp, cycles, task
 counts, then only the subsections whose sources are non-empty:
@@ -99,6 +109,8 @@ Absent fields never fail the render: empty arrays omit their section,
 and a `codex_probe` from another batch renders `codex probe: not run`.
 
 ## Wave summary report
+
+> Policy reference: `run-autopilot.wave` (ovcaq-required); not executable here.
 
 `autopilot wave assemble` writes this wave summary report to
 `docs/dev/project-management/autopilot/reports/<wave id>-wave.md`, a sibling

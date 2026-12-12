@@ -1,10 +1,16 @@
 # Audit Log Format
 
+## Overview
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
+
 File: `docs/dev/project-management/reviews/<prd-base>-audit.md` (`<prd-base>` = PRD filename
 without `.md`). The path is derived purely from the PRD base name, so every
 session resolves the identical file with no session-specific state.
 
 ## Rendering (mechanic — lives in the CLI)
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 `autopilot render audit` (cli/render_audit.py, PRD 00107) renders the whole
 file ONCE from the `state.json` decision arrays and is the ONLY writer:
@@ -15,6 +21,8 @@ the header plus `no decisions recorded`. Entry field mapping and the exact
 layout are pinned by `cli/golden/expected/audit.md`.
 
 ## Decision Sources
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 Three state arrays produce entries, each with a fixed `<PHASE>` label:
 
@@ -32,6 +40,8 @@ state array — a Phase 2 planning clarification is written to
 PAUSE site, or it never reaches the audit log.
 
 ## decisions.md Projection (judgment — stays with the model)
+
+> Requires: `run-autopilot.run` (controller-required).
 
 Invoked by `references/phase-done.md` Phase 9 step 7b, and only when
 `docs/dev/project-management/meta/decisions.md` exists (an opt-in global table; when absent, skip —
@@ -53,6 +63,8 @@ the model's call; that is why this step is prose. Dedupe: grep the decision
 summary against `decisions.md` before appending; skip if present.
 
 ## Relationship to state.json
+
+> Policy reference: `run-autopilot.run` (controller-required); not executable here.
 
 `state.json` remains the operational source of truth; decisions are NOT
 mirrored to `audit.md` incrementally. The audit log is the durable,

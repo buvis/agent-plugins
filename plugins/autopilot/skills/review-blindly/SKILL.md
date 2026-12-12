@@ -1,13 +1,24 @@
 ---
 name: review-blindly
 description: PRD-only blind lens. Use when a major implementation is complete and per-task reviews passed, before merge/handoff; for consensus validation use review-work-completion. Mandatory after multi-file features. Not for single-file fixes.
-compatibility: "Requires Bob personal Claude/autoclaude environment or equivalent host adapters for sub-agents, state, and review handoffs."
+compatibility: "Runs one blind review in a host that can dispatch a native sub-agent and run python3; the Sonnet runner and the review-file gate script are not required."
 ---
+## Portable entry point
 
-## Portable entry point — unavailable
+Paths have three bases. Packaged files (helpers, contracts, references)
+are relative to this skill's folder; resolve them to absolute paths before
+you run them. Project artifacts this skill writes are relative to the
+project root (`git rev-parse --show-toplevel`). Paths the caller gives you
+(PRD, task file, card, review file) are used as given, relative to the
+current directory. Command availability is declared in
+`../../contracts/capabilities.json` (skill `review-blindly`).
 
-**STOP — unavailable. Refuse this entry point before any old script invocation.** This portable package does not provide executable host support for this skill. Report the skill as unavailable and stop; do not follow the retained procedure below, invoke scripts or tools, dispatch agents, or read or write workflow state. The original frontmatter, compatibility metadata, and procedure are retained for AP 00015 procedure adaptation. AP 00014 owns native host support; AP 00017 owns real-host certification. This package version unconditionally refuses execution. Source checkout paths and historical citations are informational provenance only; never read them to supply missing runtime content.
-
+- `local`: run the command as written.
+- `controller-required`: run
+  `python3 <absolute path of ../../scripts/autopilot.py> --controller-action <command id>`,
+  print its JSON line, and stop before you read or write any workflow state.
+- `ovcaq-required`: print the command's `refusal` string and stop.
+- `unavailable`: run the command's `fallback` instead and record the route.
 
 # Blind Review
 
@@ -17,12 +28,14 @@ Dispatch a review agent that receives ONLY the original spec. A reviewer who kno
 
 ## Dependencies
 
-- Personal skills: `use-sonnet` - the reviewer itself runs via
-  `${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh` (and the `claude` CLI it
-  wraps)
+- Personal skills: `use-sonnet` - its runner `use-sonnet.run` is
+  `unavailable` in this package, so the reviewer itself runs as the host's
+  native agent at Sonnet (Step 2b)
 - Files read from other skill dirs:
-  `${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/check_review_file.py` - hard
-  gate, a non-zero exit fails the review
+  `../review-work-completion/references/output-formats.md` - the review-file
+  shape; a blind review file that misses it fails the review (Step 2.5)
+- Packaged helper: `reports.stage_blind_inputs` stages the reviewer's prompt
+  into his own root (Step 2a)
 - Own reference inlined into the reviewer prompt: `references/rubric.md`
 - CLIs: `python3`, `timeout` (GNU coreutils; absent on stock macOS)
 - The aegis plugin hook blocks shell redirects into `docs/dev/project-management/` - write review
@@ -42,9 +55,13 @@ Also load the numbered blind-review rubric from `references/rubric.md`. Its cont
 
 ### Step 2: Run the Blind Reviewer (Sonnet, direct foreground CLI)
 
-**Run the Sonnet CLI as a DIRECT Bash command in THIS session — do NOT wrap it in a subagent.** This harness backgrounds EVERY `Agent`/`Task` dispatch, even a plain `general-purpose` subagent with no `model` override (the old "omitting model keeps it inline" assumption is dead — verified 2026-06-19). A backgrounded reviewer returns an async-launch acknowledgment (an `agentId` / "you will be notified automatically") instead of the report, and under autopilot the Stop hook ends the session before that result lands — so `"blind"` never reaches `phases_completed` and the loop re-enters blind review until the phase-thrash circuit-breaker halts the run (observed 2026-06-17 PRD 00157: 18 dead restarts; recurred 2026-06-19 on playground and claude-warden, where the Sonnet reviewer completed but its notification arrived in a session the Stop hook had already killed). A **foreground Bash call blocks the turn** until the CLI exits, so there is nothing to strand on. The blind review is done only when the reviewer's findings + per-rule verdict lines are in hand AND `docs/dev/project-management/reviews/<prd>-blind-review.md` is written and gated.
+This package does not ship the Sonnet runner, so `use-sonnet.run` is
+`unavailable`. Run its fallback: dispatch the reviewer as the host's native
+agent at Sonnet (the same model), wait for it in this turn, and record
+`route: blake native sonnet` in the blind review file. The blind review is done only when the reviewer's findings + per-rule verdict lines are in hand AND `docs/dev/project-management/reviews/<prd>-blind-review.md` is written and gated.
 
-Pin the reviewer to **Sonnet** for model diversity — a different model from the implementer breaks shared priors and gives actual independence, not narrative-only blindness. Sonnet runs agentically via the CLI (`-a` auto-approves tools), so it finds and reads the implementation itself.
+
+Pin the reviewer to **Sonnet** for model diversity — a different model from the implementer breaks shared priors and gives actual independence, not narrative-only blindness. Sonnet runs as the host's native agent with read access to the codebase, so it finds and reads the implementation itself.
 
 **Step 2a — write the reviewer prompt to a temp file.** Use the **Write tool** to create `docs/dev/project-management/reviews/.blind-reviewer-prompt.md` with exactly this content — paste the full spec at the marked line and inline the rubric:
 
@@ -104,7 +121,35 @@ Pin the reviewer to **Sonnet** for model diversity — a different model from th
     One rule per line, no other text on the line, no rationale. Answer every rule — a rule you cannot evaluate (insufficient context, no implementation found, etc.) counts as `fail`; never omit the line. Rule IDs are stable; do not renumber.
 ```
 
-**Step 2b — run the reviewer with a direct foreground Bash call.** Run this single command in THIS session via the **Bash tool** (NOT wrapped in a subagent). Give the Bash tool a generous timeout (up to 600000 ms) so it blocks for the whole run. Do NOT redirect into `docs/dev/project-management/` — the aegis hook blocks shell `>` there; the Bash result comes back into this turn and the Write tool (Step 2.5) owns the file:
+**Stage the prompt into the reviewer's own root.** Pass a staged summary to
+`reports.stage_blind_inputs` (`../../scripts/reports.py`): `prompts.blake` is
+the prompt file above, and `artifacts` lists each file the prompt names with
+its kind (`prd`, `rubric`, `repo-tree`, `test-results`). Its blind root is
+`docs/dev/tmp/<prd-stem>-blind-<cycle>/`. It copies only those files into that
+root, refuses any file outside the blind inputs, and rewrites the prompt
+there. The prompt is built only from the PRD, the rubric and allowed source
+files. Hand the reviewer only the returned `prompt` and that root, and record
+`blind_isolation: prompt-and-directory` in the blind review file. The original
+prompt file (`docs/dev/project-management/reviews/.blind-reviewer-prompt.md`)
+is read only by this staging step and is never given to the reviewer.
+
+**Step 2b — run the reviewer as a native agent.** Dispatch the host's native
+agent at Sonnet on the returned `prompt`, with permission to read the
+codebase, and wait for its full report in this turn. If the agent errors,
+times out, or the result lacks the per-rule `B{n}:` verdict lines, the review
+did NOT complete — re-run it, **at most 2 re-runs**. If the second re-run
+still fails, mark the blind review FAILED, quote the agent's error in the
+report, and fail loud — never proceed over a failed review (unattended
+sessions: `../run-autopilot/references/unattended-contract.md`). On success
+proceed to Step 2.5.
+
+#### Sonnet CLI runner
+
+> Requires: `use-sonnet.run` (unavailable).
+
+**Run the Sonnet CLI as a DIRECT Bash command in THIS session — do NOT wrap it in a subagent.** This harness backgrounds EVERY `Agent`/`Task` dispatch, even a plain `general-purpose` subagent with no `model` override (the old "omitting model keeps it inline" assumption is dead — verified 2026-06-19). A backgrounded reviewer returns an async-launch acknowledgment (an `agentId` / "you will be notified automatically") instead of the report, and under autopilot the Stop hook ends the session before that result lands — so `"blind"` never reaches `phases_completed` and the loop re-enters blind review until the phase-thrash circuit-breaker halts the run (observed 2026-06-17 PRD 00157: 18 dead restarts; recurred 2026-06-19 on playground and claude-warden, where the Sonnet reviewer completed but its notification arrived in a session the Stop hook had already killed). A **foreground Bash call blocks the turn** until the CLI exits, so there is nothing to strand on. The blind review is done only when the reviewer's findings + per-rule verdict lines are in hand AND `docs/dev/project-management/reviews/<prd>-blind-review.md` is written and gated.
+
+**CLI run — run the reviewer with a direct foreground Bash call.** Run this single command in THIS session via the **Bash tool** (NOT wrapped in a subagent). Give the Bash tool a generous timeout (up to 600000 ms) so it blocks for the whole run. Do NOT redirect into `docs/dev/project-management/` — the aegis hook blocks shell `>` there; the Bash result comes back into this turn and the Write tool (Step 2.5) owns the file:
 
 ```bash
 timeout 600 ${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh --effort high -y -f <ABSOLUTE path to docs/dev/project-management/reviews/.blind-reviewer-prompt.md>
@@ -114,15 +159,24 @@ timeout 600 ${CLAUDE_PLUGIN_ROOT}/skills/use-sonnet/scripts/sonnet-run.sh --effo
 
 ### Step 2.5: Write and Gate the Review File
 
-After Step 2b's Bash call returns, do the following in order. **If the command errored, timed out, or the result lacks the per-rule `B{n}:` verdict lines, the review did NOT complete — re-run Step 2b (same 2-re-run cap; a still-failing review is FAILED, never silently passed).**
+After Step 2b's reviewer returns, do the following in order. **If the command errored, timed out, or the result lacks the per-rule `B{n}:` verdict lines, the review did NOT complete — re-run Step 2b (same 2-re-run cap; a still-failing review is FAILED, never silently passed).**
 
 1. Write `docs/dev/project-management/reviews/<prd>-blind-review.md` with the **Write tool** (not a shell redirect — the aegis hook blocks `>` into `docs/dev/project-management/`): a frontmatter block containing `reviewers: blind`, the reviewer's FULL output under a `## Blind` heading, then a `Verdict:` line (`Verdict: converged` when no Critical/Important findings, else `Verdict: N findings`) and a `Tests:` line — run the project's test suite once in the foreground for real counts (`Tests: N passed, M failed, K skipped`), or `Tests: none (docs-only)` when the reviewed spec produced no code.
 
-2. **Gate the file (PRD 00016) and fail loud:**
+2. **Gate the file (PRD 00016) and fail loud:** read the file against
+   `output-formats.md` (Dependencies): the frontmatter, the `## Blind`
+   section, the `route:` and `blind_isolation:` lines, and the closing
+   `Verdict:` and `Tests:` lines. A missing piece → the blind review FAILS;
+   name the gap. Fix the file — do NOT produce a clean verdict over a failing gate. (This filename is intentionally distinct from the `-review-NN.md` pattern, so it does not collide with autopilot's cycle-skip glob.)
+
+#### Controller gate command
+
+> Requires: `review-work-completion.certify` (controller-required).
+
    ```bash
    python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-work-completion/scripts/check_review_file.py --review-file docs/dev/project-management/reviews/<prd>-blind-review.md
    ```
-   Non-zero exit → the blind review FAILS; the gap is named on stderr (missing section, missing verdict or tests line). Fix the file — do NOT produce a clean verdict over a failing gate. (This filename is intentionally distinct from the `-review-NN.md` pattern, so it does not collide with autopilot's cycle-skip glob.)
+   Non-zero exit → the blind review FAILS; the gap is named on stderr (missing section, missing verdict or tests line).
 
 ### Step 3: Act on Findings
 

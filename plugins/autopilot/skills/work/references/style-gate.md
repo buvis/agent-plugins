@@ -6,7 +6,7 @@ while the context that produced it is still in session, and step 5.7's reviewer
 reads an already-conforming diff.
 
 Base = `<task_base_sha>`, the HEAD SKILL.md step 2 captures right after
-`task-start`. Every git invocation below runs with the repo's own
+the task starts. Every git invocation below runs with the repo's own
 `--git-dir`/`--work-tree` flags in a bare-repo home, and every interpolated path is
 `shlex.quote()`-d before it lands in a command - `git ls-files` reports whatever
 names exist on disk, spaces and `$(...)` included. Commands are written on one
@@ -19,6 +19,12 @@ Write the committed range with `git diff <base>..HEAD --output=${TMPDIR:-/tmp}/t
 ## Invocation
 
 The candidate list is the changed Python files from `git diff --name-only --diff-filter=d <base>..HEAD -- '*.py'` (deleted files excluded: the script reads every path it is given) plus those untracked paths. The combined list is empty — a docs-only or config-only task, or any task that touched no `.py`: skip the script and record `style_gate: clean`. Otherwise:
+
+The script is the host's style-limit checker `check_style_limits.py`: it takes `--diff docs/dev/tmp/task-diff-<task-id>.txt` and every candidate as an absolute path, and its command is in § Style checker command below. A host without that checker takes the exit-2 row of § Outcome ladder, with `style-limit checker unavailable` as the message.
+
+#### Style checker command
+
+> Requires: `work.queue` (controller-required).
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_style_limits.py --diff docs/dev/tmp/task-diff-<task-id>.txt <every candidate as an absolute path>
@@ -78,12 +84,10 @@ a persona edit would reach every dispatch instead of this one.
 
 Runs immediately after the style-limit ladder above, on the same candidate list
 narrowed to test paths — `is_test_path` from
-`${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/work_routing.py` decides, so the
+the host's routing helper `work_routing.py` decides, so the
 subset is the one steps 5.6 and 5.7 already agree on. Build it concretely:
 
-```bash
-python3 -c "import sys;sys.path.insert(0,sys.argv[1]);import work_routing;print('\n'.join(p for p in sys.argv[2:] if work_routing.is_test_path(p)))" ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts <every candidate as a REPO-RELATIVE path>
-```
+The helper command is in § Test-path subset command below. A host without that helper builds the subset by reading the candidate list and keeping each path that is test or fixture code.
 
 Repo-relative on the way in: `is_test_path` matches directory segments and
 basenames, so an absolute path drags in `/Users/...` segments it never meant to
@@ -100,12 +104,26 @@ the file reads, a local reassigned before its previous value is read — never a
 assertion, test function, fixture or parametrization, so the fix that follows is
 deletion-only.
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_split_hygiene.py <every test candidate as an absolute path>
-```
+The check is the host's split-hygiene checker `check_split_hygiene.py`, given every test candidate as an absolute path; its command is in § Split-hygiene checker command below. A host without that checker checks the subset by reading: read each test file for a module-level name nothing in the file reads and a local reassigned before its previous value is read, take § Split-hygiene outcome ladder with a finding as exit 1 and none as exit 0, and record the `split_hygiene` result in the task's evidence.
 
 No `--diff` here, unlike the style gate: a binding a split left dead is dead
 whether or not a hunk touched its line, and the checker has no diff to consult.
+
+#### Test-path subset command
+
+> Requires: `work.queue` (controller-required).
+
+```bash
+python3 -c "import sys;sys.path.insert(0,sys.argv[1]);import work_routing;print('\n'.join(p for p in sys.argv[2:] if work_routing.is_test_path(p)))" ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts <every candidate as a REPO-RELATIVE path>
+```
+
+#### Split-hygiene checker command
+
+> Requires: `work.queue` (controller-required).
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/work/scripts/check_split_hygiene.py <every test candidate as an absolute path>
+```
 
 ## Split-hygiene outcome ladder
 

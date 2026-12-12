@@ -2,9 +2,11 @@
 
 As of PRD 00077, Codex is both an implementor rung and a reviewer in this skill. The implementor rung sits between qwen and the Claude tiers, with its fences, budget, and toggle declared in `run-autopilot/references/model-ladder.md` § Codex rung; the routing decision itself belongs to `work` SKILL.md step 3.
 
+Without `codex`, the implementor task runs on Claude at the task's tier and the reviewer role runs as the native agent at the same model, and every mandatory review lens still runs.
+
 ## Where Codex is invoked today
 
-Codex IS currently invoked as a reviewer from `/autopilot:run-autopilot`'s review phase — specifically by `skills/review-work-completion`, which dispatches the "Bob" reviewer (doubt lens) as a background Bash call to `${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh` (see `skills/review-work-completion/references/agent-invocation.md`). That is the indirect path; the step-3 implementor rung below is the direct one. The batched de-slop pass Codex used to execute was removed in the 2026-06-09 lifecycle refactor; the per-task de-slop at step 5.6 is a Claude dispatch, not Codex.
+Codex IS currently invoked as a reviewer from `/autopilot:run-autopilot`'s review phase — specifically by `skills/review-work-completion`, which dispatches the "Bob" reviewer (doubt lens) as a background Bash call to the `use-codex` runner `codex-run.sh` (see `skills/review-work-completion/references/agent-invocation.md`). That is the indirect path; the step-3 implementor rung below is the direct one. The batched de-slop pass Codex used to execute was removed in the 2026-06-09 lifecycle refactor; the per-task de-slop at step 5.6 is a Claude dispatch, not Codex.
 
 `/autopilot:work` now dispatches Codex directly as an implementor (step 3 routing). The per-task code review at step 5.7 remains a Claude/Sonnet lane, not Codex.
 
@@ -17,7 +19,7 @@ Pass the prompt with `-f <file>` (read from temp file, avoids shell-escaping iss
 Standard review-call shape:
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/skills/use-codex/scripts/codex-run.sh -a -f /tmp/review-prompt.txt
+../use-codex/scripts/codex-run.sh -a -f /tmp/review-prompt.txt
 ```
 
 The dispatch is a Bash helper-script call from the parent session, governed by the 10-min × 2 `TaskOutput` deadline documented in `references/subagent-dispatch.md` (Helper-script dispatches). It is NOT the 15-min `Monitor` watchdog (that one applies only to Agent dispatches — the implementor and the test-author subagents).
