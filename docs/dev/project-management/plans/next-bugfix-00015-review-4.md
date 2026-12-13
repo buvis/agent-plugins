@@ -55,5 +55,5 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       `git worktree remove` unregistered the worktree and deleted part of it. Then the sandbox denied a delete.
       The branch is gone, local and remote (2026-12-13). Its tip was `51892267`; `7f8099b2` held the fix.
       Master has a stronger fix (`plugins/autopilot/scripts/reports.py:67`), and review 3 discarded the comment row.
->>> - [ ] Decide on review 5 rows R2, R9, R10 (waiting for the user): fix on this branch or accept and merge
-- [ ] Record follow-ups of review 5 (settled rows R4, R6, R7, R11, R12 to the ledger; R3 dispatch-contract.md:56 vs route_unavailable; R5 step 6 wording; R1 trap window; R8 AP00015 receipt missing in the re-seal task of backlog PRD 00119)
+- [x] Decide on review 5 rows R2, R9, R10 (waiting for the user): fix on this branch or accept and merge
+>>> - [ ] Record follow-ups of review 5 (settled rows R4, R6, R7, R11, R12 to the ledger; R3 dispatch-contract.md:56 vs route_unavailable; R5 step 6 wording; R1 trap window; R8 AP00015 receipt missing in the re-seal task of backlog PRD 00119)

@@ -83,6 +83,23 @@ Result: 0 Critical, 0 High after adjudication. All nine cycle-4 fixes (R1-R6, R9
 
 Dispositions: fix now (small, one commit): R2. Fix with R2 if cheap: R9, R10. Follow-up: R1, R3, R5, R8. Settled, to the ledger: R4, R6, R7, R11, R12.
 
+## Outcome (2026-12-13, fixes after the review)
+
+R2, R9 and R10 are fixed on branch `bugfix/00015-review-4`. The full roster did not review these fixes; they are a text and structure change with no behavior change.
+
+| Commit | Content |
+|--------|---------|
+| `c622ff78` | R2: the post-wait block of `capture_run` moves to `finish_capture` (61 lines become 41 and 22). R9: `abort_run` says the runner can exit up to 10 s before the backend is dead on the codex route. R10: `LINE_BREAKS` uses ` ` and ` ` with normal spacing. |
+| `b2223164` | Re-seal: receipt at `c622ff78`, source map, `OTHER_ASSETS_SHA` (twice: the codex-run.sh blob, then the receipt hash in the evidence). |
+
+Patch review: one run of the native `autopilot:pat` agent on a `git format-patch` file of `c622ff78`. No findings. It confirmed the marker order, `shift 2; wait "$@"` and the 11 line breaks. The pipeline claim in the new comment I checked myself: `codex-run.sh` pipes into `capture_run` at lines 439 and 499.
+
+No new fail-first test: the change moves code without changing behavior, and the four runner watchdog tests (TERM ignored, signal in grace, traps) guard it. `LINE_BREAKS` has the same 11 values as before.
+
+Checks on `b2223164`: `pytest tests/autopilot` 3998 passed, 1 skipped, 1 xfailed (764 s). Receipt tasks, each on its own: 809, 312 and 187 passed. `update_helper_map.py --check`, `export-controller-contract.py --check`, `scripts/validate.py`, `generate_marketplace.py --check` and `unittest discover -s scripts` (59 tests) pass.
+
+Still open (follow-ups in the plan): R1, R3, R5, R8; ledger rows for R4, R6, R7, R11, R12.
+
 ## Alice
 
 Three findings (1 Medium, 2 Low): R2, R9, R10. She verified R2, R5, R3, R1, R4, R9, R13, R6, R11 and R12 of cycle 4 as fixed.
