@@ -12,7 +12,9 @@ import hashlib
 from controller_review_close_support import (
     PRD_TEXTS, close_payload, finding, last_close, task, with_groups,
 )
-from controller_review_support import BUILD_FILES, PRD, ReviewStageCLITest, git
+from controller_review_support import (
+    BUILD_FILES, PRD, ReviewStageCLITest, expected_roster, git,
+)
 
 from test_controller_recovery_completion import ConvergedCase
 
@@ -137,18 +139,26 @@ class ReviewBypassTest(ConvergedCase):
         self.assertEqual(self.state()["workflow"]["work"]["phase"], "review")
 
 
-class BuildGuardTest(ReviewStageCLITest):
-    """`tasks_done` needs a bound lane and records the build coordinator."""
-
-    lane = "solo"
-    prd_text = PRD_TEXTS["solo"]
+class _GuardBase(ReviewStageCLITest):
+    """The shared request helpers; holds no test case of its own."""
 
     def handoff_request(self, phase: str, next_phase: str, outcome: str) -> dict:
         return self.request(self.owner, "phase.handoff", f"handoff-{self.state()['revision']}",
                             {"phase": phase, "next_phase": next_phase, "outcome": outcome})
 
     def stage_payload(self) -> dict:
-        return self.payload(self.grants(["alice"], self.lane, self.entry, self.head()))
+        return self.payload(self.grants(self.stage_roster(), self.lane,
+                                        self.entry, self.head()))
+
+    def stage_roster(self) -> list[str]:
+        return ["alice"]
+
+
+class BuildGuardTest(_GuardBase):
+    """`tasks_done` needs a bound lane and records the build coordinator."""
+
+    lane = "solo"
+    prd_text = PRD_TEXTS["solo"]
 
     def test_tasks_done_records_the_build_coordinator(self) -> None:
         self.reach_review()
@@ -175,6 +185,16 @@ class BuildGuardTest(ReviewStageCLITest):
         self.commit("late change", {BUILD_FILES[self.lane]: "VALUE = 3\n"})
         self.reject_unchanged(self.handoff_request("done", "review", "review_required"),
                               self.owner, "rejected_evidence")
+
+
+class FreshCoordinatorGuardTest(_GuardBase):
+    """A full-lane build owner cannot stage its own review."""
+
+    lane = "full"
+    prd_text = PRD_TEXTS["full"]
+
+    def stage_roster(self) -> list[str]:
+        return expected_roster("full", fable=True, codex=True)
 
     def test_build_owner_returns_after_handoff_refused(self) -> None:
         self.reach_review(handoff=False)
