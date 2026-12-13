@@ -934,5 +934,13 @@
     "issue": "Formatting: missing blank lines near _reduce_review_exit and _NOT_HANDLED; re-entry base map not in the PRD text.",
     "file": "plugins/autopilot/controller/autopilot_state/protocol.py:363",
     "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "prd.stall at a site other than cap_critical clears an open stage whose critical_exited is true and opens no custody row (design a6-d1-1, design:1779-1784; test stall_with_exited_critical_at_cap_opens_custody missing).",
+    "file": "plugins/autopilot/controller/autopilot_state/protocol.py:530",
+    "reason": "User decision at the cycle 3 cap pause (2026-12-13): defer to PRD 00116 as a named limit, design:2140 allows it."
   }
 ]

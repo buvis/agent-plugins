@@ -2141,3 +2141,6 @@
 {"id":"7bd328e3","ended_at":1797195589,"elapsed_s":186,"outcome":"ok","detail":null}
 {"id":"2b90ecc9","ended_at":1797195589,"elapsed_s":186,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797196231,"phase":"paused","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"7bd328e3","ended_at":1797196572,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; "}
+{"id":"2b90ecc9","ended_at":1797196572,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; "}
+{"kind":"handoff","site":"review","edge":"leave","at":1797196592,"phase":"done","prd":"00020-autopilot-controller-review-v1.md"}

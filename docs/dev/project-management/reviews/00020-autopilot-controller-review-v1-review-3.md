@@ -30,7 +30,7 @@ Consensus engine: `legacy`. Doubt reviewer: `codex` (Bob); Eve not activated (no
 
 Context pack: ok. Settled-decisions ledger: present. Prior-findings addendum passed to Alice, Bob, Carl. `review-stage` reported no staging errors. Its gate step ran `dev/bin/release-checks`, which does not exist in this repo (exit 127, no counts); the lead ran the real gate below.
 
-Consolidation ran with `consolidate_findings.py` (`--ledger ... --ledger-dismiss BLAKE`). The script did not merge Alice's R1 with Bob's R3 (same defect, same file and line, different wording), so the lead merged them by hand into one `[2/4]` row (consolidated R1 below). The script also did not auto-dismiss two Blake rows that restate cycle 1 deferrals (R2, R10); the lead marks them settled below.
+Consolidation ran with `consolidate_findings.py` (`--ledger ... --ledger-dismiss BLAKE`). The script did not merge Alice's R1 with Bob's R3 (same defect, same file and line, different wording), so the lead merged them by hand into one two-lens row (consolidated R1 below). The script also did not auto-dismiss two Blake rows that restate cycle 1 deferrals (R2, R10); the lead marks them settled below.
 
 ### Agent Status
 
