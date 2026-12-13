@@ -236,6 +236,10 @@ run_alive() {
 # $4 names what is left of the run: "child" until the child is reaped, "group"
 # when only its process group still has members, "none" when nothing is left.
 # Like stop_run, it never signals a reaped pid, which may have a new owner.
+# On the codex route capture_run runs in a pipeline element, so a group signal
+# ends the main shell at once and only that element runs this function: the
+# runner can exit up to 10 s before the backend is dead. A caller must not take
+# the runner's exit as proof that the backend has stopped.
 abort_run() {
     local child="$1" watchdog="$2" code="$3" left="$4" n=0
     trap '' TERM INT HUP
@@ -261,6 +265,34 @@ arm_abort() {
     trap "abort_run $1 $2 143 $3" TERM
     trap "abort_run $1 $2 130 $3" INT
     trap "abort_run $1 $2 129 $3" HUP
+}
+
+# What capture_run does once the child is reaped: $1 child, $2 watchdog, the
+# rest the tee and capture jobs. Descendants that outlive the child keep its
+# group id reserved. The group mark comes first, so the watchdog never reads an
+# exited child whose live group is not marked yet. From then on a signal stops
+# that group at most.
+finish_capture() {
+    local child="$1" watchdog="$2"
+    shift 2
+    if kill -0 -- "-$child" 2>/dev/null; then
+        : > "$CAP_DIR/group_live"
+        arm_abort "$child" "$watchdog" group
+    else
+        arm_abort "$child" "$watchdog" none
+    fi
+    : > "$CAP_DIR/child_exited"
+    # The watchdog stays armed until the capture jobs drain.
+    wait "$@" || true
+    # A watchdog that fired finishes its TERM, grace and KILL; an idle one is
+    # dropped. The signal traps stay set until then, so a signal in the grace
+    # does not cancel the KILL.
+    if [ -f "$CAP_DIR/timed_out" ]; then
+        wait "$watchdog" 2>/dev/null || true
+    else
+        kill "$watchdog" 2>/dev/null || true
+    fi
+    trap - TERM INT HUP
 }
 
 # Runs "$@" under the AUTOPILOT_CODEX_TIMEOUT watchdog (TERM, then KILL after
@@ -306,27 +338,7 @@ capture_run() {
     watchdog=$!
     arm_abort "$child" "$watchdog" child
     wait "$child" || rc=$?
-    # Descendants that outlive the child keep its group id reserved. The group
-    # mark comes first, so the watchdog never reads an exited child whose live
-    # group is not marked yet. From here a signal stops that group at most.
-    if kill -0 -- "-$child" 2>/dev/null; then
-        : > "$CAP_DIR/group_live"
-        arm_abort "$child" "$watchdog" group
-    else
-        arm_abort "$child" "$watchdog" none
-    fi
-    : > "$CAP_DIR/child_exited"
-    # The watchdog stays armed until the capture jobs drain.
-    wait "$out_tee" "$err_tee" "$out_cap" "$err_cap" || true
-    # A watchdog that fired finishes its TERM, grace and KILL; an idle one is
-    # dropped. The signal traps stay set until then, so a signal in the grace
-    # does not cancel the KILL.
-    if [ -f "$CAP_DIR/timed_out" ]; then
-        wait "$watchdog" 2>/dev/null || true
-    else
-        kill "$watchdog" 2>/dev/null || true
-    fi
-    trap - TERM INT HUP
+    finish_capture "$child" "$watchdog" "$out_tee" "$err_tee" "$out_cap" "$err_cap"
     return "$rc"
 }
 
