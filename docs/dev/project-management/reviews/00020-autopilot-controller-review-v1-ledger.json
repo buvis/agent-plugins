@@ -622,5 +622,221 @@
       "BOB"
     ],
     "reason": "Out of scope by Bob's own justification: AP00020 requires workflow-v1.json to stay one portable contract, so its length over the 800-line limit is not repairable inside this review."
+  },
+  {
+    "cycle": 2,
+    "ref": "R3",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "`bind_full_lane` copies three lines of the `policy.bind` reducer (`protocol.py:417-420`) into a test helper. If the reducer gains a step, the lifecycle tests bind a lane differently from production. Bind through the `policy.bind` operation, as `test_controller_rework13_recovery.py` already does through the CLI, or share one function.",
+    "file": "tests/autopilot/test_controller_lifecycle.py:169",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R4",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "`test_stored_card_ref_follows_the_name_of_the_entered_prd_file` inlines the write, commit and `prd.enter` sequence that the new `enter()` helper at line 46 wraps. Call `self.enter(\"00007-other.md\", self.prd_text)`.",
+    "file": "tests/autopilot/test_controller_review_card_refs.py:40",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R5",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "The bare-ref refusal accepts either `grant_not_allowed` or `inputs_insufficient`, an either-or hedge. `review._check_grants` deterministically raises `inputs_insufficient` here (`review.py:281-282`: the expected `card:<stem>#card-1` is not a subset of the bare grant). Pin that one rule so a different refusal path cannot satisfy the test.",
+    "file": "tests/autopilot/test_controller_review_card_refs.py:31",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R6",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "The revised late-Codex test reaches the refusal, but it seeds an empty close and completes the build task without an implementor attempt. That build would require Eve in a real full review. Record a non-Codex attempt, close through the actual roster, and assert `acceptance_frozen` on the late attempt.",
+    "file": "tests/autopilot/test_controller_tasks.py:369",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R7",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "The coordinator test now covers the full-lane refusal. Add its solo counterpart so the policy repair also proves that the original build owner can stage a solo review.",
+    "file": "tests/autopilot/test_controller_rework13_lifecycle_guards.py:199",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R8",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "The rework design says a stage bound to the superseded policy digest can be staged again. Stage replacement refuses once any reviewer has claimed a row. Document when the coordinator can replace the stage and when the PRD must stall and re-enter.",
+    "file": "plugins/autopilot/controller/autopilot_state/review.py:218",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R9",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "`_code_lane` now just converts `named_paths` to a list and copies the fresh `cards` list. Convert `named_paths` directly in `_work_metadata` and keep the classifier's `cards` list.",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:458",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R10",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "`_GuardBase` supplies two roster helpers used only by the full-lane test. Build that test's grant directly and keep the shared handoff request helper.",
+    "file": "tests/autopilot/test_controller_rework13_lifecycle_guards.py:149",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R11",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The earlier-lease task-finish test delegates its assertions. Disable only the lease-epoch comparison and confirm `test_finish_rejects_an_inprogress_status_from_an_earlier_lease_epoch` fails while the same-epoch case passes.",
+    "file": "tests/autopilot/test_controller_rework13_recovery.py:166",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R12",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The packed-ref test has an `or` hedge. Require the fixture's branch ref to be packed and assert that `prd.enter` records the exact pre-pack HEAD.",
+    "file": "tests/autopilot/test_cycle2_entry_tasks.py:120",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R13",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The changed-seal test passes on the base, which already implements seal revalidation. Disable the pre-rename seal comparison and confirm `test_complete_resume_refuses_when_the_admission_seal_changed` fails.",
+    "file": "tests/autopilot/test_controller_recovery.py:420",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R14",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] All 12 moved transition instances pass on the base. Keep them as characterization and verify the guards separately with `test_no_review_bypass_converged_handoff_without_a_close_is_refused` and `test_rework_handoff_after_a_rework_close_opens_the_next_cycle`.",
+    "file": "tests/autopilot/test_controller_review_transitions.py:57",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R15",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The reserve-rejection test passes on the base after the cap-one case was removed. Pair it with a positive schema case that accepts `review={\"cap\": 1}` and fails under the original frozen-cap schema.",
+    "file": "tests/autopilot/test_controller_schema.py:140",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R16",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The `job.next` test passes on the base with the renamed `auditor` role. Keep it as a metadata compatibility check and verify the reserved-role rule with `test_rejects_a_caller_spec_with_reviewer_role`.",
+    "file": "tests/autopilot/test_cycle2_jobs_metadata.py:268",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R17",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "`_scripts_verification()` imports the top-level name `verification` from `scripts/` without the loaded-origin guard that `review.helpers()` applies. If `scripts/` is already on `sys.path` behind another `verification.py`, the wrong module could be imported. The risk is low in the current CLI entry, because the `controller/` directory has no such file.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:243",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R18",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "A failed or timed-out verification run never has its log bytes read or hash-checked at `verification.record` time (`_run_outcome` reads the log only for a run that could pass). The row stores a caller-chosen `output_sha256`. The bytes are checked later at `review.close` through the artifact `_check_bytes` call, so the impact is limited.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:328",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R19",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "`_docs_only` (used for the \"verification not applicable\" close) tests `path.startswith(\"docs/\")` on toplevel-relative paths. For a nested project (a non-empty `--show-prefix`) it matches the toplevel `docs/`, not the project's own docs. The store roots do honour the prefix. This is an edge case.",
+    "file": "plugins/autopilot/controller/autopilot_state/review_close.py:75",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R20",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "`review.close` logic lives in `review_close.py`, a module the PRD's Repository Structure does not list. This is an internal split of an oversized file with no behavioural scope creep, but it is a layout deviation.",
+    "file": "plugins/autopilot/controller/autopilot_state/review_close.py:1",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "single-voice"
   }
 ]
