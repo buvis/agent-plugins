@@ -7,7 +7,7 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       Staged 2026-12-13 22:16, cycle id `00015c5`, reviewed head `9598867a`, range `84cd633e..9598867a`.
       The result goes to `docs/dev/project-management/reviews/00015-autopilot-workflow-parity-v1-review-5.md`.
       If the cycle does not converge: fix the confirmed rows on this branch, then run cycle 6 in a fresh session.
-- [ ] Decide: how to merge PR #41 so that the commit named by the AP00015 receipt stays on master
+- [x] Decide: how to merge PR #41 so that the commit named by the AP00015 receipt stays on master
       Fact: `docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json` names
       `package_revision` `c973f857`. Only branch `bugfix/00015-review-4` holds that commit.
       The map check must resolve it (`tools/autopilot/helper_map_successor.py:217`, `git cat-file -e`),
@@ -20,8 +20,10 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       regenerates `tools/autopilot/source-map.json` and re-pins `OTHER_ASSETS_SHA`. The branches stay until it lands.
       Option 3: squash and keep both branches on the remote, as after PR #32. Master CI then depends on them.
       Option 4: a PRD that changes the check so that it does not need the commit. It changes the receipt tools and their pins.
+      Answer of the user, 2026-12-13: option 1, a merge commit.
 - [ ] Merge PR #41 (waiting for the user; cycle 5 must converge first)
-      Before the merge, read the answer of the step above. It sets the merge kind.
+      Use "Create a merge commit". Do not squash and do not rebase (decided 2026-12-13, step above).
+      After the merge, `git merge-base --is-ancestor c973f857 origin/master` must exit 0.
 - [ ] Delete branch feature/00015-autopilot-workflow-parity, local and remote (waiting for the merge of PR #41)
       Do not delete it before this check passes, or CI on master fails:
       read `package_revision` in the AP00015 receipt on `origin/master`, then
