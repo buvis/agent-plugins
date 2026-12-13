@@ -6,9 +6,9 @@ Purpose: finish PRD 00020 (autopilot controller review) in this worktree. The st
   State 2026-12-13: the review loop converged at cycle 3 (`reviews/00020-autopilot-controller-review-v1-review-3.md`, suite 3289 passed, 1 skipped). You chose to defer the one open HIGH to PRD 00116: `prd.stall` at a site other than `cap_critical` clears a stage with `critical_exited` and opens no custody (design a6-d1-1, `protocol.py:530`). `state.json` holds phase `done`, `phases_completed` ["review"].
   To finish: run `/autopilot:run-autopilot` in a fresh session here. It runs the done gate: the verified `wip` to `done` move and the batch report.
   Next time, pass the pytest command as `--gate-command` to `review-stage`: `dev/bin/release-checks` does not exist in this repo.
->>> - [ ] Check that PRD 00116 (`prds/backlog/00116-autopilot-controller-custody-discharge-v1.md`) names the a6-d1-1 rule and the test `stall_with_exited_critical_at_cap_opens_custody` (waiting for the done gate of PRD 00020)
+- [x] Check that PRD 00116 (`prds/backlog/00116-autopilot-controller-custody-discharge-v1.md`) names the a6-d1-1 rule and the test `stall_with_exited_critical_at_cap_opens_custody` (waiting for the done gate of PRD 00020)
   If it does not, add them to that PRD. The rule: a stall with an open stage that has `critical_exited` opens custody (site `cap_critical`) in the stall commit.
-- [ ] Look at `fable: "lost"` in the `review-close` lens close-out (waiting for the done gate of PRD 00020)
+>>> - [ ] Look at `fable: "lost"` in the `review-close` lens close-out (waiting for the done gate of PRD 00020)
   `review-close` printed it on the cycle 3 decision gate, although Eve was never active. If `state.review_lenses` holds a stale `fable` key, find what wrote it.
   Do not start `autoclaude` in this worktree. After 00020 a loop can select PRD 00015. That PRD is in `backlog/` here and in `done/` on master. The repair is PRD 00119 (selection skips PRDs done upstream) and PRD 00118 (the loop honours the worktree scope), both in the backlog on master.
   If a loop runs here in spite of that: the PRD budget counts from 2026-12-13T09:02:49Z. Set `_AUTOPILOT_PRD_BUDGET_USD` first.
