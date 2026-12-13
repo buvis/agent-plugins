@@ -10,8 +10,8 @@ import sys
 import time
 from pathlib import Path
 
-from . import (actors, bounded, files, jobs, lifecycle, owner, policy, review, schema, tasks,
-               verification)
+from . import (actors, bounded, custody, files, jobs, lifecycle, owner, policy, review, schema,
+               tasks, verification)
 from .paths import resolve_project_root
 from .payloads import validate_reducer_payload, validate_saga_payload
 from .store import FutureSchemaError, RevisionConflictError, StateError, StateIOError, StateStore
@@ -527,6 +527,10 @@ def run_saga(request: dict, current: dict, store: StateStore,
                "prd.complete": lifecycle.complete}.get(operation)
     if reducer is not None:
         return reducer(store, request, current)["result"]
+    if operation == "prd.stall" and payload["site"] == "cap_critical":
+        rule = custody.stall_refusal(current["workflow"], payload["prd"])
+        if rule is not None:
+            raise ProtocolError("rejected_evidence", current["revision"], rule=rule)
     root = Path(current["repo_root"])
 
     # Deterministic from the request_id (not the default random uuid) so a
