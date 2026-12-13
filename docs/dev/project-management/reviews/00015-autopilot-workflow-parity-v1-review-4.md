@@ -103,6 +103,45 @@ Not fixed, with the reason (each goes to the settled ledger):
 - R17: false positive, already in the ledger. The test asserts through the aliases `eq` and `yes`.
 - R18 and R19: facts, not defects. The seven tests guard behavior that the base already had.
 
+## Outcome (2026-12-13, fixes after the review)
+
+The confirmed rows are fixed on branch `bugfix/00015-review-4`. The full roster did not review these fixes. Cycle 5 must do that in a fresh session, with `--since 84cd633e`.
+
+| Commit | Content |
+|--------|---------|
+| `3c4f770f` | Runner: R2 and R5. |
+| `62211a2f` | Skill text: R1, R3, R4, R9, R13. Tests: R6, R12. Changelog: R11. |
+| `06b0ecc8` | Patch review of `62211a2f`: 1 Medium and 6 Low, all fixed. |
+| `c973f857` | Patch review of `3c4f770f`: 1 Medium and 4 Low, all fixed. |
+| `eaae2810` | Re-seal: receipt at `c973f857`, source map, `OTHER_ASSETS_SHA`. |
+
+Row results:
+
+- R2: fixed. After a timeout the watchdog sends TERM, polls for at most 10 s, and sends KILL to what is left. The runner waits for a watchdog that has fired. A run that stops on TERM still returns at once.
+- R5: fixed. The shell that starts the run traps TERM, INT and HUP and stops the run (TERM, at most 10 s, KILL). It exits 143, 130 or 129.
+- R3: fixed. `artifact_root` is the shared root `docs/dev/tmp/<prd-stem>-review-<cycle>/`. A test stages with the two documented roots and runs `stage_blind_inputs`.
+- R4: fixed. The field list names `schema_version`. The exit-code note names each refusal code under the exit code that the facade returns, and a test binds both.
+- R1: fixed, with one limit. Two sentences are corrected in place. Two source flag lines (`--since`, `--settled-ledger`) stay verbatim, because the guard `test_each_local_review_step_keeps_most_of_its_base_lines_unmarked` holds step 3 at its floor (22 of 36 base lines). The list item after each line now says what the packaged call takes.
+- R9: fixed. The fallback dispatches on the staged prompt (for Blake, the copy in his blind root).
+- R13: fixed in the text only. The uncertified run names `git status --short --untracked-files=all` and `git ls-files -v`. The refusal still carries no `dirty_paths`: `test_cycle1_boundaries_verify.py:152` pins its exact shape, so a change there is a contract change and stays open as a follow-up.
+- R6: fixed. Seven literal scans bind the Copilot review fixes that shipped as text.
+- R11: fixed. One changelog entry for each change.
+- R12: fixed. `LINE_BREAKS` has all 11 breaks.
+
+Patch reviews: two runs of the native `autopilot:pat` agent, one for each fix commit, on a `git format-patch` file. The agent inherits the session model (Claude Fable 5.2). The Sonnet runner was not available in this session. Their two Medium findings were real:
+
+- Runner: the traps were removed before the runner waited for a watchdog that had fired, so a signal in the 10 s grace cancelled the KILL. `test_a_signal_during_the_grace_after_the_deadline_still_ends_in_kill` failed before `c973f857` and passes after it.
+- Text: `git status --short` does not show all that the dirty-tree check counts (untracked files in full, skip-worktree and assume-unchanged entries).
+
+Fail-first evidence: the four runner tests of `3c4f770f` failed on the old runner (the survivor wrote its marker). Nine text tests of `62211a2f` failed on the old text. The grace-window test failed on `3c4f770f`.
+
+Limits that stay:
+
+- SIGKILL, or a signal to the runner's pid alone, still leaves the run alive. This was so before the port also.
+- The guard that keeps `abort_run` from a reaped pid has no test, because a test needs a reused pid.
+
+Checks on `eaae2810`: `pytest tests/autopilot` 3998 passed, 1 skipped, 1 xfailed (678 s). Receipt tasks, each on its own: 809, 312 and 187 passed. `update_helper_map.py --check`, `export-controller-contract.py --check`, `scripts/validate.py`, `generate_marketplace.py --check` and `unittest discover -s scripts` (59 tests) pass.
+
 ## Alice
 
 Five findings (4 Medium, 1 Low): R1 (merged with Bob), R4, R5, R6 and R13. She verified cycle-3 R1-R4 as resolved, and C1, C6, C7 and C9 as sound, and found the receipt and map re-seals consistent with the gate result.
