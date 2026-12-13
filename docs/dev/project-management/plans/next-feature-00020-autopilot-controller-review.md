@@ -1,0 +1,24 @@
+# Plan for feature/00020-autopilot-controller-review
+
+Purpose: finish PRD 00020 (autopilot controller review) in this worktree. The steps come from the follow-up of the cycle 1 fix pass report of 2026-12-13.
+
+- [ ] Finish PRD 00020: review cycle 2, then the done gate (waiting for the review session in this worktree)
+  State 2026-12-13 21:00 CET: `state.json` holds phase `review`, cycle 2 of rework cap 3. A second session started the cycle 2 review at 20:59 (`resume` row in `autopilot/dispatch-metrics.jsonl`, staging files `docs/dev/tmp/review-*-00020-c2.*`).
+  Do not commit code on this branch while that review runs. The reviewers work on the diff that the session staged.
+  Do not start `autoclaude` in this worktree. After 00020 a loop can select PRD 00015. That PRD is in `backlog/` here and in `done/` on master. The repair is PRD 00119 (selection skips PRDs done upstream) and PRD 00118 (the loop honours the worktree scope), both in the backlog on master.
+  If a loop runs here in spite of that: the PRD budget counts from 2026-12-13T09:02:49Z. Set `_AUTOPILOT_PRD_BUDGET_USD` first.
+  Notes for the reviewers: `reviews/00020-autopilot-controller-review-v1-fix-pass-1.md` (items 2, 5 and 7) and `meta/assumptions.md` (sections 15 to 19). They hold the seeded review closes of task 18, the three low-severity notes and the tasks without an adversarial test round.
+  When the PRD is in `prds/done/`: the worktree `land-00020` continues at step 2 of its plan (`plans/next-bugfix-land-00020-on-master.md` on branch `bugfix/land-00020-on-master`): merge, suite, pull request. That merge brings the PRD folders of master into the result.
+- [ ] Delete docs/dev/tmp/00020-recovery/ (waiting for the review of PRD 00020 to converge)
+  The folder holds `state-before-recovery-2026-12-13.json` (the paused state before the recovery) and `rebuild_state_00020.py`. It is the way back to the parked state, so keep it until the review converges.
+  The folder is untracked scratch. Warden asks before each `rm`.
+- [ ] Save PRD draft docs/dev/tmp/intake-draft-autopilot-split-hygiene-imported-names/prd-draft-v1.md (waiting for the autopilot run of PRD 00020 in this worktree to end)
+  The draft folder holds `idea.md`, `discovery.md` and `prd-draft-v1.md` (title: Split-hygiene step keeps a name that another file imports; `Scope: repo`). No number is claimed. The two skills stopped their save because `autopilot/state.json` is present here.
+  To save: run step 5 of `/elicit-requirements` for the item and step 6 of `/create-prd` for the PRD. Both commit on master. A session in a checkout without an autopilot run can do this earlier.
+  Run the grounding gate again before the save: `python3 ~/.agents/skills/create-prd/scripts/ground_prd.py --root <master checkout> <draft>`. It passed on 2026-12-13 against master `42b3045` (0 blocking). PRD 00020 lands first and seals the delivery pins again, so the line numbers and receipts can change.
+  The draft keeps one `(guess)`: the 00015 procedure receipt takes the re-seal procedure of PRD 00113. The discovery review was skipped on purpose.
+  The folder is untracked scratch, and `purge-devtmp` can remove it. The lines below are sufficient to write the draft again.
+  Evidence, 2026-12-13, task 18 of PRD 00020: `check_split_hygiene.py` of the installed autopilot 0.10.0 (`skills/work/scripts/`) printed `UNUSED | tests/autopilot/controller_review_support.py:171 | PRD_SCOPE | module-level binding never read in this file` and gave exit code 1. `tests/autopilot/test_controller_review.py:452` imports `PRD_SCOPE` and reads it at lines 475 and 676.
+  Cause: `unused_bindings` looks for a read in the same file only. It skips `conftest.py`, but not a shared support module below `tests/`. The fix dispatch that follows can only delete, so it would break the importer. No fix was dispatched.
+  The checker is a host tool: `plugins/autopilot/skills/work/references/style-gate.md` names it and the port inventory lists it as UTIL-016, but `plugins/` and `tools/` hold no such file, here or on origin/master. The source repository `buvis/claude-autopilot` is frozen.
+  Repair in the draft: a new section "Split-hygiene importer check" in `style-gate.md` removes an `UNUSED` line when another Python file imports the name. It applies to the checker route and to the reading route. A prose pin test, a changelog line and a re-seal of the 00015 procedure receipt go with it.
