@@ -1,0 +1,41 @@
+# Plan for bugfix/00015-review-4
+
+Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2026-12-13 and
+`docs/dev/project-management/reviews/00015-autopilot-workflow-parity-v1-review-4.md`, section Outcome.
+
+- [ ] Finish review cycle 5 of PRD 00015 (waiting for the review session that runs in this worktree)
+      Staged 2026-12-13 22:16, cycle id `00015c5`, reviewed head `9598867a`, range `84cd633e..9598867a`.
+      The result goes to `docs/dev/project-management/reviews/00015-autopilot-workflow-parity-v1-review-5.md`.
+      If the cycle does not converge: fix the confirmed rows on this branch, then run cycle 6 in a fresh session.
+- [ ] Decide: how to merge PR #41 so that the commit named by the AP00015 receipt stays on master
+      Fact: `docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json` names
+      `package_revision` `c973f857`. Only branch `bugfix/00015-review-4` holds that commit.
+      The map check must resolve it (`tools/autopilot/helper_map_successor.py:217`, `git cat-file -e`),
+      and `tests/autopilot` runs that check in CI. CI fetches all branches (`fetch-depth: 0`), so the
+      check passes only while a remote branch holds the commit. A squash or a rebase merge gives new commit ids.
+      The same is true on master today: its receipt names `0625674`, which only
+      `feature/00015-autopilot-workflow-parity` holds (PR #32 was a squash). Read from the code, not proven by a deletion.
+      Option 1 (recommended): merge PR #41 with a merge commit. `c973f857` is then on master. No more work.
+      Option 2: squash, then re-seal on master. One chore commit sets `package_revision` to the squash commit,
+      regenerates `tools/autopilot/source-map.json` and re-pins `OTHER_ASSETS_SHA`. The branches stay until it lands.
+      Option 3: squash and keep both branches on the remote, as after PR #32. Master CI then depends on them.
+      Option 4: a PRD that changes the check so that it does not need the commit. It changes the receipt tools and their pins.
+- [ ] Merge PR #41 (waiting for the user; cycle 5 must converge first)
+      Before the merge, read the answer of the step above. It sets the merge kind.
+- [ ] Delete branch feature/00015-autopilot-workflow-parity, local and remote (waiting for the merge of PR #41)
+      Do not delete it before this check passes, or CI on master fails:
+      read `package_revision` in the AP00015 receipt on `origin/master`, then
+      `git merge-base --is-ancestor <that id> origin/master` must exit 0.
+      Then run `git push origin --delete feature/00015-autopilot-workflow-parity` and
+      `git branch -D feature/00015-autopilot-workflow-parity`.
+      The same check applies before the deletion of `bugfix/00015-review-4`.
+      This worktree directory has the name of the feature branch but holds `bugfix/00015-review-4`. Remove it after the merge.
+- [ ] Purge the cycle-4 temp files (waiting for the end of review cycle 5)
+      Mine, all gitignored: `docs/dev/tmp/*00015c4*` and `docs/dev/tmp/pat-00015c4/`. Use `/purge-devtmp`.
+      Older, not from cycle 4: the `__pycache__` directories below `plugins/autopilot`, `scripts`,
+      `tests/autopilot` and `tools/autopilot`, and `tools/autopilot/source-map.json.lock`.
+- [ ] Write PRD: list the dirty paths in the dirty-tree refusal of the verify call
+      The `--verify` call of `plugins/autopilot/scripts/autopilot.py` refuses a dirty tree with `dirty-tree`
+      and gives no path. `tests/autopilot/test_cycle1_boundaries_verify.py:152` pins the exact shape.
+      PR #41 only documents the two git commands that list the paths
+      (`plugins/autopilot/skills/work/references/final-verification.md`). Review 4, row R13.
