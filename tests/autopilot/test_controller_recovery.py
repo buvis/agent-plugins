@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 from controller_cli_support import private_path, tree
 from controller_owner_support import OwnerCLITest
+from controller_review_support import git
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "plugins" / "autopilot" / "controller"))
@@ -90,6 +93,10 @@ def make_project(tmp_path: Path, *, parks: int = 0, phase: str = "build",
                                    "status": "in_progress", "depends_on": [],
                                    "attempts": []}]
     store.initialize(state)
+    (root / ".gitignore").write_text(".autopilot/\n")
+    git(root, "init", "-q", "-b", "master")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "project base")
     return Project(root, store)
 
 
@@ -100,6 +107,28 @@ def crash_at(boundary: SagaBoundary):
     return hook
 
 
+def seal_for(project: Project) -> Callable[[dict], dict]:
+    """The `admit` for this project: a stand-in for
+    lifecycle._admit_completion's seal (lifecycle.py:750-757). It must be
+    invariant under a revision bump, not merely deterministic in `state`: the
+    saga stages the seal from the state read at files.py:638, then rechecks
+    `admit(state) == operation["seal"]` (files.py:704) after _stage has already
+    committed a revision bump (files.py:695). A seal keyed on
+    state["revision"] would miscompare there and raise RecoveryRequiredError
+    (files.py:709-711), so the replay cases would never reach their
+    `replayed is True` assertion. Both values below are revision-independent,
+    and both are what files._check_seal actually compares. Read at call time:
+    a resume after the rename never calls admit (files.py:701-702), and the
+    wip PRD is gone by then. request_digest must be 64 hex characters."""
+    def admit(_state: dict) -> dict:
+        prd_bytes = (project.root / files.PRD_ROOT / "wip" / PRD).read_bytes()
+        return {"close_seq": 1, "prd_sha256": hashlib.sha256(prd_bytes).hexdigest(),
+                "head_sha": git(project.root, "rev-parse", "HEAD"),
+                "request_digest": "0" * 64}
+
+    return admit
+
+
 def run_kind(project: Project, kind: str, **extra: object) -> files.SagaResult:
     if kind == "stall":
         return files.stall(project.store, project_root=project.root, prd=PRD,
@@ -107,6 +136,7 @@ def run_kind(project: Project, kind: str, **extra: object) -> files.SagaResult:
     if kind == "park":
         return files.park(project.store, project_root=project.root, prd=PRD, **extra)
     if kind == "complete":
+        extra.setdefault("admit", seal_for(project))
         return files.complete_prd(project.store, project_root=project.root, prd=PRD,
                                   **extra)
     return files.defer_record(project.store, project_root=project.root, prd=PRD,
@@ -385,6 +415,22 @@ def test_complete_refuses_before_accepted_review(tmp_path):
 
     assert project.where() == ["wip"]
     assert project.workflow()["recovery"] is None
+
+
+def test_complete_resume_refuses_when_the_admission_seal_changed(tmp_path) -> None:
+    """The resume recheck really re-admits: a seal that no longer matches the
+    staged one raises RecoveryRequiredError and leaves the PRD unmoved."""
+    project = make_project(tmp_path, phase="done", completed_phases=("review",))
+    with pytest.raises(Crash):
+        run_kind(project, "complete",
+                 boundary_hook=crash_at(SagaBoundary.PRD_COMPLETE_MOVE_STAGED))
+    staged = seal_for(project)({})
+
+    with pytest.raises(files.RecoveryRequiredError):
+        run_kind(project, "complete",
+                 admit=lambda _state: {**staged, "close_seq": 2})
+
+    assert project.where() == ["wip"]
 
 
 # -- protocol.apply end to end: the real CLI, a real request file ---------------
