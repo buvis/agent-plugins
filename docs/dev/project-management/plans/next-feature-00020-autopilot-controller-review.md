@@ -2,11 +2,11 @@
 
 Purpose: finish PRD 00020 (autopilot controller review) in this worktree. The steps come from the follow-up of the cycle 1 fix pass report of 2026-12-13.
 
->>> - [ ] Finish PRD 00020: run the done gate (waiting for a fresh session in this worktree)
+- [x] Finish PRD 00020: run the done gate (waiting for a fresh session in this worktree)
   State 2026-12-13: the review loop converged at cycle 3 (`reviews/00020-autopilot-controller-review-v1-review-3.md`, suite 3289 passed, 1 skipped). You chose to defer the one open HIGH to PRD 00116: `prd.stall` at a site other than `cap_critical` clears a stage with `critical_exited` and opens no custody (design a6-d1-1, `protocol.py:530`). `state.json` holds phase `done`, `phases_completed` ["review"].
   To finish: run `/autopilot:run-autopilot` in a fresh session here. It runs the done gate: the verified `wip` to `done` move and the batch report.
   Next time, pass the pytest command as `--gate-command` to `review-stage`: `dev/bin/release-checks` does not exist in this repo.
-- [ ] Check that PRD 00116 (`prds/backlog/00116-autopilot-controller-custody-discharge-v1.md`) names the a6-d1-1 rule and the test `stall_with_exited_critical_at_cap_opens_custody` (waiting for the done gate of PRD 00020)
+>>> - [ ] Check that PRD 00116 (`prds/backlog/00116-autopilot-controller-custody-discharge-v1.md`) names the a6-d1-1 rule and the test `stall_with_exited_critical_at_cap_opens_custody` (waiting for the done gate of PRD 00020)
   If it does not, add them to that PRD. The rule: a stall with an open stage that has `critical_exited` opens custody (site `cap_critical`) in the stall commit.
 - [ ] Look at `fable: "lost"` in the `review-close` lens close-out (waiting for the done gate of PRD 00020)
   `review-close` printed it on the cycle 3 decision gate, although Eve was never active. If `state.review_lenses` holds a stale `fable` key, find what wrote it.
@@ -28,3 +28,4 @@ Purpose: finish PRD 00020 (autopilot controller review) in this worktree. The st
   Cause: `unused_bindings` looks for a read in the same file only. It skips `conftest.py`, but not a shared support module below `tests/`. The fix dispatch that follows can only delete, so it would break the importer. No fix was dispatched.
   The checker is a host tool: `plugins/autopilot/skills/work/references/style-gate.md` names it and the port inventory lists it as UTIL-016, but `plugins/` and `tools/` hold no such file, here or on origin/master. The source repository `buvis/claude-autopilot` is frozen.
   Repair in the draft: a new section "Split-hygiene importer check" in `style-gate.md` removes an `UNUSED` line when another Python file imports the name. It applies to the checker route and to the reading route. A prose pin test, a changelog line and a re-seal of the 00015 procedure receipt go with it.
+- [ ] Triage hold stubs 00119-00143 in prds/hold/ (minted by the done gate of PRD 00020; promote or close each). Number clash: the plan above names master PRD 00119 (selection skips PRDs done upstream), and a stub here now has 00119. Renumber one before the land-00020 merge
