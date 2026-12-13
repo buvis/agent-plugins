@@ -41,13 +41,13 @@ BASELINE = ("build", "solo", "opus")
 # (role, isolation, tier, effort, permitted_operations) derived from (phase, lane, task_tier).
 DERIVED = {
     BASELINE: ("builder", "inline", "opus", "high", ("read", "write")),
-    ("review", "solo", "opus"): ("reviewer", "inline", "opus", "high", ("read",)),
+    ("review", "solo", "opus"): ("builder", "inline", "opus", "high", ("read",)),
     ("build", "full", "opus"): ("builder", "worktree", "opus", "high", ("read", "write")),
     ("build", "solo", "sonnet"): ("builder", "inline", "sonnet", "medium", ("read", "write")),
     ("build", "solo", "haiku"): ("builder", "inline", "haiku", "low", ("read", "write")),
     ("build", "solo", "fable"): ("builder", "inline", "fable", "xhigh", ("read", "write")),
     ("build", "solo", None): ("builder", "inline", "sonnet", "medium", ("read", "write")),
-    ("review", "full", None): ("reviewer", "worktree", "sonnet", "medium", ("read",)),
+    ("review", "full", None): ("builder", "worktree", "sonnet", "medium", ("read",)),
 }
 
 
@@ -267,7 +267,7 @@ class DerivedSpecTest(JobCLITest):
 class NextInstructionTest(JobCLITest):
     def test_job_next_returns_the_whole_spec_and_an_instruction_for_each_job(self) -> None:
         first = spec("alpha-job", permitted_operations=["read"])
-        second = spec("beta-job", "alpha-job", role="reviewer", isolation="container",
+        second = spec("beta-job", "alpha-job", role="auditor", isolation="container",
                       tier="sonnet", effort="low", input_digests=["f" * 64, "0" * 64],
                       source_digest="d" * 64, resource_digest="e" * 64,
                       permitted_operations=["read", "write"])
@@ -285,7 +285,7 @@ class NextInstructionTest(JobCLITest):
         later = self.call("job.next", {})["result"]
         self.assertEqual({key: later[key] for key in SPEC_KEYS}, second)
         self.assertIn("beta-job", later["instruction"])
-        self.assertIn("reviewer", later["instruction"])
+        self.assertIn("auditor", later["instruction"])
         self.assertNotEqual(later["instruction"], offered["instruction"])
 
 

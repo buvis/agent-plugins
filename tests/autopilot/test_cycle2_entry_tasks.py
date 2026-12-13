@@ -242,13 +242,19 @@ def test_state_rejects_a_malformed_start_commit_tier_or_plan_expansion(tmp_path,
 # -- C2 build -> review requires every task row to be finished ---------------
 
 
+def bound_work(prd: str) -> dict:
+    """Work with a bound, valid full lane, so only the task rows decide the handoff."""
+    return {**work(prd), "lane": "full", "lane_reason": "design",
+            "code_lane": {"lane": "full", "reason": "design", "named_paths": [], "cards": []}}
+
+
 @pytest.mark.parametrize("statuses", [("pending", "completed"), ("completed", "in_progress"),
                                       ("aborted", "pending"), ("in_progress", "in_progress"),
                                       ("completed", "completed", "pending"),
                                       ("completed", "aborted", "completed", "in_progress")])
 def test_handoff_to_review_is_rejected_while_any_task_row_is_unfinished(tmp_path, statuses):
     root = make_root(tmp_path, wip={PRD: prd_text()})
-    store = make_store(root, work=work(PRD))
+    store = make_store(root, work=bound_work(PRD))
     with_tasks(store, [task_row(f"t{index}", status)
                        for index, status in enumerate(statuses, start=1)])
 
@@ -261,7 +267,7 @@ def test_handoff_to_review_is_rejected_while_any_task_row_is_unfinished(tmp_path
                                       ("completed", "completed", "aborted")])
 def test_handoff_to_review_is_accepted_when_no_task_row_is_unfinished(tmp_path, statuses):
     root = make_root(tmp_path, wip={PRD: prd_text()})
-    store = make_store(root, work=work(PRD))
+    store = make_store(root, work=bound_work(PRD))
     with_tasks(store, [task_row(f"t{index}", status)
                        for index, status in enumerate(statuses, start=1)])
 

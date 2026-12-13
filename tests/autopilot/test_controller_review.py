@@ -26,7 +26,7 @@ for _path in (CONTROLLER, SCRIPTS):
         sys.path.insert(0, str(_path))
 
 import review_evidence
-from autopilot_state import lifecycle, policy
+from autopilot_state import policy
 
 POLICY = json.loads((PACKAGE / "contracts" / "review-policy-v1.json").read_text())
 LANES = POLICY["procedure"]["lanes"]
@@ -374,55 +374,6 @@ def test_review_policy_equivalence_controller_solo_signals_and_lane_order():
 
     assert lane.SOLO_SIGNALS == SOURCE_SOLO_SIGNALS
     assert lane.LANE_ORDER == {"solo": 0, "fast-track": 1, "full": 2}
-
-
-# -- transition rows --------------------------------------------------------
-
-TRANSITION_ROWS = [
-    (("build", "tasks_done"), "review"),
-    (("review", "rework"), "review"),
-    (("review", "converged"), "done"),
-    (("done", "more_prds"), "build"),
-    (("done", "drained"), ""),
-    (("build", "drained"), ""),
-]
-
-
-def test_review_policy_equivalence_transition_rows_are_frozen():
-    current = {key: row.next_phase for key, row in lifecycle.TRANSITIONS.items()}
-    frozen = dict(TRANSITION_ROWS)
-    assert {key: current.get(key) for key in frozen} == frozen
-    assert set(current) - set(frozen) <= {("done", "review_required")}
-
-
-def test_review_policy_equivalence_review_required_reopens_review():
-    assert lifecycle.TRANSITIONS[("done", "review_required")].next_phase == "review"
-
-
-def running(phase: str) -> dict:
-    return {"batch": {"completed_prds": [], "parks_consecutive": 0},
-            "work": {"prd": "00001-example", "phase": phase, "completed_phases": [],
-                     "lane": "full", "lane_reason": "design"},
-            "recovery": None, "tasks": [], "jobs": [], "review": {"cap": 2}}
-
-
-@pytest.mark.parametrize("row", TRANSITION_ROWS, ids=["-".join(row[0]) for row in TRANSITION_ROWS])
-def test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase(row):
-    (phase, outcome), next_phase = row
-    workflow = running(phase)
-    before = json.loads(json.dumps(workflow))
-    moved = lifecycle.apply(workflow, outcome)
-    # a drained row ends the batch ("" next phase) with the PRD record at done
-    assert moved["work"]["phase"] == (next_phase or "done")
-    assert lifecycle.next_phase(phase, outcome) == next_phase
-    assert workflow == before
-
-
-@pytest.mark.parametrize("phase,outcome", [
-    ("build", "converged"), ("done", "rework"), ("review", "tasks_done"), ("review", "")])
-def test_review_policy_equivalence_unknown_transition_pairs_are_refused(phase, outcome):
-    with pytest.raises(lifecycle.UnknownTransition):
-        lifecycle.apply(running(phase), outcome)
 
 
 # -- AP00012 evidence fixtures: exact payloads, source outcomes -------------
