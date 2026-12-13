@@ -10,7 +10,7 @@
 
 - **autopilot**: `codex-run.sh` now stops the whole process group of a timed-out codex run (exit 124), including tool subprocesses that outlive codex itself, and enforces `AUTOPILOT_CODEX_TIMEOUT` on the copilot fallback. A host with neither CLI gets exit 3 (route unavailable), so the caller takes the native route without spending a retry.
 - **autopilot**: `codex-run.sh` now kills a tool subprocess that ignores TERM when the 10 s grace after a timeout ends, and exits 124 only after that. Before, the subprocess stayed alive and could keep editing files. A run that stops on TERM still returns at once.
-- **autopilot**: A signal that ends `codex-run.sh` (Ctrl-C, or a caller's timeout on its process group) now stops the codex or copilot run too: TERM first, KILL after 10 s. Before, the run continued without its runner.
+- **autopilot**: A signal that ends `codex-run.sh` (Ctrl-C, or a caller's timeout on its process group) now stops the codex or copilot run too: TERM first, KILL after 10 s, also when the signal comes in the grace after a timeout. Before, the run continued without its runner.
 - **autopilot**: `review-work-completion` gives the cycle's shared root as the `artifact_root` of the staging request and names the required `schema_version` field. With the old text, a review in a plain host could not stage Blake's blind inputs.
 - **autopilot**: `review-work-completion` names the `invalid-expected-context` refusal, and says where a flag line is the source command's wording and not what the packaged call takes.
 - **autopilot**: The generic-agent fallback of the review skill dispatches on the staged prompt (for Blake, the copy in his blind root), not on the bare persona text.

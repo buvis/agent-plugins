@@ -233,22 +233,34 @@ run_alive() {
 # timeout reaches the runner's process group, never the child's own session, so
 # the shell that started the child passes it on: TERM, up to 10 s of grace,
 # then KILL. It reads no marker file: the main shell may have removed $CAP_DIR.
+# $4 names what is left of the run: "child" until the child is reaped, "group"
+# when only its process group still has members, "none" when nothing is left.
+# Like stop_run, it never signals a reaped pid, which may have a new owner.
 abort_run() {
-    local child="$1" watchdog="$2" code="$3" n=0
+    local child="$1" watchdog="$2" code="$3" left="$4" n=0
     trap '' TERM INT HUP
     kill "$watchdog" 2>/dev/null || true
-    kill -TERM -- "-$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null || true
+    [ "$left" != none ] || exit "$code"
+    kill -TERM -- "-$child" 2>/dev/null || [ "$left" != child ] || kill -TERM "$child" 2>/dev/null || true
     # bash reaps the child when it exits, so kill -0 sees it go.
-    while [ "$n" -lt 50 ] && { kill -0 "$child" 2>/dev/null || kill -0 -- "-$child" 2>/dev/null; }; do
+    while [ "$n" -lt 50 ] && { kill -0 -- "-$child" 2>/dev/null || { [ "$left" = child ] && kill -0 "$child" 2>/dev/null; }; }; do
         sleep 0.2
         n=$((n + 1))
     done
     if kill -0 -- "-$child" 2>/dev/null; then
         kill -KILL -- "-$child" 2>/dev/null || true
-    elif kill -0 "$child" 2>/dev/null; then
+    elif [ "$left" = child ] && kill -0 "$child" 2>/dev/null; then
         kill -KILL "$child" 2>/dev/null || true
     fi
     exit "$code"
+}
+
+# Sets the signal traps of the shell that started the child: $1 child, $2
+# watchdog, $3 what is left of the run (see abort_run).
+arm_abort() {
+    trap "abort_run $1 $2 143 $3" TERM
+    trap "abort_run $1 $2 130 $3" INT
+    trap "abort_run $1 $2 129 $3" HUP
 }
 
 # Runs "$@" under the AUTOPILOT_CODEX_TIMEOUT watchdog (TERM, then KILL after
@@ -292,25 +304,29 @@ capture_run() {
         ! run_alive "$child" || stop_run KILL "$child"
     ) < /dev/null > /dev/null 2>&1 &
     watchdog=$!
-    trap "abort_run $child $watchdog 143" TERM
-    trap "abort_run $child $watchdog 130" INT
-    trap "abort_run $child $watchdog 129" HUP
+    arm_abort "$child" "$watchdog" child
     wait "$child" || rc=$?
     # Descendants that outlive the child keep its group id reserved. The group
     # mark comes first, so the watchdog never reads an exited child whose live
-    # group is not marked yet.
-    ! kill -0 -- "-$child" 2>/dev/null || : > "$CAP_DIR/group_live"
+    # group is not marked yet. From here a signal stops that group at most.
+    if kill -0 -- "-$child" 2>/dev/null; then
+        : > "$CAP_DIR/group_live"
+        arm_abort "$child" "$watchdog" group
+    else
+        arm_abort "$child" "$watchdog" none
+    fi
     : > "$CAP_DIR/child_exited"
     # The watchdog stays armed until the capture jobs drain.
     wait "$out_tee" "$err_tee" "$out_cap" "$err_cap" || true
-    trap - TERM INT HUP
     # A watchdog that fired finishes its TERM, grace and KILL; an idle one is
-    # dropped.
+    # dropped. The signal traps stay set until then, so a signal in the grace
+    # does not cancel the KILL.
     if [ -f "$CAP_DIR/timed_out" ]; then
         wait "$watchdog" 2>/dev/null || true
     else
         kill "$watchdog" 2>/dev/null || true
     fi
+    trap - TERM INT HUP
     return "$rc"
 }
 
