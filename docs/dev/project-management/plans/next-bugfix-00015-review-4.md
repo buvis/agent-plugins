@@ -22,9 +22,12 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       Option 3: squash and keep both branches on the remote, as after PR #32. Master CI then depends on them.
       Option 4: a PRD that changes the check so that it does not need the commit. It changes the receipt tools and their pins.
       Answer of the user, 2026-12-13: option 1, a merge commit.
-- [ ] Merge PR #41 (waiting for the user; after the decision on review 5 rows R2, R9, R10)
+- [ ] Merge PR #41 (waiting for the user; CI must pass at the PR head first)
       Use "Create a merge commit". Do not squash and do not rebase (decided 2026-12-13, step above).
-      After the merge, `git merge-base --is-ancestor c973f857 origin/master` must exit 0.
+      The receipt was re-sealed after review 5 and now names `c622ff78` (re-seal commit `b2223164`).
+      After the merge, `git merge-base --is-ancestor c622ff78 origin/master` must exit 0.
+      State 2026-12-13 23:16: review 5 rows R2, R9, R10 are fixed in `c622ff78`. The patch review found nothing.
+      The four reviewers did not review that commit; review 5, section Outcome, records this.
 - [ ] Delete branch feature/00015-autopilot-workflow-parity, local and remote (waiting for the merge of PR #41)
       Do not delete it before this check passes, or CI on master fails:
       read `package_revision` in the AP00015 receipt on `origin/master`, then
@@ -33,17 +36,26 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       `git branch -D feature/00015-autopilot-workflow-parity`.
       The same check applies before the deletion of `bugfix/00015-review-4`.
       This worktree directory has the name of the feature branch but holds `bugfix/00015-review-4`. Remove it after the merge.
-- [ ] Purge the cycle-4 temp files (review cycle 5 has ended; the cycle-5 files `docs/dev/tmp/*00015c5*` go with them after the final cycle)
+      Before that removal, finish the step "Save PRD draft": the draft is in `docs/dev/tmp/` of this worktree.
+- [x] Purge the cycle-4 temp files (review cycle 5 has ended; the cycle-5 files `docs/dev/tmp/*00015c5*` go with them after the final cycle)
       Mine, all gitignored: `docs/dev/tmp/*00015c4*` and `docs/dev/tmp/pat-00015c4/`. Use `/purge-devtmp`.
       Keep `docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md` until the step below is done.
       Older, not from cycle 4: the `__pycache__` directories below `plugins/autopilot`, `scripts`,
       `tests/autopilot` and `tools/autopilot`, and `tools/autopilot/source-map.json.lock`.
-- [ ] Save PRD draft docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md (waiting for the end of the review session in this worktree)
+      Dropped 2026-12-13: `/purge-devtmp` works by age (seven days) and takes no path filter, so it cannot
+      purge only these files today. Dry run for this worktree: 727 stale files, 74 fresh files kept; not applied.
+      All of `docs/dev/tmp/` goes when this worktree is removed after the merge (step above).
+- [ ] Save PRD draft docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md (waiting for the user: the autopilot state file in this worktree stops the save)
       The draft is a discovery document: list the dirty paths in the `dirty-tree` refusal of the verify call.
-      `elicit-requirements` stopped the save: `docs/dev/project-management/autopilot/state.json` is present here
-      and review cycle 5 runs here. The draft has no number. Numbers above 00122 are in use on other refs.
-      To save: run `/elicit-requirements docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md`, then
-      `/create-prd <number>` with `Scope: repo`. `docs/dev/tmp/` is gitignored: do not purge the draft before the save.
+      `elicit-requirements` and `create-prd` stop a save while `docs/dev/project-management/autopilot/state.json`
+      is present in the worktree of the session. It is present here (last change 2026-12-10, batch 202611301243)
+      and in the main checkout. The review session has ended, so no run is active here.
+      The draft has no number. Numbers above 00122 are in use on other refs.
+      To save: the user confirms that the state file here is a leftover, or starts a session in a checkout
+      without that file. Then run `/elicit-requirements <absolute path of the draft>` and
+      `/create-prd <number>` with `Scope: repo`. An agent cannot create a full worktree of this repository in
+      the sandbox (`git worktree add` fails on a `.claude/settings.json` fixture): use a sparse one, or the host.
+      `docs/dev/tmp/` is gitignored: do not purge the draft before the save.
       Facts, if the draft is lost: `plugins/autopilot/scripts/verification.py:508-509` drops the list that
       `_dirty_check` returns. `tests/autopilot/test_cycle1_boundaries_verify.py:152` pins the exact refusal.
       PR #41 only documents the two git commands that list the paths
