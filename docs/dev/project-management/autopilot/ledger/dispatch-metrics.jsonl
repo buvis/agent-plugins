@@ -2135,3 +2135,9 @@
 {"id":"d1859e3b","ended_at":1797193696,"elapsed_s":672,"outcome":"ok","detail":null}
 {"id":"09c24158","ended_at":1797193696,"elapsed_s":672,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797194886,"phase":"review","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797195361,"phase":"review","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"7bd328e3","kind":"bob","task":"review-c3-20261213","queued_at":1797195403,"prompt_bytes":63450}
+{"id":"2b90ecc9","kind":"carl","task":"review-c3-20261213","queued_at":1797195403,"prompt_bytes":56379}
+{"id":"7bd328e3","ended_at":1797195589,"elapsed_s":186,"outcome":"ok","detail":null}
+{"id":"2b90ecc9","ended_at":1797195589,"elapsed_s":186,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797196231,"phase":"paused","prd":"00020-autopilot-controller-review-v1.md"}

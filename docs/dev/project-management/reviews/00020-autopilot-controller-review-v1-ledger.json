@@ -838,5 +838,101 @@
       "BLAKE"
     ],
     "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Public CLI emits error codes outside the contract's closed error_code enum: policy.bind and lifecycle.enter raise ProtocolError with rule names (bind_phase, lane_below_floor, uncardable, rework_cap_too_large, bases_full, base_diverged, prd_name_invalid) as the code. These should be rejected_evidence with rule=<name>.",
+    "file": "plugins/autopilot/controller/autopilot_state/policy.py:163",
+    "reason": "Same defect as the cycle 1 deferral 'Several new refusals also use rule names as public error codes, which the wire schema rejects' (policy.py:154). Settled deferral, not re-counted as unresolved."
+  },
+  {
+    "cycle": 3,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "A legacy or malformed work row without code_lane raises KeyError inside lane.floor or policy.bind; apply_locked reports recovery_required instead of rejected_evidence with a legacy_work rule.",
+    "file": "plugins/autopilot/controller/autopilot_state/lane.py:369",
+    "reason": "Same defect as the cycle 1 deferral 'A legacy build reaches lane.floor without code_lane and raises KeyError' (policy.py:154). Settled deferral."
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new custody tests pass fabricated review and custody rows to run_saga; drive a real cap_critical close and stall through the public CLI.",
+    "file": "tests/autopilot/test_controller_custody.py:148",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "No test sends a prd.stall cap_critical request through protocol.apply or the CLI and checks the rejected_evidence error code. Add one apply-level test.",
+    "file": "tests/autopilot/test_controller_custody.py:576",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "RealReviewReceiptTest.corrupted_results_rejected duplicates the existing receipt corruption loop; extract one helper.",
+    "file": "tests/autopilot/test_controller_schema_lifecycle.py:515",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "[MECH] The matching-pending-row and ordinary-site success tests pass against the incremental base; they are positive controls.",
+    "file": "tests/autopilot/test_controller_custody.py:190",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The conditional roster depends on shutil.which('gemini') on the controller host.",
+    "file": "plugins/autopilot/controller/autopilot_state/review.py:368",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "test_controller_custody.py has two separate 'from autopilot_state import' statements; merge them.",
+    "file": "tests/autopilot/test_controller_custody.py:15",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "_frozen docstring still says the fuller freeze condition has not landed.",
+    "file": "plugins/autopilot/controller/autopilot_state/protocol.py:276",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Verification-acceptance tests live in test_controller_evidence_record.py, not the file the spec names.",
+    "file": "tests/autopilot/test_controller_evidence_record.py:129",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The custody list is capped at 64 rows; a 65th cap_critical close fails state admission.",
+    "file": "plugins/autopilot/controller/autopilot_state/schema.py:657",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Formatting: missing blank lines near _reduce_review_exit and _NOT_HANDLED; re-entry base map not in the PRD text.",
+    "file": "plugins/autopilot/controller/autopilot_state/protocol.py:363",
+    "reason": "single-voice"
   }
 ]
