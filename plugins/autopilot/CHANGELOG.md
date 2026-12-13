@@ -14,7 +14,7 @@
 - **autopilot**: `review-work-completion` gives the cycle's shared root as the `artifact_root` of the staging request and names the required `schema_version` field. With the old text, a review in a plain host could not stage Blake's blind inputs.
 - **autopilot**: `review-work-completion` names the `invalid-expected-context` refusal, and says where a flag line is the source command's wording and not what the packaged call takes.
 - **autopilot**: The generic-agent fallback of the review skill dispatches on the staged prompt (for Blake, the copy in his blind root), not on the bare persona text.
-- **autopilot**: `work` says to take the dirty paths of an uncertified run from `git status --short`, because a `dirty-tree` refusal before the run lists none.
+- **autopilot**: `work` says how to list the dirty paths of an uncertified run (`git status --short --untracked-files=all` and the hidden entries of `git ls-files -v`), because a `dirty-tree` refusal before the run lists none.
 - **autopilot**: A controller-less run of `plan-tasks` uses a PRD path the caller gives.
 - **autopilot**: `use-codex` shows `--project-root` on `--diagnose`.
 - **autopilot**: `review-work-completion` describes the packaged `--stage-review` request as it is (inputs you prepare, no gathered diff or gate).

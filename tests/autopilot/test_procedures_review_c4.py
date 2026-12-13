@@ -56,25 +56,32 @@ def test_the_documented_stage_request_names_schema_version_and_every_stage_revie
     assert named == {"schema_version", *inspect.signature(review_stage.stage_review).parameters}
 
 
-def test_the_exit_code_note_names_every_refusal_the_stage_call_can_return():
-    source = (helpers.SCRIPTS / "review_stage.py").read_text(encoding="utf-8")
-    refusals = set(re.findall(r'_refusal\(\s*"([a-z-]+)"', source))
-    note = re.search(r"\*\*A non-zero exit stages nothing to review\.\*\*(.*?)\*\*Read the settled", SKILL)
-    assert refusals and note
-    assert refusals <= set(re.findall(r"`([a-z-]+)`", note.group(1)))
-    assert "`schema_version`" in note.group(1)
+def test_the_exit_code_note_gives_each_refusal_the_exit_code_the_facade_returns():
+    refusals = set(re.findall(r'_refusal\(\s*"([a-z-]+)"',
+                              (helpers.SCRIPTS / "review_stage.py").read_text(encoding="utf-8")))
+    facade = (helpers.SCRIPTS / "autopilot.py").read_text(encoding="utf-8")
+    usage = set(re.findall(r'"([a-z-]+)"', re.search(r'report\["error"\] in \{([^}]*)\}', facade).group(1)))
+    note = re.search(r"\*\*A non-zero exit stages nothing to review\.\*\*(.*?)\*\*Read the settled", SKILL).group(1)
+    exit_2, exit_1 = re.search(r"Exit 2 is (.*?)Exit 1 is (.*?)STOP and report\.", note).groups()
+    assert usage and usage < refusals
+    assert set(re.findall(r"`([a-z-]+)`", exit_2)) & refusals == usage
+    assert set(re.findall(r"`([a-z-]+)`", exit_1)) & refusals == refusals - usage
+    assert "`schema_version`" in exit_2
 
 
-@pytest.mark.parametrize("stale", [
-    "`gather-context.sh` run inside `review-stage`",
-    "(`gate.tests_line`, computed by `review-stage`'s `reuse_verdict` call in step 3)",
+@pytest.mark.parametrize("local_fact", [
+    "The packaged `review-stage` call has no `gather-context.sh` step",
+    "on a local run, the line you passed as `test_gate_text`",
+    "a local run reuses no record",
+    "on a local run: the facade's `--verify` call",
+    "on a bare-repo home the call refuses with `unsafe-output`",
 ])
-def test_the_local_review_steps_claim_no_source_only_behavior_for_the_packaged_call(stale):
-    assert stale not in SKILL
+def test_the_review_steps_say_what_a_local_run_does_where_the_source_command_differs(local_fact):
+    assert local_fact in SKILL
 
 
 @pytest.mark.parametrize(("source_wording", "override"), [
-    ("omit it for a full review with no `state.work_start_sha`", "the request has no field for it"),
+    ("omit it for a full review with no `state.work_start_sha`", "The request has no `--since` field"),
     ("straight to this call", "The packaged call takes no path"),
 ])
 def test_each_source_flag_line_kept_verbatim_is_followed_by_what_the_packaged_call_takes(source_wording, override):
@@ -97,7 +104,9 @@ def test_the_uncertified_run_says_where_the_dirty_paths_of_a_refusal_come_from()
     text = flat("work/references/final-verification.md")
     bullet = re.search(r"\*\*Uncertified run \(foreign edits you must not touch\)\.\*\*(.*?)never present it", text)
     assert bullet
-    assert "git status --short" in bullet.group(1)
+    # The helper counts untracked files in full and the index entries `git status` hides (dirty_tree.py).
+    assert "git status --short --untracked-files=all" in bullet.group(1)
+    assert "git ls-files -v" in bullet.group(1)
 
 
 COPILOT_FIX_TEXT = {

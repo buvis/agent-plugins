@@ -126,7 +126,7 @@ written on an otherwise-clean tree. Ignore `docs/dev/tmp/` first.
 - **Uncertified run (foreign edits you must not touch).** `work.task` leaves a
   user's unrelated edits untouched, so cleaning or ignoring `dirty_paths` is not
   always possible. When `run_verification` returns `dirty-tree` and every
-  dirty path is foreign (a refusal before the run carries only `error`: take the paths from `git status --short`), run the full-suite command once as a bare foreground
+  dirty path is foreign (a refusal before the run carries only `error`: list the paths with `git status --short --untracked-files=all`, plus the entries `git ls-files -v` tags `S` or with a lowercase letter, which `git status` hides and the helper counts), run the full-suite command once as a bare foreground
   Bash call at the settled HEAD, using the same timeout class. Report its real
   output as `verification: uncertified (dirty tree: <dirty paths>)` with the
   command, its exit code and the runner's own summary line. This is the only
