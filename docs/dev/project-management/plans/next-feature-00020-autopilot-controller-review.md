@@ -16,10 +16,10 @@ Purpose: finish PRD 00020 (autopilot controller review) in this worktree. The st
   Notes for the reviewers: `reviews/00020-autopilot-controller-review-v1-fix-pass-1.md` (items 2, 5 and 7) and `meta/assumptions.md` (sections 15 to 19). They hold the seeded review closes of task 18, the three low-severity notes and the tasks without an adversarial test round.
   When the PRD is in `prds/done/`: the worktree `land-00020` continues at step 2 of its plan (`plans/next-bugfix-land-00020-on-master.md` on branch `bugfix/land-00020-on-master`): merge, suite, pull request. That merge brings the PRD folders of master into the result.
 - [x] Turn loupe back on for this worktree (`/loupe:loupe-toggle`; it was switched off during the cycle 2 rework)
->>> - [ ] Delete docs/dev/tmp/00020-recovery/ (waiting for the review of PRD 00020 to converge)
+- [x] Delete docs/dev/tmp/00020-recovery/ (waiting for the review of PRD 00020 to converge)
   The folder holds `state-before-recovery-2026-12-13.json` (the paused state before the recovery) and `rebuild_state_00020.py`. It is the way back to the parked state, so keep it until the review converges.
   The folder is untracked scratch. Warden asks before each `rm`.
-- [ ] Save PRD draft docs/dev/tmp/intake-draft-autopilot-split-hygiene-imported-names/prd-draft-v1.md (waiting for the autopilot run of PRD 00020 in this worktree to end)
+>>> - [ ] Save PRD draft docs/dev/tmp/intake-draft-autopilot-split-hygiene-imported-names/prd-draft-v1.md (waiting for the autopilot run of PRD 00020 in this worktree to end)
   The draft folder holds `idea.md`, `discovery.md` and `prd-draft-v1.md` (title: Split-hygiene step keeps a name that another file imports; `Scope: repo`). No number is claimed. The two skills stopped their save because `autopilot/state.json` is present here.
   To save: run step 5 of `/elicit-requirements` for the item and step 6 of `/create-prd` for the PRD. Both commit on master. A session in a checkout without an autopilot run can do this earlier.
   Run the grounding gate again before the save: `python3 ~/.agents/skills/create-prd/scripts/ground_prd.py --root <master checkout> <draft>`. It passed on 2026-12-13 against master `42b3045` (0 blocking). PRD 00020 lands first and seals the delivery pins again, so the line numbers and receipts can change.
