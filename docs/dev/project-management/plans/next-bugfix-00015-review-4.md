@@ -3,10 +3,11 @@
 Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2026-12-13 and
 `docs/dev/project-management/reviews/00015-autopilot-workflow-parity-v1-review-4.md`, section Outcome.
 
-- [ ] Finish review cycle 5 of PRD 00015 (waiting for the review session that runs in this worktree)
+- [x] Finish review cycle 5 of PRD 00015 (waiting for the review session that runs in this worktree)
       Staged 2026-12-13 22:16, cycle id `00015c5`, reviewed head `9598867a`, range `84cd633e..9598867a`.
       The result goes to `docs/dev/project-management/reviews/00015-autopilot-workflow-parity-v1-review-5.md`.
       If the cycle does not converge: fix the confirmed rows on this branch, then run cycle 6 in a fresh session.
+      Done 2026-12-13: review 5 saved (commit d65943b8), 12 findings, none High after adjudication.
 - [x] Decide: how to merge PR #41 so that the commit named by the AP00015 receipt stays on master
       Fact: `docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json` names
       `package_revision` `c973f857`. Only branch `bugfix/00015-review-4` holds that commit.
@@ -21,7 +22,7 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       Option 3: squash and keep both branches on the remote, as after PR #32. Master CI then depends on them.
       Option 4: a PRD that changes the check so that it does not need the commit. It changes the receipt tools and their pins.
       Answer of the user, 2026-12-13: option 1, a merge commit.
-- [ ] Merge PR #41 (waiting for the user; cycle 5 must converge first)
+- [ ] Merge PR #41 (waiting for the user; after the decision on review 5 rows R2, R9, R10)
       Use "Create a merge commit". Do not squash and do not rebase (decided 2026-12-13, step above).
       After the merge, `git merge-base --is-ancestor c973f857 origin/master` must exit 0.
 - [ ] Delete branch feature/00015-autopilot-workflow-parity, local and remote (waiting for the merge of PR #41)
@@ -32,7 +33,7 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       `git branch -D feature/00015-autopilot-workflow-parity`.
       The same check applies before the deletion of `bugfix/00015-review-4`.
       This worktree directory has the name of the feature branch but holds `bugfix/00015-review-4`. Remove it after the merge.
-- [ ] Purge the cycle-4 temp files (waiting for the end of review cycle 5)
+- [ ] Purge the cycle-4 temp files (review cycle 5 has ended; the cycle-5 files `docs/dev/tmp/*00015c5*` go with them after the final cycle)
       Mine, all gitignored: `docs/dev/tmp/*00015c4*` and `docs/dev/tmp/pat-00015c4/`. Use `/purge-devtmp`.
       Keep `docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md` until the step below is done.
       Older, not from cycle 4: the `__pycache__` directories below `plugins/autopilot`, `scripts`,
@@ -54,3 +55,5 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       `git worktree remove` unregistered the worktree and deleted part of it. Then the sandbox denied a delete.
       The branch is gone, local and remote (2026-12-13). Its tip was `51892267`; `7f8099b2` held the fix.
       Master has a stronger fix (`plugins/autopilot/scripts/reports.py:67`), and review 3 discarded the comment row.
+>>> - [ ] Decide on review 5 rows R2, R9, R10 (waiting for the user): fix on this branch or accept and merge
+- [ ] Record follow-ups of review 5 (settled rows R4, R6, R7, R11, R12 to the ledger; R3 dispatch-contract.md:56 vs route_unavailable; R5 step 6 wording; R1 trap window; R8 AP00015 receipt missing in the re-seal task of backlog PRD 00119)
