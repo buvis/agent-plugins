@@ -404,6 +404,20 @@ the saga-level layer: five `test_controller_recovery.py` cases error before
 asserting anything. This entry restores that layer and adds the recheck case
 above; it does not duplicate the lifecycle-level coverage.
 
+**Erratum (fix pass, 2026-12-13, commit `6aa83da`).** The `seal_for` sample
+above does not run as written. The implementation differs in two places, and
+the stub contract ("the same four keys on every call, independent of the
+state's revision") still holds:
+
+- `"request_digest": "test"` is refused by the schema. The saga copies the
+  seal's `request_digest` into `batch.last_complete`, which `schema.py:590-593`
+  checks as 64 lowercase hex characters. The stub returns `"0" * 64`.
+- The eager read of the wip PRD and of HEAD fails in
+  `test_complete_replay_resumes_after_rename_landed_before_commit`, which
+  renames the PRD out of `wip/` before its second `run_kind` call. The stub
+  reads both values inside `admit`. Production calls `admit` on resume only
+  while the source still exists (`files.py:698-702`).
+
 ## Data flow
 
 1. **Lane classification.** PRD text + PRD stem -> `lane.classify` ->

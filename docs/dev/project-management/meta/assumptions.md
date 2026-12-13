@@ -165,3 +165,46 @@
 - Ivan: added one closed `workflow_result` shape per receipt kind that `test_controller_schema_lifecycle.py`'s whole-state `assert_completed` check stores (`prd.enter`, `phase.handoff`, `task.replace`, `task.start`/`task.finish`, `policy.bind`, `review.stage`) beyond the `prd.complete` shapes task 12 itself needed, because `$defs/state` validates every receipt in the state and `core_result` alone did not cover them (pre-existing gap, surfaced by this task's test). Flagged for task 13 to verify/extend with the remaining shapes (`job.plan`'s `job_count`, `job.claim`, `job.next`, `review.close`, `verification.record`).
 - Orchestrator: deferred for task 13 or the PRD-level review (not fixed in this task, out of file scope): `test_controller_lifecycle.py::test_handoff_applies_the_known_transition_rows`, `test_controller_integration.py::test_false_success_no_advance`, and the strict xfail `test_controller_review.py::test_review_policy_equivalence_review_required_reopens_review` (will XPASS) all encode the pre-guard unguarded behavior and will need fixing once this task's guards are live; none are in task 12's files list.
 - Orchestrator: deferred — `more_prds` ("done" -> "build") is now unconditionally refused (`work_active`), matching the design's own statement that the row stays in `TRANSITIONS` only for contract stability and can never actually succeed while work is active; no positive test case exists for it, by design.
+
+## 16: [D1] revert the solo fresh-coordinator policy flip and both provenance pins (rework cycle 1, R3)
+
+- Ivan: the 4 failures left in `tests/autopilot/test_controller_review.py` (`test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase` for build-tasks_done, review-rework, review-converged, done-more_prds) belong to another task, not to this revert. Orchestrator check: the same four ids were red at the reviewed head `30d0d1e` (cycle-1 gate log), so they predate the revert; task 18 owns them.
+- Ivan: wrapping the longer `controller_review_support` import in parentheses, as lines 12-14 of `test_controller_rework13_lifecycle_guards.py` do, is the intended form of "add `expected_roster` to line 15".
+- Orchestrator: this task reverses the task-12 scope note above (the solo `fresh_coordinator_review` flip). The rework design keeps `false` on the authority of `tests/autopilot/test_contract.py:153` and design decision a7-d1-q1; the fresh-coordinator guard case now runs on the full lane.
+- Orchestrator: no CHANGELOG entry. The flip and its revert both sit inside this unreleased PRD, so no released behavior changes; a CHANGELOG edit would also force a reseal of the delivery receipts.
+
+## 15: [D2] lane.classify returns stem-qualified card refs (rework cycle 1, R2)
+
+- Tess: a bare `card:card-1` payload is refused with the code pair `grant_not_allowed` and `inputs_insufficient`; the test accepts that pair because the contract names no single code.
+- Tess: the stored-ref cases live in the new sibling `tests/autopilot/test_controller_review_card_refs.py`, which imports `SKIP`, `prd` and `two_phase_tasks` from `test_controller_review.py`, because that file sits at 792 of 800 lines.
+- Tess: lane and reason for an override with zero or two cards are not in the contract. The tests assert `("solo", "override")` and `("full", "override")`, the values the current `classify` returns. A fast-track override with two cards is left out, because the contract does not say if it counts as a fast-track candidate for `multi_card`.
+- Tess: the `prd.enter` cases for solo, full and two-phase PRDs assert only the stored `cards`, not the lane.
+- Ivan: the multi-line `_code_lane` docstring was replaced with the one-line docstring of the design contract, because the old text described the `card-N` stand-ins this task removes.
+- Orchestrator: the adversarial round broke the first test commit five ways; commit `26040ba` adds one case per weak point, none marked in-contract.
+- Orchestrator: two LOW review notes are not fixed: the older stored-ref test repeats what the new `enter` helper wraps, and the sibling file imports helpers from another test module.
+- Orchestrator: no CHANGELOG entry, for the reason given under task 16. The byte change to `lane.py` and `lifecycle.py` makes the source map stale (`update_helper_map.py --check` exits 1); task 18 re-seals the delivery pins after the last production change.
+
+## 17: [D1] plugins/autopilot/controller/autopilot_state/files.py (rework cycle 1, R4)
+
+- Ivan: `request_digest` in the test seal is `"0" * 64`, not the design sample's `"test"`. The schema checks `batch.last_complete.request_digest` as 64 lowercase hex characters (`schema.py:590-593`); the sample value gave 4 failed, 42 passed. Orchestrator check: confirmed in `schema.py`.
+- Ivan: `seal_for` reads the wip PRD and HEAD inside `admit`, not when `seal_for` is called. `test_complete_replay_resumes_after_rename_landed_before_commit` renames the PRD out of `wip/` before its second `run_kind` call, so the sample's eager read raised `FileNotFoundError`. Orchestrator check: confirmed at lines 397-407 of the test file.
+- Ivan: the new case builds its "different dict" by changing `close_seq` on the real staged seal; the contract did not say which value to change.
+- Orchestrator: both deviations are recorded as an erratum under Entry 3 of the rework design.
+- Orchestrator: a real red check ran before the fix (5 failed, 40 passed), so the attempt carries no `red_check` stamp.
+
+## 19: [D1] tests/autopilot/test_controller_review.py (rework cycle 1, R1)
+
+- Orchestrator: this task changed no file. Task 15 ran first in the same fix pass and made both halves of the fix R1 asks for: test commit `d9e74f0` removed the strict xfail, commit `345436f` fixed `classify`. The attempt is recorded as `implementor: "orchestrator"` with an empty diff.
+- Orchestrator: evidence at head `6aa83da`: the file holds no `xfail` marker, and the 12 equivalence rows report `12 passed` with `-rxX` on. The reviewer closed R1 as resolved on the task-15 diff of the two files the finding names.
+
+## 18: [D1] general (rework cycle 1, R5)
+
+- Orchestrator: the 20 older tests that still failed after tasks 16, 15 and 17 were stale against guards that PRD 00020 added on purpose. The tests changed, the production code did not (`git diff --name-only 6aa83da..0e119ec -- plugins` prints nothing). The original design says of the older test files "updated, not deleted".
+- Orchestrator: seven tests that drive a PRD to `done` get a seeded review close through one shared helper, `add_round_close` in `tests/autopilot/controller_review_support.py`, in place of a real review round. Reason: none of the seven is about the review round, and the round has its own tests on the real protocol. `test_controller_schema_lifecycle.py` already seeded such a row; the original design (line 245) wanted a real review there. The next review must judge this choice.
+- Orchestrator: the transition-table test replaces `lifecycle._acceptance` with a stand-in for the `converged` row only. The table is under test there, not the acceptance predicate. No other production function is patched.
+- Ivan (part A): the seeded `rework` close in the table test holds only the four fields the guard reads; that test never validates the state against the schema.
+- Ivan (part A): `next_phase` is asserted before `apply` in the table test; the moved tests keep their names in the new file `tests/autopilot/test_controller_review_transitions.py`.
+- Ivan (part B): the helper names `bind_full_lane` and `commit_with_private_ignored` are his choice; the integration test seeds its closes inside the existing loop.
+- Reviewer, LOW, left open: `bind_full_lane` (`tests/autopilot/test_controller_lifecycle.py:201`) copies the three lines of the `policy.bind` reducer (`protocol.py:417-420`). If the reducer gains a step, the two tests that use the helper bind a lane differently from production.
+- Orchestrator: split hygiene reported `PRD_SCOPE` in `controller_review_support.py:171` as unused. It is a false positive: `test_controller_review.py:452` imports the name. No fix was dispatched, because the only fix the gate allows is deletion. The attempt records `split_hygiene: failed:...` with this reason.
+- Orchestrator: the delivery pins were re-sealed in commit `0e119ec`: `package_revision` in both receipts is `483c89b`, the host receipt's `supersedes.artifact_sha256` is the digest of the new controller receipt, and `tools/autopilot/source-map.json` is regenerated. The receipt task rows were not re-measured; they are marked as preserved historical observations in the receipt itself.
