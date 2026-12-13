@@ -334,10 +334,11 @@ def _frontmatter(text: str) -> dict[str, str]:
     return {}
 
 
-def classify(text: str) -> dict:
+def classify(text: str, prd_stem: str) -> dict:
     """The source ordered rules, first match wins, failing toward full; then
     a fast-track without exactly one card becomes full ("uncardable" for
-    none, "multi_card" for two)."""
+    none, "multi_card" for two). `cards` is the design's list of card refs,
+    `[f"{prd_stem}#card-{i}" for i in 1..len(plan_cards(text))]`."""
     declared = _frontmatter(text)
     paths = named_paths(text)
     cards = len(plan_cards(text))
@@ -357,7 +358,8 @@ def classify(text: str) -> dict:
         lane, reason = "fast-track", "card_sized"
     if lane == "fast-track" and cards != 1:
         lane, reason = "full", "uncardable" if cards == 0 else "multi_card"
-    return {"lane": lane, "reason": reason, "named_paths": paths, "cards": cards}
+    return {"lane": lane, "reason": reason, "named_paths": paths,
+            "cards": [f"{prd_stem}#card-{index}" for index in range(1, cards + 1)]}
 
 
 def floor(work: dict) -> str:

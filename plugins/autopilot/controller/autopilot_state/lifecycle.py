@@ -455,22 +455,15 @@ _CONSENSUS_ENGINES = ("legacy", "workflow", "shadow")
 _DOUBT_REVIEWERS = ("fable", "codex")
 
 
-def _code_lane(text: str) -> dict:
-    """`lane.classify` adapted to the JSON-safe, schema-validated work shape.
-
-    `classify` returns `named_paths` as a tuple (not JSON data) and `cards`
-    as a plan-card count (`policy.lane_valid`'s `len(code_lane.cards) == 1`
-    expects a sized collection, matching `test_controller_lane.py`'s own
-    `work()` fixture). Card identity is not otherwise consumed today, so a
-    stand-in per-card string preserves the count contract.
-    """
-    classified = lane.classify(text)
+def _code_lane(text: str, prd_stem: str) -> dict:
+    """`lane.classify` adapted to the JSON-safe, schema-validated work shape."""
+    classified = lane.classify(text, prd_stem)
     return {"lane": classified["lane"], "reason": classified["reason"],
             "named_paths": list(classified["named_paths"]),
-            "cards": [f"card-{index}" for index in range(1, classified["cards"] + 1)]}
+            "cards": list(classified["cards"])}
 
 
-def _work_metadata(text: str, raw: bytes, repo_root: str) -> dict:
+def _work_metadata(text: str, raw: bytes, repo_root: str, prd_stem: str) -> dict:
     """The entry metadata `workflow.work` persists for the entering PRD."""
     fields, _warnings = parse(text)
     declared = declarations(text)
@@ -485,7 +478,7 @@ def _work_metadata(text: str, raw: bytes, repo_root: str) -> dict:
             "task_tier": declared.get("default_model") or None,
             "plan_expansion": declared.get("plan_expansion") or None,
             "prd_sha256": hashlib.sha256(raw).hexdigest(),
-            "code_lane": _code_lane(text),
+            "code_lane": _code_lane(text, prd_stem),
             "consensus_engine": consensus_engine,
             "doubt_reviewer": doubt_reviewer,
             "codex_implemented": False,
@@ -645,7 +638,8 @@ def enter(store: StateStore, request: dict, current: dict) -> dict:
         raw = bounded.read_bounded(str(buckets / source), prd, bounded.PRD_LIMIT,
                                    deadline=time.monotonic() + 30,
                                    budget=bounded.ReadBudget())
-        extra_work_fields = _work_metadata(raw.decode("utf-8"), raw, current["repo_root"])
+        extra_work_fields = _work_metadata(raw.decode("utf-8"), raw, current["repo_root"],
+                                           Path(prd).stem)
     except (OSError, ValueError, bounded.BudgetError) as error:
         raise _rejected(revision) from error
     batch = workflow["batch"]
