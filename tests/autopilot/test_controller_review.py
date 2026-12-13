@@ -45,7 +45,7 @@ SOURCE_BLOBS = {
     "skills/plan-tasks/scripts/classify_tier.py": "0759e6a46651e459da0d1097ed00caca4b5628a3",
 }
 
-LANE_TASK = "plan task 4: Add lane.py (code lane classification, solo diff check, escalation)"
+PRD_STEM = "00020-autopilot-controller-review-v1"
 
 
 # -- the source lane table --------------------------------------------------
@@ -200,14 +200,13 @@ def test_review_policy_equivalence_policy_route_fails_toward_full(malformed, rea
     assert policy.route("not a mapping") == {"lane": "full", "reason": "unparsed"}
 
 
-@pytest.mark.xfail(strict=True, reason=f"autopilot_state.lane does not exist yet; {LANE_TASK}")
 @pytest.mark.parametrize("row", LANE_TABLE, ids=LANE_IDS)
 def test_review_policy_equivalence_controller_classify_keeps_source_or_named_deviation(row):
     from autopilot_state import lane
 
     _id, declared, locations, body, expected, controller = row
     source_lane_name, source_reason, named, _production, cards = expected
-    verdict = lane.classify(prd(declared, locations, body))
+    verdict = lane.classify(prd(declared, locations, body), PRD_STEM)
     assert (verdict["lane"], verdict["reason"]) == (controller or (source_lane_name,
                                                                    source_reason))
     assert tuple(verdict["named_paths"]) == named
