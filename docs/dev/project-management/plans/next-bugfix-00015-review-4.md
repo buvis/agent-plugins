@@ -34,13 +34,20 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       This worktree directory has the name of the feature branch but holds `bugfix/00015-review-4`. Remove it after the merge.
 - [ ] Purge the cycle-4 temp files (waiting for the end of review cycle 5)
       Mine, all gitignored: `docs/dev/tmp/*00015c4*` and `docs/dev/tmp/pat-00015c4/`. Use `/purge-devtmp`.
+      Keep `docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md` until the step below is done.
       Older, not from cycle 4: the `__pycache__` directories below `plugins/autopilot`, `scripts`,
       `tests/autopilot` and `tools/autopilot`, and `tools/autopilot/source-map.json.lock`.
-- [ ] Write PRD: list the dirty paths in the dirty-tree refusal of the verify call
-      The `--verify` call of `plugins/autopilot/scripts/autopilot.py` refuses a dirty tree with `dirty-tree`
-      and gives no path. `tests/autopilot/test_cycle1_boundaries_verify.py:152` pins the exact shape.
+- [ ] Save PRD draft docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md (waiting for the end of the review session in this worktree)
+      The draft is a discovery document: list the dirty paths in the `dirty-tree` refusal of the verify call.
+      `elicit-requirements` stopped the save: `docs/dev/project-management/autopilot/state.json` is present here
+      and review cycle 5 runs here. The draft has no number. Numbers above 00122 are in use on other refs.
+      To save: run `/elicit-requirements docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md`, then
+      `/create-prd <number>` with `Scope: repo`. `docs/dev/tmp/` is gitignored: do not purge the draft before the save.
+      Facts, if the draft is lost: `plugins/autopilot/scripts/verification.py:508-509` drops the list that
+      `_dirty_check` returns. `tests/autopilot/test_cycle1_boundaries_verify.py:152` pins the exact refusal.
       PR #41 only documents the two git commands that list the paths
       (`plugins/autopilot/skills/work/references/final-verification.md`). Review 4, row R13.
+      Open: its own PRD, or a task of backlog PRD 00021 or hold PRD 00096. Neither names the dirty paths today.
 - [ ] Remove the leftover directory of worktree bugfix-00015-follow-ups (waiting for the user: warrant 03cfae20e1f86b1e024cc35e09b32a3e)
       On the host, run `~/bin/warrant approve 03cfae20e1f86b1e024cc35e09b32a3e`.
       It runs `/bin/rm -rf ~/git/src/worktrees/agent-plugins/bugfix-00015-follow-ups`.
