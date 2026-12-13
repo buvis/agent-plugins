@@ -78,7 +78,12 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "type": "deferred_decision",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "resolved": {
+        "date": "2026-12-13",
+        "action": "completed",
+        "reason": "a981dc2 restored the pinned solo policy. See PRD 00145 and reviews/00020-hold-triage.md."
+      }
     },
     {
       "cycle": 1,
@@ -88,7 +93,12 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "type": "deferred_decision",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "resolved": {
+        "date": "2026-12-13",
+        "action": "completed",
+        "reason": "Cycle 3 passed the full Autopilot gate. See PRD 00145 and reviews/00020-hold-triage.md."
+      }
     },
     {
       "cycle": 1,
@@ -98,7 +108,12 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "type": "deferred_decision",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "resolved": {
+        "date": "2026-12-13",
+        "action": "completed",
+        "reason": "c998640b corrected the transition fixtures. See PRD 00145 and reviews/00020-hold-triage.md."
+      }
     },
     {
       "cycle": 1,
@@ -298,7 +313,12 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "type": "deferred_decision",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "resolved": {
+        "date": "2026-12-13",
+        "action": "completed",
+        "reason": "c998640b and 483c89b5 supplied the required lifecycle and integration evidence. See PRD 00145 and reviews/00020-hold-triage.md."
+      }
     },
     {
       "cycle": 1,

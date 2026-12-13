@@ -5,6 +5,7 @@ lane: full
 rework_cap: 3
 plan_expansion: allow
 eligibility: ls docs/dev/project-management/prds/done/00020-* # link-ok: lifecycle output
+ledger_keys: ["4d86491b9bf0", "037910c9ba0a", "fe83d3e80bda"]
 ---
 # Autopilot controller custody discharge and deferral drain
 
@@ -91,6 +92,7 @@ AP 00020 completed (custody rows, `batch.review_deferrals`, bounded git runner).
 ### Phase 1: Core
 **Tasks**:
 - [ ] Implement custody record and discharge with tree proof. (depends on: Phase 0) — Acceptance: custody_revert_proven, custody_reintroduction_refused (nested project), custody_accept_refused, custody_findings_transferred, stall_with_exited_critical_at_cap_opens_custody (a stall at a site other than `cap_critical` with a `critical_exited` stage opens custody in the stall commit).
+- [ ] Preserve pending critical custody across park, including after escalation. Refuse entry at 63 custody rows to reserve the last slot. (depends on: Phase 0) Acceptance: exercise stall, park and re-entry through the CLI. Check custody survives loss of the open stage, replay creates no second row, and entry succeeds at 62 rows but refuses at 63. PRD 00124 owns the verification waiver after re-entry.
 - [ ] Implement the deferral drain and ledger capacity. (depends on: Phase 1 task 1) — Acceptance: drain_exact_row, drain_inactive_prd, drain_replay_after_commit, ledger_full_refused_before_rename, ledger_rotate_frees_capacity.
 
 **Exit Criteria**: Named task scenarios pass.
