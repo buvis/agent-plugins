@@ -15,8 +15,8 @@ Purpose: finish PRD 00020 (autopilot controller review) in this worktree. The st
   If a loop runs here in spite of that: the PRD budget counts from 2026-12-13T09:02:49Z. Set `_AUTOPILOT_PRD_BUDGET_USD` first.
   Notes for the reviewers: `reviews/00020-autopilot-controller-review-v1-fix-pass-1.md` (items 2, 5 and 7) and `meta/assumptions.md` (sections 15 to 19). They hold the seeded review closes of task 18, the three low-severity notes and the tasks without an adversarial test round.
   When the PRD is in `prds/done/`: the worktree `land-00020` continues at step 2 of its plan (`plans/next-bugfix-land-00020-on-master.md` on branch `bugfix/land-00020-on-master`): merge, suite, pull request. That merge brings the PRD folders of master into the result.
->>> - [ ] Turn loupe back on for this worktree (`/loupe:loupe-toggle`; it was switched off during the cycle 2 rework)
-- [ ] Delete docs/dev/tmp/00020-recovery/ (waiting for the review of PRD 00020 to converge)
+- [x] Turn loupe back on for this worktree (`/loupe:loupe-toggle`; it was switched off during the cycle 2 rework)
+>>> - [ ] Delete docs/dev/tmp/00020-recovery/ (waiting for the review of PRD 00020 to converge)
   The folder holds `state-before-recovery-2026-12-13.json` (the paused state before the recovery) and `rebuild_state_00020.py`. It is the way back to the parked state, so keep it until the review converges.
   The folder is untracked scratch. Warden asks before each `rm`.
 - [ ] Save PRD draft docs/dev/tmp/intake-draft-autopilot-split-hygiene-imported-names/prd-draft-v1.md (waiting for the autopilot run of PRD 00020 in this worktree to end)
