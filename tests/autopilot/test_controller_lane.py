@@ -262,6 +262,30 @@ def test_classify_multi_card_fast_track_routes_full(lane, phases, stem, cards):
         "cards": cards}
 
 
+def test_classify_keeps_a_mixed_case_underscore_stem_verbatim(lane):
+    two_phase = prd(["src/app.py", "lib/util.py"], phases=(21, 21))
+    assert lane.classify(prd(["src/app.py"]), "00040-Mixed_Case")["cards"] == [
+        "00040-Mixed_Case#card-1"]
+    assert lane.classify(two_phase, "00041-Lane_Cards-V2")["cards"] == [
+        "00041-Lane_Cards-V2#card-1", "00041-Lane_Cards-V2#card-2"]
+
+
+@pytest.mark.parametrize(("text", "stem", "lane_name", "paths", "cards"), [
+    (prd(["hooks/guard.py"], front=("lane: solo",), phases=(21, 21)), STEM_A, "solo",
+     ("hooks/guard.py",), ["00020-autopilot-controller-review-v1#card-1",
+                           "00020-autopilot-controller-review-v1#card-2"]),
+    (prd(["src/app.py"], front=("lane: full",), phases=(21, 21)), STEM_B, "full",
+     ("src/app.py",), ["00031-lane-cards#card-1", "00031-lane-cards#card-2"]),
+    (prd(["README.md"], front=("lane: full",), items=42), STEM_A, "full", ("README.md",), []),
+    (prd(["src/app.py"], front=("lane: solo",), phases=(14, 14, 14)), STEM_B, "solo",
+     ("src/app.py",), []),
+], ids=["solo-two-phase", "full-two-phase", "full-uncardable", "solo-uncardable"])
+def test_classify_override_card_refs_follow_the_plan_cards(lane, text, stem, lane_name, paths,
+                                                          cards):
+    assert lane.classify(text, stem) == {"lane": lane_name, "reason": "override",
+                                         "named_paths": paths, "cards": cards}
+
+
 def test_security_word_in_prose_does_not_force_security_path(lane):
     prose = "Users forget their password and the auth token leaks into logs."
     assert lane.classify(prd(["src/app.py"], problem=prose), STEM_A)["reason"] == "card_sized"
