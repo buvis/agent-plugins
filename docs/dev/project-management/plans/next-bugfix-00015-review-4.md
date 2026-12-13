@@ -48,7 +48,7 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       PR #41 only documents the two git commands that list the paths
       (`plugins/autopilot/skills/work/references/final-verification.md`). Review 4, row R13.
       Open: its own PRD, or a task of backlog PRD 00021 or hold PRD 00096. Neither names the dirty paths today.
-- [ ] Remove the leftover directory of worktree bugfix-00015-follow-ups (waiting for the user: warrant 03cfae20e1f86b1e024cc35e09b32a3e)
+- [x] Remove the leftover directory of worktree bugfix-00015-follow-ups (waiting for the user: warrant 03cfae20e1f86b1e024cc35e09b32a3e)
       On the host, run `~/bin/warrant approve 03cfae20e1f86b1e024cc35e09b32a3e`.
       It runs `/bin/rm -rf ~/git/src/worktrees/agent-plugins/bugfix-00015-follow-ups`.
       `git worktree remove` unregistered the worktree and deleted part of it. Then the sandbox denied a delete.
