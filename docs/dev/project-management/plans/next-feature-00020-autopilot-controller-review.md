@@ -2,13 +2,15 @@
 
 Purpose: finish PRD 00020 (autopilot controller review) in this worktree. The steps come from the follow-up of the cycle 1 fix pass report of 2026-12-13.
 
->>> - [ ] Finish PRD 00020: review cycle 3 (the last), then the done gate (waiting for a fresh review session in this worktree)
-  State 2026-12-13: cycle 2 review and rework are done (R1 and R2 fixed, 18 rows discarded, delivery pins re-sealed at `95eb0e54`). `state.json` holds phase `review`, cycle 3 of rework cap 3. To start: run `/autopilot:run-autopilot` in a fresh session here.
-  Do not commit code on this branch while the cycle 3 review runs. The reviewers work on the diff that the session staged.
+>>> - [ ] Finish PRD 00020: decide the cycle 3 cap pause, then the done gate (waiting for your decision)
+  State 2026-12-13: cycle 3 review is done (`reviews/00020-autopilot-controller-review-v1-review-3.md`, suite 3289 passed, 1 skipped). One HIGH is unresolved at the cap: `prd.stall` at a site other than `cap_critical` clears a stage with `critical_exited` and opens no custody (design a6-d1-1, `protocol.py:530`, test `stall_with_exited_critical_at_cap_opens_custody` missing). `state.json` holds phase `paused` with `cap_pause_reason`.
+  To resume: run `/autopilot:run-autopilot` here and pick one option. (1) Rework once more: raise `rework_cap` to 4, implement the rule and test, run cycle 4. (2) Recommended: record a6-d1-1 as a PRD 00116 limit (design:2140 allows it), converge with one deferral, finalize. (3) Abandon the PRD.
+  Pass the pytest command as `--gate-command` to `review-stage` in the next cycle: `dev/bin/release-checks` does not exist in this repo.
   Do not start `autoclaude` in this worktree. After 00020 a loop can select PRD 00015. That PRD is in `backlog/` here and in `done/` on master. The repair is PRD 00119 (selection skips PRDs done upstream) and PRD 00118 (the loop honours the worktree scope), both in the backlog on master.
   If a loop runs here in spite of that: the PRD budget counts from 2026-12-13T09:02:49Z. Set `_AUTOPILOT_PRD_BUDGET_USD` first.
   Notes for the reviewers: `reviews/00020-autopilot-controller-review-v1-fix-pass-1.md` (items 2, 5 and 7) and `meta/assumptions.md` (sections 15 to 19). They hold the seeded review closes of task 18, the three low-severity notes and the tasks without an adversarial test round.
   When the PRD is in `prds/done/`: the worktree `land-00020` continues at step 2 of its plan (`plans/next-bugfix-land-00020-on-master.md` on branch `bugfix/land-00020-on-master`): merge, suite, pull request. That merge brings the PRD folders of master into the result.
+- [ ] Turn loupe back on for this worktree (`/loupe:loupe-toggle`; it was switched off during the cycle 2 rework)
 - [ ] Delete docs/dev/tmp/00020-recovery/ (waiting for the review of PRD 00020 to converge)
   The folder holds `state-before-recovery-2026-12-13.json` (the paused state before the recovery) and `rebuild_state_00020.py`. It is the way back to the parked state, so keep it until the review converges.
   The folder is untracked scratch. Warden asks before each `rm`.
