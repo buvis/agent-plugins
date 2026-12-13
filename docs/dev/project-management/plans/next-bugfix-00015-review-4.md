@@ -39,3 +39,9 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       and gives no path. `tests/autopilot/test_cycle1_boundaries_verify.py:152` pins the exact shape.
       PR #41 only documents the two git commands that list the paths
       (`plugins/autopilot/skills/work/references/final-verification.md`). Review 4, row R13.
+- [ ] Remove the leftover directory of worktree bugfix-00015-follow-ups (waiting for the user: warrant 03cfae20e1f86b1e024cc35e09b32a3e)
+      On the host, run `~/bin/warrant approve 03cfae20e1f86b1e024cc35e09b32a3e`.
+      It runs `/bin/rm -rf ~/git/src/worktrees/agent-plugins/bugfix-00015-follow-ups`.
+      `git worktree remove` unregistered the worktree and deleted part of it. Then the sandbox denied a delete.
+      The branch is gone, local and remote (2026-12-13). Its tip was `51892267`; `7f8099b2` held the fix.
+      Master has a stronger fix (`plugins/autopilot/scripts/reports.py:67`), and review 3 discarded the comment row.
