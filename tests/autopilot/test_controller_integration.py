@@ -16,12 +16,14 @@ import unittest
 from pathlib import Path
 
 from controller_cli_support import ControllerCLITest, fresh_request, private_path, tree
+from controller_review_support import add_round_close, git
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
 sys.path.insert(0, str(CONTROLLER))
 
 from autopilot_state import files, lifecycle, protocol
+from autopilot_state.store import StateStore
 
 JOBS_SOURCE = CONTROLLER / "autopilot_state" / "jobs.py"
 SPAWN_MODULES = {"subprocess", "os", "posix", "pty", "multiprocessing"}
@@ -115,11 +117,16 @@ class ManualSessionIntegrationTest(ControllerCLITest):
     # -- 1. manual_session_handoff ------------------------------------------
 
     def test_manual_session_handoff(self) -> None:
+        (self.root / ".gitignore").write_text(".autopilot/\n")
+        git(self.root, "init", "-q", "-b", "master")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "entry base")
         operator = self.open_workflow()
         alpha = self.acquire(operator, "session-alpha")
         _, entered = self.call(alpha, "prd.enter", {"prds": [PRD]})
         self.assertEqual(entered["result"], {"prd": PRD, "source": "backlog"})
         self.assertEqual(bucket_of(self.root, PRD), ["wip"])
+        self.call(alpha, "policy.bind", {"lane": "full", "reason": "design"})
         self.call(alpha, "task.replace", {"tasks": [record("a"), record("b", "a")],
                                           "allow_expansion": False})
         self.call(alpha, "task.start", {"id": "a"})
@@ -140,6 +147,10 @@ class ManualSessionIntegrationTest(ControllerCLITest):
         for phase, next_phase, outcome in (("build", "review", "tasks_done"),
                                            ("review", "review", "rework"),
                                            ("review", "done", "converged")):
+            if outcome != "tasks_done":
+                # The seeded closes stand in for the review round, not exercised here.
+                StateStore(private_path(self.root) / "state.json").transaction(
+                    lambda state: add_round_close(self.root, state, outcome))
             _, handed = self.call(beta, "phase.handoff", {"phase": phase,
                                                           "next_phase": next_phase,
                                                           "outcome": outcome})

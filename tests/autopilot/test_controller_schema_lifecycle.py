@@ -10,7 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from controller_owner_support import OwnerCLITest
-from controller_review_support import git
+from controller_review_support import add_round_close, git
 from controller_test_support import WORKFLOW, frozen_state
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -412,25 +412,13 @@ class WorkflowReceiptResultDispatchTest(OwnerCLITest):
         close-row shape `review.close` appends): the precondition the
         review->done `converged` handoff checks, not itself under test here."""
         state = self.state()
-        work, review = state["workflow"]["work"], state["workflow"]["review"]
+        work = state["workflow"]["work"]
         self.assertEqual(work["phase"], "review")
         prd_bytes = (self.root / files.PRD_ROOT / "wip" / PRD_ENTER_COMPLETE).read_bytes()
         prd_sha256 = hashlib.sha256(prd_bytes).hexdigest()
         self.assertEqual(work["prd_sha256"], prd_sha256)
-        head = git(self.root, "rev-parse", "HEAD")
-        # No review.stage ran, so the first round's key may be unset yet.
-        review.setdefault("generation", 0)
-        review.setdefault("cycle", 1)
-        review.setdefault("closes", []).append({
-            "seq": work.get("stage_seq", 1), "revision": state["revision"],
-            "generation": review["generation"], "cycle": review["cycle"],
-            "lane": work["lane"], "outcome": "converged", "proof": "claimant-reported",
-            "evidence_sha256": hashlib.sha256(b"converged").hexdigest(),
-            "context_sha256": hashlib.sha256(b"context").hexdigest(),
-            "prd_sha256": prd_sha256, "head_sha": head,
-            "tree_sha": git(self.root, "rev-parse", f"{head}^{{tree}}"),
-            "verification_revision": None, "results": [], "custody_op_id": None})
-        self.assertEqual(state["workflow"].setdefault("verification", []), [])
+        add_round_close(self.root, state, "converged")
+        self.assertEqual(state["workflow"]["verification"], [])
         self.assertEqual(state["workflow"].get("custody", []), [])
         self.assertEqual(state["workflow"]["jobs"], [])
         self.seed(state)

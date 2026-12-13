@@ -25,7 +25,7 @@ from autopilot_state import files, lifecycle, policy, schema, tasks
 from autopilot_state.protocol import ProtocolError
 
 from test_controller_lifecycle import (
-    bucket_of, make_root, make_store, prd_text, rejected, run, work,
+    bound_work, bucket_of, make_root, make_store, prd_text, rejected, run, work,
 )
 
 PRD = "00002-b.md"
@@ -240,12 +240,6 @@ def test_state_rejects_a_malformed_start_commit_tier_or_plan_expansion(tmp_path,
 
 
 # -- C2 build -> review requires every task row to be finished ---------------
-
-
-def bound_work(prd: str) -> dict:
-    """Work with a bound, valid full lane, so only the task rows decide the handoff."""
-    return {**work(prd), "lane": "full", "lane_reason": "design",
-            "code_lane": {"lane": "full", "reason": "design", "named_paths": [], "cards": []}}
 
 
 @pytest.mark.parametrize("statuses", [("pending", "completed"), ("completed", "in_progress"),

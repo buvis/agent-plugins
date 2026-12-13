@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from controller_owner_support import OwnerCLITest
+from controller_review_support import add_round_close, git
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
@@ -369,11 +370,18 @@ class TaskPolicyProtocolTest(OwnerCLITest):
         """A full close without Eve, handoff to `done`, then a `codex` attempt
         is refused while `prd.complete` still succeeds (Shared rules, freeze
         after convergence)."""
+        (self.root / ".gitignore").write_text(".autopilot/\n")
+        git(self.root, "init", "-q", "-b", "master")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "entry base")
         self.enter_build()
         self.call("task.replace", {"tasks": [record("a")], "allow_expansion": False})
         self.call("task.start", {"id": "a"})
         self.call("task.finish", {"id": "a", "outcome": "completed"})
         self.handoff("build", "review", "tasks_done")
+        state = self.state()
+        add_round_close(self.root, state, "converged")  # lane full, no reviewer results
+        self.seed(state)
         self.handoff("review", "done", "converged")
         self.reject("task.attempt", {"id": "a", "implementor": "codex", "outcome": "completed"})
         self.assertFalse(self.state()["workflow"]["work"].get("codex_implemented", False))
