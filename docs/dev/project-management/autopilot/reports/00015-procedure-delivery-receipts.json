@@ -5,7 +5,7 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
     "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65"
   },
-  "package_revision": "c973f85789ca61d8c14621e444c582741bb7b28f",
+  "package_revision": "c622ff78f37302e8d8635d223dfbdab5ac79af2b",
   "paths": [
     "plugins/autopilot/CHANGELOG.md",
     "plugins/autopilot/README.md",
@@ -80,7 +80,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 169.04
+      "duration_seconds": 164.17
     },
     {
       "task": "AP00015 capabilities contract, integrations, reports, review rosters and blind inputs",
@@ -90,7 +90,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 3.73
+      "duration_seconds": 3.76
     },
     {
       "task": "AP00015 procedure receipt chain, provenance and resource closure",
@@ -100,7 +100,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 7.62
+      "duration_seconds": 9.82
     }
   ],
   "real_host": {
