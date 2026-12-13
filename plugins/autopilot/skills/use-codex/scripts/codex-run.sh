@@ -222,8 +222,37 @@ stop_run() {
     [ -f "$CAP_DIR/child_exited" ] || kill "-$signal" "$child" 2>/dev/null || true
 }
 
-# Runs "$@" under the AUTOPILOT_CODEX_TIMEOUT watchdog (TERM, then KILL 10 s
-# later), in its own process group when python3 can start one. Each stream
+# True while anything of the run is left: an unreaped child, or descendants
+# that keep its process group alive. For the watchdog, which is not the
+# child's parent and so reads the markers.
+run_alive() {
+    [ ! -f "$CAP_DIR/child_exited" ] || kill -0 -- "-$1" 2>/dev/null
+}
+
+# Stops the run when a signal ends the runner. The caller's Ctrl-C or tool
+# timeout reaches the runner's process group, never the child's own session, so
+# the shell that started the child passes it on: TERM, up to 10 s of grace,
+# then KILL. It reads no marker file: the main shell may have removed $CAP_DIR.
+abort_run() {
+    local child="$1" watchdog="$2" code="$3" n=0
+    trap '' TERM INT HUP
+    kill "$watchdog" 2>/dev/null || true
+    kill -TERM -- "-$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null || true
+    # bash reaps the child when it exits, so kill -0 sees it go.
+    while [ "$n" -lt 50 ] && { kill -0 "$child" 2>/dev/null || kill -0 -- "-$child" 2>/dev/null; }; do
+        sleep 0.2
+        n=$((n + 1))
+    done
+    if kill -0 -- "-$child" 2>/dev/null; then
+        kill -KILL -- "-$child" 2>/dev/null || true
+    elif kill -0 "$child" 2>/dev/null; then
+        kill -KILL "$child" 2>/dev/null || true
+    fi
+    exit "$code"
+}
+
+# Runs "$@" under the AUTOPILOT_CODEX_TIMEOUT watchdog (TERM, then KILL after
+# up to 10 s of grace), in its own process group when python3 can start one. Each stream
 # reaches the caller in full through fifos and tee, while only its first
 # CAPTURE_CAP bytes land on disk in $CAP_DIR/out and $CAP_DIR/err for the
 # post-run sandbox marker check. Returns the child's code.
@@ -254,18 +283,34 @@ capture_run() {
         # the capture jobs instead of waiting for an EOF that may never come.
         kill "$out_tee" "$err_tee" "$out_cap" "$err_cap" 2>/dev/null || true
         stop_run TERM "$child"
-        sleep 10 &
-        wait
-        stop_run KILL "$child"
+        # Up to 10 s of grace, cut short once nothing of the run is left.
+        n=0
+        while [ "$n" -lt 50 ] && run_alive "$child"; do
+            sleep 0.2
+            n=$((n + 1))
+        done
+        ! run_alive "$child" || stop_run KILL "$child"
     ) < /dev/null > /dev/null 2>&1 &
     watchdog=$!
+    trap "abort_run $child $watchdog 143" TERM
+    trap "abort_run $child $watchdog 130" INT
+    trap "abort_run $child $watchdog 129" HUP
     wait "$child" || rc=$?
-    : > "$CAP_DIR/child_exited"
-    # Descendants that outlive the child keep its group id reserved.
+    # Descendants that outlive the child keep its group id reserved. The group
+    # mark comes first, so the watchdog never reads an exited child whose live
+    # group is not marked yet.
     ! kill -0 -- "-$child" 2>/dev/null || : > "$CAP_DIR/group_live"
+    : > "$CAP_DIR/child_exited"
     # The watchdog stays armed until the capture jobs drain.
     wait "$out_tee" "$err_tee" "$out_cap" "$err_cap" || true
-    kill "$watchdog" 2>/dev/null || true
+    trap - TERM INT HUP
+    # A watchdog that fired finishes its TERM, grace and KILL; an idle one is
+    # dropped.
+    if [ -f "$CAP_DIR/timed_out" ]; then
+        wait "$watchdog" 2>/dev/null || true
+    else
+        kill "$watchdog" 2>/dev/null || true
+    fi
     return "$rc"
 }
 

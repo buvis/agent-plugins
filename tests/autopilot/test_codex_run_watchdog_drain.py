@@ -4,10 +4,15 @@ run past the deadline; a codex that leaves nothing holding its output still fini
 
 from __future__ import annotations
 
+import os
+import signal
+import subprocess
 import time
 
 import pytest
-from procedure_checks import TIMEOUT_ERROR, codex_env, codex_mode_args, recorded_argv, run_codex_runner, stderr_lines
+from procedure_checks import (
+    CODEX_RUN, TIMEOUT_ERROR, codex_env, codex_mode_args, recorded_argv, run_codex_runner, stderr_lines,
+)
 
 HOLD_BOTH = "sleep 20 &\n"
 HOLD_STDOUT = "sleep 20 2>/dev/null &\n"
@@ -128,6 +133,56 @@ def test_watchdog_stops_a_hung_copilot_fallback(tmp_path):
     assert elapsed < 2 + MARGIN, elapsed
     assert recorded_argv(logs, "copilot") is not None
     assert list((tmp_path / "tmp").iterdir()) == []
+
+
+# --- AP00015 cycle-4 R2, R5: KILL follows an ignored TERM, and a signal to the runner reaches the run -------
+
+STUBBORN_DELAY = 14  # past a 2 s deadline plus the 10 s TERM-to-KILL grace
+
+
+@pytest.mark.parametrize(("redirect", "codex_tail"), [(" >/dev/null 2>&1", "exec sleep 30\n"), ("", "")],
+                         ids=["hung-codex", "exited-codex-output-held"])
+def test_watchdog_kills_a_tool_subprocess_that_ignores_term(tmp_path, redirect, codex_tail):
+    stubborn = f"( trap '' TERM; sleep {STUBBORN_DELAY}; touch {survivor_marker(tmp_path)} ){redirect} &\n"
+    result, elapsed, _ = timed_run(tmp_path, stubborn + codex_tail, 0, 2)
+    assert result.returncode == 124, (elapsed, stderr_lines(result))
+    assert elapsed < 2 + GRACE + MARGIN, elapsed
+    time.sleep(max(0.0, STUBBORN_DELAY + 1.5 - elapsed))
+    assert not survivor_marker(tmp_path).exists(), "a TERM-ignoring tool subprocess outlived exit 124"
+
+
+def group_is_gone(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return True
+    return False
+
+
+@pytest.mark.parametrize("ignores_term", [False, True], ids=["codex-stops-on-term", "codex-ignores-term"])
+def test_a_signal_to_the_runner_process_group_stops_the_codex_session(tmp_path, ignores_term):
+    # Codex runs in its own session, so a caller's group signal (Ctrl-C, a tool timeout) reaches it only when the
+    # runner passes it on: TERM first, KILL after the grace for a codex that ignores TERM.
+    delay = STUBBORN_DELAY if ignores_term else SURVIVOR_DELAY
+    body = ("trap '' TERM\n" if ignores_term else "") + f"sleep {delay}\ntouch {survivor_marker(tmp_path)}\n"
+    env, _ = codex_env(tmp_path, body)
+    prompt = tmp_path / "prompt.md"
+    prompt.write_text("Review the staged diff.\n")
+    runner = subprocess.Popen(["bash", str(CODEX_RUN), "-f", str(prompt)], env=env, cwd=tmp_path,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              start_new_session=True)
+    time.sleep(1.5)
+    started = time.monotonic()
+    os.killpg(runner.pid, signal.SIGTERM)
+    assert runner.wait(timeout=5) != 0
+    # The runner's own group empties once the run is stopped: at once, or after the KILL that ends the grace.
+    budget = (GRACE if ignores_term else 0) + 2 * MARGIN
+    while not group_is_gone(runner.pid) and time.monotonic() - started < budget:
+        time.sleep(0.1)
+    assert group_is_gone(runner.pid), f"the runner still had processes {budget} s after the signal"
+    # Codex started about 1.5 s before `started`, so its marker would be due before `delay` s from `started`.
+    time.sleep(max(0.0, delay - (time.monotonic() - started)))
+    assert not survivor_marker(tmp_path).exists(), "codex outlived a killed runner and could keep editing"
 
 
 @pytest.mark.parametrize("rc", [0, 3])
