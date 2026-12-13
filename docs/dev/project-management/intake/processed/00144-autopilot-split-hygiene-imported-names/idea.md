@@ -1,6 +1,6 @@
 # Split-hygiene step reports a name that another test file imports
 
-Status: intake, not yet specced. Recorded 2026-12-13.
+Status: processed, specced as PRD 00144. Recorded 2026-12-13.
 
 Draft, no number claimed. The save waits for the end of the autopilot run of PRD 00020 in the worktree `feature-00020-autopilot-controller-review`.
 
