@@ -5,48 +5,56 @@
       "type": "assumed-ambiguity",
       "question": "Task 2 acceptance criteria names stale_code_rejected/stale_prd_same_policy_rejected/evidence_cannot_choose_context/blind_input_rejected, but those tests belong to the design doc test_controller_evidence.py outline for verification.py (stale-code/caller-reported semantics), not bounded.py. Task 2 files/description/Verify line only name bounded.py routing and no_unbounded_reads/prd_enlarged_after_entry_refused/bounded.run deadline+cap tests.",
       "assumption": "Treated the stray acceptance-criteria bullet as misattributed boilerplate from a later verification.py task; scoped task 2 to its own Description and Verify line (bounded.py, read_bounded routing, no_unbounded_reads, prd_enlarged_after_entry_refused, bounded.run deadline/output-cap kill).",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "issue": "Task 2 acceptance criteria names stale_code_rejected/stale_prd_same_policy_rejected/evidence_cannot_choose_context/blind_input_rejected, but those tests belong to the design doc test_controller_evidence.py outline for verification.py (stale-code/caller-reported semantics), not bounded.py. Task 2 files/description/Verify line only name bounded.py routing and no_unbounded_reads/prd_enlarged_after_entry_refused/bounded.run deadline+cap tests."
     },
     {
       "type": "assumed-ambiguity",
       "question": "task 11 named test names (stale_code_rejected, stale_prd_same_policy_rejected, evidence_cannot_choose_context, blind_input_rejected, requirements_txt_change_needs_verification, skill_md_change_needs_verification, docs_only_not_applicable_refused_after_failed_row, record()/accepted() exact call+return contract and exception type) with no pinned semantics or contract in the design doc excerpt given to the task",
       "assumption": "mapped the first 4 test names onto record()s already-pinned refusal rules (not_current_code/generic-stale-prd/read_bounded path-escape reuse/artifact_bytes_mismatch); deferred the 3 docs-only/requirements/skill_md test names entirely out of task 11s scope since they exercise review_close._docs_only in a different module not in this tasks Location list; pinned record() to raise a new VerificationRefused(rule) exception mirroring the existing ShapeRefused pattern and to return (new_workflow, result) mirroring review.close; recorded full reasoning in docs/dev/tmp/tess-11-description.txt",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "issue": "task 11 named test names (stale_code_rejected, stale_prd_same_policy_rejected, evidence_cannot_choose_context, blind_input_rejected, requirements_txt_change_needs_verification, skill_md_change_needs_verification, docs_only_not_applicable_refused_after_failed_row, record()/accepted() exact call+return contract and exception type) with no pinned semantics or contract in the design doc excerpt given to the task"
     },
     {
       "type": "review-deferred",
       "task": "11",
       "finding": "MEDIUM: verification.record._load_artifact catches only ValueError around json.loads, not RecursionError from a deeply-nested artifact; LOW findings: ARTIFACT_LIMIT is 1 MiB not the contract 16 MiB, summary ints not range-checked to 10**9, gate_argv list shared by reference instead of copied, accepted() rule-order differs slightly from contract, 3 of 4 cycle-1 fixes lack regression tests",
       "assumption": "deferred per the MEDIUM-retry cap (one Pat re-run only, PRD review-work-completion rule): cycle 2 confirmed all 4 original MEDIUMs fixed with no regression, so the loop ends here per the no-third-dispatch rule; this new MEDIUM and the LOWs are left for the PRD-level review lenses (consensus/blind/doubt) to pick up",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "issue": "MEDIUM: verification.record._load_artifact catches only ValueError around json.loads, not RecursionError from a deeply-nested artifact; LOW findings: ARTIFACT_LIMIT is 1 MiB not the contract 16 MiB, summary ints not range-checked to 10**9, gate_argv list shared by reference instead of copied, accepted() rule-order differs slightly from contract, 3 of 4 cycle-1 fixes lack regression tests"
     },
     {
       "type": "deferred-test-fixture",
       "detail": "test_controller_lifecycle.py::test_handoff_applies_the_known_transition_rows and test_controller_review.py::test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase[build-tasks_done|review-rework|review-converged] use helper-built workflow fixtures (work()/running()) that predate task 12 lifecycle guards and no longer satisfy them (no bound code_lane, no round close, no acceptance evidence). Out of task 13 file scope (lifecycle.py/test helpers, not reviews/verification export); deferred to PRD-level review.",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "issue": "test_controller_lifecycle.py::test_handoff_applies_the_known_transition_rows and test_controller_review.py::test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase[build-tasks_done|review-rework|review-converged] use helper-built workflow fixtures (work()/running()) that predate task 12 lifecycle guards and no longer satisfy them (no bound code_lane, no round close, no acceptance evidence). Out of task 13 file scope (lifecycle.py/test helpers, not reviews/verification export); deferred to PRD-level review."
     },
     {
       "type": "pre-existing-regression",
       "detail": "test_controller_review.py::test_review_policy_equivalence_evidence_fixture_outcome_is_preserved (~40 cases) now returns schema_invalid instead of the expected per-case defect. Root cause: task 12 flipped review-policy-v1.json solo lane fresh_coordinator_review to true and recomputed policy_digest, but contracts/review-fixtures-v1.json embeds its own copies of the policy docs (policies[...].fresh_coordinator_review) that were not updated to match, so evidence_shapes.policy_valid() now rejects every fixture policy as mismatched against the packaged reference. Out of task 13 file scope (contracts/review-fixtures-v1.json is not a task 13 file); a real pre-existing regression from task 12, not introduced this task. Needs fixing at PRD-level review before merge: update review-fixtures-v1.json policies to match review-policy-v1.json fresh_coordinator_review values.",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "issue": "test_controller_review.py::test_review_policy_equivalence_evidence_fixture_outcome_is_preserved (~40 cases) now returns schema_invalid instead of the expected per-case defect. Root cause: task 12 flipped review-policy-v1.json solo lane fresh_coordinator_review to true and recomputed policy_digest, but contracts/review-fixtures-v1.json embeds its own copies of the policy docs (policies[...].fresh_coordinator_review) that were not updated to match, so evidence_shapes.policy_valid() now rejects every fixture policy as mismatched against the packaged reference. Out of task 13 file scope (contracts/review-fixtures-v1.json is not a task 13 file); a real pre-existing regression from task 12, not introduced this task. Needs fixing at PRD-level review before merge: update review-fixtures-v1.json policies to match review-policy-v1.json fresh_coordinator_review values."
     },
     {
       "type": "deferred-test-fixture",
       "detail": "test_controller_integration.py::ManualSessionIntegrationTest::test_manual_session_handoff also hits the task-12 lane/round-close/acceptance guards (never calls policy.bind, and chains rework+converged with no real review round). Same class as the already-deferred test_handoff_applies_the_known_transition_rows issue; fixing it needs a full simulated review round (stage, reviewer exits, close), not a one-line change. Deferred to PRD-level review alongside the other lifecycle-guard test fixture fixes.",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "issue": "test_controller_integration.py::ManualSessionIntegrationTest::test_manual_session_handoff also hits the task-12 lane/round-close/acceptance guards (never calls policy.bind, and chains rework+converged with no real review round). Same class as the already-deferred test_handoff_applies_the_known_transition_rows issue; fixing it needs a full simulated review round (stage, reviewer exits, close), not a one-line change. Deferred to PRD-level review alongside the other lifecycle-guard test fixture fixes."
     },
     {
       "type": "full-suite-pre-existing-failures",
       "detail": "Full-suite run after task 14 (first whole-suite run for this PRD, work_start_sha..HEAD) shows 356 failed / 2901 passed / 1 skipped / 12 xfailed. The dominant cause (hundreds of failures across test_review_close_helpers.py, test_review_helpers.py, test_review_evidence_helpers.py, test_local_boundary*.py, test_helper_rework_stage.py, test_helper_recovery_v2/v3.py, test_cap_recovery_helpers.py, test_cycle1_boundaries_*.py) is schema_invalid/invalid-expected-context rejections: contracts/review-fixtures-v1.json's embedded policy docs were never regenerated after task 12's review-policy-v1.json fresh_coordinator_review:true flip + digest recompute, so evidence_shapes.policy_valid() now rejects every fixture policy. This was already flagged as deferred item #2 in the task-13 contract card, out of task 14's file scope (task 14 only touched delivery evidence: export-controller-contract.py, README/CHANGELOG, source-map.json, the 00018/00014 receipts, and test_helper_provenance_real.py/test_package.py, both of which now pass). The remaining smaller clusters (test_controller_review.py ~67, test_controller_recovery.py, test_controller_lifecycle.py, test_controller_integration.py) match deferred items #1 and #3 from the same contract card (pre-task-12 helper-built workflow fixtures that never call policy.bind / chain rework+converged with no real review round; complete_prd() missing keyword-only 'admit' argument). None of these are regressions from task 14's own work.",
       "assumption": "Treat all three as PRD-level review items, not task 14 fixes; task 14's own acceptance criteria (test_helper_provenance_real.py, test_package.py, scripts/validate.py) are fully green.",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "issue": "Full-suite run after task 14 (first whole-suite run for this PRD, work_start_sha..HEAD) shows 356 failed / 2901 passed / 1 skipped / 12 xfailed. The dominant cause (hundreds of failures across test_review_close_helpers.py, test_review_helpers.py, test_review_evidence_helpers.py, test_local_boundary*.py, test_helper_rework_stage.py, test_helper_recovery_v2/v3.py, test_cap_recovery_helpers.py, test_cycle1_boundaries_*.py) is schema_invalid/invalid-expected-context rejections: contracts/review-fixtures-v1.json's embedded policy docs were never regenerated after task 12's review-policy-v1.json fresh_coordinator_review:true flip + digest recompute, so evidence_shapes.policy_valid() now rejects every fixture policy. This was already flagged as deferred item #2 in the task-13 contract card, out of task 14's file scope (task 14 only touched delivery evidence: export-controller-contract.py, README/CHANGELOG, source-map.json, the 00018/00014 receipts, and test_helper_provenance_real.py/test_package.py, both of which now pass). The remaining smaller clusters (test_controller_review.py ~67, test_controller_recovery.py, test_controller_lifecycle.py, test_controller_integration.py) match deferred items #1 and #3 from the same contract card (pre-task-12 helper-built workflow fixtures that never call policy.bind / chain rework+converged with no real review round; complete_prd() missing keyword-only 'admit' argument). None of these are regressions from task 14's own work."
     },
     {
       "type": "stall",
       "site": "budget",
       "detail": "budget: $301.44 > $300; parking 00020-autopilot-controller-review-v1.md; lane=full",
       "op_id": "fdf474f12986",
-      "prd": "00020-autopilot-controller-review-v1.md"
+      "prd": "00020-autopilot-controller-review-v1.md",
+      "issue": "budget: $301.44 > $300; parking 00020-autopilot-controller-review-v1.md; lane=full"
     },
     {
       "type": "stall",
@@ -61,6 +69,496 @@
       "detail": "died after 1 retries; parking 00097-autopilot-concurrent-bootstrap-recovery-required-v1.md; lane=full",
       "op_id": "cf8f22c20b0b",
       "prd": "00097-autopilot-concurrent-bootstrap-recovery-required-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "plugins/autopilot/contracts/review-policy-v1.json:420 changes the solo lane to `fresh_coordinator_review: true` and gives a new `policy_digest` (cfd9fd5a... to 1b7fe6d6...). The AP00012 pin `contracts/review-fixtures-v1.json` still has the old digest and `false`. The design says solo has no fresh-coordinator rule (a7-d1-q1, design:2249), and `tests/autopilot/test_contract.py:153` asserts `fresh_coordinator_review is (name != \"solo\")`. The edit is in commit 8ad636c (task 12), which the design never lists as a contract edit, and the CHANGELOG does not mention it. It causes most of the 356 failures: `test_review_evidence_helpers`, `test_review_helpers_contract`, `test_review_helpers`, `test_cap_recovery_helpers`, `test_helper_recovery_v3`, `test_review_close_helpers`, `test_contract` and others report `schema_invalid`, `invalid-expected-context` or a digest mismatch. Fix: revert the policy edit, or regenerate every dependent pin and fixture and justify the edit in the design.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/contracts/review-policy-v1.json",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "The PRD exit criterion (`python -m pytest tests/autopilot -q` passes) is not met: 356 failed, exit 1. This includes the task-1 Phase 0 characterization suite in the reviewed diff. I re-ran `tests/autopilot/test_controller_review.py`: 67 fail. They are `test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase` for build-tasks_done, review-rework and done-more_prds, and `..._evidence_fixture_outcome_is_preserved` and `..._one_change_to_accepted_is_rejected` (the policy-digest cause above). Tasks 12 and 14 were marked completed with a red suite.",
+      "severity": "🟠",
+      "file": "tests/autopilot/test_controller_review.py:410",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Four lifecycle transition-row tests in tests/autopilot/test_controller_review.py (for example `[build-tasks_done]`, `[review-rework]`, `[review-converged]`) fail. `running(phase)` builds a workflow without a bound lane or `code_lane`, but `_to_review` now requires one. The `review-rework` and `review-converged` cases also fail, and one more raises `TypeError` from pathlib on a `None` repo_root. The transition characterization is unproven.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:119",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "`prd.stall` can clear a stage after an accepted critical exit without opening custody. It also accepts `site=cap_critical` without checking for custody tied to the last close. Enforce both rules in the saga and test the public stall and re-entry path.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/files.py:327",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "`prd.park` clears the only durable indication of a critical finding in an open stage. Preserve pending custody when park would discard a stage with `critical_exited`, including after escalation.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/review.py:191",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Stall and park clear work, tasks and jobs but leave the prior PRD’s review and verification rows active. The next PRD can inherit a closed cycle or an old gate result. Apply the same per-PRD reset on every exit and preserve the re-entry verification requirement in `prd_bases`.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/files.py:339",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "`prd.enter` omits the 63-row custody admission limit, and the docs-only check never reads the saved `verification_required` flag. Enforce both guards and test the waiver after a stall with a failed gate.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:630",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "A solo close that escalates writes `stage: null` and `lane_escalated.finding_refs`. Both state validators reject that output, so public close cannot commit the escalation or retain its findings. Omit the cleared stage and type the finding references in both schemas.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/review_close.py:358",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "`_frozen` covers only `done`. Between a converged close and handoff, `job.plan` can add a job that blocks that handoff. Use the current round’s close in the freeze predicate and test the interval through `main.py apply`.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/protocol.py:276",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "When acceptance is revoked before handoff, `review.record_stage` returns `cycle_closed`. The reopening handoff only accepts phase `done`, so changed code can strand work in review. Open a new generation from the revoked close and retain the prior sessions and closes.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/review.py:156",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Entry records only the entry actor’s session. Later build and rework owners never enter `build_sessions`, and real operations cannot set its overflow flag. Record the current owner on the required commits and test a rework owner reporting as a delta reviewer.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/protocol.py:488",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Unsuccessful exits can store a staged builder session or the current coordinator’s session because `_check_session` omits those identities. Close then rejects the immutable exit fact. Apply the same forbidden-session rules at exit for every outcome.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/review.py:422",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Staging checks initial job capacity, but `job.plan` can consume slots reserved for retries. Staging also measures only the workflow object and skips the receipt headroom check. Enforce the remaining retry reservation on every append and measure the complete candidate state and receipt count at staging.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/review.py:230",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Close uses the exit envelope’s 24 MiB cap for the entire evidence record. A valid 24 MiB reviewer envelope plus the shared review file cannot close. Enforce the 256-artifact limit and use the close operation’s 256 MiB read budget.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/review_close.py:284",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Failed, timed-out and output-capped verification rows record hashes for logs the controller never reads. Green rows reparse merged output, which can reject a valid stdout summary when stderr contains a later summary-like line. Hash every log, bound the summary counters and search the hashed bytes for the declared green summary.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/verification.py:328",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "The 17th verification record exceeds the schema limit because rows are never trimmed. Trimming alone would also reuse revisions because they come from list length. Keep the newest 16 rows and assign a monotonic revision.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/verification.py:347",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Close can bind verification recorded at a different commit because it calls `same_code` against live HEAD after observing the stage. Handoff and completion also omit the close’s `tree_sha` when checking acceptance. Bind the verification row to the observed stage SHA and pass the recorded tree to `same_code`.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/review_close.py:87",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Evidence readers enforce repository containment only. A tracked or ignored artifact outside the store can pass the clean-tree check and be accepted. Require artifact and log paths to be under the project’s store roots before reading them.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/verification.py:256",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "A tracked product symlink can resolve through an ignored final symlink because `_resolve` checks only intermediate components. That leaves a link into the store undetected. Refuse a symlink at the final target and cover it in tree observation and same-code tests.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/verification.py:65",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "A legacy build reaches `lane.floor` without `code_lane` and raises `KeyError`. Several new refusals also use rule names as public error codes, which the wire schema rejects. Return `rejected_evidence` with the named stderr rule and cover legacy bind, entry and handoff through the CLI.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/policy.py:154",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "The new result union omits successful workflow shapes such as `{\"job_count\": 1}` and stall, park and defer results. These responses and their stored receipts fail the exported schema. Add every runtime result shape and validate a receipt from each public operation.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/contracts/controller/workflow-v1.json:1694",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Stage and close convert `HelperError` to `rejected_evidence`, while verification imports its helper without checking the module’s origin. Use one origin-checked loader and let the existing protocol handler return `incompatible_contract` for package failures.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/review.py:342",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Lifecycle and integration test suites fail because lifecycle guards (tasks_done requiring bound lane, converged requiring accepted review) were added without updating test fixtures",
+      "severity": "🟠",
+      "file": "tests/autopilot/test_controller_lifecycle.py:364",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "`lifecycle.apply(workflow, \"converged\")` with the default `repo_root=None` raises a raw `TypeError` from `_acceptance`, at `lifecycle.py:101` (pathlib on None). Every other refusal is `UnknownTransition`. `phase_complete` always passes `repo_root`, so no production caller is hit, but `_converged` and `_review_required` should raise `UnknownTransition` for a missing `repo_root`.",
+      "severity": "🟡",
+      "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:101",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "The `(\"done\", \"more_prds\")` row is kept only to raise `UnknownTransition(\"work_active\")` (`lifecycle.py:178`). Its `_work_active` effect is never successful. The task-1 test `test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase` still expects the row to advance, which is one cause of the failure in the second finding. Either drop the row or update the characterization test to expect the refusal.",
+      "severity": "🟡",
+      "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:178",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "The first `verification.record` takes the gate command from the caller's own artifact: `work[\"gate_argv\"] = argv`, and `gate_argv` starts as `None`. No `verification.py` code compares it to a gate the PRD declares, although the spec says evidence must be consistent with \"the PRD's bound gate command\". The spec says verification is `caller-reported`, so this is acceptable only if the first record is the binding. The first caller picks the gate and later records must match it. The only extra guard is that an artifact needs a green summary reproduced from its log.",
+      "severity": "🟡",
+      "file": "plugins/autopilot/controller/autopilot_state/verification.py:362",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Exit payload validation accepts null `envelope`, `provider` and `adapter` values that the wire schema rejects. Review exits also accept missing nullable fields. Match the wire types and require all six fact keys for review rows.",
+      "severity": "🟡",
+      "file": "plugins/autopilot/controller/autopilot_state/payloads.py:119",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "Fast-track persists `card-1` instead of `<prd_stem>#card-1`, and the test derives its expected grant from that same stored value. Construct canonical card refs at entry and assert the literal ref in a public staging test.",
+      "severity": "🟡",
+      "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:458",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "`test_late_codex_attempt_refused` attempts the converged handoff before any close, so the freeze assertion is unreachable. Drive a real full close without Eve and assert the late refusal and successful completion.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_tasks.py:368",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "A caller-selected group can use the same ID as a synthetic `verification` or `doubt` group. Both tasks pass the list comparison, then one assignment overwrites the other. Require one task per distinct group and reserve the synthetic IDs.",
+      "severity": "🟡",
+      "file": "plugins/autopilot/controller/autopilot_state/review_close.py:210",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "The successor receipt lists new files but adds no AP00020 task rows, and the changelog omits the breaking v1 transition and job rules. Record evidence from the passing AP00020 gate and document the public behavior changes before resealing.",
+      "severity": "🟡",
+      "file": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json:47",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "The three review and verification operations use a single-caller dispatcher and a sentinel to signal fallthrough. Dispatch the same closed operation set directly in `reduce_workflow` and retain the pause and recovery guard.",
+      "severity": "🟡",
+      "file": "plugins/autopilot/controller/autopilot_state/protocol.py:378",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "`_dispositions` rebuilds `set(chosen)` for each finding. Compute the set once and use it for the duplicate check and unresolved filter.",
+      "severity": "🟡",
+      "file": "plugins/autopilot/controller/autopilot_state/review_close.py:127",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] `test_live_reviewer_rejected` has no inline assertion. Disable only the unexited-reviewer refusal and confirm the test fails through `refused_by`.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_protocol.py:541",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] `test_changed_severity_refused` delegates assertions. Disable the completed-envelope digest comparison and confirm the severity test fails through `changed_then_closed`.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_review_close.py:164",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] `test_changed_artifact_hash_refused` accepts either refusal rule. Change both the file bytes and the submitted hash after exit and require `result_not_bound`.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_review_close.py:176",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] `test_exit_fact_disagreeing_with_envelope_refused` delegates assertions. Disable the outcome and session comparisons independently and confirm the corresponding subtest fails each time.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_review_exit.py:472",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] `test_every_envelope_artifact_checked` delegates assertions. Limit byte validation to the first artifact and confirm the second-artifact hash case fails.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_review_exit.py:493",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] `test_replace_refused_outside_build_phase` delegates assertions. Disable the phase check and confirm the test fails through `reject`.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_tasks.py:355",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] `test_claim_admits_a_job_once_its_dependency_exits` passed on the base. Verify the paired `test_claim_rejects_a_job_whose_dependency_has_no_exit_fact` fails on the base and passes on the repaired revision.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_jobs.py:118",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] The kernel ownership and negative-cap tests passed on the base. Verify the new behavior with positive cases that accept a nondefault cap and an AP00020 review field.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_recovery_characterization.py:31",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] The code-lane, mistyped work-field and malformed review-result rejection tests passed on the base. For each shape, pair the rejection with a valid new object that the old schema rejects and the new schema accepts.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_schema_lifecycle_review.py:175",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "[MECH] `test_preexisting_regression_ownership_is_referenced_not_reassigned` passed on the base. Verify the transfer with `test_review_custody_behaviors_moved_to_their_delivery_prd` against both revisions.",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_helper_provenance_real.py:233",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "test_live_reviewer_rejected has no assertion: it only proves the code does not raise",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_protocol.py:541",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "test_changed_severity_refused has no assertion: it only proves the code does not raise",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_review_close.py:164",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "test_exit_fact_disagreeing_with_envelope_refused has no assertion: it only proves the code does not raise",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_review_exit.py:472",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "test_replace_refused_outside_build_phase has no assertion: it only proves the code does not raise",
+      "severity": "🟡",
+      "file": "tests/autopilot/test_controller_tasks.py:355",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 3,
+      "issue": "`prd.stall` at any site other than `cap_critical` still clears an open stage whose `critical_exited` is true, with no custody row. Design a6-d1-1 (design:1779-1784) requires the stall commit to open custody (site `cap_critical`) and names test `stall_with_exited_critical_at_cap_opens_custody`; no such test exists and `critical_exited` is never read by the stall path. Deferred to PRD 00116 by user decision at the cycle 3 cap pause (design:2140 allows naming it a PRD 00116 limit).",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/protocol.py:530",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
+    },
+    {
+      "cycle": 3,
+      "issue": "Public CLI emits error codes outside the closed `error_code` enum (`bind_phase`, `lane_below_floor`, `uncardable`, `rework_cap_too_large`, `bases_full`, `base_diverged`, `prd_name_invalid`). Settled deferral: same defect as the cycle 1 deferral at policy.py:154.",
+      "severity": "🟠",
+      "file": "plugins/autopilot/controller/autopilot_state/policy.py:163",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "type": "deferred_decision",
+      "prd": "00020-autopilot-controller-review-v1.md"
     }
   ]
 }

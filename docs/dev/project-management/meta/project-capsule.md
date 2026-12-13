@@ -134,6 +134,12 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 
 ## Active Work
 
+### Batch 202611301243 (AP00020, 2026-12-13)
+- [x] 00020-autopilot-controller-review-v1.md (done, 3 cycles, 21/21 tasks; 49 deferred items, 25 hold stubs minted: 00119-00143)
+- [ ] 00015-autopilot-workflow-parity-v1.md (next in backlog)
+
+Observations: cycle 3 hit the rework cap, then converged; the remaining deferred items are in `autopilot/deferred/202611301243-deferred.json`. A deferred record needs `issue` text or `render report` exits 12.
+
 ### Batch 202611291453 (AP00014 v2 attempt 3, 2026-11-29)
 - [x] 00014-autopilot-host-execution-v2.md (done, 1 cycle; nine cycle-3 repairs plus a converged D1 tail sweep (guards.py R1/R3/R8) verified and completed on `bugfix/ap00014-v2-cap-recovery`; 3 deferred decisions on hook-interception proof, one minted as hold stub 00104)
 
