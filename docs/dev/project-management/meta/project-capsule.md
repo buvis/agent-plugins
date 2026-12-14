@@ -153,9 +153,14 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 
 ## Active Work
 
+### Batch 202611301243 (AP00020, 2026-12-13)
+- [x] 00020-autopilot-controller-review-v1.md (done, 3 cycles, 21/21 tasks; 49 deferred items, 25 hold stubs minted: 00119-00143)
+
+Observations: cycle 3 hit the rework cap, then converged; the remaining deferred items are in `autopilot/deferred/202611301243-deferred.json`. A deferred record needs `issue` text or `render report` exits 12.
+
 ### Batch 202611301243 (AP00015, 2026-11-30)
 - [x] 00015-autopilot-workflow-parity-v1.md (done, 3 cycles; converged at cycle 3 with tail sweep task 24 on `feature/00015-autopilot-workflow-parity`; 1 low deferred note on codex-run.sh sandbox-marker scan scope)
-- [ ] backlog: 00016, 00017, 00020, 00021, 00094, 00096, 00097, 00104
+- [ ] backlog: 00016, 00017, 00021, 00094, 00096, 00097, 00104
 
 Observations: the 14 MB source map must be edited through map_slice.py or scratch scripts; the procedure receipt must be re-minted after the last package byte change.
 

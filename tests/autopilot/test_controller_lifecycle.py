@@ -11,12 +11,13 @@ from pathlib import Path
 import pytest
 from controller_cli_support import private_path, tree
 from controller_owner_support import OwnerCLITest
+from controller_review_support import add_round_close, git
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
 sys.path.insert(0, str(CONTROLLER))
 
-from autopilot_state import actors, files, lane, lifecycle, schema
+from autopilot_state import actors, files, lane, lifecycle, policy, schema
 from autopilot_state.frontmatter import (
     MALFORMED_WARNING,
     command_for,
@@ -158,6 +159,30 @@ def work(prd: str, phase: str = "build", completed_phases: tuple[str, ...] = ())
             "lane": None, "lane_reason": None}
 
 
+def bound_work(prd: str, phase: str = "build",
+               completed_phases: tuple[str, ...] = ()) -> dict:
+    """Work with a bound, valid full lane, so the tasks_done lane guard admits it."""
+    return {**work(prd, phase, completed_phases), "lane": "full", "lane_reason": "design",
+            "code_lane": {"lane": "full", "reason": "design", "named_paths": [], "cards": []}}
+
+
+def bind_full_lane(store: StateStore) -> None:
+    """Bind lane full after a real lifecycle.enter, as `policy.bind` commits it."""
+    def bind(state: dict) -> None:
+        bound = policy.bind("full", "design", state["workflow"]["work"])
+        state["workflow"]["review"]["cap"] = bound.pop("review_cap")
+        state["workflow"]["work"].update(bound)
+
+    store.transaction(bind)
+
+
+def commit_with_private_ignored(root: Path, monkeypatch) -> str:
+    """A committed HEAD with the controller's private `.autopilot/` ignored, so
+    the tree stays clean for the converged acceptance check."""
+    (root / ".gitignore").write_text(".autopilot/\n")
+    return _git_commit(root, monkeypatch, "initial")
+
+
 def request(store: StateStore, operation: str, payload: dict,
             request_id: str | None = None) -> dict:
     revision = store.read()["revision"]
@@ -294,14 +319,17 @@ def test_enter_replay_returns_the_cached_response_on_a_digest_match(tmp_path):
     assert caught.value.code == "invalid_request"
 
 
-def test_handoff_applies_the_known_transition_rows(tmp_path):
+def test_handoff_applies_the_known_transition_rows(tmp_path, monkeypatch):
     root = make_root(tmp_path, wip={"00002-b.md": prd_text()})
-    store = make_store(root, work=work("00002-b.md"))
+    commit_with_private_ignored(root, monkeypatch)
+    store = make_store(root, work=bound_work("00002-b.md"))
     response = run(lifecycle.handoff, store, "phase.handoff",
                    {"phase": "build", "next_phase": "review", "outcome": "tasks_done"})
     assert response["result"] == {"phase": "review", "next_phase": "review"}
+    store.transaction(lambda state: add_round_close(root, state, "rework"))
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "review", "next_phase": "review", "outcome": "rework"})
+    store.transaction(lambda state: add_round_close(root, state, "converged"))
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "review", "next_phase": "done", "outcome": "converged"})
     finished = store.read()["workflow"]["work"]
@@ -358,9 +386,11 @@ def test_complete_rejects_without_an_active_prd(tmp_path):
     rejected(lifecycle.complete, store, "prd.complete", {})
 
 
-def test_complete_after_review_moves_once_and_records_the_prd(tmp_path):
+def test_complete_after_review_moves_once_and_records_the_prd(tmp_path, monkeypatch):
     root = make_root(tmp_path, wip={"00002-b.md": prd_text()})
-    store = make_store(root, work=work("00002-b.md", "review"))
+    commit_with_private_ignored(root, monkeypatch)
+    store = make_store(root, work=bound_work("00002-b.md", "review"))
+    store.transaction(lambda state: add_round_close(root, state, "converged"))
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "review", "next_phase": "done", "outcome": "converged"})
     response = run(lifecycle.complete, store, "prd.complete", {})
@@ -398,6 +428,10 @@ class LifecycleProtocolTest(OwnerCLITest):
         for name in BUCKETS:
             (self.root / files.PRD_ROOT / name).mkdir(parents=True)
         (self.root / files.PRD_ROOT / "backlog" / "00002-b.md").write_text(prd_text())
+        (self.root / ".gitignore").write_text(".autopilot/\n")
+        git(self.root, "init", "-q", "-b", "master")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "entry base")
         _, _, self.operator = self.bootstrap()
 
     def call(self, name: str, payload: dict) -> tuple[dict, dict]:
@@ -416,11 +450,16 @@ class LifecycleProtocolTest(OwnerCLITest):
         before = tree(private_path(self.root))
         self.assertEqual(self.response(self.apply(request, self.operator)), entered)
         self.assertTrue(tree(private_path(self.root)) == before, "replay wrote state")
-        for phase, next_phase, outcome in (("build", "review", "tasks_done"),
-                                           ("review", "done", "converged")):
-            _, handed = self.call("phase.handoff", {"phase": phase, "next_phase": next_phase,
-                                                    "outcome": outcome})
-            self.assertEqual(handed["result"], {"phase": next_phase, "next_phase": next_phase})
+        self.call("policy.bind", {"lane": "full", "reason": "design"})
+        _, handed = self.call("phase.handoff", {"phase": "build", "next_phase": "review",
+                                                "outcome": "tasks_done"})
+        self.assertEqual(handed["result"], {"phase": "review", "next_phase": "review"})
+        state = self.state()
+        add_round_close(self.root, state, "converged")
+        self.seed(state)
+        _, handed = self.call("phase.handoff", {"phase": "review", "next_phase": "done",
+                                                "outcome": "converged"})
+        self.assertEqual(handed["result"], {"phase": "done", "next_phase": "done"})
         _, completed = self.call("prd.complete", {})
         self.assertEqual(completed["result"], {"prd": "00002-b.md"})
         self.assertEqual(bucket_of(self.root, "00002-b.md"), ["done"])
@@ -551,12 +590,14 @@ def test_enter_refuses_a_candidate_with_pending_custody(tmp_path):
 
 def test_completed_prd_base_removed(tmp_path, monkeypatch):
     root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
-    _git_commit(root, monkeypatch, "initial")
+    commit_with_private_ignored(root, monkeypatch)
     store = make_store(root)
     run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    bind_full_lane(store)
     assert "00002-b.md" in store.read()["workflow"]["batch"]["prd_bases"]
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "build", "next_phase": "review", "outcome": "tasks_done"})
+    store.transaction(lambda state: add_round_close(root, state, "converged"))
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "review", "next_phase": "done", "outcome": "converged"})
     run(lifecycle.complete, store, "prd.complete", {})
@@ -567,7 +608,7 @@ def test_enter_after_256_completions_allowed(tmp_path, monkeypatch):
     """Each completion frees its slot, so the map never grows past 256."""
     root = make_root(tmp_path,
                      backlog={"00002-b.md": prd_text(), "00003-c.md": prd_text()})
-    _git_commit(root, monkeypatch, "initial")
+    commit_with_private_ignored(root, monkeypatch)
     store = make_store(root)
 
     def seed(state: dict) -> None:
@@ -579,8 +620,10 @@ def test_enter_after_256_completions_allowed(tmp_path, monkeypatch):
 
     store.transaction(seed)
     run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    bind_full_lane(store)
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "build", "next_phase": "review", "outcome": "tasks_done"})
+    store.transaction(lambda state: add_round_close(root, state, "converged"))
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "review", "next_phase": "done", "outcome": "converged"})
     run(lifecycle.complete, store, "prd.complete", {})

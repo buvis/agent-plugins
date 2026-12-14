@@ -2430,3 +2430,71 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1796937136,"phase":"done","prd":"00015-autopilot-workflow-parity-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1796938301,"phase":"done","prd":"00015-autopilot-workflow-parity-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1796938366,"phase":"build","prd":"00015-autopilot-workflow-parity-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1796626453,"phase":"review","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"5f972cea","kind":"bob","task":"review-00020-c1","queued_at":1796627230,"prompt_bytes":13332}
+{"id":"a4095147","kind":"carl","task":"review-00020-c1","queued_at":1796627230,"prompt_bytes":6708}
+{"id":"c4509b42","kind":"bob","task":"review-00020-c1","queued_at":1796627438,"detail":"retry of 5f972cea"}
+{"id":"5f972cea","ended_at":1796628527,"elapsed_s":1297,"outcome":"error","detail":"exit 1: input_too_large (1148860 > 1048576 chars)"}
+{"id":"c4509b42","ended_at":1796628529,"elapsed_s":1091,"outcome":"ok","detail":"retry"}
+{"id":"a4095147","ended_at":1796628533,"elapsed_s":1303,"outcome":"ok","detail":null}
+{"id":"c4509b42","ended_at":1796630651,"elapsed_s":3213,"outcome":"ok","detail":null}
+{"id":"a4095147","ended_at":1796630651,"elapsed_s":3421,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"resume","at":1796630725,"phase":"build","prd":"00015-autopilot-workflow-parity-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796630728,"phase":"build","prd":"00015-autopilot-workflow-parity-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1796630731,"phase":"build","prd":"00097-autopilot-concurrent-bootstrap-recovery-required-v1.md"}
+{"id":"c4509b42","ended_at":1797152571,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; "}
+{"id":"a4095147","ended_at":1797152571,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; "}
+{"kind":"handoff","site":"review","edge":"resume","at":1797152674,"phase":"review","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"9c6d662e","kind":"ivan","task":"16","queued_at":1797153092,"prompt_bytes":14502}
+{"id":"9c6d662e","ended_at":1797153299,"elapsed_s":207,"outcome":"ok","detail":null}
+{"id":"8c912df1","kind":"pat","task":"16","queued_at":1797153504,"prompt_bytes":32897}
+{"id":"8c912df1","ended_at":1797153532,"elapsed_s":28,"outcome":"error","detail":"sonnet-run nested claude: Failed to refresh OAuth token (Keychain not writable in sandbox)"}
+{"id":"8c912df1","ended_at":1797153583,"elapsed_s":79,"outcome":"ok","detail":"native autopilot:pat agent at sonnet after the sonnet-run CLI lane failed on auth"}
+{"id":"a2f21771","kind":"tess","task":"15","queued_at":1797153690,"prompt_bytes":24236}
+{"id":"c0194162","kind":"pat","task":"16","queued_at":1797153811,"prompt_bytes":32897}
+{"id":"c0194162","ended_at":1797153835,"elapsed_s":24,"outcome":"ok","detail":"native autopilot:worker-opus wrapper at model sonnet (high effort); same verdict as the first run"}
+{"id":"a2f21771","ended_at":1797153897,"elapsed_s":207,"outcome":"ok","detail":null}
+{"id":"89da2fb5","kind":"tess","task":"15","queued_at":1797153980,"prompt_bytes":12098}
+{"id":"89da2fb5","ended_at":1797154015,"elapsed_s":35,"outcome":"ok","detail":null}
+{"id":"73a6cd73","kind":"devon","task":"15","queued_at":1797154067,"prompt_bytes":6829}
+{"id":"73a6cd73","ended_at":1797154333,"elapsed_s":266,"outcome":"ok","detail":null}
+{"id":"731e454a","kind":"tess","task":"15","queued_at":1797154367,"prompt_bytes":16632}
+{"id":"731e454a","ended_at":1797154527,"elapsed_s":160,"outcome":"ok","detail":null}
+{"id":"f02ffb58","kind":"ivan","task":"15","queued_at":1797154622,"prompt_bytes":24026}
+{"id":"f02ffb58","ended_at":1797154704,"elapsed_s":82,"outcome":"ok","detail":null}
+{"id":"c40190e3","kind":"pat","task":"15","queued_at":1797154799,"prompt_bytes":45731}
+{"id":"c40190e3","ended_at":1797154847,"elapsed_s":48,"outcome":"ok","detail":null}
+{"id":"7f14235a","kind":"ivan","task":"17","queued_at":1797154918,"prompt_bytes":11992}
+{"id":"7f14235a","ended_at":1797155055,"elapsed_s":137,"outcome":"ok","detail":null}
+{"id":"46757c2e","kind":"pat","task":"17","queued_at":1797155153,"prompt_bytes":31405}
+{"id":"46757c2e","ended_at":1797155181,"elapsed_s":28,"outcome":"ok","detail":null}
+{"id":"1d4de0ef","kind":"pat","task":"19","queued_at":1797155262,"prompt_bytes":9825}
+{"id":"1d4de0ef","ended_at":1797155323,"elapsed_s":61,"outcome":"ok","detail":null}
+{"id":"2ee25266","kind":"ivan","task":"18","queued_at":1797155363,"prompt_bytes":17909}
+{"id":"2ee25266","ended_at":1797155545,"elapsed_s":182,"outcome":"ok","detail":null}
+{"id":"b055f9c5","kind":"ivan","task":"18","queued_at":1797155820,"prompt_bytes":20109}
+{"id":"b055f9c5","ended_at":1797156041,"elapsed_s":221,"outcome":"ok","detail":null}
+{"id":"d196dfea","kind":"pat","task":"18","queued_at":1797156267,"prompt_bytes":45687}
+{"id":"d196dfea","ended_at":1797156336,"elapsed_s":69,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797191180,"phase":"review","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797191984,"phase":"review","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"d1859e3b","kind":"bob","task":"review-00020-c2","queued_at":1797193024,"prompt_bytes":45904}
+{"id":"09c24158","kind":"carl","task":"review-00020-c2","queued_at":1797193024,"prompt_bytes":38841}
+{"id":"1940f7e1","kind":"bob","task":"review-00020-c2","queued_at":1797193130,"detail":"retry of d1859e3b"}
+{"id":"d1859e3b","ended_at":1797193192,"elapsed_s":168,"outcome":"error","detail":"format-invalid"}
+{"id":"1940f7e1","ended_at":1797193193,"elapsed_s":63,"outcome":"ok","detail":"retry"}
+{"id":"09c24158","ended_at":1797193601,"elapsed_s":577,"outcome":"ok","detail":null}
+{"id":"d1859e3b","ended_at":1797193696,"elapsed_s":672,"outcome":"ok","detail":null}
+{"id":"09c24158","ended_at":1797193696,"elapsed_s":672,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797194886,"phase":"review","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797195361,"phase":"review","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"7bd328e3","kind":"bob","task":"review-c3-20261213","queued_at":1797195403,"prompt_bytes":63450}
+{"id":"2b90ecc9","kind":"carl","task":"review-c3-20261213","queued_at":1797195403,"prompt_bytes":56379}
+{"id":"7bd328e3","ended_at":1797195589,"elapsed_s":186,"outcome":"ok","detail":null}
+{"id":"2b90ecc9","ended_at":1797195589,"elapsed_s":186,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797196231,"phase":"paused","prd":"00020-autopilot-controller-review-v1.md"}
+{"id":"7bd328e3","ended_at":1797196572,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; "}
+{"id":"2b90ecc9","ended_at":1797196572,"elapsed_s":null,"outcome":"ok","detail":"spans handoff; "}
+{"kind":"handoff","site":"review","edge":"leave","at":1797196592,"phase":"done","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797196692,"phase":"done","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797196775,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}

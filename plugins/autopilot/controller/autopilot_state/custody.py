@@ -20,3 +20,13 @@ def open_entry(workflow: dict, prd: str, *, site: str, commit_range: str, branch
 def pending(workflow: dict, prd: str) -> list[dict]:
     return [row for row in workflow.get("custody", [])
             if row["prd"] == prd and row["discharge"] is None]
+
+
+def stall_refusal(workflow: dict, prd: str) -> str | None:
+    """`custody_required` unless a `cap_critical` stall of `prd` has its proof: a
+    pending row whose `op_id` is the last review close's `custody_op_id`."""
+    closes = (workflow.get("review") or {}).get("closes") or []
+    op_id = closes[-1].get("custody_op_id") if closes else None
+    if op_id is not None and any(row["op_id"] == op_id for row in pending(workflow, prd)):
+        return None
+    return "custody_required"

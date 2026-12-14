@@ -30,6 +30,10 @@ Source: [AP00085 audit](../reviews/00085-autopilot-worktree-prd-scope-v1-audit.m
 | 2026-11-29 | Share scope test fixtures and constants. | Remove identical helpers from both consumers. | batch-202611291426 PRD 00085 |
 | 2026-11-29 | Use the PRD's exact invalid-line test name. | Keep the required named symbol available. | batch-202611291426 PRD 00085 |
 | 2026-11-29 | Test scope isolation with two linked worktrees. | Pin the full isolation scenario. | batch-202611291426 PRD 00085 |
+| 2026-12-13 | Plan one task per design item; fix design items a7-d2-1..4 and a7-d2-9 in place, bind the rest in "Open items for planning". | Design reviews stopped converging; code review rounds check the fixes. | batch-202611301243 PRD 00020 |
+| 2026-12-13 | Keep the top 10 findings by severity as fix rows and defer the rest at the cycle 1 scope alarm. | Loop mode defers overflow and continues instead of pausing the batch. | batch-202611301243 PRD 00020 |
+| 2026-12-13 | Route the three CRITICAL review-policy findings through one design-solution rework pass. | A CRITICAL blocks until fixed; revert versus refreeze of the policy file is a rework design choice. | batch-202611301243 PRD 00020 |
+| 2026-12-13 | Defer single-voice mechanical findings instead of discarding them. | A [MECH] line is never dropped silently. | batch-202611301243 PRD 00020 |
 
 One section per decision date, oldest first. Cite a decision as
 "decision <date> #n". A superseded decision keeps its text, with a notice.

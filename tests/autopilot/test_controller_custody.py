@@ -1,13 +1,19 @@
 """Core custody (design lines 1958-1963): `custody.open_entry` and
 `custody.pending`, and the custody row a `cap_critical` close opens.
 
-The `prd.enter` (`custody_pending`, `custody_full`) and `prd.stall` (site
-`cap_critical`) halves belong to the lifecycle task and are not tested here.
+The `prd.enter` (`custody_pending`, `custody_full`) half belongs to the lifecycle
+task and is not tested here; the `prd.stall` (site `cap_critical`) guard is.
 """
 
 from __future__ import annotations
 
 import copy
+
+import pytest
+from test_controller_lifecycle import bucket_of, make_root, make_store, prd_text, request, work
+
+from autopilot_state import protocol
+from autopilot_state.protocol import ProtocolError
 
 from controller_review_close_support import (
     PRD, STEM, ReviewCloseCase, close_payload, deferrals, finding, last_close, task, with_groups,
@@ -134,3 +140,63 @@ class CustodyCloseTest(ReviewCloseCase):
         discharged = copy.deepcopy(held)
         discharged["custody"][-1]["discharge"] = {"revision": 3}
         self.assertEqual(self.close(discharged, payload)[1]["outcome"], "converged")
+
+
+STALL_PRD = "00002-b.md"
+
+
+def stall_case(tmp_path, *, rows: list[dict], closes: list[dict]):
+    """A wip PRD under a stored state, and the `prd.stall cap_critical` request plus the
+    state `run_saga` is handed, carrying the given custody rows and review closes."""
+    root = make_root(tmp_path, wip={STALL_PRD: prd_text()})
+    store = make_store(root, work=work(STALL_PRD))
+    stall = request(store, "prd.stall",
+                    {"prd": STALL_PRD, "site": "cap_critical", "detail": "critical at cap"})
+    current = store.read()
+    current["workflow"] = {**current["workflow"], "custody": rows, "review": {"closes": closes}}
+    return root, store, stall, current
+
+
+def test_cap_critical_stall_without_custody_is_refused_and_moves_nothing(tmp_path):
+    root, store, stall, current = stall_case(tmp_path, rows=[], closes=[])
+    with pytest.raises(ProtocolError) as caught:
+        protocol.run_saga(stall, current, store)
+    assert (caught.value.code, caught.value.rule) == ("rejected_evidence", "custody_required")
+    assert bucket_of(root, STALL_PRD) == ["wip"]
+
+
+def test_cap_critical_stall_needs_the_row_the_last_close_opened(tmp_path):
+    older, newer = entry(STALL_PRD, 3), entry(STALL_PRD, 5)
+    closes = [{"custody_op_id": older["op_id"]}, {"custody_op_id": None}]
+    root, store, stall, current = stall_case(tmp_path, rows=[older, newer], closes=closes)
+    with pytest.raises(ProtocolError) as caught:
+        protocol.run_saga(stall, current, store)
+    assert caught.value.rule == "custody_required"
+    assert bucket_of(root, STALL_PRD) == ["wip"]
+
+
+def test_cap_critical_stall_refuses_another_prds_row_and_a_discharged_one(tmp_path):
+    other, done = entry("00009-z.md", 5), entry(STALL_PRD, 5, discharge={"revision": 6})
+    for row in (other, done):
+        root, store, stall, current = stall_case(
+            tmp_path / row["prd"] / str(row["close_revision"]), rows=[row],
+            closes=[{"custody_op_id": row["op_id"]}])
+        with pytest.raises(ProtocolError) as caught:
+            protocol.run_saga(stall, current, store)
+        assert caught.value.rule == "custody_required"
+        assert bucket_of(root, STALL_PRD) == ["wip"]
+
+
+def test_cap_critical_stall_with_the_matching_pending_row_moves_the_prd_to_hold(tmp_path):
+    row = entry(STALL_PRD, 5)
+    root, store, stall, current = stall_case(tmp_path, rows=[row],
+                                             closes=[{"custody_op_id": row["op_id"]}])
+    protocol.run_saga(stall, current, store)
+    assert bucket_of(root, STALL_PRD) == ["hold"]
+
+
+def test_other_stall_sites_need_no_custody(tmp_path):
+    root, store, stall, current = stall_case(tmp_path, rows=[], closes=[])
+    stall = {**stall, "payload": {**stall["payload"], "site": "wrapper_died"}}
+    protocol.run_saga(stall, current, store)
+    assert bucket_of(root, STALL_PRD) == ["hold"]

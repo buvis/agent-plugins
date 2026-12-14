@@ -192,55 +192,109 @@ def test_plan_cards_splits_whole_two_phase_or_nothing(lane):
 # -- classify ---------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(("text", "lane_name", "reason", "paths", "cards"), [
-    (prd(["hooks/guard.py"], front=("lane: solo",)), "solo", "override", ("hooks/guard.py",), 1),
-    (prd(["README.md"], front=("lane: full",)), "full", "override", ("README.md",), 1),
-    (prd(["src/app.py"], front=("lane: fast-track", "design: skip")), "fast-track", "override",
-     ("src/app.py",), 1),
-    (prd(["src/app.py"], front=("lane: turbo", "design: skip")), "fast-track", "card_sized",
-     ("src/app.py",), 1),
-    (prd(["src/app.py", "hooks/guard.py"]), "full", "hook", ("src/app.py", "hooks/guard.py"), 1),
-    (prd(["src/auth.py"]), "full", "security_path", ("src/auth.py",), 1),
-    (prd([]), "full", "unparsed", (), 0),
-    (prd(["src/app.py"], front=("design: run",)), "full", "design", ("src/app.py",), 1),
-    (prd(["src/app.py"], front=None), "full", "design", ("src/app.py",), 1),
-    (prd(["README.md", "tests/test_app.py"]), "solo", "no_production_code",
-     ("README.md", "tests/test_app.py"), 1),
+STEM_A = "00020-autopilot-controller-review-v1"
+STEM_B = "00031-lane-cards"
+CARD_A = ["00020-autopilot-controller-review-v1#card-1"]
+CARD_B = ["00031-lane-cards#card-1"]
+
+
+@pytest.mark.parametrize(("text", "stem", "lane_name", "reason", "paths", "cards"), [
+    (prd(["hooks/guard.py"], front=("lane: solo",)), STEM_A, "solo", "override",
+     ("hooks/guard.py",), CARD_A),
+    (prd(["README.md"], front=("lane: full",)), STEM_B, "full", "override", ("README.md",),
+     CARD_B),
+    (prd(["src/app.py"], front=("lane: fast-track", "design: skip")), STEM_A, "fast-track",
+     "override", ("src/app.py",), CARD_A),
+    (prd(["src/app.py"], front=("lane: turbo", "design: skip")), STEM_B, "fast-track",
+     "card_sized", ("src/app.py",), CARD_B),
+    (prd(["src/app.py", "hooks/guard.py"]), STEM_A, "full", "hook",
+     ("src/app.py", "hooks/guard.py"), CARD_A),
+    (prd(["src/auth.py"]), STEM_B, "full", "security_path", ("src/auth.py",), CARD_B),
+    (prd([]), STEM_A, "full", "unparsed", (), []),
+    (prd(["src/app.py"], front=("design: run",)), STEM_B, "full", "design", ("src/app.py",),
+     CARD_B),
+    (prd(["src/app.py"], front=None), STEM_A, "full", "design", ("src/app.py",), CARD_A),
+    (prd(["README.md", "tests/test_app.py"]), STEM_B, "solo", "no_production_code",
+     ("README.md", "tests/test_app.py"), CARD_B),
 ])
-def test_classify_applies_the_ordered_source_rules(lane, text, lane_name, reason, paths, cards):
-    assert lane.classify(text) == {"lane": lane_name, "reason": reason,
-                                   "named_paths": paths, "cards": cards}
+def test_classify_applies_the_ordered_source_rules(lane, text, stem, lane_name, reason, paths,
+                                                   cards):
+    assert lane.classify(text, stem) == {"lane": lane_name, "reason": reason,
+                                         "named_paths": paths, "cards": cards}
+
+
+def test_classify_without_the_prd_stem_raises_type_error(lane):
+    with pytest.raises(TypeError):
+        lane.classify(prd(["src/app.py"]))
+
+
+def test_classify_card_refs_carry_the_given_stem_not_a_bare_card(lane):
+    text = prd(["src/app.py"])
+    assert lane.classify(text, STEM_A)["cards"] == CARD_A
+    assert lane.classify(text, STEM_B)["cards"] == CARD_B
+    assert lane.classify(text, "00020-autopilot-controller-review")["cards"] == [
+        "00020-autopilot-controller-review#card-1"]
 
 
 def test_classify_one_card_fast_track_stays_card_sized(lane):
-    for paths in (["src/app.py"], ["src/app.py", "lib/util.py", "README.md"]):
-        assert lane.classify(prd(paths)) == {"lane": "fast-track", "reason": "card_sized",
-                                             "named_paths": tuple(paths), "cards": 1}
+    for paths, stem, cards in ((["src/app.py"], STEM_A, CARD_A),
+                               (["src/app.py", "lib/util.py", "README.md"], STEM_B, CARD_B)):
+        assert lane.classify(prd(paths), stem) == {"lane": "fast-track", "reason": "card_sized",
+                                                   "named_paths": tuple(paths), "cards": cards}
 
 
-@pytest.mark.parametrize("text", [prd(["src/app.py"], phases=(14, 14, 14)),
-                                  prd(["src/*.py", "lib/util.py"])])
-def test_classify_zero_card_fast_track_routes_full_uncardable(lane, text):
-    result = lane.classify(text)
-    assert (result["lane"], result["reason"], result["cards"]) == ("full", "uncardable", 0)
+@pytest.mark.parametrize(("text", "stem"), [(prd(["src/app.py"], phases=(14, 14, 14)), STEM_A),
+                                            (prd(["src/*.py", "lib/util.py"]), STEM_B)])
+def test_classify_zero_card_fast_track_routes_full_uncardable(lane, text, stem):
+    result = lane.classify(text, stem)
+    assert (result["lane"], result["reason"], result["cards"]) == ("full", "uncardable", [])
 
 
-@pytest.mark.parametrize("phases", [(21, 21), (20, 25)])
-def test_classify_multi_card_fast_track_routes_full(lane, phases):
+@pytest.mark.parametrize(("phases", "stem", "cards"), [
+    ((21, 21), STEM_A, ["00020-autopilot-controller-review-v1#card-1",
+                        "00020-autopilot-controller-review-v1#card-2"]),
+    ((20, 25), STEM_B, ["00031-lane-cards#card-1", "00031-lane-cards#card-2"]),
+])
+def test_classify_multi_card_fast_track_routes_full(lane, phases, stem, cards):
     text = prd(["src/app.py", "lib/util.py"], phases=phases)
-    assert lane.classify(text) == {"lane": "full", "reason": "multi_card",
-                                   "named_paths": ("src/app.py", "lib/util.py"), "cards": 2}
+    assert lane.classify(text, stem) == {
+        "lane": "full", "reason": "multi_card", "named_paths": ("src/app.py", "lib/util.py"),
+        "cards": cards}
+
+
+def test_classify_keeps_a_mixed_case_underscore_stem_verbatim(lane):
+    two_phase = prd(["src/app.py", "lib/util.py"], phases=(21, 21))
+    assert lane.classify(prd(["src/app.py"]), "00040-Mixed_Case")["cards"] == [
+        "00040-Mixed_Case#card-1"]
+    assert lane.classify(two_phase, "00041-Lane_Cards-V2")["cards"] == [
+        "00041-Lane_Cards-V2#card-1", "00041-Lane_Cards-V2#card-2"]
+
+
+@pytest.mark.parametrize(("text", "stem", "lane_name", "paths", "cards"), [
+    (prd(["hooks/guard.py"], front=("lane: solo",), phases=(21, 21)), STEM_A, "solo",
+     ("hooks/guard.py",), ["00020-autopilot-controller-review-v1#card-1",
+                           "00020-autopilot-controller-review-v1#card-2"]),
+    (prd(["src/app.py"], front=("lane: full",), phases=(21, 21)), STEM_B, "full",
+     ("src/app.py",), ["00031-lane-cards#card-1", "00031-lane-cards#card-2"]),
+    (prd(["README.md"], front=("lane: full",), items=42), STEM_A, "full", ("README.md",), []),
+    (prd(["src/app.py"], front=("lane: solo",), phases=(14, 14, 14)), STEM_B, "solo",
+     ("src/app.py",), []),
+], ids=["solo-two-phase", "full-two-phase", "full-uncardable", "solo-uncardable"])
+def test_classify_override_card_refs_follow_the_plan_cards(lane, text, stem, lane_name, paths,
+                                                          cards):
+    assert lane.classify(text, stem) == {"lane": lane_name, "reason": "override",
+                                         "named_paths": paths, "cards": cards}
 
 
 def test_security_word_in_prose_does_not_force_security_path(lane):
     prose = "Users forget their password and the auth token leaks into logs."
-    assert lane.classify(prd(["src/app.py"], problem=prose))["reason"] == "card_sized"
-    assert lane.classify(prd(["README.md"], problem=prose)) == {
+    assert lane.classify(prd(["src/app.py"], problem=prose), STEM_A)["reason"] == "card_sized"
+    assert lane.classify(prd(["README.md"], problem=prose), STEM_B) == {
         "lane": "solo", "reason": "no_production_code", "named_paths": ("README.md",),
-        "cards": 1}
-    assert lane.classify(prd(["docs/auth.md"])) == {
+        "cards": CARD_B}
+    assert lane.classify(prd(["docs/auth.md"]), STEM_A) == {
         "lane": "full", "reason": "security_path", "named_paths": ("docs/auth.md",),
-        "cards": 1}
+        "cards": CARD_A}
 
 
 # -- floor ------------------------------------------------------------------------

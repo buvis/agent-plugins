@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import sys
 import unittest
 from collections.abc import Callable
 from pathlib import Path
 
 from controller_owner_support import OwnerCLITest
-from controller_review_support import git
+from controller_review_close_support import last_close
+from controller_review_support import PRD, git
 from controller_test_support import WORKFLOW, frozen_state
+from test_controller_recovery_completion import ConvergedCase
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
@@ -407,34 +408,6 @@ class WorkflowReceiptResultDispatchTest(OwnerCLITest):
         _, opened, self.operator = self.bootstrap()
         self.actor_id = opened["result"]["actor_id"]
 
-    def _seed_converged_close(self) -> None:
-        """Seed the converged close of the current review round at HEAD (the
-        close-row shape `review.close` appends): the precondition the
-        review->done `converged` handoff checks, not itself under test here."""
-        state = self.state()
-        work, review = state["workflow"]["work"], state["workflow"]["review"]
-        self.assertEqual(work["phase"], "review")
-        prd_bytes = (self.root / files.PRD_ROOT / "wip" / PRD_ENTER_COMPLETE).read_bytes()
-        prd_sha256 = hashlib.sha256(prd_bytes).hexdigest()
-        self.assertEqual(work["prd_sha256"], prd_sha256)
-        head = git(self.root, "rev-parse", "HEAD")
-        # No review.stage ran, so the first round's key may be unset yet.
-        review.setdefault("generation", 0)
-        review.setdefault("cycle", 1)
-        review.setdefault("closes", []).append({
-            "seq": work.get("stage_seq", 1), "revision": state["revision"],
-            "generation": review["generation"], "cycle": review["cycle"],
-            "lane": work["lane"], "outcome": "converged", "proof": "claimant-reported",
-            "evidence_sha256": hashlib.sha256(b"converged").hexdigest(),
-            "context_sha256": hashlib.sha256(b"context").hexdigest(),
-            "prd_sha256": prd_sha256, "head_sha": head,
-            "tree_sha": git(self.root, "rev-parse", f"{head}^{{tree}}"),
-            "verification_revision": None, "results": [], "custody_op_id": None})
-        self.assertEqual(state["workflow"].setdefault("verification", []), [])
-        self.assertEqual(state["workflow"].get("custody", []), [])
-        self.assertEqual(state["workflow"]["jobs"], [])
-        self.seed(state)
-
     def call(self, name: str, payload: dict) -> tuple[dict, dict]:
         request = self.request(self.operator, name, f"{name}-{self.state()['revision']}",
                                payload)
@@ -495,20 +468,18 @@ class WorkflowReceiptResultDispatchTest(OwnerCLITest):
         _, finished = self.call("task.finish", {"id": "a", "outcome": "completed"})
         self.assertEqual(finished["result"], {"task_id": "a", "status": "completed",
                                               "attempts": 1})
-        self.call("phase.handoff", {"phase": "build", "next_phase": "review",
-                                    "outcome": "tasks_done"})
-        self._seed_converged_close()
-        request, response = self.call("phase.handoff", {"phase": "review", "next_phase": "done",
-                                                         "outcome": "converged"})
-        self.assertEqual(response["result"], {"phase": "done", "next_phase": "done"})
+        request, response = self.call("phase.handoff", {"phase": "build", "next_phase": "review",
+                                                         "outcome": "tasks_done"})
+        self.assertEqual(response["result"], {"phase": "review", "next_phase": "review"})
         checks.append(("phase.handoff", request["request_id"], response["result"]))
-        request, response = self.call("prd.complete", {})
-        self.assertEqual(response["result"], {"prd": PRD_ENTER_COMPLETE})
-        checks.append(("prd.complete", request["request_id"], response["result"]))
         return checks
 
     def _dispatch_defer_park_and_stall(self) -> list[tuple[str, str, dict]]:
         checks = []
+        # The lifecycle PRD stays in review (its real review round is driven in
+        # `RealReviewReceiptTest`); stall it so the next PRD can enter.
+        self.call("prd.stall", {"prd": PRD_ENTER_COMPLETE, "site": "cap_regression",
+                                "detail": "review not run here"})
         self.call("prd.enter", {"prds": [PRD_DEFER_PARK]})
         request, response = self.call("prd.defer", {"prd": PRD_DEFER_PARK,
                                                      "record": {"type": "deferred_decision"}})
@@ -525,12 +496,43 @@ class WorkflowReceiptResultDispatchTest(OwnerCLITest):
         checks.append(("prd.stall", request["request_id"], response["result"]))
         return checks
 
-    def test_dispatches_all_thirteen_operations_and_rejects_each_corrupted_result(self) -> None:
+    def test_dispatches_every_operation_but_prd_complete_and_rejects_each_corrupted_result(
+            self) -> None:
         checks = (self._dispatch_lane_and_jobs() + self._dispatch_prd_lifecycle()
                  + self._dispatch_defer_park_and_stall())
-        self.assertEqual({operation for operation, _, _ in checks}, set(WORKFLOW_RESULTS))
+        self.assertEqual({operation for operation, _, _ in checks},
+                         set(WORKFLOW_RESULTS) - {"prd.complete"})
         for operation, request_id, result in checks:
             self.assert_rejects_corrupted_result(operation, request_id, result)
+
+
+class RealReviewReceiptTest(ConvergedCase):
+    """`prd.complete` and the review->done handoff after a real review round.
+
+    The round is staged, exited and closed through the public protocol (a solo
+    reviewer exit, then `review.close`), not seeded as a close row."""
+
+    def corrupted_results_rejected(self, request_id: str, result: dict) -> None:
+        for field in result:
+            corrupted = copy.deepcopy(self.state())
+            corrupted["receipts"][request_id]["response"]["result"][field] = \
+                RESULT_FIELD_CORRUPTIONS[field]
+            with self.subTest(request_id=request_id, field=field):
+                with self.assertRaises(schema.SchemaError):
+                    schema.validate_state(corrupted)
+
+    def test_handoff_and_complete_receipts_after_a_real_review_reject_corrupted_results(
+            self) -> None:
+        self.reach_done()
+        self.assertEqual(last_close(self.state()["workflow"])["outcome"], "converged")
+        handoff = next(rid for rid, row in self.state()["receipts"].items()
+                       if row["response"]["result"] == {"phase": "done", "next_phase": "done"})
+        self.corrupted_results_rejected(handoff, {"phase": "done", "next_phase": "done"})
+        request = self.complete_request()
+        response = self.response(self.apply(request, self.owner))
+        self.assertEqual(response["result"], {"prd": PRD})
+        self.assertEqual(self.state()["receipts"][request["request_id"]]["response"], response)
+        self.corrupted_results_rejected(request["request_id"], response["result"])
 
 
 if __name__ == "__main__":

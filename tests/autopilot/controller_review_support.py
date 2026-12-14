@@ -90,6 +90,29 @@ def git(root: Path, *args: str) -> str:
     return completed.stdout.decode().strip()
 
 
+def add_round_close(root: Path, state: dict, outcome: str) -> None:
+    """Append to `state` the close row `review.close` writes for the current
+    review round at HEAD: the evidence a `rework` or `converged` handoff
+    checks, for tests whose subject is not the review round itself."""
+    workflow = state["workflow"]
+    work, review = workflow["work"], workflow["review"]
+    prd_bytes = (root / PRD_ROOT / "wip" / work["prd"]).read_bytes()
+    head = git(root, "rev-parse", "HEAD")
+    review.setdefault("generation", 0)
+    review.setdefault("cycle", 1)
+    closes = review.setdefault("closes", [])
+    closes.append({
+        "seq": len(closes) + 1, "revision": state["revision"],
+        "generation": review["generation"], "cycle": review["cycle"],
+        "lane": work["lane"], "outcome": outcome, "proof": "claimant-reported",
+        "evidence_sha256": hashlib.sha256(outcome.encode()).hexdigest(),
+        "context_sha256": hashlib.sha256(b"context").hexdigest(),
+        "prd_sha256": hashlib.sha256(prd_bytes).hexdigest(), "head_sha": head,
+        "tree_sha": git(root, "rev-parse", f"{head}^{{tree}}"),
+        "verification_revision": None, "results": [], "custody_op_id": None})
+    workflow.setdefault("verification", [])
+
+
 def exclusions(lane: str) -> dict[str, set[str]]:
     return {row["job_id"]: set(row["excluded_input_kinds"])
             for row in LANES[lane]["input_exclusions"]}
