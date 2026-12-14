@@ -2,8 +2,9 @@
 2. Sign in each time Codex asks. DONE 2026-12-13.
 3. Wait for the table of host, session and exit code. Exit 1 is expected while rubrics have no human verdict. DONE 2026-12-13.
 4. Tell me the run is finished. DONE 2026-12-13.
->>> 5. Run the two live matrix runs of the 2026-12-11 report, steps 1 to 9 (waiting for the user)
-   Commands: short Codex and Kiro run to `smoke5-proofs`, then `--handoff --host claude-code` to `full4-proofs`; both need `CLAUDE_CODE_OAUTH_TOKEN` exported first. Commit `ec42f09`, CI green. Watchers wake the session.
+>>> 5. Run the three live matrix runs of the 2026-12-14 report: Kiro, Codex, Claude with handoff (waiting for the user)
+   Commands: Kiro `--host kiro-ide --session requirements-review` to `smoke7-proofs`; Codex `--host codex` with `design-review`, `requirements-review`, `resume-after-intake` to `smoke6-proofs`; then `--handoff --host claude-code` to `full4-proofs`. Export `CLAUDE_CODE_OAUTH_TOKEN` first. Inputs frozen at `bccc14e` (CI green). Watchers wake the session.
+   Codex probe stalled 600 s after a good sign-in on 2026-12-14 (smoke5, cause unknown). If it repeats, add a bounded probe-output diagnostic to the runner.
 6. Decide: how a child session with no record counts (Claude and Kiro resume-after-intake, blocked by a recorded SR-INT-004 host finding) in the changed completion criterion (waiting for the user, after the live runs)
    A child cannot start while its parent has a deterministic failure (`continuation_ready`), and `review_matrix.catalog` refuses a latest record that is `notRun`. Options come with the criterion edit in tasks.md line 210; see the QA log, section of 2026-12-11.
 7. Fix purge-devtmp so it keeps docs/dev/tmp assets of open spec numbers (waiting for a session in buvis/agent-skills)
