@@ -1928,8 +1928,11 @@ Developer run, 08:56 to 09:14, proofs in
 `docs/dev/tmp/specflow/smoke5-proofs` (`kiro-ide.json`,
 `frozen-inputs.json`, `matrix-summary.json`).
 
-- Codex: the probe timed out after 600 seconds (the sign-in was not
-  completed), so no Codex session launched. This is a collection failure,
+- Codex: the sign-in worked ("Successfully logged in" in the developer's
+  terminal), then the permission probe (`codex exec`, model gpt-6.1-sol,
+  Codex 0.175.0) did not finish in 600 seconds, so no Codex session
+  launched. The cause is unknown: the runner keeps no output of a timed-out
+  probe. This is a collection failure,
   not a host result. No new Codex record exists; the newest are still
   `design-review` 6 and `intake-all-supplied` 7 (both broken at turn 2) and
   `requirements-review` 6.
