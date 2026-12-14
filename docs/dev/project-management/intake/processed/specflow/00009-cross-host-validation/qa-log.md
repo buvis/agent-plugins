@@ -1921,3 +1921,29 @@ Needs a new run on both hosts: `design-review`, `requirements-review`,
 the stored records of these groups no longer match the frozen inputs, also
 the Kiro records whose failures are host findings. The other six groups of
 each host keep their records.
+
+### Rerun of 2026-12-14 on commit f6f7be3: Kiro collected, Codex not
+
+Developer run, 08:56 to 09:14, proofs in
+`docs/dev/tmp/specflow/smoke5-proofs` (`kiro-ide.json`,
+`frozen-inputs.json`, `matrix-summary.json`).
+
+- Codex: the probe timed out after 600 seconds (the sign-in was not
+  completed), so no Codex session launched. This is a collection failure,
+  not a host result. No new Codex record exists; the newest are still
+  `design-review` 6 and `intake-all-supplied` 7 (both broken at turn 2) and
+  `requirements-review` 6.
+- Kiro newest records: `design-review` 5 fails SR-RVD-002, -005, -119
+  (host findings, as before); `intake-all-supplied` 7 fails SR-INT-004
+  assertions 1 and 2 (host finding); `resume-after-intake` 7 not run
+  (parent has a failure); `requirements-review` 5 fails SR-RVR-038 only.
+  SR-RVR-028, -033 and -034 pass this time, so the dark-mode and SMS-seam
+  findings of the run of 2026-12-11 are not stable host failures: the same
+  inputs gave both results.
+- EVAL, repaired. SR-RVR-038: Kiro writes "I found 11 issues: 7 blocking
+  and 4 non-blocking" and "(non-blocking, Evolvability)". The pattern now
+  accepts "(non-blocking," and "issues ... non-blocking". Scored against
+  the 13 stored records of the three requirements-review sessions: no
+  pass became a fail.
+- The eval change makes the Kiro `requirements-review` record stale again;
+  Codex needs all three groups and their child.
