@@ -13,9 +13,10 @@ Purpose: land PRD 00020 on master. Follow-up of the backlog review of 2026-12-10
    2026-12-14, first run: 26 failed, 4562 passed, 1 skipped. Cause: PRD 00020 moved 22 map rows to PRDs 00111, 00114 and 00116, and the PRD 00015 tests on master did not know it. Fix: `a5835012` (its message has the three points).
    2026-12-14, second run on `a5835012`: 4591 passed, 1 skipped (`python -m pytest tests/autopilot -q`, Python 3.12).
    A separate review of `a5835012` found no fault in it. Its small findings are closed in `f4002bc7`. The receipts are sealed again at `f4002bc7` in the commit after it.
->>> 4. Open the pull request to master
+4. Open the pull request to master DONE 2026-12-14.
    Do not merge the pull request before the suite is green.
-5. The person merges the pull request with a merge commit when its checks are green
+   Opened 2026-12-14: https://github.com/buvis/agent-plugins/pull/42. Local suite on `cc44673f`: 4595 passed, 1 skipped.
+>>> 5. The person merges the pull request with a merge commit when its checks are green
    Warning: do not use "Squash and merge" or "Rebase and merge". The delivery receipts pin the commit `f4002bc7`, which is on this branch only. A merge commit keeps it in the history of master. After a squash, master fails its provenance tests as soon as the branch is deleted.
 6. After the merge: remove the two 00020 plans from master, then the two worktrees and their branches
    Precondition: `git merge-base --is-ancestor f4002bc7 origin/master` exits 0. If it does not, keep the branch `bugfix/land-00020-on-master` on origin.
