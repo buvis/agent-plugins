@@ -105,8 +105,10 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
 })
 # Re-pinned for task 14's review-policy-v1.json digest repin (the file
 # changed under an earlier task without its map row's digest following), and
-# again for the AP00020 merge onto AP00015.
-OTHER_ASSETS_SHA = "136a747b7856d7be1921c079c8010ae91fcf27647b8f5c6b084cc746918dc1d2"
+# again for the AP00020 merge onto AP00015. Re-pinned for the merge of the
+# finished AP00020 branch: the review-policy-v1.json digest after the solo
+# policy revert, and the receipt pins of the procedure rows.
+OTHER_ASSETS_SHA = "b485921539b69b9ebfccbdf2f83ee8b0020f3c75a2cf9b59524eea6c45d20b0c"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
