@@ -109,8 +109,9 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
 # changed under an earlier task without its map row's digest following), and
 # again for the AP00020 merge onto AP00015. Re-pinned for the merge of the
 # finished AP00020 branch: the review-policy-v1.json digest after the solo
-# policy revert, and the receipt pins of the procedure rows.
-OTHER_ASSETS_SHA = "b485921539b69b9ebfccbdf2f83ee8b0020f3c75a2cf9b59524eea6c45d20b0c"
+# policy revert, and the receipt pins of the procedure rows. Re-pinned once
+# more when the receipts moved to the commit that holds the landing fixes.
+OTHER_ASSETS_SHA = "86b77af6c88b896610c2ed85685235e7f421ff60cce3b36466191cbe202ed6f7"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
