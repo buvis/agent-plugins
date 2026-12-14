@@ -8,7 +8,7 @@ eligibility: ls docs/dev/project-management/prds/done/00020-* # link-ok: lifecyc
 ---
 # Autopilot controller semantic wave guards
 
-Source: split from [PRD 00020](../wip/00020-autopilot-controller-review-v1.md) on 2026-12-03, after its design review failed with open wave blockers (see [the 00020 design Review log](../../designs/00020-autopilot-controller-review-v1-design-pre-split.md), d3-12). Worktree and process mechanics stay with OVCAQ (`ovcaq wave ...` rows in `tools/autopilot/source-map.json`).
+Source: split from [PRD 00020](../done/00020-autopilot-controller-review-v1.md) on 2026-12-03, after its design review failed with open wave blockers (see [the 00020 design Review log](../../designs/00020-autopilot-controller-review-v1-design-pre-split.md), d3-12). Worktree and process mechanics stay with OVCAQ (`ovcaq wave ...` rows in `tools/autopilot/source-map.json`).
 
 ## Overview
 

@@ -8,7 +8,7 @@ eligibility: ls docs/dev/project-management/prds/done/00020-* # link-ok: lifecyc
 ---
 # Autopilot controller saga receipt and replay recovery
 
-Source: split from [PRD 00020](../wip/00020-autopilot-controller-review-v1.md) on 2026-12-06 by user decision, after its fifth design review failed. Open items d3-1..d3-3 and the recorded limit d2-12 of that review (`../../designs/00020-autopilot-controller-review-v1-design.md` § Review log) are kernel properties: the AP 00019 `prd.stall`, `prd.park` and `prd.defer` sagas share them, so they are fixed here once for every saga instead of inside the review PRD.
+Source: split from [PRD 00020](../done/00020-autopilot-controller-review-v1.md) on 2026-12-06 by user decision, after its fifth design review failed. Open items d3-1..d3-3 and the recorded limit d2-12 of that review (`../../designs/00020-autopilot-controller-review-v1-design.md` § Review log) are kernel properties: the AP 00019 `prd.stall`, `prd.park` and `prd.defer` sagas share them, so they are fixed here once for every saga instead of inside the review PRD.
 
 ## Overview
 

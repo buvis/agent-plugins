@@ -9,7 +9,7 @@ ledger_keys: ["4d86491b9bf0", "037910c9ba0a", "fe83d3e80bda"]
 ---
 # Autopilot controller custody discharge and deferral drain
 
-Source: split from [PRD 00020](../wip/00020-autopilot-controller-review-v1.md) on 2026-12-05, after its third design review failed (see the 00020 design Review log, items v3-5 and d3s-6, d3s-9 and the custody and drain sections of `../../designs/00020-autopilot-controller-review-v1-design-split-attempt-2.md`).
+Source: split from [PRD 00020](../done/00020-autopilot-controller-review-v1.md) on 2026-12-05, after its third design review failed (see the 00020 design Review log, items v3-5 and d3s-6, d3s-9 and the custody and drain sections of `../../designs/00020-autopilot-controller-review-v1-design-split-attempt-2.md`).
 
 ## Overview
 

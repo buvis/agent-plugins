@@ -229,7 +229,8 @@ Edited files:
   this: the same test pins the digest of the whole `behaviors` array
   (`test_helper_provenance_real.py:41-43,264-267`); the reseal task first
   asserts that exactly those twenty-two rows changed (owner field
-  only, status still `planned`, every other behavior byte-identical), then
+  only, status still `planned`, every other behavior byte-identical; since
+  the landing on master also the case id, which names the delivery PRD), then
   updates that pin, so the aggregate check still catches unrelated drift.
   Archived receipts stay byte-identical.
 

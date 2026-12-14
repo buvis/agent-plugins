@@ -8,7 +8,7 @@ eligibility: ls docs/dev/project-management/prds/done/00020-* docs/dev/project-m
 ---
 # Autopilot triage-stub registry publication
 
-Source: split from [PRD 00020](../wip/00020-autopilot-controller-review-v1.md) on 2026-12-03, after its design review failed with open registry blockers (see [the 00020 design Review log](../../designs/00020-autopilot-controller-review-v1-design-pre-split.md), d3-1, d3-11, d3-13). Rules: [intake 00094](../../intake/processed/00094-triage-stub-numbers-on-default-branch/discovery.md).
+Source: split from [PRD 00020](../done/00020-autopilot-controller-review-v1.md) on 2026-12-03, after its design review failed with open registry blockers (see [the 00020 design Review log](../../designs/00020-autopilot-controller-review-v1-design-pre-split.md), d3-1, d3-11, d3-13). Rules: [intake 00094](../../intake/processed/00094-triage-stub-numbers-on-default-branch/discovery.md).
 
 ## Overview
 
