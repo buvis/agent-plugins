@@ -194,7 +194,8 @@ GATE_PREFIX = ("**Current package: gated foundation, version 0.10.0.** No host e
                "from pinned source revision `7e17947b948375ac43c2ea6aacf4a2ec3a25d42a`; its commands and runtime "
                "claims are unavailable in this package. Do not execute those examples. ")
 PIN = re.compile(r"^[0-9a-f]{64}  plugins/autopilot/contracts/controller-v1\.json$", re.MULTILINE)
-README_SURFACE_SHA = "7762f98c0413cdbeb1f2bdffcfa41b60e6633665ca816cf106ea42f4f934f2b7"  # surface_digest at 5eb0de9
+# surface_digest at 5eb0de9 was 7762f98c...; PRD 00020 then rewrote "Implemented operations" (20 to 23 operations).
+README_SURFACE_SHA = "b245c890bc9d15a96f1ad9a5103fe8c380366bca79e2d36e0406e618b9203b11"
 HISTORICAL_BODIES = (  # short_digest of each Historical source body at 5eb0de9, in file order
     "ee9330b07f77e268", "0cf4974ebe59e638", "106ab023f6fcd038", "eb5703c2ca0874e0", "567ead90cd5b2902",
     "04dff318e35d50bc", "da6b8058eb85363c", "f711293e2d37a05c", "7539e8f3cae7ac80", "45d8e6a09eafb914",

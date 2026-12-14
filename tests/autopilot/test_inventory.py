@@ -126,7 +126,8 @@ def derived_class(row: dict) -> str | None:
         return "advanced-runtime"
     if row["owner_repository"] != "buvis/agent-plugins":
         return None
-    if row["delivery_prd"] in ("00016", "00018", "00019", "00020", "00021"):
+    # 00111, 00114 and 00116 are the controller PRDs that PRD 00020 was split into.
+    if row["delivery_prd"] in ("00016", "00018", "00019", "00020", "00021", "00111", "00114", "00116"):
         return "controller-dependent"
     if row["delivery_prd"] in ("00002", "00012", "00013", "00014"):
         return "local"
@@ -481,6 +482,7 @@ def test_coverage_accepts_every_correspondence_and_empty_input() -> None:
 
 @pytest.mark.parametrize(("repository", "prd", "owned"), [
     ("ovcaq", "00099", True), ("lantern", "00001", True), ("agent-plugins", "00021", True),
+    ("agent-plugins", "00111", True), ("agent-plugins", "00114", True), ("agent-plugins", "00116", True),
     ("agent-plugins", "00002", True), ("agent-plugins", "00017", False), ("agent-plugins", "000120", False),
     ("ovcaq-archive", "00059", False), ("agent-plugins-x", "00012", False),
 ])

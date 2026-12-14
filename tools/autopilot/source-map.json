@@ -15091,7 +15091,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-066",
+          "case_id": "agent-plugins-00114-CLI-066",
           "exercise": "| CLI-066 | `autopilot cap-check` | R12: translate to the owned OVCAQ or plugin command; preserve documented semantics. |",
           "expected_outcome": "`autopilot cap-check`: R12: translate to the owned OVCAQ or plugin command; preserve documented semantics. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -15148,7 +15148,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-067",
+          "case_id": "agent-plugins-00114-CLI-067",
           "exercise": "| CLI-067 | `autopilot cap-check -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot cap-check -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -15205,7 +15205,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-068",
+          "case_id": "agent-plugins-00114-CLI-068",
           "exercise": "| CLI-068 | `autopilot cap-check --review-file REVIEW_FILE` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot cap-check --review-file REVIEW_FILE`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -15262,7 +15262,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-069",
+          "case_id": "agent-plugins-00114-CLI-069",
           "exercise": "| CLI-069 | `autopilot cap-check --previous PREVIOUS` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot cap-check --previous PREVIOUS`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -15319,7 +15319,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-070",
+          "case_id": "agent-plugins-00114-CLI-070",
           "exercise": "| CLI-070 | `autopilot cap-check --repo-root REPO_ROOT` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot cap-check --repo-root REPO_ROOT`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18112,7 +18112,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-119",
+          "case_id": "agent-plugins-00116-CLI-119",
           "exercise": "| CLI-119 | `autopilot custody` | R16: preserve durable custody and pre-push enforcement. |",
           "expected_outcome": "`autopilot custody`: R16: preserve durable custody and pre-push enforcement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18169,7 +18169,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-120",
+          "case_id": "agent-plugins-00116-CLI-120",
           "exercise": "| CLI-120 | `autopilot custody -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18226,7 +18226,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-121",
+          "case_id": "agent-plugins-00111-CLI-121",
           "exercise": "| CLI-121 | `autopilot mint-stubs` | R12: translate to the owned OVCAQ or plugin command; preserve documented semantics. |",
           "expected_outcome": "`autopilot mint-stubs`: R12: translate to the owned OVCAQ or plugin command; preserve documented semantics. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18283,7 +18283,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-122",
+          "case_id": "agent-plugins-00111-CLI-122",
           "exercise": "| CLI-122 | `autopilot mint-stubs -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot mint-stubs -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18340,7 +18340,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-123",
+          "case_id": "agent-plugins-00111-CLI-123",
           "exercise": "| CLI-123 | `autopilot mint-stubs --state STATE` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot mint-stubs --state STATE`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18397,7 +18397,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-124",
+          "case_id": "agent-plugins-00111-CLI-124",
           "exercise": "| CLI-124 | `autopilot mint-stubs --batch BATCH` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot mint-stubs --batch BATCH`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18454,7 +18454,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-125",
+          "case_id": "agent-plugins-00111-CLI-125",
           "exercise": "| CLI-125 | `autopilot mint-stubs --prds PRDS` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot mint-stubs --prds PRDS`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21418,7 +21418,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-177",
+          "case_id": "agent-plugins-00116-CLI-177",
           "exercise": "| CLI-177 | `autopilot custody list` | R16: preserve durable custody and pre-push enforcement. |",
           "expected_outcome": "`autopilot custody list`: R16: preserve durable custody and pre-push enforcement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21475,7 +21475,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-178",
+          "case_id": "agent-plugins-00116-CLI-178",
           "exercise": "| CLI-178 | `autopilot custody list -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody list -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21532,7 +21532,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-179",
+          "case_id": "agent-plugins-00116-CLI-179",
           "exercise": "| CLI-179 | `autopilot custody list --state STATE` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody list --state STATE`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21589,7 +21589,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-180",
+          "case_id": "agent-plugins-00116-CLI-180",
           "exercise": "| CLI-180 | `autopilot custody resolve` | R16: preserve durable custody and pre-push enforcement. |",
           "expected_outcome": "`autopilot custody resolve`: R16: preserve durable custody and pre-push enforcement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21646,7 +21646,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-181",
+          "case_id": "agent-plugins-00116-CLI-181",
           "exercise": "| CLI-181 | `autopilot custody resolve -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody resolve -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21703,7 +21703,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-182",
+          "case_id": "agent-plugins-00116-CLI-182",
           "exercise": "| CLI-182 | `autopilot custody resolve --state STATE` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody resolve --state STATE`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21760,7 +21760,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-183",
+          "case_id": "agent-plugins-00116-CLI-183",
           "exercise": "| CLI-183 | `autopilot custody resolve --prd PRD` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody resolve --prd PRD`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21817,7 +21817,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-184",
+          "case_id": "agent-plugins-00116-CLI-184",
           "exercise": "| CLI-184 | `autopilot custody resolve --choice {revert,branch-and-revert,accept}` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody resolve --choice {revert,branch-and-revert,accept}`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -55963,7 +55963,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-BEH-377",
+          "case_id": "agent-plugins-00114-BEH-377",
           "exercise": "| BEH-377 | Tail sweep | [skills/run-autopilot/references/phase-review.md:191](../../../../../claude-autopilot/skills/run-autopilot/references/phase-review.md#L191) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |",
           "expected_outcome": "Tail sweep: Runs once, on the converged outcome above, after the review file is saved and before the finalize hand-off. The Medium/Low tail is **swept, not dropped**: normal `/autopilot:work` tasks fix it, then the PRD finalizes. No new verification machinery. **0. Decision gate (PRD 00264).** `_tail_sweep_refusal` (`cli/review_close.py`) requires this cycle's `<review file>::decision-gate` stamp in `applied_review_batches` before it accepts a tail-sweep batch \u2014 but on a clean converged cycle (no \ud83d\udd34/\ud83d\udfe0 row, ever, this cycle) Phase 6 never runs, and Phase 6's \"Dispatch rework\" is the only other caller of the decision gate. Without this step, `review-close --batch-id tail-sweep` always exits `tail_sweep_before_decision_gate` and the loop stalls on every such cycle. Skip this step entirely when `rg -q -F '::decision-gate' <this cycle's review file's own entries in state.applied_review_batches>` already m Preserve the complete pinned section, including remaining conditions, defaults, failure paths and examples.",
           "status": "planned"
@@ -57181,7 +57181,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-BEH-398",
+          "case_id": "agent-plugins-00116-BEH-398",
           "exercise": "| BEH-398 | Custody journal | [skills/run-autopilot/references/state-schema.md:271](../../../../../claude-autopilot/skills/run-autopilot/references/state-schema.md#L271) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |",
           "expected_outcome": "Custody journal: File: `docs/dev/project-management/autopilot/ledger/custody.jsonl` (PRD 00187) - the durable journal behind the `critical-on-master` marker (\u00a7 Marker files). One JSON object per line, three events: `{\"event\": \"recorded\", **entry}` appended by `do_stall` step 4b (`custody.append_journal`) with the full marker entry as payload; `{\"event\": \"resolving\", \"op_id\", \"choice\", \"head_before\"}` appended by `autopilot custody resolve` right before it runs git (`head_before` is the HEAD a rerun reconciles against, counting a target as reverted only when a commit in `head_before..HEAD` carries the line `This reverts commit <sha>.`); `{\"event\": \"resolved\", \"op_id\", \"prd\", \"choice\", \"at\"}` appended once the batch-ledger resolution record has landed. It lives in the tracked `ledger/` directory as the durable restore and audit source: `custody.pending()` is marker entries \u222a journal `recorded` rows without Preserve the complete pinned section, including remaining conditions, defaults, failure paths and examples.",
           "status": "planned"

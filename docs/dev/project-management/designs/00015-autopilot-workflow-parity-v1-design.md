@@ -111,7 +111,7 @@ Derived class for rows NOT owned by 00015 (no per-row data needed):
 | `owner_repository` / `delivery_prd` | class |
 |---|---|
 | `buvis/ovcaq` or `buvis/lantern`, any PRD | `advanced-runtime` |
-| `buvis/agent-plugins`, `00016`, `00018`, `00019`, `00020`, `00021` | `controller-dependent` |
+| `buvis/agent-plugins`, `00016`, `00018`, `00019`, `00020`, `00021`, and the PRDs that 00020 was split into: `00111`, `00114`, `00116` | `controller-dependent` |
 | `buvis/agent-plugins`, `00002`, `00012`, `00013`, `00014` | `local` |
 
 Rows with `delivery_prd: "00015"` take their class from

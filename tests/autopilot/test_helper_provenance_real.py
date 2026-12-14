@@ -48,8 +48,10 @@ RESEALED_BEHAVIOR_IDS = frozenset({
 PRE_RESEAL_SOURCE_COMMIT = "7d0ceda623ec5d38a7caeab9d8b6131bfd13d94a"
 FROZEN = {
     # Re-pinned for AP00015: only the source re-pin rows changed. Re-pinned for
-    # AP00020: the delivery_prd of the resealed CLI/BEH rows.
-    "behaviors": "02ad84d1989ca1704aca61954b18d1f6557fd7961d94fb80bc7f86ba7e76da92",
+    # AP00020: the delivery_prd of the resealed CLI/BEH rows. Re-pinned when
+    # AP00020 landed on master: the case id of those rows names their new
+    # delivery PRD.
+    "behaviors": "0961febfe255185842249864099d10d6acef6d1d941bdd720b1e9f784b05e011",
     # Re-pinned once, for the five compatibility/codex/hooks.json edges: the
     # packaged codex hook asset now spells its own ${AUTOPILOT_PLUGIN_ROOT},
     # so an edge still naming ${CLAUDE_PLUGIN_ROOT} no longer matches the
@@ -290,7 +292,9 @@ def test_review_custody_behaviors_moved_to_their_delivery_prd(mapping: dict) -> 
     """a7-task-14 reseal: exactly the 22 review/custody/cap-check/tail-sweep
     behavior rows change owner (CLI-066..070, CLI-119, CLI-120, CLI-121..125,
     CLI-177..184, BEH-377, BEH-398); every other behavior row, and every
-    field but delivery_prd on these 22, stays byte-identical."""
+    field but delivery_prd on these 22, stays byte-identical. The one
+    exception is the case id: it names the delivery PRD
+    (test_inventory.py::reconcile), so it moves with the row."""
     shown = subprocess.run(
         ["git", "-C", str(ROOT), "show", f"{PRE_RESEAL_SOURCE_COMMIT}:tools/autopilot/source-map.json"],
         capture_output=True,
@@ -320,8 +324,13 @@ def test_review_custody_behaviors_moved_to_their_delivery_prd(mapping: dict) -> 
     for bid in RESEALED_BEHAVIOR_IDS:
         old_row, new_row = before[bid], after[bid]
         diff_keys = {key for key in new_row if new_row[key] != old_row.get(key)}
-        assert diff_keys == {"delivery_prd"}, bid
+        assert diff_keys == {"delivery_prd", "acceptance_cases"}, bid
         assert new_row["delivery_prd"] == expected_owner[bid]
+        assert [case["case_id"] for case in old_row["acceptance_cases"]] == [f"agent-plugins-00020-{bid}"], bid
+        assert new_row["acceptance_cases"] == [
+            {**case, "case_id": f"agent-plugins-{expected_owner[bid]}-{bid}"}
+            for case in old_row["acceptance_cases"]
+        ], bid
         for case in new_row["acceptance_cases"]:
             assert case["status"] == "planned", bid
 
