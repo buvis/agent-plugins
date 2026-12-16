@@ -462,5 +462,45 @@
     "issue": "1 touched test passes against the pre-change code: `test_relines_still_keeps_an_adapted_out_edge_dropped_with_an_explicit_null`.",
     "file": "tests/autopilot/test_resource_closure.py",
     "reason": "a fact, not a defect: the test guards behavior that the base already had (the explicit-null escape) against the new relines guard"
+  },
+  {
+    "cycle": 5,
+    "disposition": "settled-deferral",
+    "severity": "🟡",
+    "issue": "`abort_run` keeps `left=child` through the grace period. After bash reaps the child, the last `kill -0` or `kill -KILL` on the numeric pid could reach an unrelated process if the pid is reused.",
+    "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:239",
+    "reason": "pid reuse inside the 10 s grace is not realistic on macOS; the cycle-4 outcome already lists the untested reaped-pid guard as a limit"
+  },
+  {
+    "cycle": 5,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The new test keeps the obsolete imperative source lines (`--since`, `--settled-ledger`) next to their corrections, so step 3 still tells the caller to pass unsupported flags first.",
+    "file": "tests/autopilot/test_procedures_review_c4.py:87",
+    "reason": "by design: test_each_local_review_step_keeps_most_of_its_base_lines_unmarked forces the source flag lines to stay verbatim (cycle-4 outcome, R1 limit)"
+  },
+  {
+    "cycle": 5,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "No `authored_file_owners` row for the new test file `test_procedures_review_c4.py` in the re-sealed source map.",
+    "file": "tests/autopilot/test_procedures_review_c4.py:1",
+    "reason": "refuted (lead): only 9 of 147 files under tests/autopilot have an authored_file_owners row, none a test added by this PRD (test_reports_rework_c1.py and test_procedures_exit_gate.py have none), and test_package.py passes"
+  },
+  {
+    "cycle": 5,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "34 touched tests pass against the pre-change code: `test_inventory_reconciles_with_source` and 33 more.",
+    "file": "tests/autopilot/test_inventory.py",
+    "reason": "a fact, not a defect: the file is not in the cycle-5 diff and the replay base differs; the tests guard in-memory reconciliation that holds on both revisions"
+  },
+  {
+    "cycle": 5,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test passes against the pre-change code: `test_resource_edges_declare_packaged_external_or_informational_obligations`.",
+    "file": "tests/autopilot/test_provenance.py",
+    "reason": "a fact, not a defect: the file is not in the cycle-5 diff and the replay base differs"
   }
 ]
