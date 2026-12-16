@@ -68,4 +68,9 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       The branch is gone, local and remote (2026-12-13). Its tip was `51892267`; `7f8099b2` held the fix.
       Master has a stronger fix (`plugins/autopilot/scripts/reports.py:67`), and review 3 discarded the comment row.
 - [x] Decide on review 5 rows R2, R9, R10 (waiting for the user): fix on this branch or accept and merge
->>> - [ ] Record follow-ups of review 5 (settled rows R4, R6, R7, R11, R12 to the ledger; R3 dispatch-contract.md:56 vs route_unavailable; R5 step 6 wording; R1 trap window; R8 AP00015 receipt missing in the re-seal task of backlog PRD 00119)
+- [x] Record follow-ups of review 5 (settled rows R4, R6, R7, R11, R12 to the ledger; R3 dispatch-contract.md:56 vs route_unavailable; R5 step 6 wording; R1 trap window; R8 AP00015 receipt missing in the re-seal task of backlog PRD 00119)
+>>> - [ ] Save PRD draft docs/dev/tmp/discovery-review-5-follow-ups-of-prd-00015.md (waiting for the user: the autopilot state file in this worktree stops the save)
+      Rows R1 (runner trap window), R3 (`dispatch-contract.md:56` FAILED vs `route_unavailable`) and R5 (step 3 and step 6 wording of the suite run) of review 5.
+      Same blocker and same way to save as the step "Save PRD draft docs/dev/tmp/discovery-dirty-paths..." above: `/elicit-requirements <absolute path>`, then `/create-prd <number>` with `Scope: repo`.
+      Done 2026-12-16: ledger rows for R4, R6, R7, R11, R12 (commit 0243975e); R8 added to the re-seal task of backlog PRD 00119 (same commit).
+      `docs/dev/tmp/` is gitignored: do not purge the draft before the save.
