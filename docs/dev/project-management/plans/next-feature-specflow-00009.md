@@ -2,9 +2,9 @@
 2. Sign in each time Codex asks. DONE 2026-12-13.
 3. Wait for the table of host, session and exit code. Exit 1 is expected while rubrics have no human verdict. DONE 2026-12-13.
 4. Tell me the run is finished. DONE 2026-12-13.
->>> 5. Run the three live matrix runs of the 2026-12-14 report: Kiro, Codex, Claude with handoff (waiting for the user)
+5. Run the three live matrix runs of the 2026-12-14 report: Kiro, Codex, Claude with handoff (waiting for the user) DONE 2026-12-17.
    Commands: Kiro `--host kiro-ide --session requirements-review` to `smoke7-proofs`; Codex `--host codex` with `design-review`, `requirements-review`, `resume-after-intake` to `smoke6-proofs`; then `--handoff --host claude-code` to `full4-proofs`. Export `CLAUDE_CODE_OAUTH_TOKEN` first. Inputs frozen at `bccc14e` (CI green). Watchers wake the session.
-   Progress: Kiro run (smoke7) DONE 2026-12-17, recorded in the QA log (SR-RVR-025 unstable). Codex run (smoke6) DONE 2026-12-17, probe passed, recorded in the QA log. Claude (full4) open.
+   Progress: Kiro run (smoke7) DONE 2026-12-17, recorded in the QA log (SR-RVR-025 unstable). Codex run (smoke6) DONE 2026-12-17, probe passed, recorded in the QA log. Claude handoff run (full4) DONE 2026-12-17, recorded in the QA log: four sessions broken by narrow `expects` (repaired), three denied-tool `notRun`, about 20 HOST failures to triage.
    Codex probe stalled 600 s after a good sign-in on 2026-12-14 (smoke5, cause unknown). If it repeats, add a bounded probe-output diagnostic to the runner.
 6. Decide: how a child session with no record counts (Claude and Kiro resume-after-intake, blocked by a recorded SR-INT-004 host finding) in the changed completion criterion (waiting for the user, after the live runs)
    A child cannot start while its parent has a deterministic failure (`continuation_ready`), and `review_matrix.catalog` refuses a latest record that is `notRun`. Options come with the criterion edit in tasks.md line 210; see the QA log, section of 2026-12-11.
@@ -15,3 +15,5 @@
 10. Write Outcomes for T-051, T-052, T-053, T-055, T-057, T-081, the T-058 deferral to spec 00023, and the compatibility reports
 11. Edit the tasks.md completion criterion (line 210) for recorded host findings and get the tasks re-approval (waiting for the user)
 12. Validate the completion criteria, remove private batch folders, push, watch CI green, hand off the completion review to a fresh session
+>>> 13. Rerun four Claude sessions after the expects repair: convert-prd-adopted, design-reuse, review-specs, intake-third-unknown-keep-quick (waiting for the user)
+   Export `CLAUDE_CODE_OAUTH_TOKEN`, then `run_matrix.py --host claude-code` with one `--session` for each of the four, `--proofs docs/dev/tmp/specflow/full5-proofs`. Inputs frozen at `8100ddf`. Step 8 triage of the new HOST failures can start now.
