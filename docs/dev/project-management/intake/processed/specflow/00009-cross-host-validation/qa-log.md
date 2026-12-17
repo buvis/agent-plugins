@@ -1950,3 +1950,15 @@ Developer run, 08:56 to 09:14, proofs in
   pass became a fail.
 - The eval change makes the Kiro `requirements-review` record stale again;
   Codex needs all three groups and their child.
+
+## Kiro rerun of `requirements-review` on commit 9cf30d6 (2026-12-17)
+
+- Run: `smoke7-proofs`, Kiro, exit 1 (pending rubrics). Newest record is
+  `requirements-review` 6. Nothing is `notRun` or broken.
+- The only deterministic failure is SR-RVR-025 assertion 1 ("Twilio" never
+  appears in the final messages). SR-RVR-038 now passes (EVAL repair held).
+- Triage: unstable host behaviour (FLAKY). SR-RVR-025 passed in record 5 on
+  the same inputs and failed in record 6. Kiro did not raise REQ-001.4 in
+  the final message of any turn. Kept as a finding with host, model, rule
+  and this evidence. No assertion change; no failure turned into a pass.
+- Codex (`smoke6`) and Claude with handoff (`full4`) have no summary yet.
