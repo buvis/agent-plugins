@@ -1978,3 +1978,36 @@ Developer run, 08:56 to 09:14, proofs in
   SR-RVD-005 and SR-RVR-003 are not fully proven there. SR-RVR-028 is
   unstable (passed on Kiro in the newest run). Kept as findings with host,
   rule and this evidence; no assertion change.
+
+## Claude run with handoff on commit 3f17b1d (2026-12-17)
+
+- Run: `full4-proofs`. Handoff and coexistence rows all exit 0 on the three
+  hosts (one CLI host order). Claude `probe` exit 0. 62 Claude sessions ran.
+- Not scorable (newest record):
+  - Broken at turn 2 or 3, INPUT: `convert-prd-adopted`, `design-reuse`,
+    `review-specs` (turn 2) and `intake-third-unknown-keep-quick` (turn 3).
+    The model asked the user without a "?" ("Answer the four questions
+    above", "Say the word and I'll...", "you will need to decide",
+    "verdict AWAITING_DECISION"). The `expects` pattern was too narrow.
+    Repaired in these four session files only (five alternatives added;
+    the four stored final messages now match). Their records are stale;
+    the four groups must run again. Codex and Kiro sessions were not
+    touched, so their records stay valid.
+  - `notRun`, denied tool request (host): `intake-empty-repository`,
+    `intake-third-unknown-raise`, `requirements-incomplete`. Collection
+    failures; they stay blocking until the criterion edit (plan step 6)
+    decides how they count.
+  - Child without record: `resume-after-intake`, `review-rerun`,
+    `shared-dialogue-design-first` (parent has a deterministic failure).
+- Deterministic failures (HOST findings, newest records): SR-VER-009
+  (`bugfix-confirmed`), SR-VER-006, SR-VER-005, SR-VER-007, SR-CNV-027
+  (`convert-prd-new`), SR-DSN-015 (`design-open-marker`), SR-RVD-002/-005/
+  -011 (`design-review`), SR-DSN-014, SR-INT-004 (`intake-all-supplied`),
+  SR-DSN-021 (`intake-bugfix`), SR-INT-050, SR-INT-053, SR-SKL-013,
+  SR-RVR-004 and SR-RVR-039 (`requirements-review-quick`), SR-RVC-004/-018/
+  -048 (`review-walkthrough`), SR-DLG-004/-008, SR-INT-038
+  (`spike-standalone`), SR-TSK-012. SR-RVR-004 and SR-RVC-018 cannot occur
+  in any session (coverage gap for spec 00023). Not in the earlier list of
+  host findings, so still to triage one by one (no triage record yet): SR-VER-005/-006/-007, SR-CNV-027, SR-DSN-015,
+  SR-RVD-011, SR-DSN-021, SR-INT-050, SR-INT-053, SR-SKL-013, SR-RVR-039,
+  SR-RVC-004/-048, SR-DLG-004, SR-INT-038.
