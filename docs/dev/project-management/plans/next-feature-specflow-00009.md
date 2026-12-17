@@ -15,5 +15,5 @@
 10. Write Outcomes for T-051, T-052, T-053, T-055, T-057, T-081, the T-058 deferral to spec 00023, and the compatibility reports
 11. Edit the tasks.md completion criterion (line 210) for recorded host findings and get the tasks re-approval (waiting for the user)
 12. Validate the completion criteria, remove private batch folders, push, watch CI green, hand off the completion review to a fresh session
->>> 13. Rerun four Claude sessions after the expects repair: convert-prd-adopted, design-reuse, review-specs, intake-third-unknown-keep-quick (waiting for the user)
-   Export `CLAUDE_CODE_OAUTH_TOKEN`, then `run_matrix.py --host claude-code` with one `--session` for each of the four, `--proofs docs/dev/tmp/specflow/full5-proofs`. Inputs frozen at `8100ddf`. Step 8 triage of the new HOST failures can start now.
+>>> 13. Rerun three Claude sessions after the eval repairs: convert-prd-adopted, convert-prd-new, intake-third-unknown-keep-quick (waiting for the user)
+   Export `CLAUDE_CODE_OAUTH_TOKEN`, then `run_matrix.py --host claude-code` with one `--session` for each of the three, `--proofs docs/dev/tmp/specflow/full6-proofs`. Inputs frozen at `81d6aa3`. The 2026-12-17 rerun (full5) scored design-reuse and review-specs. Seven failures still have no triage record (QA log, 2026-12-17).
