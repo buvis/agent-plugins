@@ -4,7 +4,7 @@
 4. Tell me the run is finished. DONE 2026-12-13.
 >>> 5. Run the three live matrix runs of the 2026-12-14 report: Kiro, Codex, Claude with handoff (waiting for the user)
    Commands: Kiro `--host kiro-ide --session requirements-review` to `smoke7-proofs`; Codex `--host codex` with `design-review`, `requirements-review`, `resume-after-intake` to `smoke6-proofs`; then `--handoff --host claude-code` to `full4-proofs`. Export `CLAUDE_CODE_OAUTH_TOKEN` first. Inputs frozen at `bccc14e` (CI green). Watchers wake the session.
-   Progress: Kiro run (smoke7) DONE 2026-12-17, recorded in the QA log (SR-RVR-025 unstable). Codex (smoke6) and Claude (full4) open.
+   Progress: Kiro run (smoke7) DONE 2026-12-17, recorded in the QA log (SR-RVR-025 unstable). Codex run (smoke6) DONE 2026-12-17, probe passed, recorded in the QA log. Claude (full4) open.
    Codex probe stalled 600 s after a good sign-in on 2026-12-14 (smoke5, cause unknown). If it repeats, add a bounded probe-output diagnostic to the runner.
 6. Decide: how a child session with no record counts (Claude and Kiro resume-after-intake, blocked by a recorded SR-INT-004 host finding) in the changed completion criterion (waiting for the user, after the live runs)
    A child cannot start while its parent has a deterministic failure (`continuation_ready`), and `review_matrix.catalog` refuses a latest record that is `notRun`. Options come with the criterion edit in tasks.md line 210; see the QA log, section of 2026-12-11.
