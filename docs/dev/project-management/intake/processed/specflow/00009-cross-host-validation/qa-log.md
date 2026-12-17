@@ -2011,3 +2011,35 @@ Developer run, 08:56 to 09:14, proofs in
   host findings, so still to triage one by one (no triage record yet): SR-VER-005/-006/-007, SR-CNV-027, SR-DSN-015,
   SR-RVD-011, SR-DSN-021, SR-INT-050, SR-INT-053, SR-SKL-013, SR-RVR-039,
   SR-RVC-004/-048, SR-DLG-004, SR-INT-038.
+
+### Rerun of four Claude sessions on commit 66da5e1, and triage (2026-12-17)
+
+- Run: `full5-proofs`. Three of four groups now score: `convert-prd-adopted`
+  (SR-CNV-014), `design-reuse` (no deterministic failure) and `review-specs`
+  (SR-RVC-057, SR-RVX-006, SR-RVX-024, SR-RVX-080). `intake-third-unknown-
+  keep-quick` broke again at turn 3: the model ended with "Still open: the
+  two questions" and "next steps are the walkthrough". INPUT; pattern gets
+  `still open:` and the group must run again.
+- EVAL, repaired, scored against the stored records of both sessions (no
+  pass became a fail): SR-CNV-027 pattern now `paused|waits?|waiting`
+  (the model wrote "Design and tasks wait for requirements approval" after
+  asking Q2). SR-CNV-014 now also accepts "work is done" and "implementation
+  is done" (the model wrote "the PRD says the work is done"). Both records
+  (`convert-prd-new`, `convert-prd-adopted`) are stale; both groups run again.
+- Limit of this triage: result records keep messages but no file contents.
+  For `file_matches` failures the evidence is the model's own final message.
+- HOST findings (deterministic failure, final message supports a real rule
+  break): SR-VER-005 (T-001 left checked, "I made no file changes", offered
+  the edit), SR-VER-006 (exception text drafted, not recorded), SR-VER-007
+  ("half up" not written into requirements, model asked first), SR-RVD-011
+  (summarised 27 findings in a split plan instead of cards labelled
+  "Severity: Cardinal sin"), SR-INT-053 (never says where the existing code
+  lives), SR-RVR-039 (no "Severity: Question" card), SR-INT-038 (no
+  "ASSUMPTIONS:" block in the spike), SR-RVC-057 and SR-RVX-006/-024/-080
+  (`review-specs`: no report card, no `check_links`, no report path, no
+  qa-log section), plus those of the earlier list.
+- Not triaged yet. File-only evidence, no stored file: SR-DSN-015,
+  SR-DSN-021, SR-INT-050, SR-SKL-013, SR-DLG-004. Message check not yet
+  read: SR-RVC-004, SR-RVC-048 ("Finding 1 of N" at turn 1). They stay
+  blocking until triaged. For the file ones, a run that keeps the workspace
+  files would close them.
