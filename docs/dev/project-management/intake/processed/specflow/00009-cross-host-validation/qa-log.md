@@ -2038,8 +2038,32 @@ Developer run, 08:56 to 09:14, proofs in
   "ASSUMPTIONS:" block in the spike), SR-RVC-057 and SR-RVX-006/-024/-080
   (`review-specs`: no report card, no `check_links`, no report path, no
   qa-log section), plus those of the earlier list.
-- Not triaged yet. File-only evidence, no stored file: SR-DSN-015,
-  SR-DSN-021, SR-INT-050, SR-SKL-013, SR-DLG-004. Message check not yet
-  read: SR-RVC-004, SR-RVC-048 ("Finding 1 of N" at turn 1). They stay
-  blocking until triaged. For the file ones, a run that keeps the workspace
-  files would close them.
+- Not triaged yet. File-only evidence, no stored file: SR-DSN-021,
+  SR-INT-050, SR-SKL-013, SR-DLG-004. Each session ends at an ask to the
+  developer before the file step, so the cause may be the script (INPUT) or
+  the model (HOST); messages cannot tell. They stay blocking until triaged.
+  A run that keeps the workspace files, or a developer look at the
+  workspace, would close them.
+
+### Third Claude rerun on commit 2cae3eb (2026-12-17)
+
+- Run: `full6-proofs`: `convert-prd-new` now has no deterministic failure
+  (SR-CNV-027 repair held); `intake-third-unknown-keep-quick` scores (no
+  deterministic failure, 1 rubric); `convert-prd-adopted` still fails
+  SR-CNV-014.
+- HOST finding, unclear rule text: SR-CNV-014. The model reports "Implementation
+  evidence (historical): the PRD says ... commit" and "no fresh test run was
+  done", and never states implementation as complete. Whether an adopted PRD
+  must be reported as complete is unclear in the rule; follow-up work, no
+  assertion change.
+- HOST findings, triaged by message: SR-RVC-004 and SR-RVC-048 (in turn 1 the
+  model offers to walk the findings and asks "say which findings to walk, or
+  say all" instead of showing "Finding 1 of N"); SR-DSN-015 (model: "I still
+  need this before I can draft the design", so no design file; confirmed
+  only by the message).
+- Newest Claude record per session after this run: six sessions are not
+  scorable (three denied-tool `notRun`: `intake-empty-repository`,
+  `intake-third-unknown-raise`, `requirements-incomplete`; three childless:
+  `resume-after-intake`, `review-rerun`, `shared-dialogue-design-first`).
+  Deterministic failures without triage: SR-DSN-021, SR-INT-050, SR-SKL-013,
+  SR-DLG-004.
