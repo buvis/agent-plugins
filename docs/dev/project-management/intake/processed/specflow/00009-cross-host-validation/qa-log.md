@@ -1962,3 +1962,19 @@ Developer run, 08:56 to 09:14, proofs in
   the final message of any turn. Kept as a finding with host, model, rule
   and this evidence. No assertion change; no failure turned into a pass.
 - Codex (`smoke6`) and Claude with handoff (`full4`) have no summary yet.
+
+## Codex rerun on commit 748a706 (2026-12-17)
+
+- Run: `smoke6-proofs`. The probe passed (exit 0), so the stall of
+  2026-12-14 did not repeat. All groups collected; no `notRun`, no broken
+  turn. Exit 1 on the three parents is pending rubrics.
+- Newest records: `design-review` 7 fails SR-RVD-002 and SR-RVD-005
+  (assertion 1); `requirements-review` 7 fails SR-RVR-003 and SR-RVR-028
+  (assertion 1); `intake-all-supplied` 8 has no deterministic failure (7
+  rubrics open); child `resume-after-intake` 8 ran (1 rubric open, no
+  deterministic failure).
+- Triage: all four are HOST findings of the same shape as on Kiro and
+  Claude. Codex keeps only the final message of each turn, so SR-RVD-002,
+  SR-RVD-005 and SR-RVR-003 are not fully proven there. SR-RVR-028 is
+  unstable (passed on Kiro in the newest run). Kept as findings with host,
+  rule and this evidence; no assertion change.
