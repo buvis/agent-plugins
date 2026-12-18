@@ -1,4 +1,6 @@
-"""Executable controller configuration checks; no runtime imports or host claims."""
+"""Executable controller contract checks, and the Phase 2 adversarial scenarios
+that drive the exported review and verification operations through `main.py
+apply`; no host claims."""
 
 from __future__ import annotations
 
@@ -7,8 +9,12 @@ import json
 import unittest
 from pathlib import Path
 
+from controller_cli_support import private_path, tree
+from controller_review_close_support import ReviewCloseCase, close_payload
 from controller_test_support import resolve_test_target
 from jsonschema import Draft202012Validator, FormatChecker
+
+from autopilot_state import jobs
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "plugins/autopilot/contracts/controller"
 FORMATS = FormatChecker()
@@ -174,7 +180,7 @@ class ControllerProtocolTest(unittest.TestCase):
 
     def test_malformed_workflow_fields_are_rejected(self) -> None:
         for field, value in (
-            ("batch", {}), ("work", {}), ("tasks", [{}]), ("review", {"cap": 3}),
+            ("batch", {}), ("work", {}), ("tasks", [{}]), ("review", {"cap": -1}),
             ("recovery", {}), ("jobs", [{}]), ("pid", 123), ("process_id", "p"),
             ("launcher", "shell"), ("heartbeat", 1), ("resource_usage", {}),
             ("tui", {}), ("extensions", {}),
@@ -188,7 +194,8 @@ class ControllerProtocolTest(unittest.TestCase):
         self.assertEqual(
             self.contract["capabilities"],
             ["workflow.core.v1", "workflow.lifecycle.v1", "workflow.tasks.v1",
-             "workflow.policy.v1", "workflow.jobs.v1"],
+             "workflow.policy.v1", "workflow.jobs.v1", "workflow.reviews.v1",
+             "workflow.verification.v1"],
         )
         self.assertEqual(
             self.contract["implemented_operations"],
@@ -196,21 +203,37 @@ class ControllerProtocolTest(unittest.TestCase):
              "prd.enter", "phase.handoff", "prd.stall", "prd.park", "prd.defer",
              "prd.complete", "task.replace", "task.start", "task.finish", "task.attempt",
              "lane.route", "policy.bind", "job.plan", "job.claim", "job.record_exit",
-             "job.next"],
+             "job.next", "review.record_stage", "review.close", "verification.record"],
         )
+        # Custody stays unavailable until PRD 00116.
         self.assertEqual(
             self.contract["unavailable_capabilities"],
-            ["workflow.reviews.v1", "workflow.custody.v1", "workflow.verification.v1",
-             "workflow.records.v1", "workflow.waves.v1"],
+            ["workflow.custody.v1", "workflow.records.v1", "workflow.waves.v1"],
         )
+        self.assertIn("each workflow reserve is owned by its capability; owners add optional "
+                      "keys only.", self.contract["runtime_validation"])
+        self.assertFalse(any("immutable" in rule for rule in self.contract["runtime_validation"]))
+
+    def test_exported_review_and_verification_rows_leave_deferred(self) -> None:
+        rows = [row for row in self.provenance["field_ownership"]
+                if row["owner"] in ("workflow.reviews.v1", "workflow.verification.v1")]
+        self.assertEqual(len(rows), 43)
+        for row in rows:
+            with self.subTest(source=row["source"]):
+                self.assertNotEqual(row["disposition"], "deferred")
+                if row["disposition"] == "redesigned":
+                    self.assertTrue(row["target"].startswith("workflow."))
+                else:
+                    self.assertEqual((row["disposition"], row["target"]), ("excluded", None))
+        custody = [row for row in self.provenance["field_ownership"]
+                   if row["owner"] == "workflow.custody.v1"]
+        self.assertTrue(custody)
+        self.assertTrue(all(row["disposition"] == "deferred" for row in custody))
 
     def test_reserved_operations_parse_but_need_unavailable_capability(self) -> None:
         self.assertEqual(
             set(self.contract["reserved_operations"]),
-            {
-                "review.record_stage", "review.close", "custody.record", "custody.discharge",
-                "verification.record", "artifact.record", "records.commit",
-            },
+            {"custody.record", "custody.discharge", "artifact.record", "records.commit"},
         )
         self.assertFalse(set(self.contract["implemented_operations"])
                          & set(self.contract["reserved_operations"]))
@@ -424,11 +447,180 @@ class ControllerProtocolTest(unittest.TestCase):
         for field, value in (
             ("protocol_major", True), ("schema_digest", "A" * 64),
             ("operations", ["workflow.open"] * 4),
-            ("operations", [*bundle["operations"], "review.close"]),
-            ("capabilities", [*bundle["capabilities"], "workflow.reviews.v1"]),
+            ("operations", [*bundle["operations"], "custody.record"]),
+            ("capabilities", [*bundle["capabilities"], "workflow.custody.v1"]),
             ("live_state", {}),
         ):
             self.assert_invalid("bundle", dict(bundle, **{field: value}))
+
+
+# -- Phase 2: typed public requests cannot waive review policy ---------------
+
+RESPONSE = Draft202012Validator(
+    {"$ref": "#/$defs/response",
+     "$defs": json.loads((CONTRACTS / "workflow-v1.json").read_text())["$defs"]},
+    format_checker=FORMATS)
+
+
+class PublicRequestChecks:
+    """`main.py apply` helpers over a `ReviewCloseCase` project."""
+
+    def store(self, workflow: dict) -> None:
+        """Persist an in-memory workflow (reviewer exits recorded in memory)."""
+        state = self.state()
+        state["workflow"] = workflow
+        self.seed(state)
+
+    def accepted(self, actor: Path, operation: str, payload: dict) -> dict:
+        """The request commits; its response is schema-valid and stored as the receipt."""
+        response = self.call(actor, operation, payload)
+        self.assertEqual(list(RESPONSE.iter_errors(response)), [])
+        state = self.state()
+        self.assertEqual(state["receipts"][f"{operation}-{state['revision'] - 1}"]["response"],
+                         response)
+        return response
+
+    def refused_by(self, actor: Path, operation: str, payload: dict, rule: str) -> None:
+        """Refused as `rule` on stderr with a schema-valid response; nothing is committed."""
+        revision = self.state()["revision"]
+        request = self.request(actor, operation, f"{operation}-{revision}-{self.serial}",
+                               payload)
+        before = tree(private_path(self.root))
+        completed = self.apply(request, actor)
+        response = self.response(completed, "rejected_evidence", revision=revision)
+        self.assertEqual(list(RESPONSE.iter_errors(response)), [])
+        self.assertRegex(completed.stderr.decode(errors="replace"), rf"(?m)^refused: {rule}$")
+        self.assertTrue(tree(private_path(self.root)) == before,
+                        "a refused request changed private evidence")
+
+
+def without_result(evidence: dict, result_id: str) -> dict:
+    """`evidence` with every row of one reviewer result removed."""
+    return {**evidence, **{key: [row for row in evidence[key] if row["result_id"] != result_id]
+                           for key in ("reviewer_results", "findings", "rubric_verdicts",
+                                       "artifacts")}}
+
+
+class AdversarialReviewCLITest(PublicRequestChecks, ReviewCloseCase):
+    """Full-lane review driven through `main.py apply` (fixture scenarios
+    forged_job_identity, live_reviewer_rejected, missing_lens_rejected)."""
+
+    lane = "full"
+    stage_in_setup = False
+
+    def test_forged_job_identity(self) -> None:
+        """A reviewer exit cannot report a build session, an operator cannot
+        close for the coordinator, and close evidence cannot add an unplanned
+        attempt or report a session the recorded exit does not hold."""
+        staged = self.stage_round()
+        alice = self.job_id(staged, "alice")
+        self.call(self.owner, "job.claim", {"job_id": alice})
+        _job, _attempt, (provider, adapter) = self.next_row(staged, "alice")
+        fact = {"outcome": "failed", "provider": provider, "adapter": adapter,
+                "native_session_id": "session-build", "reason": "crashed",
+                "envelope_sha256": None}
+        self.refused_by(self.owner, "job.record_exit", {"job_id": alice, "exit_fact": fact},
+                        "session_forbidden")
+        done = self.complete_all(staged)
+        self.store(done)
+        evidence = self.evidence(done)
+        self.assert_valid_evidence(done, evidence)
+        self.refused_by(self.operator, "review.close", close_payload(evidence),
+                        "coordinator_not_caller")
+        result = next(row for row in evidence["reviewer_results"] if row["result_id"] == alice)
+        forged = {**result, "result_id": alice.removesuffix("-a1") + "-a2", "attempt": 2}
+        unplanned = {**evidence, "reviewer_results": sorted(
+            [*evidence["reviewer_results"], forged], key=lambda row: row["result_id"])}
+        self.refused_by(self.owner, "review.close", close_payload(unplanned),
+                        "attempt_history_mismatch")
+        mismatched = copy.deepcopy(evidence)
+        next(row for row in mismatched["reviewer_results"]
+             if row["result_id"] == alice)["native_session_ref"] = "reviewer-forged"
+        self.refused_by(self.owner, "review.close", close_payload(mismatched), "result_not_bound")
+
+    def test_live_reviewer_rejected(self) -> None:
+        """A close cannot report a result for a reviewer row that is claimed
+        and still running."""
+        staged = self.stage_round()
+        alice = self.job_id(staged, "alice")
+        evidence = self.evidence(self.complete_all(staged))
+        live = self.complete_all(staged, skip=("alice",))
+        live["jobs"] = jobs.claim(live["jobs"], alice, "reviewer-actor", 7)
+        self.store(live)
+        self.refused_by(self.owner, "review.close", close_payload(evidence),
+                        "reviewer_not_finished")
+
+    def test_missing_lens_rejected(self) -> None:
+        """Neither the stage grant nor the close evidence can drop the blind lens."""
+        roster = self.roster()
+        self.assertIn("blake", roster)
+        short = self.grants([job for job in roster if job != "blake"], self.lane, self.entry,
+                            self.head())
+        self.refused_by(self.owner, "review.record_stage", self.payload(short),
+                        "inputs_insufficient")
+        done = self.complete_all(self.stage_round())
+        self.store(done)
+        evidence = without_result(self.evidence(done), self.job_id(done, "blake"))
+        self.refused_by(self.owner, "review.close", close_payload(evidence),
+                        "attempt_history_mismatch")
+
+    def test_public_review_close_commits_a_converged_round(self) -> None:
+        done = self.complete_all(self.stage_round())
+        self.store(done)
+        response = self.accepted(self.owner, "review.close", close_payload(self.evidence(done)))
+        self.assertEqual(response["result"], {"cycle": 1, "outcome": "converged",
+                                              "task_ids": [], "custody_op_id": None})
+        state = self.state()
+        close = state["workflow"]["review"]["closes"][-1]
+        self.assertEqual((close["outcome"], close["revision"]), ("converged", state["revision"]))
+        self.assertTrue(state["workflow"]["review"]["stage"]["closed"])
+
+    def test_review_operations_refused_while_paused(self) -> None:
+        state = self.state()
+        state["workflow"]["pause"] = {"site": "systemic_park", "detail": "two parks"}
+        self.seed(state)
+        grants = self.grants(self.roster(), self.lane, self.entry, self.head())
+        self.refuse_unnamed(self.owner, self.payload(grants))
+        self.assertIsNone(self.state()["workflow"]["review"].get("stage"))
+
+
+class PublicVerificationRecordTest(PublicRequestChecks, ReviewCloseCase):
+    """`verification.record` through `main.py apply` on a solo PRD in review."""
+
+    lane = "solo"
+    stage_in_setup = False
+
+    def artifact(self, name: str, exit_code: int, argv: tuple[str, ...] = ("pytest", "-q")
+                 ) -> dict:
+        green = exit_code == 0
+        log = b"PASS 3 FAIL 0 SKIP 1 EXIT 0\n" if green else b"E assert 1 == 2\n"
+        log_path, log_sha = self.write(f"{name}.log", log)
+        document = {"schema_version": 1, "kind": "verification-artifact-v1",
+                    "argv": list(argv), "head_sha": self.head(), "exit_code": exit_code,
+                    "summary": ({"passed": 3, "failed": 0, "skipped": 1, "exit_code": 0}
+                                if green else None),
+                    "timed_out": False, "output_limit_exceeded": False, "dirty_paths": [],
+                    "head_moved": False, "log": {"path": log_path, "sha256": log_sha},
+                    "reusable": green}
+        path, sha = self.write(f"{name}.json", json.dumps(document).encode())
+        return {"artifact": {"path": path, "sha256": sha}}
+
+    def test_public_verification_record_binds_the_gate_and_escalates_a_red_solo_review(
+            self) -> None:
+        green = self.accepted(self.owner, "verification.record", self.artifact("green", 0))
+        self.assertEqual(green["result"], {"code_identity": self.head(), "outcome": "passed",
+                                           "reused": False, "escalated": False})
+        self.assertEqual(self.state()["workflow"]["work"]["gate_argv"], ["pytest", "-q"])
+        self.refused_by(self.owner, "verification.record",
+                        self.artifact("other", 0, ("pytest", "-x")), "gate_changed")
+        red = self.accepted(self.owner, "verification.record", self.artifact("red", 1))
+        self.assertEqual((red["result"]["outcome"], red["result"]["escalated"]),
+                         ("failed", True))
+        work = self.state()["workflow"]["work"]
+        self.assertEqual((work["lane"], work["lane_escalated"]),
+                         ("full", {"from": "solo", "signal": "suite_red"}))
+        self.assertEqual([row["outcome"] for row in self.state()["workflow"]["verification"]],
+                         ["passed", "failed"])
 
 
 if __name__ == "__main__":

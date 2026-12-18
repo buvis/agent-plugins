@@ -63,7 +63,7 @@
       "source_asset_id": "README.md",
       "destination_path": "plugins/autopilot/README.md",
       "source_blob_sha256": "de15bf433269ecd2b2a670ae694d8ab1176831e15c415a9117bc507fbae48b70",
-      "destination_blob_sha256": "cd30081bdec539890cd1b12c0cfacafe77a25cd3cd6544f3e1b3eaad774eb5d6",
+      "destination_blob_sha256": "bcb70452502cb7b238859a7c9bd1895f8611e7d1cfa336724f61a78e606dfa34",
       "adaptation_reason": "Retain source sections; adapt installed resource references and host/controller execution assumptions, and refuse uncertified execution at each skill entry point.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -161,8 +161,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "plugins/autopilot/README.md",
-        "artifact_sha256": "cd30081bdec539890cd1b12c0cfacafe77a25cd3cd6544f3e1b3eaad774eb5d6",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "bcb70452502cb7b238859a7c9bd1895f8611e7d1cfa336724f61a78e606dfa34",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -960,8 +960,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -1117,8 +1117,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -1237,8 +1237,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -1309,8 +1309,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -1458,8 +1458,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -1508,8 +1508,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -1750,8 +1750,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -1907,8 +1907,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -2148,8 +2148,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -2226,8 +2226,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -2305,8 +2305,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -2461,8 +2461,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -2575,8 +2575,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -2698,8 +2698,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3047,8 +3047,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -3111,8 +3111,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3176,8 +3176,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3248,8 +3248,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3376,8 +3376,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3525,8 +3525,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3604,8 +3604,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3683,8 +3683,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3762,8 +3762,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3848,8 +3848,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3969,8 +3969,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4139,8 +4139,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4197,8 +4197,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4346,8 +4346,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4460,8 +4460,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4588,8 +4588,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4646,8 +4646,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4760,8 +4760,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4846,8 +4846,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -4938,8 +4938,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5096,8 +5096,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -5181,8 +5181,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -5455,8 +5455,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -5519,8 +5519,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5577,8 +5577,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5707,8 +5707,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5772,8 +5772,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5858,8 +5858,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5895,8 +5895,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6009,8 +6009,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6081,8 +6081,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6181,8 +6181,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6295,8 +6295,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6425,8 +6425,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6574,8 +6574,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6625,8 +6625,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6669,8 +6669,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6734,8 +6734,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6857,8 +6857,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6992,8 +6992,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -7043,8 +7043,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -7094,8 +7094,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -7224,8 +7224,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "bd2d2a530b701debf28f7c64cd6d8a1f35d8191b9ff1a3cd08e84cbb29edcedc",
+      "destination_blob_sha256": "c253507b46d92bfe9f0be64758fd7380af258d40ec473017dc2ba4f4abef7c3e",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -7252,8 +7252,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "plugins/autopilot/CHANGELOG.md",
-        "artifact_sha256": "bd2d2a530b701debf28f7c64cd6d8a1f35d8191b9ff1a3cd08e84cbb29edcedc",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "c253507b46d92bfe9f0be64758fd7380af258d40ec473017dc2ba4f4abef7c3e",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -7360,8 +7360,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -7719,7 +7719,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/contracts/controller/fixtures-v1.json",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "778a56ea89b77a87050b0dfa4abe06e6a8b5e6dfd8de0bf8d638100ae9854481",
+      "destination_blob_sha256": "06d3cb9cd445fccd01d15221ae2dca7cc5bb81a05e2f3d3de15c009855634a23",
       "adaptation_reason": "Newly authored AP00018 controller file; no pinned source asset or source sections. AP00018 delivery evidence for plugins/autopilot/contracts/controller/fixtures-v1.json has landed: the digest records the packaged bytes at the tested package_revision, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -7738,15 +7738,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/contracts/controller/provenance.json",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "d91feab771318a54090dadb8e881c6713bac03c5ec6aab5152419562c3cd3b89",
+      "destination_blob_sha256": "4a1483364476236c3ee269d2e51c42624678b76050d48921af652b3fb25d7ae0",
       "adaptation_reason": "Newly authored AP00018 controller file; no pinned source asset or source sections. AP00018 delivery evidence for plugins/autopilot/contracts/controller/provenance.json has landed: the digest records the packaged bytes at the tested package_revision, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -7765,15 +7765,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/contracts/controller/workflow-v1.json",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "8e8ca46323a6ec4ddef69a40fe0109dd83c646e473252334cf378fb10dcb8eae",
+      "destination_blob_sha256": "03179df2c63c4656a7b91a740ed658cc8f4dc8a0b39198fec7eb67ca02c7b0df",
       "adaptation_reason": "Newly authored AP00018 controller file; no pinned source asset or source sections. AP00018 delivery evidence for plugins/autopilot/contracts/controller/workflow-v1.json has landed: the digest records the packaged bytes at the tested package_revision, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -7792,8 +7792,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -7819,8 +7819,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -7846,8 +7846,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -7873,15 +7873,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/controller/autopilot_state/protocol.py",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "6ddabcbc14f66dc87a88247299ad5a06c1023b34d6b2a3193812d95589810479",
+      "destination_blob_sha256": "35929e6de9e9e6606af5b6040986339ddac86be01d93c19b86f842d8e4874cb6",
       "adaptation_reason": "Newly authored AP00018 controller file; no pinned source asset or source sections. AP00018 delivery evidence for plugins/autopilot/controller/autopilot_state/protocol.py has landed: the digest records the packaged bytes at the tested package_revision, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -7900,15 +7900,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/controller/autopilot_state/schema.py",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "52c9120fcbc5d31604b728b0ad1f5bb8c272da2f9f6f97a7af5317ab3382cba2",
+      "destination_blob_sha256": "08084e7d47cca49295626274a93ef25b666b197368bb7f80369af6e35ddb3c52",
       "adaptation_reason": "Newly authored AP00018 controller file; no pinned source asset or source sections. AP00018 delivery evidence for plugins/autopilot/controller/autopilot_state/schema.py has landed: the digest records the packaged bytes at the tested package_revision, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -7927,8 +7927,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -7954,8 +7954,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -7981,8 +7981,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8008,8 +8008,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8035,8 +8035,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8062,8 +8062,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8089,8 +8089,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8116,8 +8116,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8143,8 +8143,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8170,8 +8170,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8197,8 +8197,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8224,8 +8224,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8251,8 +8251,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8278,15 +8278,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/contracts/controller-v1.json",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "48bc64f54530b1cf81b4953b93dc9487c271b5fd3167bc4595a39b7e5a22930a",
+      "destination_blob_sha256": "454111e7e32dfa959111b47cf1652f8593a78ecfa0be93487ea87e6c969b213a",
       "adaptation_reason": "Newly authored AP00018 controller contract bundle; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8305,8 +8305,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8332,8 +8332,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8359,8 +8359,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8386,8 +8386,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8413,8 +8413,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8440,15 +8440,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/controller/autopilot_state/files.py",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "218957ede29934bc68dd47162377b203c2f054da5c57405da685fb8ec398b0a2",
+      "destination_blob_sha256": "e1a33ce0b7f8400a738a47c743da4cf9e5f27ae5bb42eea19e0d743f9b56ec2b",
       "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8467,8 +8467,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8494,15 +8494,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/controller/autopilot_state/jobs.py",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "2c319ffa890157f2e9ba1bfa7efbcf571ebd276b29e1698b6768c1be095ff65d",
+      "destination_blob_sha256": "fcc2a7a6453df5eed4d6273c50d855fb5acb6cde7723ff821c78450a5b2f08d8",
       "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8521,15 +8521,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/controller/autopilot_state/lifecycle.py",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "9affb5edc241d9aa6d98c84d20629abda61cb278299393d87ed7e8f414a8e5c6",
+      "destination_blob_sha256": "efde6207dfe92d2c861ca32f2271a0cd4ef9070c623e0ef59f64176289789099",
       "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8548,15 +8548,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/controller/autopilot_state/policy.py",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "f0969a9083e68bb86fdb03d1f1e084cf358085288acdfa4032c9b61e4633c695",
+      "destination_blob_sha256": "0bfeeb31051c30148b728b1ea5a0bfa8c36e1bd8976682d17a4b1374892874ab",
       "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8575,15 +8575,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/controller/autopilot_state/tasks.py",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "b4fe08aa5d85f1735621b663530990d7c00841f21720e64ecac412ed82e4b71c",
+      "destination_blob_sha256": "1714e46282fd9d31a62d8154514153e66a9a79c99e4bad6715e7c67ee6bea033",
       "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8602,15 +8602,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/controller/autopilot_state/scope.py",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "ad76e1259817818bfb5d547c3ccb3ed56ab141379be8c8cefa8a9496783ba27d",
+      "destination_blob_sha256": "20c465b53a5328a981f23b9f82a0b53e09a0d91d44c97aecde599caba55a7882",
       "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8629,8 +8629,197 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "c89ef407dabb9795b413dec82125a645aeada3252ff9ccb500e6c30063689f83",
-        "tested_package_revision": "cecc7f1ef68fe41618ba21739749443eb7ad133b"
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+      }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/controller/autopilot_state/bounded.py",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "7cab1c087aeb3e2c7d939033d23443ca8888267f5b2c19a0887a5bf2779ed68b",
+      "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-controller/autopilot_state/bounded.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest; it certifies no host execution.",
+          "status": "passed"
+        }
+      ],
+      "evidence": {
+        "status": "passed",
+        "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+      }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/controller/autopilot_state/custody.py",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "e754cd6a3b9a63817bcec15e0018330631b367eafaf23171e2a8e857673cd318",
+      "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-controller/autopilot_state/custody.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest; it certifies no host execution.",
+          "status": "passed"
+        }
+      ],
+      "evidence": {
+        "status": "passed",
+        "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+      }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/controller/autopilot_state/lane.py",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "8fbb066faeb592367eff3c4ae775ff7d84786c76febbd701f637e0a196637854",
+      "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-controller/autopilot_state/lane.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest; it certifies no host execution.",
+          "status": "passed"
+        }
+      ],
+      "evidence": {
+        "status": "passed",
+        "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+      }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/controller/autopilot_state/payloads.py",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "0ea77676b1d00859dabfd508104173ebd2299bf68573da297920c247718bc763",
+      "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-controller/autopilot_state/payloads.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest; it certifies no host execution.",
+          "status": "passed"
+        }
+      ],
+      "evidence": {
+        "status": "passed",
+        "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+      }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/controller/autopilot_state/review.py",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "bf6dfe153c7412f5ae26bda64940f48e740e1a26679e3fbd4962ba21c49557b1",
+      "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-controller/autopilot_state/review.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest; it certifies no host execution.",
+          "status": "passed"
+        }
+      ],
+      "evidence": {
+        "status": "passed",
+        "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+      }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/controller/autopilot_state/review_close.py",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "18e6d5edf4a7377011d232606b2c3bee67b0649ba3e8774d09a7039072008da8",
+      "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-controller/autopilot_state/review_close.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest; it certifies no host execution.",
+          "status": "passed"
+        }
+      ],
+      "evidence": {
+        "status": "passed",
+        "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+      }
+    },
+    {
+      "source_asset_id": null,
+      "destination_path": "plugins/autopilot/controller/autopilot_state/verification.py",
+      "source_blob_sha256": null,
+      "destination_blob_sha256": "d87f478680dc6cd365a7965cbba9c986c716c409310002d79db614dac82b165d",
+      "adaptation_reason": "Newly authored AP00018 controller asset; no pinned source asset or source sections. Delivery evidence records packaged bytes, not host certification.",
+      "disposition": "adapted",
+      "section_plan": [],
+      "entry_point_gate": {
+        "status": "not-applicable",
+        "operation": "none",
+        "entry_point": null
+      },
+      "acceptance_cases": [
+        {
+          "case_id": "asset-new-controller/autopilot_state/verification.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest; it certifies no host execution.",
+          "status": "passed"
+        }
+      ],
+      "evidence": {
+        "status": "passed",
+        "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
+        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8656,8 +8845,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8683,8 +8872,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8710,8 +8899,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     },
     {
@@ -8737,8 +8926,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "7214788d66234a201134579e0f97a9cb48cca6740fbc89491ed311e5fd352c2b",
-        "tested_package_revision": "062567452ed2159fe446c45f31a09cb110e898d8"
+        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
+        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
       }
     }
   ],
@@ -14892,7 +15081,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -14902,7 +15091,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-066",
+          "case_id": "agent-plugins-00114-CLI-066",
           "exercise": "| CLI-066 | `autopilot cap-check` | R12: translate to the owned OVCAQ or plugin command; preserve documented semantics. |",
           "expected_outcome": "`autopilot cap-check`: R12: translate to the owned OVCAQ or plugin command; preserve documented semantics. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -14949,7 +15138,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -14959,7 +15148,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-067",
+          "case_id": "agent-plugins-00114-CLI-067",
           "exercise": "| CLI-067 | `autopilot cap-check -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot cap-check -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -15006,7 +15195,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -15016,7 +15205,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-068",
+          "case_id": "agent-plugins-00114-CLI-068",
           "exercise": "| CLI-068 | `autopilot cap-check --review-file REVIEW_FILE` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot cap-check --review-file REVIEW_FILE`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -15063,7 +15252,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -15073,7 +15262,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-069",
+          "case_id": "agent-plugins-00114-CLI-069",
           "exercise": "| CLI-069 | `autopilot cap-check --previous PREVIOUS` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot cap-check --previous PREVIOUS`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -15120,7 +15309,7 @@
       "classification": "redesign",
       "reason": "Rework-cycle caps and accepted transitions are controller-owned; preserve source full default two and lane-specific policies.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.close rework-cap and escalation validation",
       "destination_operation": "review.close rework-cap and escalation validation",
       "required_profiles": [
@@ -15130,7 +15319,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-070",
+          "case_id": "agent-plugins-00114-CLI-070",
           "exercise": "| CLI-070 | `autopilot cap-check --repo-root REPO_ROOT` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot cap-check --repo-root REPO_ROOT`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -17913,7 +18102,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -17923,7 +18112,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-119",
+          "case_id": "agent-plugins-00116-CLI-119",
           "exercise": "| CLI-119 | `autopilot custody` | R16: preserve durable custody and pre-push enforcement. |",
           "expected_outcome": "`autopilot custody`: R16: preserve durable custody and pre-push enforcement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -17970,7 +18159,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -17980,7 +18169,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-120",
+          "case_id": "agent-plugins-00116-CLI-120",
           "exercise": "| CLI-120 | `autopilot custody -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18027,7 +18216,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -18037,7 +18226,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-121",
+          "case_id": "agent-plugins-00111-CLI-121",
           "exercise": "| CLI-121 | `autopilot mint-stubs` | R12: translate to the owned OVCAQ or plugin command; preserve documented semantics. |",
           "expected_outcome": "`autopilot mint-stubs`: R12: translate to the owned OVCAQ or plugin command; preserve documented semantics. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18084,7 +18273,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -18094,7 +18283,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-122",
+          "case_id": "agent-plugins-00111-CLI-122",
           "exercise": "| CLI-122 | `autopilot mint-stubs -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot mint-stubs -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18141,7 +18330,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -18151,7 +18340,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-123",
+          "case_id": "agent-plugins-00111-CLI-123",
           "exercise": "| CLI-123 | `autopilot mint-stubs --state STATE` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot mint-stubs --state STATE`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18198,7 +18387,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -18208,7 +18397,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-124",
+          "case_id": "agent-plugins-00111-CLI-124",
           "exercise": "| CLI-124 | `autopilot mint-stubs --batch BATCH` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot mint-stubs --batch BATCH`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -18255,7 +18444,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00111",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -18265,7 +18454,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-125",
+          "case_id": "agent-plugins-00111-CLI-125",
           "exercise": "| CLI-125 | `autopilot mint-stubs --prds PRDS` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot mint-stubs --prds PRDS`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21219,7 +21408,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21229,7 +21418,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-177",
+          "case_id": "agent-plugins-00116-CLI-177",
           "exercise": "| CLI-177 | `autopilot custody list` | R16: preserve durable custody and pre-push enforcement. |",
           "expected_outcome": "`autopilot custody list`: R16: preserve durable custody and pre-push enforcement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21276,7 +21465,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21286,7 +21475,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-178",
+          "case_id": "agent-plugins-00116-CLI-178",
           "exercise": "| CLI-178 | `autopilot custody list -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody list -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21333,7 +21522,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21343,7 +21532,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-179",
+          "case_id": "agent-plugins-00116-CLI-179",
           "exercise": "| CLI-179 | `autopilot custody list --state STATE` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody list --state STATE`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21390,7 +21579,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21400,7 +21589,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-180",
+          "case_id": "agent-plugins-00116-CLI-180",
           "exercise": "| CLI-180 | `autopilot custody resolve` | R16: preserve durable custody and pre-push enforcement. |",
           "expected_outcome": "`autopilot custody resolve`: R16: preserve durable custody and pre-push enforcement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21447,7 +21636,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21457,7 +21646,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-181",
+          "case_id": "agent-plugins-00116-CLI-181",
           "exercise": "| CLI-181 | `autopilot custody resolve -h, --help` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody resolve -h, --help`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21504,7 +21693,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21514,7 +21703,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-182",
+          "case_id": "agent-plugins-00116-CLI-182",
           "exercise": "| CLI-182 | `autopilot custody resolve --state STATE` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody resolve --state STATE`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21561,7 +21750,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21571,7 +21760,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-183",
+          "case_id": "agent-plugins-00116-CLI-183",
           "exercise": "| CLI-183 | `autopilot custody resolve --prd PRD` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody resolve --prd PRD`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -21618,7 +21807,7 @@
       "classification": "redesign",
       "reason": "Review and severe-finding acceptance belongs to the canonical controller; preserve this command/flag behavior through its typed operation.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "custody.record / custody.discharge",
       "destination_operation": "custody.record / custody.discharge",
       "required_profiles": [
@@ -21628,7 +21817,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-CLI-184",
+          "case_id": "agent-plugins-00116-CLI-184",
           "exercise": "| CLI-184 | `autopilot custody resolve --choice {revert,branch-and-revert,accept}` | Preserve this option\u2019s meaning in that command\u2019s replacement. |",
           "expected_outcome": "`autopilot custody resolve --choice {revert,branch-and-revert,accept}`: Preserve this option\u2019s meaning in that command\u2019s replacement. Preserve its pinned owning procedure, including defaults, rejection and fallback behavior.",
           "status": "planned"
@@ -55764,7 +55953,7 @@
       "classification": "redesign",
       "reason": "Preserve the complete source lane roster, context isolation, retry/escalation/cap and finding-custody behavior under controller acceptance.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00114",
       "destination_procedure": "review.record_stage / review.close / custody.record / phase.handoff",
       "destination_operation": "review.record_stage / review.close / custody.record / phase.handoff",
       "required_profiles": [
@@ -55774,7 +55963,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-BEH-377",
+          "case_id": "agent-plugins-00114-BEH-377",
           "exercise": "| BEH-377 | Tail sweep | [skills/run-autopilot/references/phase-review.md:191](../../../../../claude-autopilot/skills/run-autopilot/references/phase-review.md#L191) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |",
           "expected_outcome": "Tail sweep: Runs once, on the converged outcome above, after the review file is saved and before the finalize hand-off. The Medium/Low tail is **swept, not dropped**: normal `/autopilot:work` tasks fix it, then the PRD finalizes. No new verification machinery. **0. Decision gate (PRD 00264).** `_tail_sweep_refusal` (`cli/review_close.py`) requires this cycle's `<review file>::decision-gate` stamp in `applied_review_batches` before it accepts a tail-sweep batch \u2014 but on a clean converged cycle (no \ud83d\udd34/\ud83d\udfe0 row, ever, this cycle) Phase 6 never runs, and Phase 6's \"Dispatch rework\" is the only other caller of the decision gate. Without this step, `review-close --batch-id tail-sweep` always exits `tail_sweep_before_decision_gate` and the loop stalls on every such cycle. Skip this step entirely when `rg -q -F '::decision-gate' <this cycle's review file's own entries in state.applied_review_batches>` already m Preserve the complete pinned section, including remaining conditions, defaults, failure paths and examples.",
           "status": "planned"
@@ -56982,7 +57171,7 @@
       "classification": "redesign",
       "reason": "Map the documented state contract to typed controller operations without using retired state fields as a capability waiver.",
       "owner_repository": "buvis/agent-plugins",
-      "delivery_prd": "00020",
+      "delivery_prd": "00116",
       "destination_procedure": "typed workflow schema and lifecycle operation: custody journal",
       "destination_operation": "typed workflow schema and lifecycle operation: custody journal",
       "required_profiles": [
@@ -56992,7 +57181,7 @@
       ],
       "acceptance_cases": [
         {
-          "case_id": "agent-plugins-00020-BEH-398",
+          "case_id": "agent-plugins-00116-BEH-398",
           "exercise": "| BEH-398 | Custody journal | [skills/run-autopilot/references/state-schema.md:271](../../../../../claude-autopilot/skills/run-autopilot/references/state-schema.md#L271) | R02: Rebind phase behavior to OVCAQ and tested host capabilities. |",
           "expected_outcome": "Custody journal: File: `docs/dev/project-management/autopilot/ledger/custody.jsonl` (PRD 00187) - the durable journal behind the `critical-on-master` marker (\u00a7 Marker files). One JSON object per line, three events: `{\"event\": \"recorded\", **entry}` appended by `do_stall` step 4b (`custody.append_journal`) with the full marker entry as payload; `{\"event\": \"resolving\", \"op_id\", \"choice\", \"head_before\"}` appended by `autopilot custody resolve` right before it runs git (`head_before` is the HEAD a rerun reconciles against, counting a target as reverted only when a commit in `head_before..HEAD` carries the line `This reverts commit <sha>.`); `{\"event\": \"resolved\", \"op_id\", \"prd\", \"choice\", \"at\"}` appended once the batch-ledger resolution record has landed. It lives in the tracked `ledger/` directory as the durable restore and audit source: `custody.pending()` is marker entries \u222a journal `recorded` rows without Preserve the complete pinned section, including remaining conditions, defaults, failure paths and examples.",
           "status": "planned"
@@ -287573,6 +287762,97 @@
       "acceptance_cases": [
         {
           "case_id": "authored-plugins/autopilot/controller/autopilot_state/scope.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/controller/autopilot_state/bounded.py",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00018",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/controller/autopilot_state/bounded.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/controller/autopilot_state/custody.py",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00018",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/controller/autopilot_state/custody.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/controller/autopilot_state/lane.py",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00018",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/controller/autopilot_state/lane.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/controller/autopilot_state/payloads.py",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00018",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/controller/autopilot_state/payloads.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/controller/autopilot_state/review.py",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00018",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/controller/autopilot_state/review.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/controller/autopilot_state/review_close.py",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00018",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/controller/autopilot_state/review_close.py",
+          "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest."
+        }
+      ]
+    },
+    {
+      "path": "plugins/autopilot/controller/autopilot_state/verification.py",
+      "source_asset_id": null,
+      "source_blob_sha256": null,
+      "owner_repository": "buvis/agent-plugins",
+      "delivery_prd": "00018",
+      "acceptance_cases": [
+        {
+          "case_id": "authored-plugins/autopilot/controller/autopilot_state/verification.py",
           "expected_outcome": "The packaged AP00018 controller asset exists at the recorded digest."
         }
       ]

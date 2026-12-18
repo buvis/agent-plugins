@@ -63,6 +63,12 @@ skill rules.
 Run the validator before completing changes. When publishing or removing a
 plugin, also update the plugin table in `README.md`.
 
+Merge a pull request that changes a delivery receipt
+(`docs/dev/project-management/autopilot/reports/*-delivery-receipts.json`)
+with a merge commit. The `package_revision` of a receipt names a commit of the
+branch. After a squash or a rebase merge that commit is not in master, and the
+autopilot provenance tests fail when the branch is deleted.
+
 ## Documentation
 
 - `README.md` — architecture, portable scope, and repository workflow.

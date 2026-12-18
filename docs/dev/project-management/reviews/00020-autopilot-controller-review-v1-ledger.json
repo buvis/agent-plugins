@@ -1,0 +1,946 @@
+[
+  {
+    "cycle": 1,
+    "ref": "R6",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "plugins/autopilot/contracts/review-policy-v1.json:420 changes the solo lane to `fresh_coordinator_review: true` and gives a new `policy_digest` (cfd9fd5a... to 1b7fe6d6...). The AP00012 pin `contracts/review-fixtures-v1.json` still has the old digest and `false`. The design says solo has no fresh-coordinator rule (a7-d1-q1, design:2249), and `tests/autopilot/test_contract.py:153` asserts `fresh_coordinator_review is (name != \"solo\")`. The edit is in commit 8ad636c (task 12), which the design never lists as a contract edit, and the CHANGELOG does not mention it. It causes most of the 356 failures: `test_review_evidence_helpers`, `test_review_helpers_contract`, `test_review_helpers`, `test_cap_recovery_helpers`, `test_helper_recovery_v3`, `test_review_close_helpers`, `test_contract` and others report `schema_invalid`, `invalid-expected-context` or a digest mismatch. Fix: revert the policy edit, or regenerate every dependent pin and fixture and justify the edit in the design.",
+    "file": "plugins/autopilot/contracts/review-policy-v1.json",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "Deferred pending verification: only one reviewer raised it (ALICE), and a single-voice finding cannot be entered as a fix (review_close._single_voice_refusal). Severity would otherwise have placed it in cycle 1's fix set; it is re-offered to cycle 2 once a second lens confirms it."
+  },
+  {
+    "cycle": 1,
+    "ref": "R7",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "The PRD exit criterion (`python -m pytest tests/autopilot -q` passes) is not met: 356 failed, exit 1. This includes the task-1 Phase 0 characterization suite in the reviewed diff. I re-ran `tests/autopilot/test_controller_review.py`: 67 fail. They are `test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase` for build-tasks_done, review-rework and done-more_prds, and `..._evidence_fixture_outcome_is_preserved` and `..._one_change_to_accepted_is_rejected` (the policy-digest cause above). Tasks 12 and 14 were marked completed with a red suite.",
+    "file": "tests/autopilot/test_controller_review.py:410",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "Deferred pending verification: only one reviewer raised it (ALICE), and a single-voice finding cannot be entered as a fix (review_close._single_voice_refusal). Severity would otherwise have placed it in cycle 1's fix set; it is re-offered to cycle 2 once a second lens confirms it."
+  },
+  {
+    "cycle": 1,
+    "ref": "R8",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Four lifecycle transition-row tests in tests/autopilot/test_controller_review.py (for example `[build-tasks_done]`, `[review-rework]`, `[review-converged]`) fail. `running(phase)` builds a workflow without a bound lane or `code_lane`, but `_to_review` now requires one. The `review-rework` and `review-converged` cases also fail, and one more raises `TypeError` from pathlib on a `None` repo_root. The transition characterization is unproven.",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:119",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "Deferred pending verification: only one reviewer raised it (BLAKE), and a single-voice finding cannot be entered as a fix (review_close._single_voice_refusal). Severity would otherwise have placed it in cycle 1's fix set; it is re-offered to cycle 2 once a second lens confirms it."
+  },
+  {
+    "cycle": 1,
+    "ref": "R9",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "`prd.stall` can clear a stage after an accepted critical exit without opening custody. It also accepts `site=cap_critical` without checking for custody tied to the last close. Enforce both rules in the saga and test the public stall and re-entry path.",
+    "file": "plugins/autopilot/controller/autopilot_state/files.py:327",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred pending verification: only one reviewer raised it (BOB), and a single-voice finding cannot be entered as a fix (review_close._single_voice_refusal). Severity would otherwise have placed it in cycle 1's fix set; it is re-offered to cycle 2 once a second lens confirms it."
+  },
+  {
+    "cycle": 1,
+    "ref": "R10",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "`prd.park` clears the only durable indication of a critical finding in an open stage. Preserve pending custody when park would discard a stage with `critical_exited`, including after escalation.",
+    "file": "plugins/autopilot/controller/autopilot_state/review.py:191",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R11",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Stall and park clear work, tasks and jobs but leave the prior PRD’s review and verification rows active. The next PRD can inherit a closed cycle or an old gate result. Apply the same per-PRD reset on every exit and preserve the re-entry verification requirement in `prd_bases`.",
+    "file": "plugins/autopilot/controller/autopilot_state/files.py:339",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R12",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "`prd.enter` omits the 63-row custody admission limit, and the docs-only check never reads the saved `verification_required` flag. Enforce both guards and test the waiver after a stall with a failed gate.",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:630",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R13",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "A solo close that escalates writes `stage: null` and `lane_escalated.finding_refs`. Both state validators reject that output, so public close cannot commit the escalation or retain its findings. Omit the cleared stage and type the finding references in both schemas.",
+    "file": "plugins/autopilot/controller/autopilot_state/review_close.py:358",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R14",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "`_frozen` covers only `done`. Between a converged close and handoff, `job.plan` can add a job that blocks that handoff. Use the current round’s close in the freeze predicate and test the interval through `main.py apply`.",
+    "file": "plugins/autopilot/controller/autopilot_state/protocol.py:276",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R15",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "When acceptance is revoked before handoff, `review.record_stage` returns `cycle_closed`. The reopening handoff only accepts phase `done`, so changed code can strand work in review. Open a new generation from the revoked close and retain the prior sessions and closes.",
+    "file": "plugins/autopilot/controller/autopilot_state/review.py:156",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R16",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Entry records only the entry actor’s session. Later build and rework owners never enter `build_sessions`, and real operations cannot set its overflow flag. Record the current owner on the required commits and test a rework owner reporting as a delta reviewer.",
+    "file": "plugins/autopilot/controller/autopilot_state/protocol.py:488",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R17",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Unsuccessful exits can store a staged builder session or the current coordinator’s session because `_check_session` omits those identities. Close then rejects the immutable exit fact. Apply the same forbidden-session rules at exit for every outcome.",
+    "file": "plugins/autopilot/controller/autopilot_state/review.py:422",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R18",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Staging checks initial job capacity, but `job.plan` can consume slots reserved for retries. Staging also measures only the workflow object and skips the receipt headroom check. Enforce the remaining retry reservation on every append and measure the complete candidate state and receipt count at staging.",
+    "file": "plugins/autopilot/controller/autopilot_state/review.py:230",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R19",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Close uses the exit envelope’s 24 MiB cap for the entire evidence record. A valid 24 MiB reviewer envelope plus the shared review file cannot close. Enforce the 256-artifact limit and use the close operation’s 256 MiB read budget.",
+    "file": "plugins/autopilot/controller/autopilot_state/review_close.py:284",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R20",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Failed, timed-out and output-capped verification rows record hashes for logs the controller never reads. Green rows reparse merged output, which can reject a valid stdout summary when stderr contains a later summary-like line. Hash every log, bound the summary counters and search the hashed bytes for the declared green summary.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:328",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R21",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "The 17th verification record exceeds the schema limit because rows are never trimmed. Trimming alone would also reuse revisions because they come from list length. Keep the newest 16 rows and assign a monotonic revision.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:347",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R22",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Close can bind verification recorded at a different commit because it calls `same_code` against live HEAD after observing the stage. Handoff and completion also omit the close’s `tree_sha` when checking acceptance. Bind the verification row to the observed stage SHA and pass the recorded tree to `same_code`.",
+    "file": "plugins/autopilot/controller/autopilot_state/review_close.py:87",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R23",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Evidence readers enforce repository containment only. A tracked or ignored artifact outside the store can pass the clean-tree check and be accepted. Require artifact and log paths to be under the project’s store roots before reading them.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:256",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R24",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "A tracked product symlink can resolve through an ignored final symlink because `_resolve` checks only intermediate components. That leaves a link into the store undetected. Refuse a symlink at the final target and cover it in tree observation and same-code tests.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:65",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R25",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "A legacy build reaches `lane.floor` without `code_lane` and raises `KeyError`. Several new refusals also use rule names as public error codes, which the wire schema rejects. Return `rejected_evidence` with the named stderr rule and cover legacy bind, entry and handoff through the CLI.",
+    "file": "plugins/autopilot/controller/autopilot_state/policy.py:154",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R26",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "The new result union omits successful workflow shapes such as `{\"job_count\": 1}` and stall, park and defer results. These responses and their stored receipts fail the exported schema. Add every runtime result shape and validate a receipt from each public operation.",
+    "file": "plugins/autopilot/contracts/controller/workflow-v1.json:1694",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R27",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Stage and close convert `HelperError` to `rejected_evidence`, while verification imports its helper without checking the module’s origin. Use one origin-checked loader and let the existing protocol handler return `incompatible_contract` for package failures.",
+    "file": "plugins/autopilot/controller/autopilot_state/review.py:342",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R28",
+    "disposition": "defer",
+    "severity": "🟠",
+    "issue": "Lifecycle and integration test suites fail because lifecycle guards (tasks_done requiring bound lane, converged requiring accepted review) were added without updating test fixtures",
+    "file": "tests/autopilot/test_controller_lifecycle.py:364",
+    "found_by": [
+      "CARL"
+    ],
+    "reason": "Deferred pending verification: only one reviewer raised it (CARL), and a single-voice finding cannot be entered as a fix (review_close._single_voice_refusal). Severity would otherwise have placed it in cycle 1's fix set; it is re-offered to cycle 2 once a second lens confirms it."
+  },
+  {
+    "cycle": 1,
+    "ref": "R29",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "`lifecycle.apply(workflow, \"converged\")` with the default `repo_root=None` raises a raw `TypeError` from `_acceptance`, at `lifecycle.py:101` (pathlib on None). Every other refusal is `UnknownTransition`. `phase_complete` always passes `repo_root`, so no production caller is hit, but `_converged` and `_review_required` should raise `UnknownTransition` for a missing `repo_root`.",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:101",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R30",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "The `(\"done\", \"more_prds\")` row is kept only to raise `UnknownTransition(\"work_active\")` (`lifecycle.py:178`). Its `_work_active` effect is never successful. The task-1 test `test_review_policy_equivalence_every_transition_row_drives_apply_to_its_phase` still expects the row to advance, which is one cause of the failure in the second finding. Either drop the row or update the characterization test to expect the refusal.",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:178",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R31",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "The first `verification.record` takes the gate command from the caller's own artifact: `work[\"gate_argv\"] = argv`, and `gate_argv` starts as `None`. No `verification.py` code compares it to a gate the PRD declares, although the spec says evidence must be consistent with \"the PRD's bound gate command\". The spec says verification is `caller-reported`, so this is acceptable only if the first record is the binding. The first caller picks the gate and later records must match it. The only extra guard is that an artifact needs a green summary reproduced from its log.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:362",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R32",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "Exit payload validation accepts null `envelope`, `provider` and `adapter` values that the wire schema rejects. Review exits also accept missing nullable fields. Match the wire types and require all six fact keys for review rows.",
+    "file": "plugins/autopilot/controller/autopilot_state/payloads.py:119",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R33",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "Fast-track persists `card-1` instead of `<prd_stem>#card-1`, and the test derives its expected grant from that same stored value. Construct canonical card refs at entry and assert the literal ref in a public staging test.",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:458",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R34",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "`test_late_codex_attempt_refused` attempts the converged handoff before any close, so the freeze assertion is unreachable. Drive a real full close without Eve and assert the late refusal and successful completion.",
+    "file": "tests/autopilot/test_controller_tasks.py:368",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R35",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "A caller-selected group can use the same ID as a synthetic `verification` or `doubt` group. Both tasks pass the list comparison, then one assignment overwrites the other. Require one task per distinct group and reserve the synthetic IDs.",
+    "file": "plugins/autopilot/controller/autopilot_state/review_close.py:210",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R36",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "The successor receipt lists new files but adds no AP00020 task rows, and the changelog omits the breaking v1 transition and job rules. Record evidence from the passing AP00020 gate and document the public behavior changes before resealing.",
+    "file": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json:47",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R37",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "The three review and verification operations use a single-caller dispatcher and a sentinel to signal fallthrough. Dispatch the same closed operation set directly in `reduce_workflow` and retain the pause and recovery guard.",
+    "file": "plugins/autopilot/controller/autopilot_state/protocol.py:378",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R38",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "`_dispositions` rebuilds `set(chosen)` for each finding. Compute the set once and use it for the duplicate check and unresolved filter.",
+    "file": "plugins/autopilot/controller/autopilot_state/review_close.py:127",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R39",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] `test_live_reviewer_rejected` has no inline assertion. Disable only the unexited-reviewer refusal and confirm the test fails through `refused_by`.",
+    "file": "tests/autopilot/test_controller_protocol.py:541",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R40",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] `test_changed_severity_refused` delegates assertions. Disable the completed-envelope digest comparison and confirm the severity test fails through `changed_then_closed`.",
+    "file": "tests/autopilot/test_controller_review_close.py:164",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R41",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] `test_changed_artifact_hash_refused` accepts either refusal rule. Change both the file bytes and the submitted hash after exit and require `result_not_bound`.",
+    "file": "tests/autopilot/test_controller_review_close.py:176",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R42",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] `test_exit_fact_disagreeing_with_envelope_refused` delegates assertions. Disable the outcome and session comparisons independently and confirm the corresponding subtest fails each time.",
+    "file": "tests/autopilot/test_controller_review_exit.py:472",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R43",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] `test_every_envelope_artifact_checked` delegates assertions. Limit byte validation to the first artifact and confirm the second-artifact hash case fails.",
+    "file": "tests/autopilot/test_controller_review_exit.py:493",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R44",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] `test_replace_refused_outside_build_phase` delegates assertions. Disable the phase check and confirm the test fails through `reject`.",
+    "file": "tests/autopilot/test_controller_tasks.py:355",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R45",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] `test_claim_admits_a_job_once_its_dependency_exits` passed on the base. Verify the paired `test_claim_rejects_a_job_whose_dependency_has_no_exit_fact` fails on the base and passes on the repaired revision.",
+    "file": "tests/autopilot/test_controller_jobs.py:118",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R46",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] The kernel ownership and negative-cap tests passed on the base. Verify the new behavior with positive cases that accept a nondefault cap and an AP00020 review field.",
+    "file": "tests/autopilot/test_controller_recovery_characterization.py:31",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R47",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] The code-lane, mistyped work-field and malformed review-result rejection tests passed on the base. For each shape, pair the rejection with a valid new object that the old schema rejects and the new schema accepts.",
+    "file": "tests/autopilot/test_controller_schema_lifecycle_review.py:175",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R48",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "[MECH] `test_preexisting_regression_ownership_is_referenced_not_reassigned` passed on the base. Verify the transfer with `test_review_custody_behaviors_moved_to_their_delivery_prd` against both revisions.",
+    "file": "tests/autopilot/test_helper_provenance_real.py:233",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R49",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "test_live_reviewer_rejected has no assertion: it only proves the code does not raise",
+    "file": "tests/autopilot/test_controller_protocol.py:541",
+    "found_by": [
+      "CARL"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R50",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "test_changed_severity_refused has no assertion: it only proves the code does not raise",
+    "file": "tests/autopilot/test_controller_review_close.py:164",
+    "found_by": [
+      "CARL"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R51",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "test_exit_fact_disagreeing_with_envelope_refused has no assertion: it only proves the code does not raise",
+    "file": "tests/autopilot/test_controller_review_exit.py:472",
+    "found_by": [
+      "CARL"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R52",
+    "disposition": "defer",
+    "severity": "🟡",
+    "issue": "test_replace_refused_outside_build_phase has no assertion: it only proves the code does not raise",
+    "file": "tests/autopilot/test_controller_tasks.py:355",
+    "found_by": [
+      "CARL"
+    ],
+    "reason": "Deferred by the loop-mode scope rule: cycle 1 produced 57 findings, so only the rows at least two reviewers raised were entered as fixes (R1-R5). This row stays open and individually visible for a later cycle or a follow-up PRD."
+  },
+  {
+    "cycle": 1,
+    "ref": "R53",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "I did not execute the `forged_job_identity`, `live_reviewer_rejected` and `missing_lens_rejected` adversarial CLI scenarios, so I could not confirm them.",
+    "file": null,
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "Out of scope for this PRD: Blake reports three adversarial CLI scenarios he did not execute, not a defect in the code. Discarded with no owner change; the scenarios belong to the CLI's own adversarial suite."
+  },
+  {
+    "cycle": 1,
+    "ref": "R54",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "Repository-local Git clean filters can run during status checks. The design review records this remaining Git hardening gap outside AP00020’s agreed scope.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:167",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Out of scope by Bob's own justification: repository-local git clean filters during status checks are a recorded design gap, not an AP00020 regression."
+  },
+  {
+    "cycle": 1,
+    "ref": "R55",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "Gate execution and reviewer origin remain reported by the caller or claimant. Controller-run gates belong to PRD 00021 and reviewer credentials belong to AP00016.",
+    "file": null,
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Out of scope by Bob's own justification: controller-run gates belong to PRD 00021 and reviewer credentials to AP00016."
+  },
+  {
+    "cycle": 1,
+    "ref": "R56",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "Receipt capacity, request-ID collisions, lease-change recovery and older receiptless completion replay remain fail-closed limits assigned to PRD 00117.",
+    "file": null,
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Out of scope by Bob's own justification: receipt capacity, request-id collisions, lease-change recovery and receiptless completion replay are fail-closed limits assigned to PRD 00117."
+  },
+  {
+    "cycle": 1,
+    "ref": "R57",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "The workflow JSON schema exceeds the 800-line limit. AP00020 requires it to remain a portable contract with local references, so restructuring the existing artifact is outside this review’s repair scope.",
+    "file": "plugins/autopilot/contracts/controller/workflow-v1.json:2914",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "Out of scope by Bob's own justification: AP00020 requires workflow-v1.json to stay one portable contract, so its length over the 800-line limit is not repairable inside this review."
+  },
+  {
+    "cycle": 2,
+    "ref": "R3",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "`bind_full_lane` copies three lines of the `policy.bind` reducer (`protocol.py:417-420`) into a test helper. If the reducer gains a step, the lifecycle tests bind a lane differently from production. Bind through the `policy.bind` operation, as `test_controller_rework13_recovery.py` already does through the CLI, or share one function.",
+    "file": "tests/autopilot/test_controller_lifecycle.py:169",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R4",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "`test_stored_card_ref_follows_the_name_of_the_entered_prd_file` inlines the write, commit and `prd.enter` sequence that the new `enter()` helper at line 46 wraps. Call `self.enter(\"00007-other.md\", self.prd_text)`.",
+    "file": "tests/autopilot/test_controller_review_card_refs.py:40",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R5",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "The bare-ref refusal accepts either `grant_not_allowed` or `inputs_insufficient`, an either-or hedge. `review._check_grants` deterministically raises `inputs_insufficient` here (`review.py:281-282`: the expected `card:<stem>#card-1` is not a subset of the bare grant). Pin that one rule so a different refusal path cannot satisfy the test.",
+    "file": "tests/autopilot/test_controller_review_card_refs.py:31",
+    "found_by": [
+      "ALICE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R6",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "The revised late-Codex test reaches the refusal, but it seeds an empty close and completes the build task without an implementor attempt. That build would require Eve in a real full review. Record a non-Codex attempt, close through the actual roster, and assert `acceptance_frozen` on the late attempt.",
+    "file": "tests/autopilot/test_controller_tasks.py:369",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R7",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "The coordinator test now covers the full-lane refusal. Add its solo counterpart so the policy repair also proves that the original build owner can stage a solo review.",
+    "file": "tests/autopilot/test_controller_rework13_lifecycle_guards.py:199",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R8",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "The rework design says a stage bound to the superseded policy digest can be staged again. Stage replacement refuses once any reviewer has claimed a row. Document when the coordinator can replace the stage and when the PRD must stall and re-enter.",
+    "file": "plugins/autopilot/controller/autopilot_state/review.py:218",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R9",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "`_code_lane` now just converts `named_paths` to a list and copies the fresh `cards` list. Convert `named_paths` directly in `_work_metadata` and keep the classifier's `cards` list.",
+    "file": "plugins/autopilot/controller/autopilot_state/lifecycle.py:458",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R10",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "`_GuardBase` supplies two roster helpers used only by the full-lane test. Build that test's grant directly and keep the shared handoff request helper.",
+    "file": "tests/autopilot/test_controller_rework13_lifecycle_guards.py:149",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R11",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The earlier-lease task-finish test delegates its assertions. Disable only the lease-epoch comparison and confirm `test_finish_rejects_an_inprogress_status_from_an_earlier_lease_epoch` fails while the same-epoch case passes.",
+    "file": "tests/autopilot/test_controller_rework13_recovery.py:166",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R12",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The packed-ref test has an `or` hedge. Require the fixture's branch ref to be packed and assert that `prd.enter` records the exact pre-pack HEAD.",
+    "file": "tests/autopilot/test_cycle2_entry_tasks.py:120",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R13",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The changed-seal test passes on the base, which already implements seal revalidation. Disable the pre-rename seal comparison and confirm `test_complete_resume_refuses_when_the_admission_seal_changed` fails.",
+    "file": "tests/autopilot/test_controller_recovery.py:420",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R14",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] All 12 moved transition instances pass on the base. Keep them as characterization and verify the guards separately with `test_no_review_bypass_converged_handoff_without_a_close_is_refused` and `test_rework_handoff_after_a_rework_close_opens_the_next_cycle`.",
+    "file": "tests/autopilot/test_controller_review_transitions.py:57",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R15",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The reserve-rejection test passes on the base after the cap-one case was removed. Pair it with a positive schema case that accepts `review={\"cap\": 1}` and fails under the original frozen-cap schema.",
+    "file": "tests/autopilot/test_controller_schema.py:140",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R16",
+    "disposition": "discard",
+    "severity": "🟡",
+    "issue": "[MECH] The `job.next` test passes on the base with the renamed `auditor` role. Keep it as a metadata compatibility check and verify the reserved-role rule with `test_rejects_a_caller_spec_with_reviewer_role`.",
+    "file": "tests/autopilot/test_cycle2_jobs_metadata.py:268",
+    "found_by": [
+      "BOB"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R17",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "`_scripts_verification()` imports the top-level name `verification` from `scripts/` without the loaded-origin guard that `review.helpers()` applies. If `scripts/` is already on `sys.path` behind another `verification.py`, the wrong module could be imported. The risk is low in the current CLI entry, because the `controller/` directory has no such file.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:243",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R18",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "A failed or timed-out verification run never has its log bytes read or hash-checked at `verification.record` time (`_run_outcome` reads the log only for a run that could pass). The row stores a caller-chosen `output_sha256`. The bytes are checked later at `review.close` through the artifact `_check_bytes` call, so the impact is limited.",
+    "file": "plugins/autopilot/controller/autopilot_state/verification.py:328",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R19",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "`_docs_only` (used for the \"verification not applicable\" close) tests `path.startswith(\"docs/\")` on toplevel-relative paths. For a nested project (a non-empty `--show-prefix`) it matches the toplevel `docs/`, not the project's own docs. The store roots do honour the prefix. This is an edge case.",
+    "file": "plugins/autopilot/controller/autopilot_state/review_close.py:75",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "ref": "R20",
+    "disposition": "discard",
+    "severity": "⚪",
+    "issue": "`review.close` logic lives in `review_close.py`, a module the PRD's Repository Structure does not list. This is an internal split of an oversized file with no behavioural scope creep, but it is a layout deviation.",
+    "file": "plugins/autopilot/controller/autopilot_state/review_close.py:1",
+    "found_by": [
+      "BLAKE"
+    ],
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Public CLI emits error codes outside the contract's closed error_code enum: policy.bind and lifecycle.enter raise ProtocolError with rule names (bind_phase, lane_below_floor, uncardable, rework_cap_too_large, bases_full, base_diverged, prd_name_invalid) as the code. These should be rejected_evidence with rule=<name>.",
+    "file": "plugins/autopilot/controller/autopilot_state/policy.py:163",
+    "reason": "Same defect as the cycle 1 deferral 'Several new refusals also use rule names as public error codes, which the wire schema rejects' (policy.py:154). Settled deferral, not re-counted as unresolved."
+  },
+  {
+    "cycle": 3,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "A legacy or malformed work row without code_lane raises KeyError inside lane.floor or policy.bind; apply_locked reports recovery_required instead of rejected_evidence with a legacy_work rule.",
+    "file": "plugins/autopilot/controller/autopilot_state/lane.py:369",
+    "reason": "Same defect as the cycle 1 deferral 'A legacy build reaches lane.floor without code_lane and raises KeyError' (policy.py:154). Settled deferral."
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new custody tests pass fabricated review and custody rows to run_saga; drive a real cap_critical close and stall through the public CLI.",
+    "file": "tests/autopilot/test_controller_custody.py:148",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "No test sends a prd.stall cap_critical request through protocol.apply or the CLI and checks the rejected_evidence error code. Add one apply-level test.",
+    "file": "tests/autopilot/test_controller_custody.py:576",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "RealReviewReceiptTest.corrupted_results_rejected duplicates the existing receipt corruption loop; extract one helper.",
+    "file": "tests/autopilot/test_controller_schema_lifecycle.py:515",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "[MECH] The matching-pending-row and ordinary-site success tests pass against the incremental base; they are positive controls.",
+    "file": "tests/autopilot/test_controller_custody.py:190",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The conditional roster depends on shutil.which('gemini') on the controller host.",
+    "file": "plugins/autopilot/controller/autopilot_state/review.py:368",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "test_controller_custody.py has two separate 'from autopilot_state import' statements; merge them.",
+    "file": "tests/autopilot/test_controller_custody.py:15",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "_frozen docstring still says the fuller freeze condition has not landed.",
+    "file": "plugins/autopilot/controller/autopilot_state/protocol.py:276",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Verification-acceptance tests live in test_controller_evidence_record.py, not the file the spec names.",
+    "file": "tests/autopilot/test_controller_evidence_record.py:129",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The custody list is capped at 64 rows; a 65th cap_critical close fails state admission.",
+    "file": "plugins/autopilot/controller/autopilot_state/schema.py:657",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Formatting: missing blank lines near _reduce_review_exit and _NOT_HANDLED; re-entry base map not in the PRD text.",
+    "file": "plugins/autopilot/controller/autopilot_state/protocol.py:363",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 3,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "prd.stall at a site other than cap_critical clears an open stage whose critical_exited is true and opens no custody row (design a6-d1-1, design:1779-1784; test stall_with_exited_critical_at_cap_opens_custody missing).",
+    "file": "plugins/autopilot/controller/autopilot_state/protocol.py:530",
+    "reason": "User decision at the cycle 3 cap pause (2026-12-13): defer to PRD 00116 as a named limit, design:2140 allows it."
+  }
+]

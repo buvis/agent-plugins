@@ -25,7 +25,7 @@ from autopilot_state import files, lifecycle, policy, schema, tasks
 from autopilot_state.protocol import ProtocolError
 
 from test_controller_lifecycle import (
-    bucket_of, make_root, make_store, prd_text, rejected, run, work,
+    bound_work, bucket_of, make_root, make_store, prd_text, rejected, run, work,
 )
 
 PRD = "00002-b.md"
@@ -248,7 +248,7 @@ def test_state_rejects_a_malformed_start_commit_tier_or_plan_expansion(tmp_path,
                                       ("completed", "aborted", "completed", "in_progress")])
 def test_handoff_to_review_is_rejected_while_any_task_row_is_unfinished(tmp_path, statuses):
     root = make_root(tmp_path, wip={PRD: prd_text()})
-    store = make_store(root, work=work(PRD))
+    store = make_store(root, work=bound_work(PRD))
     with_tasks(store, [task_row(f"t{index}", status)
                        for index, status in enumerate(statuses, start=1)])
 
@@ -261,7 +261,7 @@ def test_handoff_to_review_is_rejected_while_any_task_row_is_unfinished(tmp_path
                                       ("completed", "completed", "aborted")])
 def test_handoff_to_review_is_accepted_when_no_task_row_is_unfinished(tmp_path, statuses):
     root = make_root(tmp_path, wip={PRD: prd_text()})
-    store = make_store(root, work=work(PRD))
+    store = make_store(root, work=bound_work(PRD))
     with_tasks(store, [task_row(f"t{index}", status)
                        for index, status in enumerate(statuses, start=1)])
 

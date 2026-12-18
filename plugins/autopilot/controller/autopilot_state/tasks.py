@@ -34,6 +34,9 @@ def _check_record(index: int, item: dict) -> None:
         raise policy.InvalidPlan(f"tasks[{index}] must have exactly {sorted(_PAYLOAD_KEYS)}")
     if not _is_identity(item["id"]):
         raise policy.InvalidPlan(f"tasks[{index}].id must contain 1 to 256 UTF-8 bytes")
+    if item["id"].startswith("review-"):
+        raise policy.InvalidPlan(
+            f"tasks[{index}].id must not use the review- namespace (controller-reserved)")
     if not isinstance(item["subject"], str) or not item["subject"]:
         raise policy.InvalidPlan(f"tasks[{index}].subject must be a non-empty string")
     if item["status"] not in STATUSES:

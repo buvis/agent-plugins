@@ -9,7 +9,10 @@ from collections.abc import Callable
 from pathlib import Path
 
 from controller_owner_support import OwnerCLITest
+from controller_review_close_support import last_close
+from controller_review_support import PRD, git
 from controller_test_support import WORKFLOW, frozen_state
+from test_controller_recovery_completion import ConvergedCase
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
@@ -261,11 +264,14 @@ class WorkflowLifecycleSchemaTest(unittest.TestCase):
             "boundary": [None, 1, {"name": "review"}, ""],
         })
 
-    def test_review_still_accepts_only_the_frozen_cap(self) -> None:
-        self.assert_valid(state_with(review={"cap": 2}, tasks=valid_tasks(), jobs=valid_jobs()))
-        for review in ({"cap": 1}, {"cap": 3}, {"cap": 0}, {"cap": True},
+    def test_review_requires_an_integer_cap_and_rejects_unknown_keys(self) -> None:
+        # AP00020 drops the frozen cap (design "state $defs drop cap const 2").
+        for cap in (2, 3, 8):
+            self.assert_valid(state_with(review={"cap": cap}, tasks=valid_tasks(),
+                                         jobs=valid_jobs()))
+        for review in ({"cap": -1}, {"cap": True}, {"cap": 1.5},
                        {"cap": "2"}, {"cap": None}, {"cap": 2, "cap_extra": 2},
-                       {"cap": 2, "cycle": 0}, {"cap_extra": 2}, {}, None, [2], 2):
+                       {"cap": 2, "unknown": 0}, {"cap_extra": 2}, {}, None, [2], 2):
             for populated in (False, True):
                 workflow = {"review": review}
                 if populated:
@@ -393,6 +399,12 @@ class WorkflowReceiptResultDispatchTest(OwnerCLITest):
             (self.root / files.PRD_ROOT / name).mkdir(parents=True)
         for prd in (PRD_ENTER_COMPLETE, PRD_DEFER_PARK, PRD_STALL):
             (self.root / files.PRD_ROOT / "backlog" / prd).write_text(f"---\n---\n# {prd}\n")
+        # A real HEAD, so the review->done gate can bind a close to the code;
+        # the private controller directory stays out of the tracked tree.
+        (self.root / ".gitignore").write_text(".autopilot/\n")
+        git(self.root, "init", "-q", "-b", "master")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "entry base")
         _, opened, self.operator = self.bootstrap()
         self.actor_id = opened["result"]["actor_id"]
 
@@ -456,24 +468,18 @@ class WorkflowReceiptResultDispatchTest(OwnerCLITest):
         _, finished = self.call("task.finish", {"id": "a", "outcome": "completed"})
         self.assertEqual(finished["result"], {"task_id": "a", "status": "completed",
                                               "attempts": 1})
-        self.call("phase.handoff", {"phase": "build", "next_phase": "review",
-                                    "outcome": "tasks_done"})
-        # Depends on the review->done `converged` bypass that still accepts a
-        # convergence claim with no accepted evidence. AP 00020 closes it, and
-        # test_controller_rework13_lifecycle.py::ReviewAcceptanceDispatchTest
-        # pins it as xfail; when that xfail starts passing, this handoff needs a
-        # real review acceptance before `done`.
-        request, response = self.call("phase.handoff", {"phase": "review", "next_phase": "done",
-                                                         "outcome": "converged"})
-        self.assertEqual(response["result"], {"phase": "done", "next_phase": "done"})
+        request, response = self.call("phase.handoff", {"phase": "build", "next_phase": "review",
+                                                         "outcome": "tasks_done"})
+        self.assertEqual(response["result"], {"phase": "review", "next_phase": "review"})
         checks.append(("phase.handoff", request["request_id"], response["result"]))
-        request, response = self.call("prd.complete", {})
-        self.assertEqual(response["result"], {"prd": PRD_ENTER_COMPLETE})
-        checks.append(("prd.complete", request["request_id"], response["result"]))
         return checks
 
     def _dispatch_defer_park_and_stall(self) -> list[tuple[str, str, dict]]:
         checks = []
+        # The lifecycle PRD stays in review (its real review round is driven in
+        # `RealReviewReceiptTest`); stall it so the next PRD can enter.
+        self.call("prd.stall", {"prd": PRD_ENTER_COMPLETE, "site": "cap_regression",
+                                "detail": "review not run here"})
         self.call("prd.enter", {"prds": [PRD_DEFER_PARK]})
         request, response = self.call("prd.defer", {"prd": PRD_DEFER_PARK,
                                                      "record": {"type": "deferred_decision"}})
@@ -490,12 +496,43 @@ class WorkflowReceiptResultDispatchTest(OwnerCLITest):
         checks.append(("prd.stall", request["request_id"], response["result"]))
         return checks
 
-    def test_dispatches_all_thirteen_operations_and_rejects_each_corrupted_result(self) -> None:
+    def test_dispatches_every_operation_but_prd_complete_and_rejects_each_corrupted_result(
+            self) -> None:
         checks = (self._dispatch_lane_and_jobs() + self._dispatch_prd_lifecycle()
                  + self._dispatch_defer_park_and_stall())
-        self.assertEqual({operation for operation, _, _ in checks}, set(WORKFLOW_RESULTS))
+        self.assertEqual({operation for operation, _, _ in checks},
+                         set(WORKFLOW_RESULTS) - {"prd.complete"})
         for operation, request_id, result in checks:
             self.assert_rejects_corrupted_result(operation, request_id, result)
+
+
+class RealReviewReceiptTest(ConvergedCase):
+    """`prd.complete` and the review->done handoff after a real review round.
+
+    The round is staged, exited and closed through the public protocol (a solo
+    reviewer exit, then `review.close`), not seeded as a close row."""
+
+    def corrupted_results_rejected(self, request_id: str, result: dict) -> None:
+        for field in result:
+            corrupted = copy.deepcopy(self.state())
+            corrupted["receipts"][request_id]["response"]["result"][field] = \
+                RESULT_FIELD_CORRUPTIONS[field]
+            with self.subTest(request_id=request_id, field=field):
+                with self.assertRaises(schema.SchemaError):
+                    schema.validate_state(corrupted)
+
+    def test_handoff_and_complete_receipts_after_a_real_review_reject_corrupted_results(
+            self) -> None:
+        self.reach_done()
+        self.assertEqual(last_close(self.state()["workflow"])["outcome"], "converged")
+        handoff = next(rid for rid, row in self.state()["receipts"].items()
+                       if row["response"]["result"] == {"phase": "done", "next_phase": "done"})
+        self.corrupted_results_rejected(handoff, {"phase": "done", "next_phase": "done"})
+        request = self.complete_request()
+        response = self.response(self.apply(request, self.owner))
+        self.assertEqual(response["result"], {"prd": PRD})
+        self.assertEqual(self.state()["receipts"][request["request_id"]]["response"], response)
+        self.corrupted_results_rejected(request["request_id"], response["result"])
 
 
 if __name__ == "__main__":

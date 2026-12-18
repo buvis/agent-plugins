@@ -19,6 +19,8 @@ _ROLES = {"build": "builder", "review": "reviewer"}
 _DEFAULT_TIER = "sonnet"
 _EFFORTS = {"haiku": "low", "sonnet": "medium", "opus": "high", "fable": "xhigh"}
 _PERMITTED_OPERATIONS = {"builder": ("read", "write"), "reviewer": ("read",)}
+REWORK_CAP_MAX: Final[int] = 8
+CYCLE_CAP_DEFAULT: Final[dict] = {"fast-track": 1, "solo": 1}
 
 # `cli/lane.py` SECURITY_RE (the review-fanout trigger), copied verbatim.
 SECURITY_RE = re.compile(
@@ -149,10 +151,22 @@ def job_requirements(work: Mapping[str, object]) -> dict:
             "permitted_operations": list(_PERMITTED_OPERATIONS[role])}
 
 
-def bind(lane: str, reason: str) -> dict:
-    """Admit a routed lane as the `workflow.work` lane fields."""
+def bind(lane: str, reason: str, work: dict) -> dict:
+    """Admit a routed lane for `work` in the build phase, at or above its
+    floor, and set the review cycle cap; refusals apply in this order."""
+    from . import lane as lanes
     from . import protocol
 
-    if not isinstance(lane, str) or lane not in LANES:
+    if not isinstance(lane, str) or lane not in lanes.LANE_ORDER:
         raise protocol.ProtocolError("rejected_evidence")
-    return {"lane": lane, "lane_reason": reason}
+    if work.get("phase") != "build":
+        raise protocol.ProtocolError("bind_phase")
+    if lanes.LANE_ORDER[lane] < lanes.LANE_ORDER[lanes.floor(work)]:
+        raise protocol.ProtocolError("lane_below_floor")
+    if lane == "fast-track" and len(work["code_lane"]["cards"]) != 1:
+        raise protocol.ProtocolError("uncardable")
+    rework_cap = work.get("rework_cap") or 2
+    if rework_cap > REWORK_CAP_MAX:
+        raise protocol.ProtocolError("rework_cap_too_large")
+    review_cap = rework_cap if lane == "full" else CYCLE_CAP_DEFAULT[lane]
+    return {"lane": lane, "lane_reason": reason, "review_cap": review_cap}

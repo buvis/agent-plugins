@@ -38,9 +38,20 @@ MAP = ROOT / "tools/autopilot/source-map.json"
 PIN = "7e17947b948375ac43c2ea6aacf4a2ec3a25d42a"
 INVENTORY_SHA = "486a439b8b6805737f1635c917e15093348be827baed24134f3450992fbd52c0"
 # json.dumps(value, sort_keys=True) digests of the pre-generation committed map.
+RESEALED_BEHAVIOR_IDS = frozenset({
+    "CLI-066", "CLI-067", "CLI-068", "CLI-069", "CLI-070",
+    "CLI-119", "CLI-120", "CLI-121", "CLI-122", "CLI-123", "CLI-124", "CLI-125",
+    "CLI-177", "CLI-178", "CLI-179", "CLI-180", "CLI-181", "CLI-182", "CLI-183", "CLI-184",
+    "BEH-377", "BEH-398",
+})
+# Master tip the AP00020 branch was merged onto: its map is the pre-reseal baseline.
+PRE_RESEAL_SOURCE_COMMIT = "7d0ceda623ec5d38a7caeab9d8b6131bfd13d94a"
 FROZEN = {
-    # Re-pinned for AP00015: only the source re-pin rows changed.
-    "behaviors": "093f22ab06d3c708ac4fba11951ece19b5d7a524ff8b5224bd6d706e81c41f6f",
+    # Re-pinned for AP00015: only the source re-pin rows changed. Re-pinned for
+    # AP00020: the delivery_prd of the resealed CLI/BEH rows. Re-pinned when
+    # AP00020 landed on master: the case id of those rows names their new
+    # delivery PRD.
+    "behaviors": "0961febfe255185842249864099d10d6acef6d1d941bdd720b1e9f784b05e011",
     # Re-pinned once, for the five compatibility/codex/hooks.json edges: the
     # packaged codex hook asset now spells its own ${AUTOPILOT_PLUGIN_ROOT},
     # so an edge still naming ${CLAUDE_PLUGIN_ROOT} no longer matches the
@@ -94,7 +105,13 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
     "tools/autopilot/probe-host.py",
     "tools/autopilot/build-compatibility.py",
 })
-OTHER_ASSETS_SHA = "78852cdeb8ca9e4d3d6c09b7cdc497bc4de369fb4fecfae7e61fb7ae73327286"
+# Re-pinned for task 14's review-policy-v1.json digest repin (the file
+# changed under an earlier task without its map row's digest following), and
+# again for the AP00020 merge onto AP00015. Re-pinned for the merge of the
+# finished AP00020 branch: the review-policy-v1.json digest after the solo
+# policy revert, and the receipt pins of the procedure rows. Re-pinned once
+# more when the receipts moved to the commit that holds the landing fixes.
+OTHER_ASSETS_SHA = "86b77af6c88b896610c2ed85685235e7f421ff60cce3b36466191cbe202ed6f7"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
@@ -259,7 +276,7 @@ def test_preexisting_regression_ownership_is_referenced_not_reassigned(
     for row in owned:
         assert row["owner_repository"] == "buvis/agent-plugins"
         assert row["disposition"] == "replaced"
-        assert row["delivery_prd"] in {"00019", "00020", "00021"}
+        assert row["delivery_prd"] in {"00019", "00020", "00021", "00111", "00114", "00116"}
     assert not [
         row for row in mapping["regression_cases"] if row["delivery_prd"] == "00013"
     ]
@@ -270,6 +287,53 @@ def test_preexisting_regression_ownership_is_referenced_not_reassigned(
             *(p["status"] for p in row["evidence"]["profile_evidence"].values()),
         ]
         assert "passed" not in statuses, row["source_regression_id"]
+
+
+def test_review_custody_behaviors_moved_to_their_delivery_prd(mapping: dict) -> None:
+    """a7-task-14 reseal: exactly the 22 review/custody/cap-check/tail-sweep
+    behavior rows change owner (CLI-066..070, CLI-119, CLI-120, CLI-121..125,
+    CLI-177..184, BEH-377, BEH-398); every other behavior row, and every
+    field but delivery_prd on these 22, stays byte-identical. The one
+    exception is the case id: it names the delivery PRD
+    (test_inventory.py::reconcile), so it moves with the row."""
+    shown = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{PRE_RESEAL_SOURCE_COMMIT}:tools/autopilot/source-map.json"],
+        capture_output=True,
+        timeout=60,
+    )
+    assert shown.returncode == 0, shown.stderr
+    before = by_key(json.loads(shown.stdout)["behaviors"], "source_behavior_id")
+    after = by_key(mapping["behaviors"], "source_behavior_id")
+    assert set(before) == set(after)
+    expected_owner = {
+        **{bid: "00111" for bid in ("CLI-121", "CLI-122", "CLI-123", "CLI-124", "CLI-125")},
+        **{
+            bid: "00116"
+            for bid in (
+                "CLI-119", "CLI-120", "CLI-177", "CLI-178", "CLI-179", "CLI-180",
+                "CLI-181", "CLI-182", "CLI-183", "CLI-184", "BEH-398",
+            )
+        },
+        **{
+            bid: "00114"
+            for bid in ("CLI-066", "CLI-067", "CLI-068", "CLI-069", "CLI-070", "BEH-377")
+        },
+    }
+    assert set(expected_owner) == RESEALED_BEHAVIOR_IDS
+    changed = {bid for bid in before if before[bid] != after[bid]}
+    assert changed == RESEALED_BEHAVIOR_IDS
+    for bid in RESEALED_BEHAVIOR_IDS:
+        old_row, new_row = before[bid], after[bid]
+        diff_keys = {key for key in new_row if new_row[key] != old_row.get(key)}
+        assert diff_keys == {"delivery_prd", "acceptance_cases"}, bid
+        assert new_row["delivery_prd"] == expected_owner[bid]
+        assert [case["case_id"] for case in old_row["acceptance_cases"]] == [f"agent-plugins-00020-{bid}"], bid
+        assert new_row["acceptance_cases"] == [
+            {**case, "case_id": f"agent-plugins-{expected_owner[bid]}-{bid}"}
+            for case in old_row["acceptance_cases"]
+        ], bid
+        for case in new_row["acceptance_cases"]:
+            assert case["status"] == "planned", bid
 
 
 def test_unrelated_arrays_and_original_owners_stay_byte_semantic(mapping: dict) -> None:

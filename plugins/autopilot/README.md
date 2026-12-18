@@ -402,7 +402,7 @@ it in a repository checkout with the unshipped exporter
 Its `sha256sum` from the repository root is:
 
 ```text
-48bc64f54530b1cf81b4953b93dc9487c271b5fd3167bc4595a39b7e5a22930a  plugins/autopilot/contracts/controller-v1.json
+454111e7e32dfa959111b47cf1652f8593a78ecfa0be93487ea87e6c969b213a  plugins/autopilot/contracts/controller-v1.json
 ```
 
 The installed controller argv is:
@@ -482,15 +482,16 @@ load workflow state or initialize its private store.
 
 ### Implemented operations
 
-The controller implements 20 operations: `workflow.open`, `owner.acquire`,
+The controller implements 23 operations: `workflow.open`, `owner.acquire`,
 `owner.release`, `owner.recover`, `prd.enter`, `phase.handoff`, `prd.stall`,
 `prd.park`, `prd.defer`, `prd.complete`, `task.replace`, `task.start`,
 `task.finish`, `task.attempt`, `lane.route`, `policy.bind`, `job.plan`,
-`job.claim`, `job.record_exit` and `job.next`. It advertises five
-capabilities: `workflow.core.v1`, `workflow.lifecycle.v1`,
-`workflow.tasks.v1`, `workflow.policy.v1` and `workflow.jobs.v1`. Later
-operation families are unavailable until implemented: review, custody,
-verification and records. A request for one of them returns
+`job.claim`, `job.record_exit`, `job.next`, `review.record_stage`,
+`review.close` and `verification.record`. It advertises seven capabilities:
+`workflow.core.v1`, `workflow.lifecycle.v1`, `workflow.tasks.v1`,
+`workflow.policy.v1`, `workflow.jobs.v1`, `workflow.reviews.v1` and
+`workflow.verification.v1`. Later operation families are unavailable until
+implemented: custody and records. A request for one of them returns
 `missing_capability` and writes nothing.
 
 ### Private store
