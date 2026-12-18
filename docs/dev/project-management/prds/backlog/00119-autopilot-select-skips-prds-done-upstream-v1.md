@@ -57,6 +57,7 @@ plugins/autopilot/CHANGELOG.md                              # Fixed entry
 tests/autopilot/test_controller_lifecycle.py                # new tests
 docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json   # re-sealed pin
 docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json         # re-sealed pin
+docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json       # re-sealed pin (pins the changelog)
 tools/autopilot/source-map.json                             # regenerated helper map
 ```
 
@@ -125,7 +126,7 @@ No dependencies - built first.
 **Goal**: Keep provenance green.
 
 **Tasks**:
-- [ ] Re-seal the delivery pins: commit the code, re-run each `tasks[].command` in the 00018 receipt and write its counts, exit code and duration, set its `package_revision` to the code commit, update the 00014 receipt's `supersedes.artifact_sha256` and `package_revision`, then run `python3 tools/autopilot/update_helper_map.py --map tools/autopilot/source-map.json` (depends on: Phase 1) - Acceptance: `python3 tools/autopilot/update_helper_map.py --map tools/autopilot/source-map.json --check` exits 0; `python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q` passes after the commit (`test_package.py` reads `git archive HEAD`, so it sees only committed bytes).
+- [ ] Re-seal the delivery pins: commit the code, re-run each `tasks[].command` in the 00018 receipt and write its counts, exit code and duration, set its `package_revision` to the code commit, update the 00014 receipt's `supersedes.artifact_sha256` and `package_revision`, re-mint the 00015 receipt (`docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json`: it pins `plugins/autopilot/CHANGELOG.md`, which this PRD changes) by re-running each `tasks[].command` and setting `package_revision` to the code commit, then run `python3 tools/autopilot/update_helper_map.py --map tools/autopilot/source-map.json` (depends on: Phase 1) - Acceptance: `python3 tools/autopilot/update_helper_map.py --map tools/autopilot/source-map.json --check` exits 0; `python -m pytest tests/autopilot/test_helper_provenance_real.py tests/autopilot/test_package.py -q` passes after the commit (`test_package.py` reads `git archive HEAD`, so it sees only committed bytes).
 
 **Exit Criteria**: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot -q` and `python3 scripts/validate.py` pass.
 

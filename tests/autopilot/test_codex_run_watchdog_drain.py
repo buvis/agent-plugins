@@ -4,10 +4,16 @@ run past the deadline; a codex that leaves nothing holding its output still fini
 
 from __future__ import annotations
 
+import contextlib
+import os
+import signal
+import subprocess
 import time
 
 import pytest
-from procedure_checks import TIMEOUT_ERROR, codex_env, codex_mode_args, recorded_argv, run_codex_runner, stderr_lines
+from procedure_checks import (
+    CODEX_RUN, TIMEOUT_ERROR, codex_env, codex_mode_args, recorded_argv, run_codex_runner, stderr_lines,
+)
 
 HOLD_BOTH = "sleep 20 &\n"
 HOLD_STDOUT = "sleep 20 2>/dev/null &\n"
@@ -15,8 +21,8 @@ HOLD_STDERR = "sleep 20 >/dev/null &\n"
 DETACHED = "sleep 20 >/dev/null 2>&1 &\n"
 # The runner allows 10 s from TERM to KILL; the held output would end only after the 20 s sleep.
 GRACE = 10
-# Room for scheduling noise on a loaded host. An exited codex gets no TERM-to-KILL grace, so a run whose codex
-# already exited must end within this margin of the deadline (or of the moment its output closes).
+# Room for scheduling noise on a loaded host. The grace ends as soon as nothing of the run is left, so a run whose
+# subprocesses stop on TERM must end within this margin of the deadline (or of the moment its output closes).
 MARGIN = 2
 
 
@@ -128,6 +134,127 @@ def test_watchdog_stops_a_hung_copilot_fallback(tmp_path):
     assert elapsed < 2 + MARGIN, elapsed
     assert recorded_argv(logs, "copilot") is not None
     assert list((tmp_path / "tmp").iterdir()) == []
+
+
+# --- AP00015 cycle-4 R2, R5: KILL follows an ignored TERM, and a signal to the runner reaches the run -------
+
+# Each fake records its pid, and the tests watch that pid: no test waits for a marker that a survivor would write.
+# `sh -c` gives the subprocess a pid of its own that stays the same through `exec`, and a TERM it ignores stays
+# ignored in the `sleep` it becomes.
+STUBBORN = "sh -c 'trap \"\" TERM; echo $$ > {pidfile}; exec sleep 60'{redirect} &\n"
+
+
+@pytest.fixture
+def recorded_pid(tmp_path):
+    """The file a fake writes its pid to. Teardown kills that pid, so a failing test leaves no process behind."""
+    path = tmp_path / "run.pid"
+    yield path
+    if path.exists() and path.read_text().strip():
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(int(path.read_text()), signal.SIGKILL)
+
+
+def default_signals() -> None:
+    # A background test run can start with INT or HUP ignored, and a shell cannot trap a signal it inherits ignored.
+    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(signum, signal.SIG_DFL)
+
+
+@pytest.fixture
+def start_runner(tmp_path):
+    """Starts the runner as a caller's shell holds it: in its own process group, with the signals at default."""
+    runners = []
+
+    def start(env: dict, timeout: int | None = None) -> subprocess.Popen:
+        prompt = tmp_path / "prompt.md"
+        prompt.write_text("Review the staged diff.\n")
+        extra = {} if timeout is None else {"AUTOPILOT_CODEX_TIMEOUT": str(timeout)}
+        runners.append(subprocess.Popen(
+            ["bash", str(CODEX_RUN), "-f", str(prompt)], env={**env, **extra}, cwd=tmp_path,
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            start_new_session=True, preexec_fn=default_signals))
+        return runners[-1]
+
+    yield start
+    for runner in runners:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(runner.pid, signal.SIGKILL)
+        runner.wait()
+
+
+def pid_from(pidfile) -> int:
+    deadline = time.monotonic() + 5
+    while not (pidfile.exists() and pidfile.read_text().strip()):
+        assert time.monotonic() < deadline, "the fake never recorded its pid"
+        time.sleep(0.05)
+    return int(pidfile.read_text())
+
+
+def gone_within(pid: int, seconds: float) -> bool:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.1)
+    return False
+
+
+@pytest.mark.parametrize(("redirect", "codex_tail"), [(" >/dev/null 2>&1", "exec sleep 30\n"), ("", "")],
+                         ids=["hung-codex", "exited-codex-output-held"])
+def test_watchdog_kills_a_tool_subprocess_that_ignores_term(tmp_path, recorded_pid, redirect, codex_tail):
+    body = STUBBORN.format(pidfile=recorded_pid, redirect=redirect) + codex_tail
+    result, elapsed, _ = timed_run(tmp_path, body, 0, 2)
+    assert result.returncode == 124, (elapsed, stderr_lines(result))
+    # TERM at the 2 s deadline, KILL only when the grace ends, and the runner returns after that KILL.
+    assert 2 + GRACE - 1 <= elapsed < 2 + GRACE + 2 * MARGIN, elapsed
+    assert gone_within(pid_from(recorded_pid), MARGIN), "a TERM-ignoring tool subprocess outlived exit 124"
+
+
+def test_a_signal_during_the_grace_after_the_deadline_still_ends_in_kill(tmp_path, recorded_pid, start_runner):
+    # The deadline fired and the runner waits out the grace of a TERM-ignoring subprocess. A signal to the runner in
+    # that window must not cancel the KILL.
+    body = STUBBORN.format(pidfile=recorded_pid, redirect=" >/dev/null 2>&1") + "exec sleep 30\n"
+    runner = start_runner(codex_env(tmp_path, body)[0], timeout=2)
+    stubborn = pid_from(recorded_pid)
+    time.sleep(4)
+    os.killpg(runner.pid, signal.SIGTERM)
+    assert runner.wait(timeout=5) != 0
+    assert gone_within(stubborn, GRACE + 2 * MARGIN), "the signal cancelled the KILL of a TERM-ignoring subprocess"
+
+
+@pytest.mark.parametrize("ignores_term", [False, True], ids=["codex-stops-on-term", "codex-ignores-term"])
+def test_a_signal_to_the_runner_process_group_stops_the_codex_session(tmp_path, recorded_pid, start_runner,
+                                                                      ignores_term):
+    # Codex runs in its own session, so a caller's group signal (Ctrl-C, a tool timeout) reaches it only when the
+    # runner passes it on. A codex that ignores TERM gets the whole grace, then KILL.
+    trap = "trap '' TERM\n" if ignores_term else ""
+    runner = start_runner(codex_env(tmp_path, f"echo $$ > {recorded_pid}\n{trap}sleep 60 &\nwait $!\n")[0])
+    codex = pid_from(recorded_pid)
+    time.sleep(0.5)
+    os.killpg(runner.pid, signal.SIGTERM)
+    assert runner.wait(timeout=5) != 0
+    if ignores_term:
+        assert not gone_within(codex, GRACE - 2), "KILL came before the grace ended"
+    assert gone_within(codex, 2 + 2 * MARGIN), "codex outlived a killed runner and could keep editing"
+
+
+@pytest.mark.parametrize(("signum", "code"), [(signal.SIGTERM, 143), (signal.SIGINT, 130), (signal.SIGHUP, 129)],
+                         ids=["TERM", "INT", "HUP"])
+def test_a_signaled_runner_sends_term_to_the_run_and_exits_with_the_signal_code(tmp_path, recorded_pid,
+                                                                                start_runner, signum, code):
+    # The copilot route without -o runs in the runner's main shell, so the runner's exit code is the trap's own.
+    # The fake stops cleanly on TERM and says so: a KILL at once would leave no `term-seen` file.
+    term_seen = tmp_path / "term-seen"
+    body = f"echo $$ > {recorded_pid}\ntrap 'touch {term_seen}; exit 0' TERM\nsleep 30 &\nwait $!\n"
+    runner = start_runner(codex_env(tmp_path, codex=False, copilot=True, copilot_body=body)[0])
+    copilot = pid_from(recorded_pid)
+    time.sleep(0.5)
+    os.killpg(runner.pid, signum)
+    assert runner.wait(timeout=5) == code
+    assert term_seen.exists(), "the run got no TERM before it was stopped"
+    assert gone_within(copilot, MARGIN)
 
 
 @pytest.mark.parametrize("rc", [0, 3])

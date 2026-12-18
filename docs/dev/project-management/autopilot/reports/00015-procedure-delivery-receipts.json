@@ -5,7 +5,7 @@
     "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
     "artifact_sha256": "939ac85e2543f1df8d975155c46ec67a86f9cb395be192e328fcec5d3d5fde65"
   },
-  "package_revision": "062567452ed2159fe446c45f31a09cb110e898d8",
+  "package_revision": "c622ff78f37302e8d8635d223dfbdab5ac79af2b",
   "paths": [
     "plugins/autopilot/CHANGELOG.md",
     "plugins/autopilot/README.md",
@@ -74,33 +74,33 @@
   "tasks": [
     {
       "task": "AP00015 adapted skill procedures, references and exit gate",
-      "tests": "tests/autopilot/test_procedures.py tests/autopilot/test_procedures_exit_gate.py tests/autopilot/test_procedures_fast_track.py tests/autopilot/test_procedures_plan_tasks.py tests/autopilot/test_procedures_recovery.py tests/autopilot/test_procedures_review.py tests/autopilot/test_procedures_run_autopilot.py tests/autopilot/test_procedures_run_autopilot_refs.py tests/autopilot/test_procedures_small_skills.py tests/autopilot/test_procedures_work.py tests/autopilot/test_procedures_work_refs.py tests/autopilot/test_procedures_work_runtime.py",
-      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_procedures.py tests/autopilot/test_procedures_exit_gate.py tests/autopilot/test_procedures_fast_track.py tests/autopilot/test_procedures_plan_tasks.py tests/autopilot/test_procedures_recovery.py tests/autopilot/test_procedures_review.py tests/autopilot/test_procedures_run_autopilot.py tests/autopilot/test_procedures_run_autopilot_refs.py tests/autopilot/test_procedures_small_skills.py tests/autopilot/test_procedures_work.py tests/autopilot/test_procedures_work_refs.py tests/autopilot/test_procedures_work_runtime.py -q --tb=line",
-      "passed": 765,
+      "tests": "tests/autopilot/test_procedures.py tests/autopilot/test_procedures_exit_gate.py tests/autopilot/test_procedures_fast_track.py tests/autopilot/test_procedures_plan_tasks.py tests/autopilot/test_procedures_recovery.py tests/autopilot/test_procedures_review.py tests/autopilot/test_procedures_review_c4.py tests/autopilot/test_procedures_run_autopilot.py tests/autopilot/test_procedures_run_autopilot_refs.py tests/autopilot/test_procedures_small_skills.py tests/autopilot/test_procedures_work.py tests/autopilot/test_procedures_work_refs.py tests/autopilot/test_procedures_work_runtime.py tests/autopilot/test_codex_run_watchdog_drain.py",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_procedures.py tests/autopilot/test_procedures_exit_gate.py tests/autopilot/test_procedures_fast_track.py tests/autopilot/test_procedures_plan_tasks.py tests/autopilot/test_procedures_recovery.py tests/autopilot/test_procedures_review.py tests/autopilot/test_procedures_review_c4.py tests/autopilot/test_procedures_run_autopilot.py tests/autopilot/test_procedures_run_autopilot_refs.py tests/autopilot/test_procedures_small_skills.py tests/autopilot/test_procedures_work.py tests/autopilot/test_procedures_work_refs.py tests/autopilot/test_procedures_work_runtime.py tests/autopilot/test_codex_run_watchdog_drain.py -q --tb=line -p no:cacheprovider",
+      "passed": 809,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 40.25
+      "duration_seconds": 164.17
     },
     {
       "task": "AP00015 capabilities contract, integrations, reports, review rosters and blind inputs",
       "tests": "tests/autopilot/test_integrations.py tests/autopilot/test_review_rosters.py tests/autopilot/test_blind_inputs.py tests/autopilot/test_inventory.py tests/autopilot/test_contract.py",
-      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_integrations.py tests/autopilot/test_review_rosters.py tests/autopilot/test_blind_inputs.py tests/autopilot/test_inventory.py tests/autopilot/test_contract.py -q --tb=line",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_integrations.py tests/autopilot/test_review_rosters.py tests/autopilot/test_blind_inputs.py tests/autopilot/test_inventory.py tests/autopilot/test_contract.py -q --tb=line -p no:cacheprovider",
       "passed": 312,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 3.36
+      "duration_seconds": 3.76
     },
     {
       "task": "AP00015 procedure receipt chain, provenance and resource closure",
       "tests": "tests/autopilot/test_helper_map_procedure.py tests/autopilot/test_helper_provenance_successor.py tests/autopilot/test_resource_closure.py tests/autopilot/test_provenance.py",
-      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_helper_map_procedure.py tests/autopilot/test_helper_provenance_successor.py tests/autopilot/test_resource_closure.py tests/autopilot/test_provenance.py -q --tb=line",
+      "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_helper_map_procedure.py tests/autopilot/test_helper_provenance_successor.py tests/autopilot/test_resource_closure.py tests/autopilot/test_provenance.py -q --tb=line -p no:cacheprovider",
       "passed": 187,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 6.61
+      "duration_seconds": 9.82
     }
   ],
   "real_host": {
