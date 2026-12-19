@@ -1,6 +1,31 @@
 # Project Capsule: buvis agent-plugins
 
-Generated: 2026-12-05
+Generated: 2026-12-19
+
+## 2026-12-19 PRD 00146 catchup (current)
+
+### Key invariants and component boundaries
+
+Inactive optional personas must be explicit `disabled` agent entries, absent from `reviewers` and dispatch rows. Missing results do not prove inactivity: a rostered reviewer with no status must remain detectable as lost. This is a producer instruction/example fix, not a close-reader algorithm change. The two procedure files feed review frontmatter consumed by the installed close reader and the packaged review-close proposal; their changed bytes also affect the AP00015 procedure receipt, source map and provenance gates. Inactive Carl includes batch skips with their recorded reason; timeout, retry exhaustion and successful substitution preserve actual outcomes.
+
+### Architecture decisions
+
+PRD 00146 reuses the already-defined disabled state. It follows AP00020 because both touch delivery pins. Refresh the receipt owning the procedure only after committing package bytes; never rewrite historical evidence or claim the legacy frozen repo as an implementation target. Receipt-changing PRs require merge commits so package revisions remain reachable.
+
+### Active work and blast radius
+
+Measured 2026-12-19T09:37:51Z: `bugfix/autopilot-inactive-reviewers`, fork `8821d6cf`, three branch commits, nine changed files (+394 lines). Changes are workflow reports/transcripts and the PRD backlog-to-wip move, with no implementation changes. The full diff is dominated by a 97K-token embedded session transcript, so catchup used the prescribed stat fallback. Only PRD 00146 is in scope and is the sole WIP PRD. Its three tasks remain unchecked: fail-first producer regression, instruction/example/changelog fix, committed-package receipt refresh. No branch worktree plan exists. Existing uncommitted metrics/session records predate this catchup and were left alone. End the batch after 00146; preserve the full lane and fresh completion-review session boundary.
+
+### Related context
+
+Topic: `autopilot inactive reviewers Report inactive reviewers as skipped at review close`.
+Repo results: `tests/autopilot/test_review_close_helpers.py:59` (0.0164), relevant close-test helper; `reviews/00067-engram-plugin-v1-review-2.md:46` (0.0161) and copies in AP00014, AP00085 and feature-00020 worktrees (0.0159/0.0156/0.0154), generic verification history rather than this defect.
+Portfolio results: frozen claude-autopilot `prds/done/00175-restore-the-gemini-reviewer-lane-v1.md:23` (0.0164), historical reviewer availability; engram `reviews/00001-engram-core-v1-review-1.md:22` (0.0161), failed optional reviewer example; three cellar transcripts (0.0159/0.0156/0.0154), weak context only. No frozen source was edited.
+`engram index` exited 1 (`sqlite3.OperationalError: database is locked`), so query freshness is not guaranteed. Both queries exited 0. Portfolio status exited 1: memory stale=20/dead=1; transcripts stale=2/dead=28093; PRD stale=80/dead=741; code stale=245/dead=690; findings/discovery/decision stale=0/dead=0. Harvest completed with valid reviews upserted and legacy frontmatter-less files reported `parse_failed`. Task discovery returned `no_project_data`, so no restoration was needed; native Task tools are unavailable on this host.
+
+### GitHub state and project health
+
+GitHub gather completed on 2026-12-19. Fifteen open issues, eight open PRs, no releases, no failure runs on this branch. Latest master Validate and CodeQL succeeded 2026-12-18. Renovate PR17 Validate failed 2026-12-19; historical November master failures report stale controller digest/provenance pins, not a current master failure. Open PR41 overlaps review-work-completion/SKILL.md, plugin changelog, AP00015 receipt, source map and provenance tests; account for this overlap when landing. Issues #39 (map relines ambiguity), #40 (stale contract card), #35 (duplicate terminal metrics), #34 (missing rework changelogs) remain separate work. Repository validator passed after this capsule refresh (4 packages, 16 skills). Package tests did not run in this read/context catchup; the build must run its required gates before handoff.
 
 ## 2026-12-05 AP00020 catchup (fourth design attempt)
 

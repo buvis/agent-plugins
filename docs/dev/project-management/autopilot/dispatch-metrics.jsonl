@@ -2499,3 +2499,7 @@
 {"kind":"handoff","site":"done","edge":"resume","at":1797196692,"phase":"done","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797196775,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797672864,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797672926,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797673002,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797673045,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797673364,"phase":"paused","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}

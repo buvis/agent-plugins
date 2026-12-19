@@ -1,0 +1,12 @@
+{
+  "batch_id": "202612191034",
+  "items": [
+    {
+      "type": "stall",
+      "site": "oversized_task",
+      "detail": "Delivery source-map is 14288307 bytes; file/capability split remains above 150000 tokens; see reports/00146-planning-blocker.md",
+      "op_id": "b07e772b555f",
+      "prd": "00146-autopilot-report-inactive-reviewers-v1.md"
+    }
+  ]
+}
