@@ -9,3 +9,9 @@ One split pass assessed file boundaries: receipt (7,737 bytes), source map (1428
 The canonical oversized_task recovery parks this PRD and removes orphan planning tasks. No implementation or regression tests ran. Catchup validator passed; full-suite gate did not run. The design has both native OpenAI and independent Anthropic review evidence; three non-blockers and two questions remain in its review log. Native Claude weekly and Copilot monthly quota failures are retained; Kiro completed with observed claude-sonnet-5.5/xhigh. Its raw metadata also reports an unrelated calcard MCP connection error; no reviewer tool calls were used.
 
 Only PRD 00146 is authorized. End this scoped batch after parking; do not select another PRD. Resume requires resolving the estimator policy for generated source-map edits, then returning the held PRD to WIP through the normal workflow. Do not silently discount file bytes or raise the cap.
+
+## Approved retry
+
+On 2026-12-19 the operator selected the generator-only exception for PRD 00146. Requeue the PRD and use named selection. The exception applies only to the context estimate for regenerating `tools/autopilot/source-map.json` with `tools/autopilot/update_helper_map.py`. Keep the map in the task's writable files. Count the bytes of any bounded excerpts or summaries intended for the model. Let the generator read and rewrite the full map on disk. Do not hand-edit the map or load its full contents into the model context. If regeneration requires either action, stop and record the reason.
+
+Run the generator's `--check`, verify the scoped map changes and delivery receipts, and retain the normal task tests, full-suite, repository validation, and fresh-session review gates. The 150,000-token cap and the installed skill remain in effect. The exception applies to this file and this PRD only.
