@@ -746,6 +746,34 @@ class ScoreTest(unittest.TestCase):
                     with self.assertRaises(score.RecordError):
                         score.model_judge("other-model", "Check", {}, "tested")
 
+    def test_judge_reads_a_fenced_verdict_and_rejects_prose(self) -> None:
+        body = json.dumps({"verdict": "FAIL", "reason": "No evidence"})
+        for reply, allowed in [
+            ("```json\n" + body + "\n```", True),
+            ("Verdict follows. " + body, True),
+            ("I cannot decide.", False),
+            ("{not json}", False),
+        ]:
+            events = [
+                {"type": "system", "subtype": "init", "model": "judge", "tools": []},
+                {"type": "result", "result": reply},
+            ]
+            result = subprocess.CompletedProcess(
+                [], 0, "\n".join(json.dumps(e) for e in events), ""
+            )
+            with (
+                self.subTest(reply=reply),
+                mock.patch.object(
+                    run_claude, "command", return_value=result, autospec=True
+                ),
+            ):
+                if allowed:
+                    verdict = score.model_judge("judge", "Check", {}, "tested")
+                    self.assertEqual(verdict["verdict"], "FAIL")
+                else:
+                    with self.assertRaises(score.RecordError):
+                        score.model_judge("judge", "Check", {}, "tested")
+
     def test_compare_rejects_missing_status_and_revision_mismatch(self) -> None:
         other = copy.deepcopy(self.record)
         other["host"] = "codex"

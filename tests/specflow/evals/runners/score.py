@@ -482,7 +482,16 @@ def model_judge(model: str, rubric: str, evidence: dict, tested_model: str) -> d
     final = next((e for e in reversed(events) if e.get("type") == "result"), {})
     if final.get("is_error") or final.get("permission_denials"):
         raise RecordError("judge reported an error or permission denial")
-    verdict = json.loads(final.get("result", ""))
+    # The model may wrap the object in a code fence or a sentence; take the
+    # outermost braces. Anything else is invalid, never a pass.
+    text = str(final.get("result", ""))
+    start, end = text.find("{"), text.rfind("}")
+    try:
+        verdict = json.loads(text[start : end + 1]) if 0 <= start < end else None
+    except ValueError:
+        verdict = None
+    if not isinstance(verdict, dict):
+        raise RecordError("judge returned no JSON verdict")
     if (
         verdict.get("verdict") not in {"PASS", "FAIL"}
         or not isinstance(verdict.get("reason"), str)
