@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import unittest
@@ -10,12 +11,13 @@ from pathlib import Path
 import pytest
 from controller_cli_support import private_path, tree
 from controller_owner_support import OwnerCLITest
+from controller_review_support import add_round_close, git
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTROLLER = ROOT / "plugins" / "autopilot" / "controller"
 sys.path.insert(0, str(CONTROLLER))
 
-from autopilot_state import actors, files, lifecycle, schema
+from autopilot_state import actors, files, lane, lifecycle, policy, schema
 from autopilot_state.frontmatter import (
     MALFORMED_WARNING,
     command_for,
@@ -120,6 +122,11 @@ def prd_text(eligibility: str | None = None) -> str:
     return f"---\n{line}---\n# PRD\n"
 
 
+def solo_prd_text() -> str:
+    """A PRD that `lane.classify` scores "solo" (doc-only named path)."""
+    return "---\ndesign: skip\n---\n### Repository Structure\n```\ndocs/guide.md\n```\n"
+
+
 def make_root(tmp_path: Path, *, wip: dict | None = None,
               backlog: dict | None = None) -> Path:
     root = tmp_path.resolve() / "project"
@@ -150,6 +157,30 @@ def work(prd: str, phase: str = "build", completed_phases: tuple[str, ...] = ())
     return {"prd": prd, "source": "wip", "entered_at": "2026-11-24T10:00:00Z",
             "phase": phase, "completed_phases": list(completed_phases),
             "lane": None, "lane_reason": None}
+
+
+def bound_work(prd: str, phase: str = "build",
+               completed_phases: tuple[str, ...] = ()) -> dict:
+    """Work with a bound, valid full lane, so the tasks_done lane guard admits it."""
+    return {**work(prd, phase, completed_phases), "lane": "full", "lane_reason": "design",
+            "code_lane": {"lane": "full", "reason": "design", "named_paths": [], "cards": []}}
+
+
+def bind_full_lane(store: StateStore) -> None:
+    """Bind lane full after a real lifecycle.enter, as `policy.bind` commits it."""
+    def bind(state: dict) -> None:
+        bound = policy.bind("full", "design", state["workflow"]["work"])
+        state["workflow"]["review"]["cap"] = bound.pop("review_cap")
+        state["workflow"]["work"].update(bound)
+
+    store.transaction(bind)
+
+
+def commit_with_private_ignored(root: Path, monkeypatch) -> str:
+    """A committed HEAD with the controller's private `.autopilot/` ignored, so
+    the tree stays clean for the converged acceptance check."""
+    (root / ".gitignore").write_text(".autopilot/\n")
+    return _git_commit(root, monkeypatch, "initial")
 
 
 def request(store: StateStore, operation: str, payload: dict,
@@ -288,14 +319,17 @@ def test_enter_replay_returns_the_cached_response_on_a_digest_match(tmp_path):
     assert caught.value.code == "invalid_request"
 
 
-def test_handoff_applies_the_known_transition_rows(tmp_path):
+def test_handoff_applies_the_known_transition_rows(tmp_path, monkeypatch):
     root = make_root(tmp_path, wip={"00002-b.md": prd_text()})
-    store = make_store(root, work=work("00002-b.md"))
+    commit_with_private_ignored(root, monkeypatch)
+    store = make_store(root, work=bound_work("00002-b.md"))
     response = run(lifecycle.handoff, store, "phase.handoff",
                    {"phase": "build", "next_phase": "review", "outcome": "tasks_done"})
     assert response["result"] == {"phase": "review", "next_phase": "review"}
+    store.transaction(lambda state: add_round_close(root, state, "rework"))
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "review", "next_phase": "review", "outcome": "rework"})
+    store.transaction(lambda state: add_round_close(root, state, "converged"))
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "review", "next_phase": "done", "outcome": "converged"})
     finished = store.read()["workflow"]["work"]
@@ -352,9 +386,11 @@ def test_complete_rejects_without_an_active_prd(tmp_path):
     rejected(lifecycle.complete, store, "prd.complete", {})
 
 
-def test_complete_after_review_moves_once_and_records_the_prd(tmp_path):
+def test_complete_after_review_moves_once_and_records_the_prd(tmp_path, monkeypatch):
     root = make_root(tmp_path, wip={"00002-b.md": prd_text()})
-    store = make_store(root, work=work("00002-b.md", "review"))
+    commit_with_private_ignored(root, monkeypatch)
+    store = make_store(root, work=bound_work("00002-b.md", "review"))
+    store.transaction(lambda state: add_round_close(root, state, "converged"))
     run(lifecycle.handoff, store, "phase.handoff",
         {"phase": "review", "next_phase": "done", "outcome": "converged"})
     response = run(lifecycle.complete, store, "prd.complete", {})
@@ -392,6 +428,10 @@ class LifecycleProtocolTest(OwnerCLITest):
         for name in BUCKETS:
             (self.root / files.PRD_ROOT / name).mkdir(parents=True)
         (self.root / files.PRD_ROOT / "backlog" / "00002-b.md").write_text(prd_text())
+        (self.root / ".gitignore").write_text(".autopilot/\n")
+        git(self.root, "init", "-q", "-b", "master")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "entry base")
         _, _, self.operator = self.bootstrap()
 
     def call(self, name: str, payload: dict) -> tuple[dict, dict]:
@@ -410,11 +450,16 @@ class LifecycleProtocolTest(OwnerCLITest):
         before = tree(private_path(self.root))
         self.assertEqual(self.response(self.apply(request, self.operator)), entered)
         self.assertTrue(tree(private_path(self.root)) == before, "replay wrote state")
-        for phase, next_phase, outcome in (("build", "review", "tasks_done"),
-                                           ("review", "done", "converged")):
-            _, handed = self.call("phase.handoff", {"phase": phase, "next_phase": next_phase,
-                                                    "outcome": outcome})
-            self.assertEqual(handed["result"], {"phase": next_phase, "next_phase": next_phase})
+        self.call("policy.bind", {"lane": "full", "reason": "design"})
+        _, handed = self.call("phase.handoff", {"phase": "build", "next_phase": "review",
+                                                "outcome": "tasks_done"})
+        self.assertEqual(handed["result"], {"phase": "review", "next_phase": "review"})
+        state = self.state()
+        add_round_close(self.root, state, "converged")
+        self.seed(state)
+        _, handed = self.call("phase.handoff", {"phase": "review", "next_phase": "done",
+                                                "outcome": "converged"})
+        self.assertEqual(handed["result"], {"phase": "done", "next_phase": "done"})
         _, completed = self.call("prd.complete", {})
         self.assertEqual(completed["result"], {"prd": "00002-b.md"})
         self.assertEqual(bucket_of(self.root, "00002-b.md"), ["done"])
@@ -450,6 +495,266 @@ class LifecycleProtocolTest(OwnerCLITest):
                 request = self.request(self.operator, name, f"{name}-pending", payload)
                 self.reject_unchanged(request, self.operator, "recovery_required")
         self.assertEqual(bucket_of(self.root, "00002-b.md"), ["backlog"])
+
+
+# -- task 6: review entry metadata, base map and re-entry ---------------------
+# Design lines 368-424, 1419-1470, 1579-1583, 1719-1773.
+
+
+def _git_commit(root: Path, monkeypatch, message: str) -> str:
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_SYSTEM", os.devnull)
+    monkeypatch.setenv("HOME", str(root))
+    identity = ["-c", "user.name=test", "-c", "user.email=test@example.invalid",
+               "-c", "commit.gpgsign=false"]
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True, capture_output=True)
+    subprocess.run(["git", *identity, "commit", "--quiet", "--allow-empty", "-m", message],
+                   cwd=root, check=True, capture_output=True)
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def _orphan_commit(root: Path, monkeypatch, message: str) -> str:
+    """A commit with no ancestry relation to the branch's prior history."""
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_SYSTEM", os.devnull)
+    monkeypatch.setenv("HOME", str(root))
+    identity = ["-c", "user.name=test", "-c", "user.email=test@example.invalid",
+               "-c", "commit.gpgsign=false"]
+    subprocess.run(["git", "checkout", "--quiet", "--orphan", "divergent"], cwd=root,
+                   check=True, capture_output=True)
+    subprocess.run(["git", *identity, "commit", "--quiet", "--allow-empty", "-m", message],
+                   cwd=root, check=True, capture_output=True)
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def _verification_row() -> dict:
+    return {"code_identity": "a" * 40, "ran_at": "b" * 40, "reused": False,
+            "argv": ["pytest"], "exit_code": 0, "raw_exit_code": 0, "summary": None,
+            "output_path": "out.txt", "output_sha256": "c" * 64, "outcome": "passed",
+            "proof": "p", "revision": 1}
+
+
+def test_enter_records_the_review_work_metadata(tmp_path, monkeypatch):
+    root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
+    head = _git_commit(root, monkeypatch, "initial")
+    store = make_store(root)
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    committed = store.read()["workflow"]["work"]
+    assert len(committed["prd_sha256"]) == 64
+    assert committed["code_lane"]["lane"] in ("solo", "fast-track", "full")
+    assert committed["consensus_engine"] == "legacy"
+    assert committed["doubt_reviewer"] == "codex"
+    assert committed["codex_implemented"] is False
+    assert committed["stage_seq"] == 0
+    assert committed["start_commit"] == head
+    assert store.read()["workflow"]["batch"]["prd_bases"]["00002-b.md"]["base"] == head
+
+
+def test_enter_with_git_failure_records_no_base(tmp_path):
+    root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
+    store = make_store(root)
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    workflow = store.read()["workflow"]
+    assert workflow["work"]["start_commit"] is None
+    assert workflow["batch"].get("prd_bases", {}) == {}
+
+
+def test_prd_name_with_space_refused_at_entry(tmp_path):
+    root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
+    store = make_store(root)
+    before = store.read()
+    with pytest.raises(ProtocolError) as caught:
+        run(lifecycle.enter, store, "prd.enter", {"prds": ["00002 b.md"]})
+    assert caught.value.code == "prd_name_invalid"
+    assert store.read() == before
+
+
+def test_enter_refuses_a_candidate_with_pending_custody(tmp_path):
+    root = make_root(tmp_path,
+                     backlog={"00002-b.md": prd_text(), "00003-c.md": prd_text()})
+    store = make_store(root)
+
+    def seed(state: dict) -> None:
+        state["workflow"]["custody"] = [{
+            "op_id": "op-1", "prd": "00002-b.md", "site": "cap_critical",
+            "commit_range": f"{'a' * 40}..{'b' * 40}", "branch": None, "cycle": 1,
+            "close_seq": 1, "close_revision": 1, "follow_up": None, "discharge": None}]
+
+    store.transaction(seed)
+    response = run(lifecycle.enter, store, "prd.enter",
+                   {"prds": ["00002-b.md", "00003-c.md"]})
+    assert response["result"]["prd"] == "00003-c.md"
+
+
+def test_completed_prd_base_removed(tmp_path, monkeypatch):
+    root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
+    commit_with_private_ignored(root, monkeypatch)
+    store = make_store(root)
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    bind_full_lane(store)
+    assert "00002-b.md" in store.read()["workflow"]["batch"]["prd_bases"]
+    run(lifecycle.handoff, store, "phase.handoff",
+        {"phase": "build", "next_phase": "review", "outcome": "tasks_done"})
+    store.transaction(lambda state: add_round_close(root, state, "converged"))
+    run(lifecycle.handoff, store, "phase.handoff",
+        {"phase": "review", "next_phase": "done", "outcome": "converged"})
+    run(lifecycle.complete, store, "prd.complete", {})
+    assert "00002-b.md" not in store.read()["workflow"]["batch"]["prd_bases"]
+
+
+def test_enter_after_256_completions_allowed(tmp_path, monkeypatch):
+    """Each completion frees its slot, so the map never grows past 256."""
+    root = make_root(tmp_path,
+                     backlog={"00002-b.md": prd_text(), "00003-c.md": prd_text()})
+    commit_with_private_ignored(root, monkeypatch)
+    store = make_store(root)
+
+    def seed(state: dict) -> None:
+        state["workflow"]["batch"]["prd_bases"] = {
+            f"{index:05d}-x.md": {"base": "a" * 40, "legacy": False,
+                                  "codex_implemented": False, "gate_argv": None,
+                                  "verification_required": False}
+            for index in range(255)}
+
+    store.transaction(seed)
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    bind_full_lane(store)
+    run(lifecycle.handoff, store, "phase.handoff",
+        {"phase": "build", "next_phase": "review", "outcome": "tasks_done"})
+    store.transaction(lambda state: add_round_close(root, state, "converged"))
+    run(lifecycle.handoff, store, "phase.handoff",
+        {"phase": "review", "next_phase": "done", "outcome": "converged"})
+    run(lifecycle.complete, store, "prd.complete", {})
+    # The completion above freed its slot, so a 256th PRD still fits.
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00003-c.md"]})
+    bases = store.read()["workflow"]["batch"]["prd_bases"]
+    assert len(bases) == 256
+    assert "00002-b.md" not in bases and "00003-c.md" in bases
+
+
+def test_enter_refuses_a_new_base_when_the_map_is_full(tmp_path, monkeypatch):
+    root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
+    _git_commit(root, monkeypatch, "initial")
+    store = make_store(root)
+
+    def seed(state: dict) -> None:
+        state["workflow"]["batch"]["prd_bases"] = {
+            f"{index:05d}-x.md": {"base": "a" * 40, "legacy": False,
+                                  "codex_implemented": False, "gate_argv": None,
+                                  "verification_required": False}
+            for index in range(256)}
+
+    store.transaction(seed)
+    before = store.read()
+    with pytest.raises(ProtocolError) as caught:
+        run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    assert caught.value.code == "bases_full"
+    assert store.read() == before
+
+
+def _stall_and_return_to_backlog(root: Path, store, prd: str) -> None:
+    files.stall(store, project_root=root, prd=prd, site="s", detail="d")
+    (root / files.PRD_ROOT / "hold" / prd).rename(root / files.PRD_ROOT / "backlog" / prd)
+
+
+def test_reentry_keeps_pre_stall_production_commit(tmp_path, monkeypatch):
+    root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
+    base = _git_commit(root, monkeypatch, "initial")
+    store = make_store(root)
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    _stall_and_return_to_backlog(root, store, "00002-b.md")
+    _git_commit(root, monkeypatch, "later, unrelated")
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    assert store.read()["workflow"]["work"]["start_commit"] == base
+
+
+def test_reentry_reviews_full_lane(tmp_path, monkeypatch):
+    root = make_root(tmp_path, backlog={"00002-b.md": solo_prd_text()})
+    _git_commit(root, monkeypatch, "initial")
+    store = make_store(root)
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    code_lane = store.read()["workflow"]["work"]["code_lane"]["lane"]
+    assert code_lane == "solo", "control: the fixture PRD classifies as solo"
+    _stall_and_return_to_backlog(root, store, "00002-b.md")
+    _git_commit(root, monkeypatch, "later, unrelated")
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    work = store.read()["workflow"]["work"]
+    assert work["lane_escalated"] == {"from": code_lane, "signal": "reentry"}
+    assert lane.floor(work) == "full"
+
+
+def test_reentry_at_older_commit_refused(tmp_path, monkeypatch):
+    root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
+    _git_commit(root, monkeypatch, "initial")
+    store = make_store(root)
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    files.stall(store, project_root=root, prd="00002-b.md", site="s", detail="d")
+    (root / files.PRD_ROOT / "hold" / "00002-b.md").rename(
+        root / files.PRD_ROOT / "backlog" / "00002-b.md")
+    _orphan_commit(root, monkeypatch, "divergent history")
+    before = store.read()
+    with pytest.raises(ProtocolError) as caught:
+        run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    assert caught.value.code == "base_diverged"
+    assert store.read() == before
+
+
+def test_legacy_stall_reentry_stays_legacy(tmp_path, monkeypatch):
+    root = make_root(tmp_path, wip={"00002-b.md": prd_text()})
+    base = _git_commit(root, monkeypatch, "initial")
+    legacy_work = {**work("00002-b.md"), "start_commit": base}
+    store = make_store(root, work=legacy_work)
+    files.stall(store, project_root=root, prd="00002-b.md", site="s", detail="d")
+    assert store.read()["workflow"]["batch"]["prd_bases"]["00002-b.md"]["legacy"] is True
+    (root / files.PRD_ROOT / "hold" / "00002-b.md").rename(
+        root / files.PRD_ROOT / "backlog" / "00002-b.md")
+    _git_commit(root, monkeypatch, "later, unrelated")
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    restored = store.read()["workflow"]["work"]
+    assert "prd_sha256" not in restored and "code_lane" not in restored
+    assert restored["start_commit"] == base
+
+
+def test_reentry_keeps_codex_participation(tmp_path, monkeypatch):
+    root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
+    _git_commit(root, monkeypatch, "initial")
+    store = make_store(root)
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+
+    def mark_codex(state: dict) -> None:
+        state["workflow"]["work"]["codex_implemented"] = True
+
+    store.transaction(mark_codex)
+    _stall_and_return_to_backlog(root, store, "00002-b.md")
+    assert store.read()["workflow"]["batch"]["prd_bases"]["00002-b.md"][
+        "codex_implemented"] is True
+    _git_commit(root, monkeypatch, "later, unrelated")
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    assert store.read()["workflow"]["work"]["codex_implemented"] is True
+
+
+def test_reentry_keeps_gate_command_and_waiver_refusal(tmp_path, monkeypatch):
+    root = make_root(tmp_path, backlog={"00002-b.md": prd_text()})
+    _git_commit(root, monkeypatch, "initial")
+    store = make_store(root)
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+
+    def mark_gate(state: dict) -> None:
+        state["workflow"]["work"]["gate_argv"] = ["pytest", "-q"]
+        state["workflow"]["verification"] = [_verification_row()]
+
+    store.transaction(mark_gate)
+    _stall_and_return_to_backlog(root, store, "00002-b.md")
+    entry = store.read()["workflow"]["batch"]["prd_bases"]["00002-b.md"]
+    assert entry["gate_argv"] == ["pytest", "-q"]
+    assert entry["verification_required"] is True
+    _git_commit(root, monkeypatch, "later, unrelated")
+    run(lifecycle.enter, store, "prd.enter", {"prds": ["00002-b.md"]})
+    reentered = store.read()["workflow"]
+    assert reentered["work"]["gate_argv"] == ["pytest", "-q"]
+    assert reentered["batch"]["prd_bases"]["00002-b.md"]["verification_required"] is True
 
 
 if __name__ == "__main__":

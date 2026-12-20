@@ -4,9 +4,11 @@
     "workflow.lifecycle.v1",
     "workflow.tasks.v1",
     "workflow.policy.v1",
-    "workflow.jobs.v1"
+    "workflow.jobs.v1",
+    "workflow.reviews.v1",
+    "workflow.verification.v1"
   ],
-  "fixture_digest": "778a56ea89b77a87050b0dfa4abe06e6a8b5e6dfd8de0bf8d638100ae9854481",
+  "fixture_digest": "06d3cb9cd445fccd01d15221ae2dca7cc5bb81a05e2f3d3de15c009855634a23",
   "operations": [
     "workflow.open",
     "owner.acquire",
@@ -27,9 +29,12 @@
     "job.plan",
     "job.claim",
     "job.record_exit",
-    "job.next"
+    "job.next",
+    "review.record_stage",
+    "review.close",
+    "verification.record"
   ],
   "package_version": "0.10.0",
   "protocol_major": 1,
-  "schema_digest": "8e8ca46323a6ec4ddef69a40fe0109dd83c646e473252334cf378fb10dcb8eae"
+  "schema_digest": "03179df2c63c4656a7b91a740ed658cc8f4dc8a0b39198fec7eb67ca02c7b0df"
 }

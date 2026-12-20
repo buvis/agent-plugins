@@ -5,10 +5,11 @@ lane: full
 rework_cap: 3
 plan_expansion: allow
 eligibility: ls docs/dev/project-management/prds/done/00020-* # link-ok: lifecycle output
+ledger_keys: ["4d86491b9bf0", "037910c9ba0a", "fe83d3e80bda"]
 ---
 # Autopilot controller custody discharge and deferral drain
 
-Source: split from [PRD 00020](../wip/00020-autopilot-controller-review-v1.md) on 2026-12-05, after its third design review failed (see the 00020 design Review log, items v3-5 and d3s-6, d3s-9 and the custody and drain sections of `../../designs/00020-autopilot-controller-review-v1-design-split-attempt-2.md`).
+Source: split from [PRD 00020](../done/00020-autopilot-controller-review-v1.md) on 2026-12-05, after its third design review failed (see the 00020 design Review log, items v3-5 and d3s-6, d3s-9 and the custody and drain sections of `../../designs/00020-autopilot-controller-review-v1-design-split-attempt-2.md`).
 
 ## Overview
 
@@ -30,6 +31,12 @@ A reverted critical range discharges with tree proof; every deferral reaches the
 - **Inputs**: AP 00020 custody rows, git state, operator actor.
 - **Outputs**: Discharged custody rows whose findings and follow-up move to the deferrals.
 - **Behavior**: Port CLI-119, CLI-120 and CLI-177..184 (`autopilot custody`, `list`, `resolve`). `revert` and `branch-and-revert` require tree proof at HEAD with toplevel-anchored literal pathspecs (`:(top,literal)`). `accept` stays refused until AP 00016 supplies an attended credential. A stub follow-up binds by `custody_op_id`. Discharge copies findings, follow-up and discharge identity into `batch.review_deferrals`; evicting a discharged row then loses nothing.
+
+#### Feature: Stall opens custody (design rule a6-d1-1)
+- **Description**: `prd.stall` at any site, not only `cap_critical`, opens custody when the PRD has an open review stage whose job exited `critical_exited`.
+- **Inputs**: Open stage with `critical_exited`, the stall request.
+- **Outputs**: A custody row (site `cap_critical`) written in the stall commit; the stage is cleared in the same commit.
+- **Behavior**: Today `prd.stall` at another site clears the stage and opens no custody (`protocol.py:530`), so the critical finding loses custody. Deferred from PRD 00020 cycle 3 by user decision 2026-12-13. The rule: a stall with an open stage that has `critical_exited` opens custody (site `cap_critical`) in the stall commit.
 
 ### Capability: Deferrals
 
@@ -84,7 +91,8 @@ AP 00020 completed (custody rows, `batch.review_deferrals`, bounded git runner).
 
 ### Phase 1: Core
 **Tasks**:
-- [ ] Implement custody record and discharge with tree proof. (depends on: Phase 0) — Acceptance: custody_revert_proven, custody_reintroduction_refused (nested project), custody_accept_refused, custody_findings_transferred.
+- [ ] Implement custody record and discharge with tree proof. (depends on: Phase 0) — Acceptance: custody_revert_proven, custody_reintroduction_refused (nested project), custody_accept_refused, custody_findings_transferred, stall_with_exited_critical_at_cap_opens_custody (a stall at a site other than `cap_critical` with a `critical_exited` stage opens custody in the stall commit).
+- [ ] Preserve pending critical custody across park, including after escalation. Refuse entry at 63 custody rows to reserve the last slot. (depends on: Phase 0) Acceptance: exercise stall, park and re-entry through the CLI. Check custody survives loss of the open stage, replay creates no second row, and entry succeeds at 62 rows but refuses at 63. PRD 00124 owns the verification waiver after re-entry.
 - [ ] Implement the deferral drain and ledger capacity. (depends on: Phase 1 task 1) — Acceptance: drain_exact_row, drain_inactive_prd, drain_replay_after_commit, ledger_full_refused_before_rename, ledger_rotate_frees_capacity.
 
 **Exit Criteria**: Named task scenarios pass.

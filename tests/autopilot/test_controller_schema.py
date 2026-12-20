@@ -140,7 +140,7 @@ class SchemaTest(unittest.TestCase):
     def test_workflow_reserves_cannot_be_extended_or_populated(self) -> None:
         changes = (("batch", {}), ("work", {}), ("tasks", ["task"]),
                    ("recovery", {}), ("jobs", ["job"]),
-                   ("review", {"cap": 1}), ("review", {"cap": True}),
+                   ("review", {"cap": True}),
                    ("review", {"cap": 2, "cap_extra": 2}),
                    ("tasks", ["first", "last"]))
         for key, replacement in changes:

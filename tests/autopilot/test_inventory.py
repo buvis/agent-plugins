@@ -126,7 +126,8 @@ def derived_class(row: dict) -> str | None:
         return "advanced-runtime"
     if row["owner_repository"] != "buvis/agent-plugins":
         return None
-    if row["delivery_prd"] in ("00016", "00018", "00019", "00020", "00021"):
+    # 00111, 00114 and 00116 are the split PRDs of PRD 00020 that own map rows.
+    if row["delivery_prd"] in ("00016", "00018", "00019", "00020", "00021", "00111", "00114", "00116"):
         return "controller-dependent"
     if row["delivery_prd"] in ("00002", "00012", "00013", "00014"):
         return "local"
@@ -481,6 +482,7 @@ def test_coverage_accepts_every_correspondence_and_empty_input() -> None:
 
 @pytest.mark.parametrize(("repository", "prd", "owned"), [
     ("ovcaq", "00099", True), ("lantern", "00001", True), ("agent-plugins", "00021", True),
+    ("agent-plugins", "00111", True), ("agent-plugins", "00114", True), ("agent-plugins", "00116", True),
     ("agent-plugins", "00002", True), ("agent-plugins", "00017", False), ("agent-plugins", "000120", False),
     ("ovcaq-archive", "00059", False), ("agent-plugins-x", "00012", False),
 ])
@@ -488,6 +490,11 @@ def test_rows_outside_00015_take_their_class_from_the_owner_pair(repository: str
     mapping, owner_classes, capabilities = synthetic()
     mapping["behaviors"][-1].update(owner_repository=f"buvis/{repository}", delivery_prd=prd)
     assert coverage_problems(mapping, owner_classes, capabilities) == ([] if owned else ["BEH-4"])
+
+
+@pytest.mark.parametrize("prd", ["00020", "00111", "00114", "00116"])
+def test_split_prds_of_00020_keep_its_controller_dependent_class(prd: str) -> None:
+    assert derived_class({"owner_repository": "buvis/agent-plugins", "delivery_prd": prd}) == "controller-dependent"
 
 
 def test_unavailable_commands_take_only_local_rows() -> None:

@@ -132,6 +132,14 @@ class TaskFinishLeaseEpochTest(OwnerCLITest):
     def setUp(self) -> None:
         super().setUp()
         _, _, self.operator = self.bootstrap()
+        # task.replace needs work.phase == "build": enter a PRD and bind lane full
+        prds = self.root / "docs" / "dev" / "project-management" / "prds"
+        (prds / "wip").mkdir(parents=True, exist_ok=True)
+        (prds / "wip" / "00002-b.md").write_text("---\n---\n# PRD\n")
+        enter = self.request(self.operator, "prd.enter", "enter-00002-b.md",
+                             {"prds": ["00002-b.md"]})
+        self.response(self.apply(enter, self.operator))
+        self.call("policy.bind", {"lane": "full", "reason": "design"})
 
     def call(self, name: str, payload: dict) -> tuple[dict, dict]:
         request = self.request(self.operator, name, f"{name}-{self.state()['revision']}",

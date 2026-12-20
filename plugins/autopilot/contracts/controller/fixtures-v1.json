@@ -607,6 +607,104 @@
       "expected_error": null
     },
     {
+      "name": "review-record-stage",
+      "definition": "request",
+      "input": {
+        "protocol_major": 1,
+        "operation": "review.record_stage",
+        "request_id": "review-record-stage-synthetic",
+        "expected_revision": 3,
+        "project_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workflow_id": "workflow-synthetic",
+        "actor_id": "owner-synthetic",
+        "job_id": null,
+        "lease_epoch": 1,
+        "payload": {
+          "execution_profile": "source-parity",
+          "allowed_inputs": {
+            "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "input_refs": [
+              "prd:docs/dev/project-management/prds/wip/00002-b.md"
+            ],
+            "per_job": {
+              "alice": [
+                "prd:docs/dev/project-management/prds/wip/00002-b.md"
+              ]
+            }
+          },
+          "builder_session_refs": [
+            "builder-alpha"
+          ]
+        }
+      },
+      "valid": true,
+      "expected_error": null
+    },
+    {
+      "name": "verification-record",
+      "definition": "request",
+      "input": {
+        "protocol_major": 1,
+        "operation": "verification.record",
+        "request_id": "verification-record-synthetic",
+        "expected_revision": 3,
+        "project_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workflow_id": "workflow-synthetic",
+        "actor_id": "owner-synthetic",
+        "job_id": null,
+        "lease_epoch": 1,
+        "payload": {
+          "artifact": {
+            "path": "docs/dev/tmp/verification.json",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          }
+        }
+      },
+      "valid": true,
+      "expected_error": null
+    },
+    {
+      "name": "review-close",
+      "definition": "request",
+      "input": {
+        "protocol_major": 1,
+        "operation": "review.close",
+        "request_id": "review-close-synthetic",
+        "expected_revision": 3,
+        "project_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workflow_id": "workflow-synthetic",
+        "actor_id": "owner-synthetic",
+        "job_id": null,
+        "lease_epoch": 1,
+        "payload": {
+          "evidence": {
+            "schema_version": 1
+          },
+          "rework_group_ids": [
+            "g-1"
+          ],
+          "rework_tasks": [
+            {
+              "group_id": "g-1",
+              "id": "fix-1",
+              "subject": "Fix g-1"
+            }
+          ],
+          "deferred_finding_ids": [
+            "review-s1-alice-a1/L1"
+          ],
+          "dismissed": [
+            {
+              "finding_id": "review-s1-alice-a1/L2",
+              "reason": "not a defect"
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "expected_error": null
+    },
+    {
       "name": "open-result",
       "definition": "response",
       "input": {
@@ -1213,6 +1311,106 @@
         "lease_epoch": 1,
         "payload": {
           "job_id": "job-synthetic"
+        }
+      },
+      "valid": false,
+      "expected_error": "invalid_request"
+    },
+    {
+      "name": "review-record-stage-caller-context",
+      "definition": "request",
+      "input": {
+        "protocol_major": 1,
+        "operation": "review.record_stage",
+        "request_id": "review-record-stage-caller-context-synthetic",
+        "expected_revision": 3,
+        "project_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workflow_id": "workflow-synthetic",
+        "actor_id": "owner-synthetic",
+        "job_id": null,
+        "lease_epoch": 1,
+        "payload": {
+          "execution_profile": "source-parity",
+          "allowed_inputs": {
+            "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "input_refs": [
+              "prd:docs/dev/project-management/prds/wip/00002-b.md"
+            ],
+            "per_job": {
+              "alice": [
+                "prd:docs/dev/project-management/prds/wip/00002-b.md"
+              ]
+            }
+          },
+          "builder_session_refs": [
+            "builder-alpha"
+          ],
+          "context": {
+            "lane": "solo"
+          }
+        }
+      },
+      "valid": false,
+      "expected_error": "invalid_request"
+    },
+    {
+      "name": "review-close-dismissal-without-reason",
+      "definition": "request",
+      "input": {
+        "protocol_major": 1,
+        "operation": "review.close",
+        "request_id": "review-close-dismissal-without-reason-synthetic",
+        "expected_revision": 3,
+        "project_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workflow_id": "workflow-synthetic",
+        "actor_id": "owner-synthetic",
+        "job_id": null,
+        "lease_epoch": 1,
+        "payload": {
+          "evidence": {
+            "schema_version": 1
+          },
+          "rework_group_ids": [
+            "g-1"
+          ],
+          "rework_tasks": [
+            {
+              "group_id": "g-1",
+              "id": "fix-1",
+              "subject": "Fix g-1"
+            }
+          ],
+          "deferred_finding_ids": [
+            "review-s1-alice-a1/L1"
+          ],
+          "dismissed": [
+            {
+              "finding_id": "review-s1-alice-a1/L2"
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "expected_error": "invalid_request"
+    },
+    {
+      "name": "verification-record-uppercase-digest",
+      "definition": "request",
+      "input": {
+        "protocol_major": 1,
+        "operation": "verification.record",
+        "request_id": "verification-record-uppercase-digest-synthetic",
+        "expected_revision": 3,
+        "project_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workflow_id": "workflow-synthetic",
+        "actor_id": "owner-synthetic",
+        "job_id": null,
+        "lease_epoch": 1,
+        "payload": {
+          "artifact": {
+            "path": "docs/dev/tmp/verification.json",
+            "sha256": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+          }
         }
       },
       "valid": false,
@@ -2085,7 +2283,7 @@
           "work": null,
           "tasks": [],
           "review": {
-            "cap": 3
+            "cap": -1
           },
           "recovery": null,
           "jobs": []
@@ -3112,6 +3310,44 @@
       "expected": [
         "no receipt or revision/credential changes",
         "never successful stub"
+      ]
+    },
+    {
+      "name": "forged_job_identity",
+      "setup": [
+        "full-lane PRD staged in review through main.py apply",
+        "one reviewer row claimed by the caller"
+      ],
+      "action": "apply job.record_exit reporting a build session, then review.close naming an unplanned job and a result whose session differs from the recorded exit",
+      "expected_error": "rejected_evidence",
+      "expected": [
+        "refused: session_forbidden, attempt_history_mismatch and result_not_bound on stderr",
+        "schema-valid response; state and receipts unchanged"
+      ]
+    },
+    {
+      "name": "live_reviewer_rejected",
+      "setup": [
+        "full-lane PRD staged in review",
+        "one reviewer row claimed and still running (no exit fact)"
+      ],
+      "action": "apply review.close whose evidence reports a completed result for the live reviewer",
+      "expected_error": "rejected_evidence",
+      "expected": [
+        "refused: reviewer_not_finished on stderr",
+        "schema-valid response; state and receipts unchanged"
+      ]
+    },
+    {
+      "name": "missing_lens_rejected",
+      "setup": [
+        "full-lane PRD in review with every roster job exited clean"
+      ],
+      "action": "apply review.record_stage whose grant omits a roster lens, then review.close whose evidence omits that lens's result",
+      "expected_error": "rejected_evidence",
+      "expected": [
+        "refused: inputs_insufficient and attempt_history_mismatch on stderr",
+        "schema-valid response; state and receipts unchanged"
       ]
     }
   ],

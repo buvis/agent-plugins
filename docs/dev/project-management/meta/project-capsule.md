@@ -1,8 +1,34 @@
 # Project Capsule: buvis agent-plugins
 
-Generated: 2026-12-03
+Generated: 2026-12-05
 
-## 2026-12-03 AP00015 work-start catchup (read this first)
+## 2026-12-05 AP00020 catchup (fourth design attempt)
+
+Split again 2026-12-05 by risk: custody discharge and the deferral drain moved to backlog PRD 00116 (first numbered 00113, renumbered at this catchup because origin/master `cccd16e` already took 00113 for `00113-autopilot-controller-ruff-clean-v1.md`; the 00111 eligibility glob `done/00113-*` would have matched the wrong PRD; 00115 went to intake `00115-codex-read-only-sandbox-under-seatbelt` at `d682b7c`); the cap regression check and AP 00019 legacy adoption moved to backlog PRD 00114. The core design (`designs/00020-...-design.md`, attempt 3 kept as `-design-split-attempt-2.md`) was drafted but its review never ran, so `autopilot enter` stopped at `design_review_log_empty`; this session runs the design-solution review on that draft. Branch is 12 commits behind origin/master (docs, AP 00017 probes, 00104 done, intake 00107); no merge yet, branch diff is docs-only. GitHub: issues #22, #20, #19, #18; PRs #23, #17, #16, #15; master `Validate` green on latest runs. Related context: repo engram hits only AP00018 review files (0.016); portfolio query not run this time. Task restore: `no_tasks_dir`.
+
+Design status (2026-12-05, fourth attempt): the core design's review ran (claude, codex, codex) and failed: dispatch 1 found 2 blockers, dispatch 2 found 1 cardinal sin and 10 blockers, dispatch 3 found 1 cardinal sin and 9 blockers (d3-1..d3-10 in its Review log, most saying the dispatch-2 fixes were wrong or incomplete). The batch is PAUSED at `sub_skill_fail`. Codex dispatches ran with `-y` plus `git status` and sha256 checks (intake 00115). The deepest open item is d3-2: AP00012 review evidence has no per-attempt record that binds findings, verdicts and artifact hashes, so the controller cannot bind what a reviewer reported without a new envelope contract. Follow-up pass the same day: merged origin/master (`205a859`; branch now level), fixed non-blockers d1-3 and d2-13 in the design and PRDs 00020/00114/00116 (the d2-12 fix was reverted in the fifth attempt because it stranded the recovery marker; d2-12 is a recorded limit again). The merge exposed an ownership clash over `verification.record`, settled by the user on 2026-12-05: AP00020 owns the operation, its `workflow.verification` rows and `workflow.verification.v1`; PRD 00021 extends it with the `last-verification.json` projection the skills read and the controller-run gate (`6745c1e`). PRD 00108 (master) changes `scripts/verification._parse_summary`, which bears on d3-10.
+
+## 2026-11-30 AP00020 build catchup (read this first; older entries are history)
+
+Batch `202611301243` (fresh mint) runs AP00020 (controller review, lanes, evidence guards) in worktree `~/git/src/worktrees/agent-plugins/feature-00020-autopilot-controller-review` on `feature/00020-autopilot-controller-review`, fast-forwarded at catchup to origin/master `831c602` (picked up `d3bf21a` AP00014 R9/R10 receipt-task tests in `tools/autopilot/helper_map_successor.py`, and intakes 00108-00110). Branch diff vs origin/master is empty apart from the uncommitted backlog->wip PRD move. Full lane, `rework_cap: 3`, `default_model: opus`, design run (no design doc yet). custody_pending 0, catchup-probe skip list empty.
+
+Invariants for this PRD:
+- The suite carries one strict xfail that belongs to AP00020 review acceptance; this PRD must turn it green, not relabel it.
+- Any byte change under `plugins/autopilot/controller/` or the contracts stales `contracts/controller-v1.json`, its README digest, the successor receipt and the source map (the 2026-11-24 red). Re-seal last, never edit historical receipts.
+- All workflow, process and git tests use temp roots, never this batch's own `state.json`.
+- The registry task ports CLI-121..125 per `intake/processed/00094-triage-stub-numbers-on-default-branch/discovery.md`; AP00016 owns the post-loop handoff.
+
+GitHub (2026-11-30): open issues #22 (autoclaude loop resumed onto an interactive session's state after a memory wait; new), #20, #19, #18; open PRs #21 (00104 drift row), #17, #16, #15; no releases. Master `Validate` green on latest runs, one in progress. Related context (topic `autopilot controller review lanes and evidence guards`): repo hits are generic guard functions (`actors.py:448`, `owner.py:200`, `test_interception_push_grammar.py:88`) and `discovery/00011-autopilot-agent-plugins-port.md:96` (inventory matrix, 0.0161); portfolio adds only cellar transcripts. Portfolio `engram status` (exit 1, expected): memory stale=6/dead=0, transcripts stale=8/dead=14307, prd stale=3/dead=117, code stale=19/dead=66. Task restore not run (autopilot owns the task list). Review harvest exit 1 (the usual frontmatter-less legacy files).
+
+Split (2026-12-03, user chose option 1): the registry (CLI-121..125, intake 00094) moved to backlog PRD 00111 and the semantic wave guards to backlog PRD 00112; 00020 keeps review, lanes, custody and verification, and its reseal task reassigns the CLI-121..125 source-map rows to 00111. 00094 and 00016 now wait on 00111. The failed design is kept as `designs/00020-autopilot-controller-review-v1-design-pre-split.md`; the design step reruns on the narrowed PRD. Open for 00111: whether the conditional publish may use `--force-with-lease` (force push needs user approval).
+
+Design status (2026-12-04): the narrowed design failed its 3-dispatch review too (dispatches found 6, 12 and 10 serious items; d3s-1..d3s-10 stay open in its Review log); the batch is PAUSED at `sub_skill_fail` again. The deepest open item, d3s-1, is a scope question: the PRD asks for "actual command exit/output", but the controller never runs the gate and only checks caller-written artifacts; running the gate is `autopilot verify` (CLI-074, AP00021). Reviewer origin and prompt content are accepted as claimant-reported until AP00016 (codex confirmed that rejection twice).
+
+Design status (2026-12-05): user chose to move gate-run proof to AP00021 (PRD 00020 line 40, PRD 00021 new feature). The third design run (`designs/00020-...-design.md`, attempt 2 kept as `-design-split-attempt-1.md`) also failed: rounds found 3, then 14, then 13 serious items; v3-1..v3-13 stay open. The design has grown to about 1,300 lines; each fix exposes new edge cases in recovery, regression parity and coordinator binding. The batch is PAUSED at `sub_skill_fail`.
+
+Design status (2026-11-30): `designs/00020-autopilot-controller-review-v1-design-pre-split.md` (then `-design.md`) failed its 3-dispatch review (dispatch 3 left 2 cardinal sins and 16 blockers, listed d3-1..d3-18 in its Review log); the batch is PAUSED at `sub_skill_fail`. Codex read-only sandbox cannot start under Seatbelt here; dispatches 2 and 3 ran with `-y` and the tree was verified unchanged. Key facts for the next attempt: the controller package is unpublished (README:328), AP00016 owns job credentials, the controller reuses `scripts/review_evidence.check_evidence` (codex reproduced all 55 AP00012 fixture outcomes with it), and `dirty_tree._git` has no timeout.
+
+## 2026-12-03 AP00015 work-start catchup (history; AP00015 is done on master)
 
 Full catchup (cache 3 days old). Same batch `202611301243`, same worktree and branch. Design (`designs/00015-autopilot-workflow-parity-v1-design.md`, 978 lines) and the 17-task plan are committed (`be356ac`, `25d4495`); no task started, `work_start_sha` unset. `origin/master` is now three commits past the fork point `03cbea7`: `d3bf21a`, `831c602`, `2664db6` (docs: verification.record task in PRD 00021). None touches files this PRD's tasks list. GitHub (2026-12-03): issues #22, #20, #19, #18 unchanged; PRs #23 (dependabot setup-python 7.1.0, new), #21, #17, #16, #15; no releases. Master `Validate` green (2026-12-01); the dependency branches fail CI (routine, pre-merge). Related context: repo hits AP00016 (0.0164), specflow discovery 00001:310 (0.0161), AP00017 (0.0159), AP00019 done (0.0156), AP00014 v2 done (0.0154) - nothing new. Portfolio stamp (exit 1): memory stale=8/dead=0, transcripts stale=8/dead=17324, prd stale=4/dead=162, code stale=25/dead=99. Index and harvest not re-run this refresh.
 
@@ -127,9 +153,14 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 
 ## Active Work
 
+### Batch 202611301243 (AP00020, 2026-12-13)
+- [x] 00020-autopilot-controller-review-v1.md (done, 3 cycles, 21/21 tasks; 49 deferred items, 25 hold stubs minted: 00119-00143)
+
+Observations: cycle 3 hit the rework cap, then converged; the remaining deferred items are in `autopilot/deferred/202611301243-deferred.json`. A deferred record needs `issue` text or `render report` exits 12.
+
 ### Batch 202611301243 (AP00015, 2026-11-30)
 - [x] 00015-autopilot-workflow-parity-v1.md (done, 3 cycles; converged at cycle 3 with tail sweep task 24 on `feature/00015-autopilot-workflow-parity`; 1 low deferred note on codex-run.sh sandbox-marker scan scope)
-- [ ] backlog: 00016, 00017, 00020, 00021, 00094, 00096, 00097, 00104
+- [ ] backlog: 00016, 00017, 00021, 00094, 00096, 00097, 00104
 
 Observations: the 14 MB source map must be edited through map_slice.py or scratch scripts; the procedure receipt must be re-minted after the last package byte change.
 

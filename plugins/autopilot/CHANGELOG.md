@@ -36,6 +36,8 @@
 
 ### Added
 
+- **autopilot**: Implement the controller's `workflow.reviews.v1` and `workflow.verification.v1` capabilities: `review.record_stage`, `review.close` and `verification.record` are now available operations, bringing the implemented total to 23 operations across seven capabilities. The controller never launches processes, and exit facts never replace review acceptance. No host execution or certification is claimed.
+- **autopilot**: A receiptless `prd.park` replay is refused once a later non-defer ledger entry follows the original park, instead of being silently re-admitted as a proven replay.
 - **autopilot**: The `work` skill now runs one given task in a plain host instead of refusing: it runs the task file or card the caller names, takes the final suite run and its real output as evidence through the shipped verification runner, and runs the per-task Pat review as the host's native agent at the same model when the reviewer runner cannot start or log in, without spending a retry.
 - **autopilot**: A host without the controller's helpers builds role prompts by hand, checks Pat's reply against the reporting contract, counts reflow hunks and checks split test files by reading, does not route to Qwen, and reports a stall in the run report instead of writing it.
 - **autopilot**: Every `work` reference now has the same local path: a host without Qwen, Gemini or Codex runs the task on Claude at the task's tier and drops no mandatory review lens, the style-limit, test-shape and split-hygiene checks fall back to reading, and a task split records its subtasks and the original task's state in the task's evidence. A local gate-failure repair or escalation keeps the new description and tier in memory and leaves the stored task to the controller.

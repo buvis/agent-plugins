@@ -8,7 +8,7 @@ eligibility: ls docs/dev/project-management/prds/done/00020-* # link-ok: lifecyc
 ---
 # Autopilot controller cap regression check and legacy review adoption
 
-Source: split from [PRD 00020](../wip/00020-autopilot-controller-review-v1.md) on 2026-12-05, after its third design review failed (see the 00020 design Review log, items v3-1..v3-4, v3-10, v3-12, and the regression and legacy sections of `../../designs/00020-autopilot-controller-review-v1-design-split-attempt-2.md`).
+Source: split from [PRD 00020](../done/00020-autopilot-controller-review-v1.md) on 2026-12-05, after its third design review failed (see the 00020 design Review log, items v3-1..v3-4, v3-10, v3-12, and the regression and legacy sections of `../../designs/00020-autopilot-controller-review-v1-design-split-attempt-2.md`).
 
 ## Overview
 
