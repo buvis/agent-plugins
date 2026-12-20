@@ -33,17 +33,26 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       Merge soon: the next re-seal that lands on master makes this PR conflict again, and the seal must then be made again.
       CI note: the push that removed the conflict started CodeQL only. GitHub computed the merge state 13 minutes later
       and started no `Validate` run for that push. A later push starts it: check `gh run list --workflow Validate`.
-- [x] Delete branch feature/00015-autopilot-workflow-parity, local and remote (waiting for the merge of PR #41)
-      Do not delete it before this check passes, or CI on master fails:
-      read `package_revision` in the AP00015 receipt on `origin/master`, then
-      `git merge-base --is-ancestor <that id> origin/master` must exit 0.
-      Then run `git push origin --delete feature/00015-autopilot-workflow-parity` and
-      `git branch -D feature/00015-autopilot-workflow-parity`.
-      Done 2026-12-20, before the merge: the PRD 00020 landing moved the receipts of master to `f4002bc7`, which is in
-      master. All 25 commits that the receipts and the source map of `origin/master` name are in master; the same is true
-      for this branch and for each other local branch. Deleted on the remote and locally. The tip was `84cd633e`
-      (154 commits that master holds only as squash `7d0ceda6`, PR #32). No branch holds them now: a restore
-      (`git push origin 84cd633e:refs/heads/feature/00015-autopilot-workflow-parity`) works only until git prunes the local objects.
+      `Validate` run 50673997295 at `9fb49f5b` failed (111 tests) only because the old feature branch was deleted for
+      about 30 minutes (step below). The agent token cannot re-run a run; a push starts a new one.
+- [ ] Delete branch feature/00015-autopilot-workflow-parity (waiting for the user: decision below)
+      DO NOT DELETE THIS BRANCH NOW. CI on master and on each pull request needs it.
+      Eleven test files below `tests/autopilot` read nine old commits by id (`git show <id>:<path>`), for example
+      `test_procedures.py:654` (`d2070148`). Only this branch holds them: PR #32 was a squash (`7d0ceda6`).
+      CI fetches all branches, so the tests pass only while the branch is on the remote.
+      2026-12-20: an agent deleted the branch after a check of the receipts and the source map only. The `Validate`
+      run of PR #41 then failed with 111 tests, each on a missing commit. The branch is back on the remote and locally
+      at `84cd633e`. The receipt check (`package_revision` is in master) is necessary but not sufficient.
+      Full check before any deletion: list each 40-digit id in `tests`, `tools`, `plugins` and `scripts` of
+      `origin/master` that is a commit, and make sure that `git merge-base --is-ancestor <id> origin/master` exits 0.
+      Decision for the user (not asked yet), three options:
+      Option 1 (recommended): join the branch into the history of master with a merge that changes no file
+      (`git merge -s ours`), through its own pull request and a merge commit. Master did this for PRD 00020
+      (`9021c996`). Then the branch can go. Cost: 154 more commits in the history of master.
+      Option 2: keep the branch on the remote and say so in `AGENTS.md`. No history change, but CI depends on a
+      branch that looks stale, and a clone without it fails the tests.
+      Option 3: a PRD that makes the eleven test files read stored base text and not old commits. It removes the
+      cause, but it changes many tests and needs a review cycle.
 - [x] Purge the cycle-4 temp files (review cycle 5 has ended; the cycle-5 files `docs/dev/tmp/*00015c5*` go with them after the final cycle)
       Mine, all gitignored: `docs/dev/tmp/*00015c4*` and `docs/dev/tmp/pat-00015c4/`. Use `/purge-devtmp`.
       Keep `docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md` until the step below is done.
@@ -84,8 +93,11 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       Same blocker and same way to save as the step "Save PRD draft docs/dev/tmp/discovery-dirty-paths..." above: `/elicit-requirements <absolute path>`, then `/create-prd <number>` with `Scope: repo`.
       Done 2026-12-16: ledger rows for R4, R6, R7, R11, R12 (commit 0243975e); R8 added to the re-seal task of backlog PRD 00119 (same commit).
       `docs/dev/tmp/` is gitignored: do not purge the draft before the save.
-- [ ] Delete branch bugfix/00015-review-4 and remove this worktree (waiting for the merge of PR #41 and for the two Save PRD draft steps)
-      First: `git merge-base --is-ancestor 7e42344c origin/master` must exit 0. Then delete the branch on the remote and locally.
+- [ ] Delete branch bugfix/00015-review-4 and remove this worktree (waiting for the merge of PR #41)
+      It also waits for the two "Save PRD draft" steps.
+      First: `git merge-base --is-ancestor 7e42344c origin/master` must exit 0, and the full check of the step
+      "Delete branch feature/00015-autopilot-workflow-parity" must find no commit outside master.
+      Then delete the branch on the remote and locally.
       The worktree directory has the name of the old feature branch (`feature-00015-autopilot-workflow-parity`).
       Both drafts are in its gitignored `docs/dev/tmp/`: save them before the removal.
       `git worktree remove` fails in the sandbox: run `git worktree prune`, then request `/bin/rm -rf <directory>` through warrant.
