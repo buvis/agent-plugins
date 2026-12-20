@@ -31,6 +31,8 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       `7e42344c`. The three receipts (00018, 00014, 00015) now name `7e42344c`. Full suite at `7e42344c`: 4626 passed, 1 skipped.
       After the merge, `git merge-base --is-ancestor 7e42344c origin/master` must exit 0.
       Merge soon: the next re-seal that lands on master makes this PR conflict again, and the seal must then be made again.
+      CI note: the push that removed the conflict started CodeQL only. GitHub computed the merge state 13 minutes later
+      and started no `Validate` run for that push. A later push starts it: check `gh run list --workflow Validate`.
 - [x] Delete branch feature/00015-autopilot-workflow-parity, local and remote (waiting for the merge of PR #41)
       Do not delete it before this check passes, or CI on master fails:
       read `package_revision` in the AP00015 receipt on `origin/master`, then
