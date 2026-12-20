@@ -24,19 +24,24 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       Answer of the user, 2026-12-13: option 1, a merge commit.
 - [ ] Merge PR #41 (waiting for the user; CI must pass at the PR head first)
       Use "Create a merge commit". Do not squash and do not rebase (decided 2026-12-13, step above).
-      The receipt was re-sealed after review 5 and now names `c622ff78` (re-seal commit `b2223164`).
-      After the merge, `git merge-base --is-ancestor c622ff78 origin/master` must exit 0.
       State 2026-12-13 23:16: review 5 rows R2, R9, R10 are fixed in `c622ff78`. The patch review found nothing.
       The four reviewers did not review that commit; review 5, section Outcome, records this.
-- [ ] Delete branch feature/00015-autopilot-workflow-parity, local and remote (waiting for the merge of PR #41)
+      State 2026-12-20: master landed PRD 00020 with its own re-seal, and the PR conflicted in the three seal files.
+      Master is merged into this branch (`0ff03616`) and the seal is new: `7e42344c` pins the merge, `34eabf08` pins
+      `7e42344c`. The three receipts (00018, 00014, 00015) now name `7e42344c`. Full suite at `7e42344c`: 4626 passed, 1 skipped.
+      After the merge, `git merge-base --is-ancestor 7e42344c origin/master` must exit 0.
+      Merge soon: the next re-seal that lands on master makes this PR conflict again, and the seal must then be made again.
+- [x] Delete branch feature/00015-autopilot-workflow-parity, local and remote (waiting for the merge of PR #41)
       Do not delete it before this check passes, or CI on master fails:
       read `package_revision` in the AP00015 receipt on `origin/master`, then
       `git merge-base --is-ancestor <that id> origin/master` must exit 0.
       Then run `git push origin --delete feature/00015-autopilot-workflow-parity` and
       `git branch -D feature/00015-autopilot-workflow-parity`.
-      The same check applies before the deletion of `bugfix/00015-review-4`.
-      This worktree directory has the name of the feature branch but holds `bugfix/00015-review-4`. Remove it after the merge.
-      Before that removal, finish the step "Save PRD draft": the draft is in `docs/dev/tmp/` of this worktree.
+      Done 2026-12-20, before the merge: the PRD 00020 landing moved the receipts of master to `f4002bc7`, which is in
+      master. All 25 commits that the receipts and the source map of `origin/master` name are in master; the same is true
+      for this branch and for each other local branch. Deleted on the remote and locally. The tip was `84cd633e`
+      (154 commits that master holds only as squash `7d0ceda6`, PR #32). No branch holds them now: a restore
+      (`git push origin 84cd633e:refs/heads/feature/00015-autopilot-workflow-parity`) works only until git prunes the local objects.
 - [x] Purge the cycle-4 temp files (review cycle 5 has ended; the cycle-5 files `docs/dev/tmp/*00015c5*` go with them after the final cycle)
       Mine, all gitignored: `docs/dev/tmp/*00015c4*` and `docs/dev/tmp/pat-00015c4/`. Use `/purge-devtmp`.
       Keep `docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md` until the step below is done.
@@ -50,6 +55,9 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       `elicit-requirements` and `create-prd` stop a save while `docs/dev/project-management/autopilot/state.json`
       is present in the worktree of the session. It is present here (last change 2026-12-10, batch 202611301243)
       and in the main checkout. The review session has ended, so no run is active here.
+      2026-12-20: the file still names PRD 00015 in phase build. The batch went on elsewhere: PRD 00020 was built in
+      worktree `feature-00020-autopilot-controller-review` and is on master. The file here is stale, but the skills
+      stop on its presence, so the save still needs the word of the user.
       The draft has no number. Numbers above 00122 are in use on other refs.
       To save: the user confirms that the state file here is a leftover, or starts a session in a checkout
       without that file. Then run `/elicit-requirements <absolute path of the draft>` and
@@ -74,3 +82,8 @@ Follow-up of review cycle 4 of PRD 00015 (PR #41). Source: the final report of 2
       Same blocker and same way to save as the step "Save PRD draft docs/dev/tmp/discovery-dirty-paths..." above: `/elicit-requirements <absolute path>`, then `/create-prd <number>` with `Scope: repo`.
       Done 2026-12-16: ledger rows for R4, R6, R7, R11, R12 (commit 0243975e); R8 added to the re-seal task of backlog PRD 00119 (same commit).
       `docs/dev/tmp/` is gitignored: do not purge the draft before the save.
+- [ ] Delete branch bugfix/00015-review-4 and remove this worktree (waiting for the merge of PR #41 and for the two Save PRD draft steps)
+      First: `git merge-base --is-ancestor 7e42344c origin/master` must exit 0. Then delete the branch on the remote and locally.
+      The worktree directory has the name of the old feature branch (`feature-00015-autopilot-workflow-parity`).
+      Both drafts are in its gitignored `docs/dev/tmp/`: save them before the removal.
+      `git worktree remove` fails in the sandbox: run `git worktree prune`, then request `/bin/rm -rf <directory>` through warrant.
