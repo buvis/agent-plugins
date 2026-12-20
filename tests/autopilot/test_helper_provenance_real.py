@@ -111,7 +111,9 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
 # finished AP00020 branch: the review-policy-v1.json digest after the solo
 # policy revert, and the receipt pins of the procedure rows. Re-pinned once
 # more when the receipts moved to the commit that holds the landing fixes.
-OTHER_ASSETS_SHA = "86b77af6c88b896610c2ed85685235e7f421ff60cce3b36466191cbe202ed6f7"
+# Re-pinned for the merge of master into the AP00015 review-fix branch: the
+# blobs of the fixed procedure files and the receipt pins changed.
+OTHER_ASSETS_SHA = "57a88dd9cafc1a6ded2d43b9f54a2186dd22e15277023371729180d5af53d48d"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {

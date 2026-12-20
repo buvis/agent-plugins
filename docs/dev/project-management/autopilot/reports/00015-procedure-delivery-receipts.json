@@ -3,9 +3,9 @@
   "prd": "00015",
   "supersedes": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-    "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517"
+    "artifact_sha256": "60d8da074c13a80e3fe3b34b2206d8f35d1c1e64b69596d20a422e085c439008"
   },
-  "package_revision": "c622ff78f37302e8d8635d223dfbdab5ac79af2b",
+  "package_revision": "0ff03616ba53ca2397332da670c0bd743e26029e",
   "paths": [
     "plugins/autopilot/CHANGELOG.md",
     "plugins/autopilot/README.md",
@@ -80,17 +80,17 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 164.17
+      "duration_seconds": 193.96
     },
     {
       "task": "AP00015 capabilities contract, integrations, reports, review rosters and blind inputs",
       "tests": "tests/autopilot/test_integrations.py tests/autopilot/test_review_rosters.py tests/autopilot/test_blind_inputs.py tests/autopilot/test_inventory.py tests/autopilot/test_contract.py",
       "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_integrations.py tests/autopilot/test_review_rosters.py tests/autopilot/test_blind_inputs.py tests/autopilot/test_inventory.py tests/autopilot/test_contract.py -q --tb=line -p no:cacheprovider",
-      "passed": 312,
+      "passed": 319,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 3.76
+      "duration_seconds": 6.67
     },
     {
       "task": "AP00015 procedure receipt chain, provenance and resource closure",
@@ -100,7 +100,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 9.82
+      "duration_seconds": 17.49
     }
   ],
   "real_host": {
