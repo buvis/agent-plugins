@@ -2503,3 +2503,5 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1797673002,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797673045,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797673364,"phase":"paused","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797753049,"phase":"build","prd":"00021-autopilot-controller-records-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797760144,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
