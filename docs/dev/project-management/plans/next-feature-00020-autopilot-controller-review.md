@@ -32,3 +32,5 @@ Purpose: finish PRD 00020 (autopilot controller review) in this worktree. The st
 - [x] Triage hold stubs 00119-00143 in prds/hold/ (minted by the done gate of PRD 00020; promote or close each). Number clash: the plan above names master PRD 00119 (selection skips PRDs done upstream), and a stub here now has 00119. Renumber one before the land-00020 merge
 >>> - [ ] Fix the false 'lost' lens in the autopilot review-close (waiting for the user: the code is the installed plugin and the frozen buvis/claude-autopilot source, so a PRD in agent-plugins plugins/autopilot or a thaw must come first). _lens_states (cli/review_close.py:177-190) closes a persona that was never dispatched as 'lost'; it should close it as not-dispatched or skip it
   2026-12-16: the user chose the port. PRD 00146 is in the backlog on master at `18d79b64`. The open work is implementation after PRD 00020 lands. The cycle 3 replay verified that declaring Eve disabled reports her as skipped and preserves a real missing dispatch as lost.
+
+After PRD 00020 is done, I can start PRD 00118 in its own worktree from master
