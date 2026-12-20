@@ -470,7 +470,8 @@ def model_judge(model: str, rubric: str, evidence: dict, tested_model: str) -> d
         env={**os.environ, "CLAUDE_NESTED": "1", "_CLAUDE_NOTIFY_QUIET": "1"},
     )
     if result.returncode:
-        raise RecordError("judge could not finish")
+        tail = (result.stderr.strip() or result.stdout.strip())[-300:]
+        raise RecordError(f"judge could not finish (exit {result.returncode}): {tail}")
     events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
     init = next(
         (e for e in events if e.get("type") == "system" and e.get("subtype") == "init"),
