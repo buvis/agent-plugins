@@ -47,6 +47,14 @@ def identity(record: dict, results: Path) -> tuple[str, dict]:
     return digest, verdicts
 
 
+# A `notRun` reason that is itself a recorded host finding (denied tool, or a
+# child whose parent failed): the QA log and compatibility report carry it.
+RECORDED = (
+    "Claude turn did not succeed or requested denied permissions",
+    "continuation parent did not finish",
+)
+
+
 def latest_paths(results: Path) -> list[Path]:
     paths = []
     for host in run_matrix.HOSTS:
@@ -67,10 +75,13 @@ def catalog(results: Path) -> dict:
     data = {}
     for path in latest_paths(results):
         record = score.read_json(path)
-        if record.get("notRun") or record.get("brokenAt"):
+        reason = str(record.get("notRun") or "")
+        if record.get("brokenAt") or (reason and not reason.startswith(RECORDED)):
             raise score.RecordError(
                 "incomplete session: " + str(path.relative_to(results))
             )
+        if reason:
+            continue  # recorded host finding: no verdicts to review
         digest, verdicts = identity(record, results)
         data[path.relative_to(results).as_posix()] = {
             "host": record["host"],

@@ -88,6 +88,34 @@ class HostReviewTest(unittest.TestCase):
             review_matrix.required(batch, "claude-code")
 
 
+class IncompleteRecordTest(unittest.TestCase):
+    def catalog_with(self, **fields: object) -> dict:
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            record = score.read_json(
+                score.ROOT / "tests/specflow/fixtures/results/manual.json"
+            )
+            record.update(fields)
+            path = root / "claude-code" / "one" / "1.json"
+            path.parent.mkdir(parents=True)
+            score.write_json(path, record)
+            with mock.patch.object(review_matrix, "latest_paths", return_value=[path]):
+                return review_matrix.catalog(root)
+
+    def test_recorded_host_finding_needs_no_review(self) -> None:
+        for reason in review_matrix.RECORDED:
+            self.assertEqual(self.catalog_with(notRun=reason + ": x"), {})
+
+    def test_collection_failure_and_broken_session_still_block(self) -> None:
+        with self.assertRaises(score.RecordError):
+            self.catalog_with(notRun="probe timed out")
+        with self.assertRaises(score.RecordError):
+            self.catalog_with(brokenAt=2)
+
+
 class BatchScoringTest(unittest.TestCase):
     def test_peer_reviews_gate_scores_and_changed_evidence_invalidates_batch(
         self,
