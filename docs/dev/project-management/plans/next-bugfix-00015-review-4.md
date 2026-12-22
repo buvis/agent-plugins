@@ -27,41 +27,37 @@ Reviewed on 2026-12-22: the finished steps come first, then the open steps in ex
 - [x] Purge the cycle-4 temp files
       Dropped 2026-12-13: `/purge-devtmp` works by age (seven days) and takes no path filter.
       All of `docs/dev/tmp/` goes when this worktree is removed (last step).
->>> - [ ] Decide: how to end the need of CI for branch feature/00015-autopilot-workflow-parity
-      DO NOT DELETE THIS BRANCH NOW. CI on master and on each pull request needs it.
-      Eleven test files below `tests/autopilot` read nine old commits by id (`git show <id>:<path>`), for example
-      `test_procedures.py:654` (`d2070148`). Only this branch holds them: PR #32 was a squash (`7d0ceda6`).
+- [x] Decide: how to end the need of CI for branch feature/00015-autopilot-workflow-parity
+      Cause: eleven test files below `tests/autopilot` read nine old commits by id (`git show <id>:<path>`), for
+      example `test_procedures.py:654` (`d2070148`). Only that branch held them: PR #32 was a squash (`7d0ceda6`).
       CI fetches all branches and tags (`fetch-depth: 0`), so the tests pass only while a remote ref holds the commits.
       2026-12-20: an agent deleted the branch after a check of the receipts and the source map only. The `Validate`
-      run of PR #41 then failed with 111 tests, each on a missing commit. The branch is back on the remote and locally
-      at `84cd633e`. The receipt check (`package_revision` is in master) is necessary but not sufficient.
-      Full check before any deletion: list each 40-digit id in `tests`, `tools`, `plugins` and `scripts` of
-      `origin/master` that is a commit, and make sure that `git merge-base --is-ancestor <id> origin/master` exits 0.
-      Checked 2026-12-22: the branch is on the remote at `84cd633e`, 154 of its commits are outside master, and
-      PR #41 does not hold them (`git merge-base --is-ancestor 84cd633e HEAD` exits 1).
-      Decision for the user, four options:
-      Option 1 (recommended): join the branch into the history of master with a merge that changes no file
-      (`git merge -s ours`). Make it on this branch, so that it lands with the merge commit of PR #41. Master did
-      this for PRD 00020 (`9021c996`). Then delete the branch. Cost: 154 more commits in the history of master,
-      and that cannot be undone.
-      Option 2: put a tag on `84cd633e` and delete the branch. No history change, and it can be undone. But the
-      tests then depend on a tag, a clone without tags fails them, and each later squashed branch needs its own tag.
-      Option 3: keep the branch on the remote and say so in `AGENTS.md`. No history change, but CI depends on a
-      branch that looks stale, and a clone without it fails the tests.
-      Option 4: a PRD that makes the eleven test files read stored base text and not old commits. It removes the
-      cause, but it changes many tests and needs a review cycle. The branch stays until that PRD lands.
-      This step comes before the merge because option 1 adds a commit to PR #41.
-- [ ] Merge PR #41 with a merge commit (waiting for the user)
+      run of PR #41 then failed with 111 tests, each on a missing commit. The branch was restored at `84cd633e`.
+      Answer of the user, 2026-12-22: option 1, join the history through PR #41.
+      Option 1: join the branch into the history of master with a merge that changes no file (`git merge -s ours`),
+      made on this branch, so that it lands with the merge commit of PR #41. Master did this for PRD 00020
+      (`9021c996`). Cost: 154 more commits in the history of master, and that cannot be undone.
+      Not chosen: option 2, a tag on `84cd633e`; option 3, keep the branch and say so in `AGENTS.md`; option 4, a
+      PRD that makes the eleven test files read stored base text and not old commits.
+      Done 2026-12-22: merge `d9fc2a21` on this branch (parents `de18e7fb` and `84cd633e`, no file changed).
+      Checks at `d9fc2a21`: no commit that `tests`, `tools`, `plugins` or `scripts` name by id is outside the history
+      of this branch (on master, nine are outside). The source map check and the contract check pass.
+      `test_helper_provenance_real.py`, `test_helper_provenance.py` and `test_procedures.py`: 379 passed, 1 skipped.
+>>> - [ ] Merge PR #41 with a merge commit (waiting for the user)
       Use "Create a merge commit". Do not squash and do not rebase (step "Decide: how to merge PR #41" above).
       Checked 2026-12-22: the PR is open and mergeable with no conflict. Head `f583776e` passed all six checks on
-      2026-12-20. Master is at `8821d6cf` (no commit since 2026-12-18) and is in this branch (merge `0ff03616`).
+      2026-12-20. Later commits: the merge `d9fc2a21` (no file changed) and changes of this plan only.
+      Look at the checks of the newest head before the merge: `gh pr checks 41`.
+      The PR lists 154 more commits since 2026-12-22: the old feature branch, joined by `d9fc2a21` (step above).
+      Master is at `8821d6cf` (no commit since 2026-12-18) and is in this branch (merge `0ff03616`).
       The three receipts (00018, 00014, 00015) name `7e42344c`: `7e42344c` pins the merge of master, and `34eabf08`
       pins `7e42344c`. Full suite at `7e42344c`: 4626 passed, 1 skipped.
       Each push to this branch changes the head and starts a new `Validate` run (about 20 minutes). Wait for it.
       After the merge, `git merge-base --is-ancestor 7e42344c origin/master` must exit 0.
       Merge soon: the next re-seal that lands on master makes this PR conflict in the three seal files. The repair
       is a merge of master and two re-seal commits (the first pins the merge, the second pins the first).
-      Not seen by the four reviewers: `c622ff78` (patch review only), the merge `0ff03616` and the two re-seals.
+      Not seen by the four reviewers: `c622ff78` (patch review only), the merge `0ff03616`, the two re-seals and
+      the merge `d9fc2a21`.
       The agent token cannot re-run a workflow run. A push starts a new one.
 - [ ] Save PRD draft discovery-dirty-paths-in-dirty-tree-refusal.md (waiting for the user)
       Path: `docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md`. It is gitignored: do not purge it.
@@ -90,6 +86,14 @@ Reviewed on 2026-12-22: the finished steps come first, then the open steps in ex
       step 6 wording of the suite run) of review 5.
       Same blocker and same way to save as the step "Save PRD draft discovery-dirty-paths..." above.
       Checked 2026-12-22: no PRD and no intake item on master names `route_unavailable` or `trap window`.
+- [ ] Delete branch feature/00015-autopilot-workflow-parity (waiting for the merge of PR #41)
+      DO NOT DELETE THIS BRANCH BEFORE THE MERGE. Until then, CI on master and on each pull request needs it.
+      First, the full check on master: list each 40-digit id in `tests`, `tools`, `plugins` and `scripts` of
+      `origin/master` that is a commit, and make sure that `git merge-base --is-ancestor <id> origin/master` exits 0.
+      On 2026-12-22 nine such commits are outside master. After the merge of PR #41 the count must be 0.
+      A check of the receipts and the source map alone is not sufficient (2026-12-20, step "Decide: how to end the
+      need of CI..." above).
+      Then delete the branch on the remote and locally. Its tip is `84cd633e`.
 - [ ] Delete branch bugfix/00015-review-4, then remove this worktree and this plan
       It waits for the merge of PR #41 and for the two "Save PRD draft" steps: both drafts are in the gitignored
       `docs/dev/tmp/` of this worktree.
