@@ -61,8 +61,9 @@ FROZEN = {
     # packaged-resource edges with source_line null. Re-pinned for the AP00015
     # cycle-1 rework: relined edges, and the fast-track item-row and count
     # edges moved to lane-dispatch.md. Re-pinned for the AP00015 Copilot review
-    # fixes: edges relined after the skill text edits.
-    "resource_edges": "60fdef5d9208ea2dbde38d7bbecaa75a07db73115cc30c1c26d569aa47a8a010",
+    # fixes: edges relined after the skill text edits. Re-pinned for PRD 00146:
+    # eight destination_line values moved below the inactive-reviewer rule.
+    "resource_edges": "4ffbdeb8491cf39103a5cc1c923731746b831e491f00946824d9feb13f0ee7ff",
     "evidence_policy": "661002b2cf3e89314a8da8c45cf8c9642a91a6e4429d24ff2ab349f8d8485339",
     "owner_bindings": "bbc225221cb8cdc514c1abddaa6e5cfd5aa69a5442103cd4b74f46b9f3b07e46",
     # Re-pinned for AP00015: only the source re-pin rows changed.
@@ -111,7 +112,9 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
 # finished AP00020 branch: the review-policy-v1.json digest after the solo
 # policy revert, and the receipt pins of the procedure rows. Re-pinned once
 # more when the receipts moved to the commit that holds the landing fixes.
-OTHER_ASSETS_SHA = "86b77af6c88b896610c2ed85685235e7f421ff60cce3b36466191cbe202ed6f7"
+# Re-pinned for PRD 00146: the procedure receipt moved to the commit with the
+# inactive-reviewer rule.
+OTHER_ASSETS_SHA = "390eb0b392ecd4ce59af99398ddf8b689331ed98249349df692b56f4e03c8a4f"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
