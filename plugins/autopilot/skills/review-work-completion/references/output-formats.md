@@ -248,6 +248,10 @@ Location: `docs/dev/project-management/reviews/<prd-filename-without-ext>-review
 
 Example: PRD `00004-exchanger-web-ui-v1.md` → review `00004-exchanger-web-ui-v1-review-01.md`
 
+For each optional persona outside the resolved roster, write its status as `disabled` in the `agents` block. Omit it from the `reviewers` list and dispatch rows. For a persona on the roster, use the actual outcome. A missing result alone never establishes that a persona was disabled.
+
+An inactive Carl, including a batch skip, is written `disabled` and keeps its recorded reason. An active reviewer's timeout, exhausted retry or successful substitute keeps its existing outcome. A dispatched reviewer without a reported status can still be identified as lost.
+
 ```yaml
 ---
 prd: docs/dev/project-management/prds/wip/<prd-filename>
@@ -261,9 +265,11 @@ agents:
   blake: available
   bob: available
   carl: available
-  eve: available
+  eve: disabled
+reviewers: alice,blake,bob,carl
 dispatch_rows:
-  <persona>: <dispatch-id>
+  bob: <dispatch-id>
+  carl: <dispatch-id>
 ---
 
 Agent states: `available` (ran successfully), `unavailable` (failed after retries), `timeout` (no result in time), `disabled` (not invoked).

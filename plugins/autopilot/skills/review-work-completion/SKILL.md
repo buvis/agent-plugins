@@ -556,6 +556,10 @@ Stamp the `codex_thread_id` frontmatter field with the thread id from `docs/dev/
 
 Stamp the `reviewers:` frontmatter field with the comma-separated lowercase names of every reviewer that actually ran (e.g. `reviewers: alice,blake,bob,carl`) — `check_review_file.py` reads it to verify each section.
 
+For each optional persona outside the resolved roster, write its status as `disabled` in the `agents` block. Omit it from the `reviewers` list and dispatch rows. For a persona on the roster, use the actual outcome. A missing result alone never establishes that a persona was disabled.
+
+An inactive Carl, including a batch skip, is written `disabled` and keeps its recorded reason (step 1's `unavailable` line, or step 6's batch skip line). An active reviewer's timeout, exhausted retry or successful substitute keeps its existing outcome. A dispatched reviewer without a reported status can still be identified as lost.
+
 **Stamp `consensus_run_id`** with the `runId` the Workflow tool returned, whenever the engine ran (`workflow` or `shadow`) — same pattern as `codex_thread_id`, and the forensic handle for that cycle's run. It is deliberately not written to the controller's run state: `resumeFromRunId` is same-session only, so a stored id would outlive its own usefulness.
 
 **Shadow runs (`CONSENSUS_ENGINE == "shadow"`).** The workflow's `review_markdown` carries the literal token `{{TESTS_LINE}}` (step 5 passed no `tests_line`). Substitute the `Tests:` line composed in step 6 for that token — a file still carrying the token cannot pass `check_review_file.py` — then write the result to `docs/dev/tmp/<prd-base>-consensus-shadow-{cycle}.md`. **Never** to `docs/dev/project-management/reviews/`: step 3's `-review-*.md` glob finds the prior cycle there, and a shadow file in that directory would be mistaken for one. Gate the shadow file with the same shape check as the review file, limited to Alice's section, then record in the real review file, under Alice's section, the engine's `stats_line` and any verdict divergence from legacy Alice — as an observation, never as a finding. The shadow never gates.

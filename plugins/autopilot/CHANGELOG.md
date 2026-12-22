@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- **autopilot**: A review no longer reports a reviewer that was never active as lost.
 - **autopilot**: `codex-run.sh` now stops the whole process group of a timed-out codex run (exit 124), including tool subprocesses that outlive codex itself, and enforces `AUTOPILOT_CODEX_TIMEOUT` on the copilot fallback. A host with neither CLI gets exit 3 (route unavailable), so the caller takes the native route without spending a retry.
 - **autopilot**: A controller-less run of `plan-tasks` uses a PRD path the caller gives, `use-codex` shows `--project-root` on `--diagnose`, `review-work-completion` describes the packaged `--stage-review` request as it is (inputs you prepare, no gathered diff or gate), and the review and fast-track skills fall back to the host's generic agent where `autopilot:<persona>` is not registered.
 - **autopilot**: `work` reports a full-suite run on a tree with foreign edits as `verification: uncertified (dirty tree: ...)` instead of stalling on `dirty-tree`.
