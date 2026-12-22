@@ -59,19 +59,21 @@ Reviewed on 2026-12-22: the finished steps come first, then the open steps in ex
       Not seen by the four reviewers: `c622ff78` (patch review only), the merge `0ff03616`, the two re-seals and
       the merge `d9fc2a21`.
       The agent token cannot re-run a workflow run. A push starts a new one.
-- [ ] Save PRD draft discovery-dirty-paths-in-dirty-tree-refusal.md (waiting for the user)
+- [ ] Save PRD draft discovery-dirty-paths-in-dirty-tree-refusal.md (waiting for PR #41)
       Path: `docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md`. It is gitignored: do not purge it.
       The draft is a discovery document: list the dirty paths in the `dirty-tree` refusal of the verify call.
-      Blocker: `elicit-requirements` and `create-prd` stop a save while
-      `docs/dev/project-management/autopilot/state.json` is present in the worktree of the session. It is present here.
+      `elicit-requirements` and `create-prd` stop a save while `docs/dev/project-management/autopilot/state.json`
+      is present in the worktree of the session. It is present here.
       Checked 2026-12-22: the file is of 2026-12-10. It names batch 202611301243 in phase build and lists PRD 00015
       as completed. PRD 00020, the next one of the batch, was built in another worktree and is on master.
-      So the file is a leftover, but the skills stop on its presence: the save needs the word of the user.
-      To save: the user confirms that the state file here is a leftover, or starts a session in a checkout
-      without that file. Then run `/elicit-requirements <absolute path of the draft>` and
-      `/create-prd <number>` with `Scope: repo`. The PRD goes to master, so this step does not wait for PR #41.
+      Answer of the user, 2026-12-22: the state file here is a leftover. Save both drafts with the normal skills
+      in a session of this worktree, directly after the merge of PR #41. Do not change the state file.
+      Why after the merge: the skills merge master into the current branch. Before the merge of PR #41 that puts
+      new commits on the PR and starts a new CI run. After it, each such merge is a fast-forward.
+      To save: `git merge --ff-only origin/master`, then `/elicit-requirements <absolute path of the draft>` and
+      `/create-prd <number>` with `Scope: repo`. Skip `review-discovery-doc` (rule of `/follow-up`).
       An agent cannot create a full worktree of this repository in the sandbox (`git worktree add` fails on a
-      `.claude/settings.json` fixture): use a sparse one, or the host.
+      `.claude/settings.json` fixture): use a sparse one for the commit on master, or the host.
       The draft has no number. Numbers above 00122 are in use on other refs.
       Checked 2026-12-22: no PRD and no intake item on master names `dirty-tree` or `dirty_paths`.
       `/purge-devtmp` moves files older than seven days to `docs/dev/tmp/.trash/`. If the draft is missing, look there.
@@ -80,11 +82,11 @@ Reviewed on 2026-12-22: the finished steps come first, then the open steps in ex
       PR #41 only documents the two git commands that list the paths
       (`plugins/autopilot/skills/work/references/final-verification.md`). Review 4, row R13.
       Open: its own PRD, or a task of backlog PRD 00021 or hold PRD 00096. Neither names the dirty paths today.
-- [ ] Save PRD draft discovery-review-5-follow-ups-of-prd-00015.md (waiting for the user)
+- [ ] Save PRD draft discovery-review-5-follow-ups-of-prd-00015.md (waiting for PR #41)
       Path: `docs/dev/tmp/discovery-review-5-follow-ups-of-prd-00015.md`. It is gitignored: do not purge it.
       Rows R1 (runner trap window), R3 (`dispatch-contract.md:56` FAILED vs `route_unavailable`) and R5 (step 3 and
       step 6 wording of the suite run) of review 5.
-      Same blocker and same way to save as the step "Save PRD draft discovery-dirty-paths..." above.
+      Same answer of the user and same way to save as the step "Save PRD draft discovery-dirty-paths..." above.
       Checked 2026-12-22: no PRD and no intake item on master names `route_unavailable` or `trap window`.
 - [ ] Delete branch feature/00015-autopilot-workflow-parity (waiting for the merge of PR #41)
       DO NOT DELETE THIS BRANCH BEFORE THE MERGE. Until then, CI on master and on each pull request needs it.
@@ -100,6 +102,9 @@ Reviewed on 2026-12-22: the finished steps come first, then the open steps in ex
       First: `git rev-list --count origin/master..origin/bugfix/00015-review-4` must print 0.
       Then delete the branch on the remote and locally.
       This plan lands on master with PR #41. Remove it there when no step is open, as `8821d6cf` did for PRD 00020.
+      The removal deletes the gitignored state file of this worktree. It holds the only batch row of PRD 00015
+      (batch 202611301243: 3 cycles, 44 autonomous decisions, 24 of 24 tasks, lane full). The state file of worktree
+      `archive-00020-controller-review` has the same batch id, but only the row of PRD 00020.
       The worktree directory has the name of the old feature branch (`feature-00015-autopilot-workflow-parity`).
       `git worktree remove` fails in the sandbox: run `git worktree prune`, then request `/bin/rm -rf <directory>`
       through warrant.
