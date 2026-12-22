@@ -2,7 +2,11 @@
 
 Generated: 2026-12-19
 
-## 2026-12-19 PRD 00146 catchup (current)
+## 2026-12-22 PRD 00146 retry catchup (current; extends the 2026-12-19 entry below)
+
+Branch `bugfix/autopilot-inactive-reviewers-retry` contains origin/master (AP00020 landed, PR #42) and holds only workflow records; no implementation yet. Local `master` ref is stale, compare with `origin/master`. Never run catchup's `branch-diff.sh` here (over 1M tokens). Open PR #41 (AP00015 review 4) also edits the review skill, receipts and source map: the second to land re-seals. Both procedure files are pinned by `reports/00015-procedure-delivery-receipts.json`. Each worker needs a route with an observed served model. Related context: repo hits `tests/autopilot/test_review_close_helpers.py:59` (0.0164) and engram-plugin review 00067 (0.0161), generic only; portfolio query and status not re-run (same topic). GitHub: 15 open issues, PRs #43, #41, #37, #36, #23, #17-#15, no releases.
+
+## 2026-12-19 PRD 00146 catchup
 
 ### Key invariants and component boundaries
 

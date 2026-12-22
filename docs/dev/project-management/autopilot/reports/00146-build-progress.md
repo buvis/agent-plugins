@@ -14,6 +14,12 @@ Named enter selected 00146, full lane, design reuse and full catchup. Catchup sc
 
 Named entry selected only 00146, full lane, design reuse. Read installed build/planning/work procedures and approved generator exception. No tasks or implementation dispatched. Catchup scripts completed: branch diff is workflow records only (large transcript output truncated); GitHub has 15 open issues, no releases, no failures for this branch, latest master Validate success on December 18. Catchup remains incomplete: related-context queries, harvest, source inventory and capsule refresh still required. Do not mark catchup fresh. Native model inventory confirms requested worker mappings are available. Qwen preflight result is retained in the session log; no Qwen implementation was dispatched. Full-suite and repository validation did not run. Resume build at incomplete catchup, then planning and normal work. Only PRD 00146 is authorized.
 
-## Current build attempt
+## 2026-12-22 build complete
+
+Commits: f681e824 (test), 996d0b1e (fix), 65694576 (receipt, source map, two re-pinned digests). Served models: Tess and Ivan claude-sonnet-5-6; Pat on task 2 claude-sonnet-5-5 (3 LOW, not changed), on task 3 claude-sonnet-5-6 (no findings). Full suite on 65694576: 4596 passed, 1 skipped, exit 0 (log docs/dev/tmp/gate-6569457.log, untracked); `autopilot verify` could not parse the -q summary and wrote no record. `validate.py`: 4 packages, 16 skills. Validator tests: 59 OK. `update_helper_map.py --check`: exit 0.
+
+Source map: the generator cannot move line references. A scratch script moved 8 `destination_line` values with `map_slice.replace_atomically`; the map never entered model context and was not hand-edited. The completion review should verify those 8 values.
+
+## Earlier build attempt
 
 Catchup probe returned no skips. GitHub, memories and task-discovery scripts finished; task discovery reports no_tasks_dir. The branch-diff script was mistakenly repeated despite the prior warning and emitted about 1.8 million tokens before truncation. No tasks, implementation or tests ran. Build and catchup remain incomplete. Next session must read this progress report first and use bounded git stat inspection, never repeat branch-diff.sh. Complete remaining catchup sources, related-context queries and capsule synthesis before planning. Preserve named 00146 selection, full lane, generator exception and fresh completion-review boundary.
