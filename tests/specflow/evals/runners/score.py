@@ -49,11 +49,11 @@ KINDS = frozenset(
         "rubric",
     }
 )
-JUDGE_TIMEOUT = 120
+JUDGE_TIMEOUT = 300
 DEADLINE: contextvars.ContextVar[float | None] = contextvars.ContextVar(
     "evaluation_deadline", default=None
 )
-JUDGE_BUDGET_USD = 1
+JUDGE_BUDGET_USD = 6  # a 370 KB Codex record costs about $2.50 per call
 EVIDENCE_PREFIX = "specflow-evidence-v1: "
 RELEASE_BOUNDARY_CHECKS = frozenset(
     {
