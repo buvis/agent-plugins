@@ -1,6 +1,6 @@
 # Dirty paths in the dirty-tree refusal of the verify call
 
-Status: intake, not yet specced. Recorded 2026-12-23.
+Status: processed, specced as PRD 00148. Recorded 2026-12-23.
 
 Drafted 2026-12-13 by `/follow-up` from the final report of review cycle 4 of PRD 00015 (row R13 of
 `docs/dev/project-management/reviews/00015-autopilot-workflow-parity-v1-review-4.md`). The save waited for the merge of
