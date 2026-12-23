@@ -42,23 +42,30 @@ class HostError(RuntimeError):
 
 
 def command(
-    args: list[str], cwd: Path, env: dict | None = None, timeout: float = TURN_TIMEOUT
+    args: list[str],
+    cwd: Path,
+    env: dict | None = None,
+    timeout: float = TURN_TIMEOUT,
+    prompt: str | None = None,
 ) -> subprocess.CompletedProcess:
-    """Never use a shell; terminate the process group, including tools, on timeout."""
+    """Never use a shell; terminate the process group, including tools, on timeout.
+
+    `prompt` goes on stdin: a long prompt cannot fit in the argument list.
+    """
     timeout = score.remaining_timeout(timeout)
     with subprocess.Popen(
         args,
         cwd=cwd,
         env=env,
         # A host must never read the supervisor's terminal as extra prompt text.
-        stdin=subprocess.DEVNULL,
+        stdin=subprocess.DEVNULL if prompt is None else subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
         start_new_session=True,
     ) as proc:
         try:
-            stdout, stderr = proc.communicate(timeout=timeout)
+            stdout, stderr = proc.communicate(prompt, timeout=timeout)
         except BaseException:
             if proc.poll() is None:
                 os.killpg(proc.pid, signal.SIGTERM)

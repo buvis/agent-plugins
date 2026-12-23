@@ -1753,6 +1753,17 @@ class RunnerTest(unittest.TestCase):
                 [sys.executable, "-c", "import time; time.sleep(10)"], ROOT, timeout=1
             )
 
+    def test_command_sends_a_prompt_too_long_for_the_argument_list_on_stdin(
+        self,
+    ) -> None:
+        size = 3_000_000
+        result = run_claude.command(
+            [sys.executable, "-c", "import sys; print(len(sys.stdin.read()))"],
+            ROOT,
+            prompt="x" * size,
+        )
+        self.assertEqual(result.stdout.strip(), str(size))
+
     def test_git_failure_never_initializes_parent_or_invokes_host(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             workspace = Path(folder)

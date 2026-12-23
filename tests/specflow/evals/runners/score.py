@@ -463,11 +463,11 @@ def model_judge(model: str, rubric: str, evidence: dict, tested_model: str) -> d
             "--output-format",
             "stream-json",
             "--verbose",
-            JUDGE_PROMPT + payload,
         ],
         ROOT,
         timeout=JUDGE_TIMEOUT,
         env={**os.environ, "CLAUDE_NESTED": "1", "_CLAUDE_NOTIFY_QUIET": "1"},
+        prompt=JUDGE_PROMPT + payload,
     )
     if result.returncode:
         tail = (result.stderr.strip() or result.stdout.strip())[-300:]
