@@ -9,7 +9,16 @@
 ### Fixed
 
 - **autopilot**: `codex-run.sh` now stops the whole process group of a timed-out codex run (exit 124), including tool subprocesses that outlive codex itself, and enforces `AUTOPILOT_CODEX_TIMEOUT` on the copilot fallback. A host with neither CLI gets exit 3 (route unavailable), so the caller takes the native route without spending a retry.
-- **autopilot**: A controller-less run of `plan-tasks` uses a PRD path the caller gives, `use-codex` shows `--project-root` on `--diagnose`, `review-work-completion` describes the packaged `--stage-review` request as it is (inputs you prepare, no gathered diff or gate), and the review and fast-track skills fall back to the host's generic agent where `autopilot:<persona>` is not registered.
+- **autopilot**: `codex-run.sh` now kills a tool subprocess that ignores TERM when the 10 s grace after a timeout ends, and exits 124 only after that. Before, the subprocess stayed alive and could keep editing files. A run that stops on TERM still returns at once.
+- **autopilot**: A signal that ends `codex-run.sh` (Ctrl-C, or a caller's timeout on its process group) now stops the codex or copilot run too: TERM first, KILL after 10 s, also when the signal comes in the grace after a timeout. Before, the run continued without its runner.
+- **autopilot**: `review-work-completion` gives the cycle's shared root as the `artifact_root` of the staging request and names the required `schema_version` field. With the old text, a review in a plain host could not stage Blake's blind inputs.
+- **autopilot**: `review-work-completion` names the `invalid-expected-context` refusal, and says where a flag line is the source command's wording and not what the packaged call takes.
+- **autopilot**: The generic-agent fallback of the review skill dispatches on the staged prompt (for Blake, the copy in his blind root), not on the bare persona text.
+- **autopilot**: `work` says how to list the dirty paths of an uncertified run (`git status --short --untracked-files=all` and the hidden entries of `git ls-files -v`), because a `dirty-tree` refusal before the run lists none.
+- **autopilot**: A controller-less run of `plan-tasks` uses a PRD path the caller gives.
+- **autopilot**: `use-codex` shows `--project-root` on `--diagnose`.
+- **autopilot**: `review-work-completion` describes the packaged `--stage-review` request as it is (inputs you prepare, no gathered diff or gate).
+- **autopilot**: The review and fast-track skills fall back to the host's generic agent where `autopilot:<persona>` is not registered.
 - **autopilot**: `work` reports a full-suite run on a tree with foreign edits as `verification: uncertified (dirty tree: ...)` instead of stalling on `dirty-tree`.
 - **autopilot**: `map_slice.py relines` refuses to place a line on an `adapted-out` edge.
 - **autopilot**: A controller call that starts while another call is publishing the first workflow state no longer answers `recovery_required`. While one of its two lock-free inspections of the project sees a wrong link count and the publishing call holds the state lock, it checks again. When no call holds the lock, it checks once more under a shared lock, so that no call can publish during that check. It still refuses, at once, a state file whose link count is wrong while no call holds the lock.

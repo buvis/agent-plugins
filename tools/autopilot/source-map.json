@@ -162,7 +162,7 @@
         "status": "passed",
         "artifact_id": "plugins/autopilot/README.md",
         "artifact_sha256": "bcb70452502cb7b238859a7c9bd1895f8611e7d1cfa336724f61a78e606dfa34",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -960,8 +960,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -1117,8 +1117,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -1237,8 +1237,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -1309,8 +1309,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -1458,8 +1458,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -1508,8 +1508,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -1750,8 +1750,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -1907,8 +1907,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -2036,7 +2036,7 @@
       "source_asset_id": "skills/review-work-completion/SKILL.md",
       "destination_path": "plugins/autopilot/skills/review-work-completion/SKILL.md",
       "source_blob_sha256": "6eedec5febaac6d818d71eb5e50d7369ce73d7748e64e89be10318e249af9688",
-      "destination_blob_sha256": "5b5a4de44d7152c8289b3a6299dd58e844d34018122efc0a4e00604bd29f1c92",
+      "destination_blob_sha256": "790de665b3c014e3ae1c9030f8f9b87fdf6e63b712cdee6dd720dc2ed4ad12fc",
       "adaptation_reason": "AP00015 task 11: the old refusal gate replaced by the portable header; runtime references adapted per design section 3 (fresh-session entry, lane, host helpers named without unshipped paths, controller-only text under review-work-completion.certify markers), section 4 (roster, route and diversity lines), section 5 (runner rule) and section 7 (Blake staged into his own blind root); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -2148,8 +2148,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -2226,8 +2226,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -2235,7 +2235,7 @@
       "source_asset_id": "skills/review-work-completion/references/agent-registry.md",
       "destination_path": "plugins/autopilot/skills/review-work-completion/references/agent-registry.md",
       "source_blob_sha256": "aa87ea16bd52b540625b0ac334692a141c706febcd054eeda8ae13f0a0a448c1",
-      "destination_blob_sha256": "d81f129d136f70937e31fac61dcbe699e3c46b756474edb50f6a5db40096cf6e",
+      "destination_blob_sha256": "11c4d7f402c7449251d24966b1a918495fa350b97a1ead565b156a9850929af5",
       "adaptation_reason": "AP00015 task 11: the reference read by the ungated review-work-completion skill names shipped paths relative to the skill folder, keeps lifecycle tokens and unshipped host paths out of its unmarked text, and moves controller-only helper commands under review-work-completion.certify markers (design section 3); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -2305,8 +2305,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -2461,8 +2461,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -2575,8 +2575,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -2698,8 +2698,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3047,8 +3047,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -3111,8 +3111,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3176,8 +3176,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3248,8 +3248,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3376,8 +3376,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3525,8 +3525,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3604,8 +3604,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3683,8 +3683,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3762,8 +3762,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3848,8 +3848,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -3969,8 +3969,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4139,8 +4139,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4197,8 +4197,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4346,8 +4346,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4460,8 +4460,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4588,8 +4588,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4646,8 +4646,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4760,8 +4760,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -4846,8 +4846,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -4938,8 +4938,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5096,8 +5096,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -5181,8 +5181,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -5455,8 +5455,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -5519,8 +5519,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5577,8 +5577,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5707,8 +5707,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5772,8 +5772,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5858,8 +5858,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -5895,8 +5895,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6009,8 +6009,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6018,7 +6018,7 @@
       "source_asset_id": "skills/work/references/final-verification.md",
       "destination_path": "plugins/autopilot/skills/work/references/final-verification.md",
       "source_blob_sha256": "8081f4ab5ff8d63d72a13771b2745964cc13529da0244bbfd154d372f6bcf180",
-      "destination_blob_sha256": "3535ee9a16360336d7acc219fb2dcdb2496471619fff76d6b43d4ff504f7c428",
+      "destination_blob_sha256": "2c571692832d0dd44ad2e19ca4745e5b5b816971429b56cc068aa40715c25a75",
       "adaptation_reason": "AP00015 task 9: runtime references adapted per design section 3 (host helpers named without unshipped paths, controller-only text under work.queue / work.handoff markers); every semantic rule retained.",
       "disposition": "adapted",
       "planned_disposition": "adapted",
@@ -6081,8 +6081,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6181,8 +6181,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6295,8 +6295,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6425,8 +6425,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6574,8 +6574,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6625,8 +6625,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6669,8 +6669,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6734,8 +6734,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6857,8 +6857,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -6992,8 +6992,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -7043,8 +7043,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -7094,8 +7094,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -7224,8 +7224,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       },
       "delivery_note": "AP00012 preserves the pinned source bytes exactly; the owning skill remains behind its unconditional unavailable entry-point gate. Planned procedure adaptation and frozen future delivery ownership remain unchanged."
     },
@@ -7233,7 +7233,7 @@
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/CHANGELOG.md",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "c253507b46d92bfe9f0be64758fd7380af258d40ec473017dc2ba4f4abef7c3e",
+      "destination_blob_sha256": "62e8bf44eb3efa7adcbcf2d91410effd9aa57398bf8cdc443a5a8c08ca327473",
       "adaptation_reason": "Newly authored AP00012 foundation file; no pinned source asset or source sections. Delivery-only evidence records packaged bytes, not runtime or profile certification.",
       "disposition": "adapted",
       "section_plan": [],
@@ -7252,8 +7252,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "plugins/autopilot/CHANGELOG.md",
-        "artifact_sha256": "c253507b46d92bfe9f0be64758fd7380af258d40ec473017dc2ba4f4abef7c3e",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "62e8bf44eb3efa7adcbcf2d91410effd9aa57398bf8cdc443a5a8c08ca327473",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7360,8 +7360,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7738,8 +7738,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7765,8 +7765,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7792,8 +7792,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7819,8 +7819,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7846,8 +7846,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7873,8 +7873,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7900,8 +7900,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7927,8 +7927,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7954,8 +7954,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -7981,8 +7981,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8008,8 +8008,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8035,8 +8035,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8062,8 +8062,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8089,8 +8089,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8116,8 +8116,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8143,8 +8143,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8170,8 +8170,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8197,8 +8197,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8224,8 +8224,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8251,8 +8251,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8278,8 +8278,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8305,8 +8305,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8332,8 +8332,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8359,8 +8359,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8386,8 +8386,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8413,8 +8413,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8440,8 +8440,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-        "artifact_sha256": "f85f4b5288e5cf668641cf2c0ca49b207abfc0dca0ee87c7bb27414501835517",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8467,8 +8467,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8494,8 +8494,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8521,8 +8521,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8548,8 +8548,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8575,8 +8575,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8602,8 +8602,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8629,8 +8629,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8656,8 +8656,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8683,8 +8683,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8710,8 +8710,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8737,8 +8737,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8764,8 +8764,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8791,8 +8791,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8818,8 +8818,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-        "artifact_sha256": "3359f3b19aca91e74c13d6193c2d684215ae636315edf1c74ca0a47f20b14963",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "16131f038a10e66a0c4447585c293b5ce4acd1e5ea3e082c626b020c1a741e03",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8845,8 +8845,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8872,8 +8872,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
@@ -8899,15 +8899,15 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     },
     {
       "source_asset_id": null,
       "destination_path": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh",
       "source_blob_sha256": null,
-      "destination_blob_sha256": "d00073f70b2eaef386a7a54da579b9bc0d3d1fdcad3c94db5f9f8efa2d887436",
+      "destination_blob_sha256": "e1a059c69237a4399c7cac7198fd7d2b388fea34bd18cb9cae1d353ca834cda9",
       "adaptation_reason": "AP00015 port of source skills/use-codex/scripts/codex-run.sh (blob 2643c61c13c37892ff6af022cdfd00ad585c92599e250f36ae69712929af8c74). Ported with the section 9 deltas only: lane marker removed (OVCAQ behavior); Darwin sandbox preflight (exit 3); 1 MiB capped stream captures with a post-run sandbox marker check (exit 4); AUTOPILOT_CODEX_TIMEOUT watchdog (exit 124); AUTOPILOT_NO_MISE skips the mise PATH prepend. Every source flag, exit code and the copilot fallback are kept.",
       "disposition": "adapted",
       "section_plan": [],
@@ -8926,8 +8926,8 @@
       "evidence": {
         "status": "passed",
         "artifact_id": "docs/dev/project-management/autopilot/reports/00015-procedure-delivery-receipts.json",
-        "artifact_sha256": "0d58452b37d1f1c15c01d75527abd07ca57af1364d771ab2e312cad1648ac3d6",
-        "tested_package_revision": "f4002bc757a931dac6b08aed8d505c4b10fc40e0"
+        "artifact_sha256": "a270a9f22eb430437de05e96f1507ec6cb212bcfa6ae15d28c118b7c715bf63b",
+        "tested_package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766"
       }
     }
   ],
