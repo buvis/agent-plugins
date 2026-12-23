@@ -1,6 +1,6 @@
 # Runner signal window and two text conflicts (review 5 of PRD 00015)
 
-Status: intake, not yet specced. Recorded 2026-12-23.
+Status: processed, specced as PRD 00149. Recorded 2026-12-23.
 
 Drafted 2026-12-16 by `/follow-up` from the outcome of review cycle 5 of PRD 00015
 (`docs/dev/project-management/reviews/00015-autopilot-workflow-parity-v1-review-5.md`, rows R1, R3 and R5, each
