@@ -43,68 +43,44 @@ Reviewed on 2026-12-22: the finished steps come first, then the open steps in ex
       Checks at `d9fc2a21`: no commit that `tests`, `tools`, `plugins` or `scripts` name by id is outside the history
       of this branch (on master, nine are outside). The source map check and the contract check pass.
       `test_helper_provenance_real.py`, `test_helper_provenance.py` and `test_procedures.py`: 379 passed, 1 skipped.
->>> - [ ] Merge PR #41 with a merge commit (waiting for the user)
-      Use "Create a merge commit". Do not squash and do not rebase (step "Decide: how to merge PR #41" above).
-      Checked 2026-12-22: the PR is open and mergeable with no conflict. Head `f583776e` passed all six checks on
-      2026-12-20. Later commits: the merge `d9fc2a21` (no file changed) and changes of this plan only.
-      Look at the checks of the newest head before the merge: `gh pr checks 41`.
-      The PR lists 154 more commits since 2026-12-22: the old feature branch, joined by `d9fc2a21` (step above).
-      Master is at `8821d6cf` (no commit since 2026-12-18) and is in this branch (merge `0ff03616`).
-      The three receipts (00018, 00014, 00015) name `7e42344c`: `7e42344c` pins the merge of master, and `34eabf08`
-      pins `7e42344c`. Full suite at `7e42344c`: 4626 passed, 1 skipped.
-      Each push to this branch changes the head and starts a new `Validate` run (about 20 minutes). Wait for it.
-      After the merge, `git merge-base --is-ancestor 7e42344c origin/master` must exit 0.
-      Merge soon: the next re-seal that lands on master makes this PR conflict in the three seal files. The repair
-      is a merge of master and two re-seal commits (the first pins the merge, the second pins the first).
+- [x] Merge PR #41 with a merge commit
+      Done 2026-12-23 13:24 UTC by the user: merge commit `137b9275` on master (parents `7c029fab` and `87c375ee`).
+      Head `87c375ee` passed all six checks on 2026-12-22.
+      Checked 2026-12-23 on `origin/master`: `7e42344c` (named by the three receipts) is in the history, and no
+      commit that `tests`, `tools`, `plugins` or `scripts` name by id is outside it.
       Not seen by the four reviewers: `c622ff78` (patch review only), the merge `0ff03616`, the two re-seals and
       the merge `d9fc2a21`.
-      The agent token cannot re-run a workflow run. A push starts a new one.
-- [ ] Save PRD draft discovery-dirty-paths-in-dirty-tree-refusal.md (waiting for PR #41)
-      Path: `docs/dev/tmp/discovery-dirty-paths-in-dirty-tree-refusal.md`. It is gitignored: do not purge it.
-      The draft is a discovery document: list the dirty paths in the `dirty-tree` refusal of the verify call.
-      `elicit-requirements` and `create-prd` stop a save while `docs/dev/project-management/autopilot/state.json`
-      is present in the worktree of the session. It is present here.
-      Checked 2026-12-22: the file is of 2026-12-10. It names batch 202611301243 in phase build and lists PRD 00015
-      as completed. PRD 00020, the next one of the batch, was built in another worktree and is on master.
-      Answer of the user, 2026-12-22: the state file here is a leftover. Save both drafts with the normal skills
-      in a session of this worktree, directly after the merge of PR #41. Do not change the state file.
-      Why after the merge: the skills merge master into the current branch. Before the merge of PR #41 that puts
-      new commits on the PR and starts a new CI run. After it, each such merge is a fast-forward.
-      To save: `git merge --ff-only origin/master`, then `/elicit-requirements <absolute path of the draft>` and
-      `/create-prd <number>` with `Scope: repo`. Skip `review-discovery-doc` (rule of `/follow-up`).
-      An agent cannot create a full worktree of this repository in the sandbox (`git worktree add` fails on a
-      `.claude/settings.json` fixture): use a sparse one for the commit on master, or the host.
-      The draft has no number. Numbers above 00122 are in use on other refs.
-      Checked 2026-12-22: no PRD and no intake item on master names `dirty-tree` or `dirty_paths`.
-      `/purge-devtmp` moves files older than seven days to `docs/dev/tmp/.trash/`. If the draft is missing, look there.
-      Facts, if the draft is lost: `plugins/autopilot/scripts/verification.py:508-509` drops the list that
-      `_dirty_check` returns. `tests/autopilot/test_cycle1_boundaries_verify.py:152` pins the exact refusal.
-      PR #41 only documents the two git commands that list the paths
-      (`plugins/autopilot/skills/work/references/final-verification.md`). Review 4, row R13.
-      Open: its own PRD, or a task of backlog PRD 00021 or hold PRD 00096. Neither names the dirty paths today.
-- [ ] Save PRD draft discovery-review-5-follow-ups-of-prd-00015.md (waiting for PR #41)
-      Path: `docs/dev/tmp/discovery-review-5-follow-ups-of-prd-00015.md`. It is gitignored: do not purge it.
-      Rows R1 (runner trap window), R3 (`dispatch-contract.md:56` FAILED vs `route_unavailable`) and R5 (step 3 and
-      step 6 wording of the suite run) of review 5.
-      Same answer of the user and same way to save as the step "Save PRD draft discovery-dirty-paths..." above.
-      Checked 2026-12-22: no PRD and no intake item on master names `route_unavailable` or `trap window`.
-- [ ] Delete branch feature/00015-autopilot-workflow-parity (waiting for the merge of PR #41)
-      DO NOT DELETE THIS BRANCH BEFORE THE MERGE. Until then, CI on master and on each pull request needs it.
-      First, the full check on master: list each 40-digit id in `tests`, `tools`, `plugins` and `scripts` of
-      `origin/master` that is a commit, and make sure that `git merge-base --is-ancestor <id> origin/master` exits 0.
-      On 2026-12-22 nine such commits are outside master. After the merge of PR #41 the count must be 0.
-      A check of the receipts and the source map alone is not sufficient (2026-12-20, step "Decide: how to end the
-      need of CI..." above).
-      Then delete the branch on the remote and locally. Its tip is `84cd633e`.
-- [ ] Delete branch bugfix/00015-review-4, then remove this worktree and this plan
-      It waits for the merge of PR #41 and for the two "Save PRD draft" steps: both drafts are in the gitignored
-      `docs/dev/tmp/` of this worktree.
-      First: `git rev-list --count origin/master..origin/bugfix/00015-review-4` must print 0.
-      Then delete the branch on the remote and locally.
-      This plan lands on master with PR #41. Remove it there when no step is open, as `8821d6cf` did for PRD 00020.
-      The removal deletes the gitignored state file of this worktree. It holds the only batch row of PRD 00015
-      (batch 202611301243: 3 cycles, 44 autonomous decisions, 24 of 24 tasks, lane full). The state file of worktree
+- [x] Filed PRD 00148 (scope: repo)
+      Done 2026-12-23: `docs/dev/project-management/prds/backlog/00148-autopilot-dirty-paths-in-dirty-tree-refusal-v1.md`,
+      commits `942a04f0` (intake item) and `0438db59` (PRD) on master. Source: review 4, row R13.
+      Skills: `elicit-requirements`, then `create-prd`. `review-discovery-doc` was skipped (rule of `/follow-up`).
+      Answer of the user, 2026-12-22: the state file of this worktree is a leftover, so it did not stop the save.
+      Decided in the PRD: its own PRD, no cap of the list, a re-seal in two commits.
+- [x] Filed PRD 00149 (scope: repo)
+      Done 2026-12-23: `docs/dev/project-management/prds/backlog/00149-autopilot-runner-signal-window-and-text-conflicts-v1.md`,
+      commits `7a6914bf` (intake item) and `70d43620` (PRD) on master. Source: review 5, rows R1, R3 and R5.
+      Skills: `elicit-requirements`, then `create-prd`. `review-discovery-doc` was skipped (rule of `/follow-up`).
+      Decided in the PRD: one PRD with three fixes and one re-seal. R1: early traps in `capture_run`. R3: the code
+      is the reference, and the row stays for a caller with no native route. R5: on a local run the facade writes
+      the `--artifact` file.
+      Measured 2026-12-23: the new signal test fails on master (exit -15, -2, -1, backend alive) and passes on a
+      copy of the runner with the fix (143, 130, 129). It pins the copilot route only: the trace recipe stops the
+      runner of the codex route before it starts codex.
+- [x] Delete branch feature/00015-autopilot-workflow-parity
+      Done 2026-12-23, after the merge of PR #41: deleted on the remote and locally. Its tip was `84cd633e`.
+      Checked first on `origin/master` at `70d43620`: 13 commits are named by a 40-digit id in `tests`, `tools`,
+      `plugins` and `scripts`, and 0 of them are outside the history. `84cd633e` is in the history of master.
+      No open pull request has this branch, and no file in `tests`, `tools`, `plugins`, `scripts` or `.github`
+      names it. To get the branch back: `git push origin 84cd633e:refs/heads/feature/00015-autopilot-workflow-parity`.
+- [x] Delete branch bugfix/00015-review-4, then remove this worktree and this plan
+      2026-12-23: `git rev-list --count origin/master..origin/bugfix/00015-review-4` printed 0, and the branch is
+      deleted on the remote. The local branch is deleted after this commit: the worktree goes to a detached HEAD.
+      The commit after this one removes this plan from master, as `8821d6cf` did for PRD 00020.
+      NOT DONE BY THE AGENT: the removal of the worktree directory
+      `~/git/src/worktrees/agent-plugins/feature-00015-autopilot-workflow-parity` (it has the name of the old
+      feature branch). `git worktree remove` fails in the sandbox. A warrant request for `/bin/rm -rf <directory>`
+      follows this commit, and the user approves it. After that, `git worktree prune` removes the record.
+      The removal deletes the gitignored files of this worktree: the two saved drafts in `docs/dev/tmp/` and the
+      autopilot state file. The state file holds the only batch row of PRD 00015 (batch 202611301243: 3 cycles,
+      44 autonomous decisions, 24 of 24 tasks, lane full). The state file of worktree
       `archive-00020-controller-review` has the same batch id, but only the row of PRD 00020.
-      The worktree directory has the name of the old feature branch (`feature-00015-autopilot-workflow-parity`).
-      `git worktree remove` fails in the sandbox: run `git worktree prune`, then request `/bin/rm -rf <directory>`
-      through warrant.
