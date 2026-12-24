@@ -115,6 +115,12 @@ D5: pass
 
 ## Outcome
 
+Converged at cycle 1: no critical or high finding. Dispositions:
+
+- R1, R2: swept in `c0cb1dba` (task 4). Pat closed both and raised one low nit (a repeated join), not changed. Full suite after the sweep: 4596 passed, 1 skipped (`docs/dev/tmp/gate-bf4d91b.log`); validate.py and its 59 tests passed.
+- R9: deferred to batch end (pre-existing file size).
+- R3 to R8 and R10 to R12: discarded as single-voice, reasons in the ledger. R6 is also a false positive: the assumptions ledger is per plan.
+
 Verdict: 12 findings
 
 Tests: 4596 passed, 0 failed, 1 skipped (suite run this cycle)
