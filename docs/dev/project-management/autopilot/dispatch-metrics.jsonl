@@ -2531,3 +2531,13 @@
 {"id":"ea3c765e","kind":"carl","task":"review-00146c1","queued_at":1798121726,"prompt_bytes":6705}
 {"id":"2a6192ef","ended_at":1798121733,"elapsed_s":7,"outcome":"error","detail":"not dispatched: restaged after gate command failure"}
 {"id":"ea3c765e","ended_at":1798121734,"elapsed_s":8,"outcome":"error","detail":"not dispatched: restaged after gate command failure"}
+{"id":"b11b5484","kind":"bob","task":"review-00146c1b","queued_at":1798122971,"prompt_bytes":13402}
+{"id":"4663c280","kind":"carl","task":"review-00146c1b","queued_at":1798122971,"prompt_bytes":6708}
+{"id":"efbf561d","kind":"carl","task":"review-00146c1b","queued_at":1798123007,"detail":"retry of 4663c280"}
+{"id":"4663c280","ended_at":1798123009,"elapsed_s":38,"outcome":"error","detail":"exit 1"}
+{"id":"efbf561d","ended_at":1798123014,"elapsed_s":7,"outcome":"error","detail":"retry: exit 1"}
+{"id":"b11b5484","ended_at":1798123052,"elapsed_s":81,"outcome":"ok","detail":null}
+{"id":"b11b5484","ended_at":1798123238,"elapsed_s":267,"outcome":"ok","detail":null}
+{"id":"efbf561d","ended_at":1798123238,"elapsed_s":231,"outcome":"error","detail":null}
+{"id":"de5cb073","kind":"pat","task":"4","queued_at":1798123285,"prompt_bytes":6910}
+{"id":"de5cb073","ended_at":1798123300,"elapsed_s":15,"outcome":"ok","detail":null}
