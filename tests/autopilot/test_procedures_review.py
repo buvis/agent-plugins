@@ -731,6 +731,8 @@ def test_each_local_review_step_keeps_most_of_its_base_lines_unmarked(monkeypatc
 INACTIVE_RULE = ("For each optional persona outside the resolved roster, write its status as disabled in the agents "
                  "block. Omit it from the reviewers list and dispatch rows. For a persona on the roster, use the "
                  "actual outcome. A missing result alone never establishes that a persona was disabled.")
+ACTIVE_RULE = ("An active reviewer's timeout, exhausted retry or successful substitute keeps its existing outcome. "
+               "A dispatched reviewer without a reported status can still be identified as lost.")
 
 
 def section_of(path: Path, heading: str, ends: str) -> str:
@@ -750,6 +752,7 @@ def test_review_file_marks_inactive_reviewers_disabled():
         prose = re.sub(r"```.*?```|<!--.*?-->", "", section, flags=re.S)
         paragraphs = [" ".join(re.sub(r"[`*]", "", part).split()) for part in prose.split("\n\n")]
         assert INACTIVE_RULE in " ".join(paragraphs), name
+        assert ACTIVE_RULE in " ".join(paragraphs), name
         assert any(re.search(r"\bCarl\b", text) and all(re.search(rf"\b{word}\b", text, re.I)
                    for word in ("disabled", "batch", "reason")) for text in paragraphs), name
 
@@ -758,6 +761,4 @@ def test_review_file_marks_inactive_reviewers_disabled():
         "alice: available", "blake: available", "bob: available", "carl: available", "eve: disabled"]
     reviewers = re.findall(r"^reviewers:(.*)$", frontmatter, re.M)
     assert [[part.strip() for part in line.split(",")] for line in reviewers] == [["alice", "blake", "bob", "carl"]]
-    rows = block_of(frontmatter, "dispatch_rows")
-    assert rows
-    assert [row for row in rows if re.search(r"\beve\b", row, re.I)] == []
+    assert sorted(block_of(frontmatter, "dispatch_rows")) == ["bob: <dispatch-id>", "carl: <dispatch-id>"]
