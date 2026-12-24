@@ -2527,3 +2527,7 @@
 {"id":"3b92e55b","ended_at":1797974735,"elapsed_s":13,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797976179,"phase":"review","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
 {"kind":"handoff","site":"review","edge":"resume","at":1798121680,"phase":"review","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"id":"2a6192ef","kind":"bob","task":"review-00146c1","queued_at":1798121726,"prompt_bytes":13396}
+{"id":"ea3c765e","kind":"carl","task":"review-00146c1","queued_at":1798121726,"prompt_bytes":6705}
+{"id":"2a6192ef","ended_at":1798121733,"elapsed_s":7,"outcome":"error","detail":"not dispatched: restaged after gate command failure"}
+{"id":"ea3c765e","ended_at":1798121734,"elapsed_s":8,"outcome":"error","detail":"not dispatched: restaged after gate command failure"}
