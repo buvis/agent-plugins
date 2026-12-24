@@ -1,6 +1,6 @@
 # Record the source's model change in the port drift ledger
 
-Status: intake, not yet specced. Recorded 2026-12-24.
+Status: processed, specced as PRD 00153. Recorded 2026-12-24.
 
 Source: follow-up of the session of 2026-12-24 that moved `autoclaude` to the current Claude models.
 
