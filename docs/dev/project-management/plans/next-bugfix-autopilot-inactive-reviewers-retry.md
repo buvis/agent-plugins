@@ -9,3 +9,9 @@ Scope: PRD 00146 only.
   Line references that moved need new `destination_line` values. See `autopilot/reports/00146-build-progress.md`.
   Run the full suite and `python3 scripts/validate.py` again.
 - [ ] Open the pull request and merge it with a merge commit
+- [ ] Finish 'Run PRD 00146' in the 00020 plan (waiting for a session there)
+  Why: that plan still says the build has not started. A session in this worktree cannot write there.
+  Do: in `~/git/src/worktrees/agent-plugins/archive-00020-controller-review`, open `plans/next-feature-00020-autopilot-controller-review.md`.
+  Do: run `plan.mjs done` on the step "Run PRD 00146" and add the merge commit to its details.
+  Check: the step shows `[x]`.
+  Order: it needs the merge of the pull request.
