@@ -2526,3 +2526,4 @@
 {"id":"3b92e55b","kind":"pat","task":"3","queued_at":1797974722,"prompt_bytes":9308}
 {"id":"3b92e55b","ended_at":1797974735,"elapsed_s":13,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1797976179,"phase":"review","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798121680,"phase":"review","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
