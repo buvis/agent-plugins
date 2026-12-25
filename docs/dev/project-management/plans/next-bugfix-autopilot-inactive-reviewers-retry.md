@@ -4,11 +4,15 @@ Scope: PRD 00146 only.
 1a. [x] Run the completion review of PRD 00146 until it passes
 >>> 1b. [ ] Finalize PRD 00146: run /autopilot:run-autopilot in a new session
   Check: the PRD is in `prds/done/`, and the batch deferred record holds review finding R9 (provenance test file size).
+  The same record holds two follow-ups outside this plan: a review-skill PRD to write, and Carl's dead model pin.
 - [ ] Merge master and re-seal the delivery pins
   PR #41 merged on 2026-12-23 (`137b9275`). It edits the same review skill, delivery receipt and `source-map.json`.
   After the merge, re-run the receipt commands and set `package_revision`.
   Then run `tools/autopilot/update_helper_map.py`.
   Line references that moved need new `destination_line` values. See `autopilot/reports/00146-build-progress.md`.
+  The generator cannot move line references. The build used a script with `map_slice.replace_atomically`.
+  Do not hand-edit `source-map.json` and do not load all of it into context (`autopilot/reports/00146-planning-blocker.md`).
+  If the update needs one of these two actions, stop and record the reason.
   Run the full suite and `python3 scripts/validate.py` again.
   The full suite command: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot`. The default `python3` has no pytest.
 - [ ] Open the pull request and merge it with a merge commit
