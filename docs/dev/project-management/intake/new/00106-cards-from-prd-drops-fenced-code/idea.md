@@ -18,6 +18,19 @@ Added 2026-12-24 from an agent-skills fast-track run (PRD 00231 there). The goal
 - Carry the Feature blocks that a card's tasks implement into its `Goal`.
 - Mind the goal line limit: the lane check counts these lines too.
 
+## Also dropped: the Requirements list, and test-only PRDs cannot finish
+
+Added 2026-12-25 from a gems run of PRD 00278 (installed autopilot 0.10.0). `cli/lane.py` routed the PRD to fast-track (`card_sized`).
+
+- The card's `Goal` held the `## Problem` text and the two task lines. All seven `### Must have` requirements, with the exact test name, the exact assert and the exact literal path, were missing.
+- The PRD changes docstrings and tightens tests only, so every new test is green before implementation. The card's `## Tests` section is empty, so the lane dispatches the test author and then stops on `tests-green-before-implementation`. Such a stop parks the PRD in `hold/`.
+- The driver set `lane_effective: "full"` and `lane_reason: "uncardable"` by hand.
+
+Proposed change:
+
+- Carry the Requirements list into the card's `Goal`, or refuse to card a PRD whose requirements do not fit.
+- `cards_from_prd.py` exits 2 (the documented fallback to the full lane) for a PRD that names no behavior a test can fail on, or the lane skips the red check for a test-only or docstring-only card.
+
 ## Open questions
 
 - Does the port render cards from the same script, or from a new one? Check before you fix it.
