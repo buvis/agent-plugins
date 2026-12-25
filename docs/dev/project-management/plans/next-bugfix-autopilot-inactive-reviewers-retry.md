@@ -3,7 +3,8 @@
 Scope: PRD 00146 only.
 1a. [x] Run the completion review of PRD 00146 until it passes
 >>> 1b. [ ] Finalize PRD 00146: run /autopilot:run-autopilot in a new session
-- [ ] Merge master and re-seal the delivery pins (waiting for the completion review)
+  Check: the PRD is in `prds/done/`, and the batch deferred record holds review finding R9 (provenance test file size).
+- [ ] Merge master and re-seal the delivery pins
   PR #41 merged on 2026-12-23 (`137b9275`). It edits the same review skill, delivery receipt and `source-map.json`.
   After the merge, re-run the receipt commands and set `package_revision`.
   Then run `tools/autopilot/update_helper_map.py`.
