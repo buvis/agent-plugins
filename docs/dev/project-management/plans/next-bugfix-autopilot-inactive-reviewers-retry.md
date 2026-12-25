@@ -10,6 +10,7 @@ Scope: PRD 00146 only.
   Then run `tools/autopilot/update_helper_map.py`.
   Line references that moved need new `destination_line` values. See `autopilot/reports/00146-build-progress.md`.
   Run the full suite and `python3 scripts/validate.py` again.
+  The full suite command: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot`. The default `python3` has no pytest.
 - [ ] Open the pull request and merge it with a merge commit
 - [ ] Finish 'Run PRD 00146' in the 00020 plan (waiting for a session there)
   Why: that plan still says the build has not started. A session in this worktree cannot write there.

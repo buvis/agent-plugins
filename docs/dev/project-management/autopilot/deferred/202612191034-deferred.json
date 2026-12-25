@@ -7,6 +7,17 @@
       "detail": "Delivery source-map is 14288307 bytes; file/capability split remains above 150000 tokens; see reports/00146-planning-blocker.md",
       "op_id": "b07e772b555f",
       "prd": "00146-autopilot-report-inactive-reviewers-v1.md"
+    },
+    {
+      "type": "follow-up-prd",
+      "issue": "Write a PRD (Scope: repo) after this run closes. (1) The disabled-status rule covers only optional reviewers, so a solo-lane review can leave Blake and Bob out and they read as lost. (2) source-map.json has a check_review_file.py edge with destination_line 553, which points at the head_sha paragraph. (3) The output-formats.md example pairs eve: disabled (line 268) with a fired codex_rung_guard (line 293).",
+      "draft": "docs/dev/tmp/follow-up-00146-review-skill/discovery.md (untracked)",
+      "prd": "00146-autopilot-report-inactive-reviewers-v1.md"
+    },
+    {
+      "type": "installed-plugin-bug",
+      "issue": "Carl cannot review: installed autopilot 0.10.0 pins the Copilot model gemini-3.8-flash in skills/use-gemini/scripts/gemini-run.sh (DEFAULT_COPILOT_MODEL), and Copilot answers that the model is not available (two tries, exit 1, 2026-12-24). The installed plugin comes from the frozen buvis/claude-autopilot, so it is reported and not patched.",
+      "prd": "00146-autopilot-report-inactive-reviewers-v1.md"
     }
   ]
 }
