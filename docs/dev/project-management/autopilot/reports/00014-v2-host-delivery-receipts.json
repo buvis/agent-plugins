@@ -3,9 +3,9 @@
   "prd": "00014",
   "supersedes": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00018-v2-controller-delivery-receipts.json",
-    "artifact_sha256": "1fa4ce7dd1d0e801f339ab7c707a988464ce2ca0a47ee2247ebb0c9d675b84cc"
+    "artifact_sha256": "ad59e047352c542a35b4592fc9e6d08a4439e142c15c34f57a40597ca971b38e"
   },
-  "package_revision": "996b985c89bcece541be1a62f128083ebdfe516c",
+  "package_revision": "5c9d346be43ecab7a62a6af7024c2f77da2343e8",
   "paths": [
     "plugins/autopilot/README.md",
     "plugins/autopilot/CHANGELOG.md",

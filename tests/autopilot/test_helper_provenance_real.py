@@ -117,7 +117,7 @@ AP00014_OWNED = AP00014_TARGETS | frozenset({
 # once more when the receipts moved to that re-seal commit, where the receipt
 # commands pass. Re-pinned for PRD 00146: the procedure receipt moved to the
 # commit with the inactive-reviewer rule.
-OTHER_ASSETS_SHA = "93d12cbc50d9ebe40e8267a2d02ad45c8662de114cd60bcd9d5f42a75140cd84"
+OTHER_ASSETS_SHA = "c7b4b2c38bfb7b31829ca0adc587769efc75dca427b861adba51edff9468ab9f"
 OLD_OWNERS_SHA = "2fd9c26dc6177f1fb38c6ea26fce2a7df9852892fb02632b07eac3e6925e4d20"
 # Refreshed authored rows without destination_blob_sha256 and evidence.
 REFRESHED_STABLE = {
