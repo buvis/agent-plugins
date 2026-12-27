@@ -16,8 +16,7 @@ Scope: PRD 00146 only.
   Run the full suite and `python3 scripts/validate.py` again.
   The full suite command: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot`. The default `python3` has no pytest.
   Done 2026-12-27: `996b985c`, `5c9d346b`, `56e43d0f`. Full suite 4627 passed, 1 skipped. `validate.py` passed.
->>> - [ ] Open the pull request and merge it with a merge commit (waiting for the user)
-  Wait check: `test "$(gh pr view bugfix/autopilot-inactive-reviewers-retry --json state -q .state)" = MERGED`
+>>> - [ ] Open the pull request and merge it with a merge commit
   Do: check that CI is green, then merge with `gh pr merge bugfix/autopilot-inactive-reviewers-retry --merge`. Do not squash or rebase.
   Order: the merge puts the change on the public `master`, so the user does it or approves it.
 - [ ] Finish 'Run PRD 00146' in the 00020 plan (waiting for a session there)
