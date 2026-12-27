@@ -1,6 +1,35 @@
 # Project Capsule: buvis agent-plugins
 
-Generated: 2026-12-05
+Generated: 2026-12-19
+
+## 2026-12-22 PRD 00146 retry catchup (current; extends the 2026-12-19 entry below)
+
+Branch `bugfix/autopilot-inactive-reviewers-retry` contains origin/master (AP00020 landed, PR #42) and holds only workflow records; no implementation yet. Local `master` ref is stale, compare with `origin/master`. Never run catchup's `branch-diff.sh` here (over 1M tokens). Open PR #41 (AP00015 review 4) also edits the review skill, receipts and source map: the second to land re-seals. Both procedure files are pinned by `reports/00015-procedure-delivery-receipts.json`. Each worker needs a route with an observed served model. Related context: repo hits `tests/autopilot/test_review_close_helpers.py:59` (0.0164) and engram-plugin review 00067 (0.0161), generic only; portfolio query and status not re-run (same topic). GitHub: 15 open issues, PRs #43, #41, #37, #36, #23, #17-#15, no releases.
+
+## 2026-12-19 PRD 00146 catchup
+
+### Key invariants and component boundaries
+
+Inactive optional personas must be explicit `disabled` agent entries, absent from `reviewers` and dispatch rows. Missing results do not prove inactivity: a rostered reviewer with no status must remain detectable as lost. This is a producer instruction/example fix, not a close-reader algorithm change. The two procedure files feed review frontmatter consumed by the installed close reader and the packaged review-close proposal; their changed bytes also affect the AP00015 procedure receipt, source map and provenance gates. Inactive Carl includes batch skips with their recorded reason; timeout, retry exhaustion and successful substitution preserve actual outcomes.
+
+### Architecture decisions
+
+PRD 00146 reuses the already-defined disabled state. It follows AP00020 because both touch delivery pins. Refresh the receipt owning the procedure only after committing package bytes; never rewrite historical evidence or claim the legacy frozen repo as an implementation target. Receipt-changing PRs require merge commits so package revisions remain reachable.
+
+### Active work and blast radius
+
+Measured 2026-12-19T09:37:51Z: `bugfix/autopilot-inactive-reviewers`, fork `8821d6cf`, three branch commits, nine changed files (+394 lines). Changes are workflow reports/transcripts and the PRD backlog-to-wip move, with no implementation changes. The full diff is dominated by a 97K-token embedded session transcript, so catchup used the prescribed stat fallback. Only PRD 00146 is in scope and is the sole WIP PRD. Its three tasks remain unchecked: fail-first producer regression, instruction/example/changelog fix, committed-package receipt refresh. No branch worktree plan exists. Existing uncommitted metrics/session records predate this catchup and were left alone. End the batch after 00146; preserve the full lane and fresh completion-review session boundary.
+
+### Related context
+
+Topic: `autopilot inactive reviewers Report inactive reviewers as skipped at review close`.
+Repo results: `tests/autopilot/test_review_close_helpers.py:59` (0.0164), relevant close-test helper; `reviews/00067-engram-plugin-v1-review-2.md:46` (0.0161) and copies in AP00014, AP00085 and feature-00020 worktrees (0.0159/0.0156/0.0154), generic verification history rather than this defect.
+Portfolio results: frozen claude-autopilot `prds/done/00175-restore-the-gemini-reviewer-lane-v1.md:23` (0.0164), historical reviewer availability; engram `reviews/00001-engram-core-v1-review-1.md:22` (0.0161), failed optional reviewer example; three cellar transcripts (0.0159/0.0156/0.0154), weak context only. No frozen source was edited.
+`engram index` exited 1 (`sqlite3.OperationalError: database is locked`), so query freshness is not guaranteed. Both queries exited 0. Portfolio status exited 1: memory stale=20/dead=1; transcripts stale=2/dead=28093; PRD stale=80/dead=741; code stale=245/dead=690; findings/discovery/decision stale=0/dead=0. Harvest completed with valid reviews upserted and legacy frontmatter-less files reported `parse_failed`. Task discovery returned `no_project_data`, so no restoration was needed; native Task tools are unavailable on this host.
+
+### GitHub state and project health
+
+GitHub gather completed on 2026-12-19. Fifteen open issues, eight open PRs, no releases, no failure runs on this branch. Latest master Validate and CodeQL succeeded 2026-12-18. Renovate PR17 Validate failed 2026-12-19; historical November master failures report stale controller digest/provenance pins, not a current master failure. Open PR41 overlaps review-work-completion/SKILL.md, plugin changelog, AP00015 receipt, source map and provenance tests; account for this overlap when landing. Issues #39 (map relines ambiguity), #40 (stale contract card), #35 (duplicate terminal metrics), #34 (missing rework changelogs) remain separate work. Repository validator passed after this capsule refresh (4 packages, 16 skills). Package tests did not run in this read/context catchup; the build must run its required gates before handoff.
 
 ## 2026-12-05 AP00020 catchup (fourth design attempt)
 
@@ -152,6 +181,11 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 - 00005 builds the maintainer-only rule inventory (`tools/specflow/rules/`, `tools/specflow/check_rules.py`) and the eval formats (`tests/specflow/evals/`). Each reference task of 00006 and 00007 writes its tagged rule texts and evals and adds its area to the CI step `check_rules.py --area VAL,...`.
 
 ## Active Work
+
+### Batch 202612191034 (AP00146, 2026-12-27)
+- [x] 00146-autopilot-report-inactive-reviewers-v1.md (done, 1 cycle, 4/4 tasks on `bugfix/autopilot-inactive-reviewers-retry`; 1 low deferred item)
+
+Observations: the batch was scoped to PRD 00146 and ends without selecting another PRD. The branch still needs a merge of master and a re-seal of the delivery pins before its pull request (plan `plans/next-bugfix-autopilot-inactive-reviewers-retry.md`).
 
 ### Batch 202611301243 (AP00020, 2026-12-13)
 - [x] 00020-autopilot-controller-review-v1.md (done, 3 cycles, 21/21 tasks; 49 deferred items, 25 hold stubs minted: 00119-00143)

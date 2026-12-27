@@ -2498,3 +2498,49 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797196592,"phase":"done","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797196692,"phase":"done","prd":"00020-autopilot-controller-review-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797196775,"phase":"build","prd":"00020-autopilot-controller-review-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797672864,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797672926,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797673002,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797673045,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797673364,"phase":"paused","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797753049,"phase":"build","prd":"00021-autopilot-controller-records-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797760144,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797794245,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797794262,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797794332,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797794347,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797794404,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797794411,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797794425,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797794505,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797799237,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797973829,"phase":"build","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"id":"ec63c9fa","kind":"tess","task":"1","queued_at":1797974011,"prompt_bytes":22116}
+{"id":"ec63c9fa","ended_at":1797974066,"elapsed_s":55,"outcome":"ok","detail":null}
+{"id":"63e931a4","kind":"ivan","task":"2","queued_at":1797974113,"prompt_bytes":8943}
+{"id":"63e931a4","ended_at":1797974170,"elapsed_s":57,"outcome":"ok","detail":null}
+{"id":"a3b6f7fa","kind":"pat","task":"2","queued_at":1797974193,"prompt_bytes":10303}
+{"id":"a3b6f7fa","ended_at":1797974210,"elapsed_s":17,"outcome":"ok","detail":null}
+{"id":"cdc9a748","kind":"ivan","task":"3","queued_at":1797974248,"prompt_bytes":5946}
+{"id":"cdc9a748","ended_at":1797974368,"elapsed_s":120,"outcome":"ok","detail":"blocked on stale resource-edge lines"}
+{"id":"3b92e55b","kind":"pat","task":"3","queued_at":1797974722,"prompt_bytes":9308}
+{"id":"3b92e55b","ended_at":1797974735,"elapsed_s":13,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1797976179,"phase":"review","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798121680,"phase":"review","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"id":"2a6192ef","kind":"bob","task":"review-00146c1","queued_at":1798121726,"prompt_bytes":13396}
+{"id":"ea3c765e","kind":"carl","task":"review-00146c1","queued_at":1798121726,"prompt_bytes":6705}
+{"id":"2a6192ef","ended_at":1798121733,"elapsed_s":7,"outcome":"error","detail":"not dispatched: restaged after gate command failure"}
+{"id":"ea3c765e","ended_at":1798121734,"elapsed_s":8,"outcome":"error","detail":"not dispatched: restaged after gate command failure"}
+{"id":"b11b5484","kind":"bob","task":"review-00146c1b","queued_at":1798122971,"prompt_bytes":13402}
+{"id":"4663c280","kind":"carl","task":"review-00146c1b","queued_at":1798122971,"prompt_bytes":6708}
+{"id":"efbf561d","kind":"carl","task":"review-00146c1b","queued_at":1798123007,"detail":"retry of 4663c280"}
+{"id":"4663c280","ended_at":1798123009,"elapsed_s":38,"outcome":"error","detail":"exit 1"}
+{"id":"efbf561d","ended_at":1798123014,"elapsed_s":7,"outcome":"error","detail":"retry: exit 1"}
+{"id":"b11b5484","ended_at":1798123052,"elapsed_s":81,"outcome":"ok","detail":null}
+{"id":"b11b5484","ended_at":1798123238,"elapsed_s":267,"outcome":"ok","detail":null}
+{"id":"efbf561d","ended_at":1798123238,"elapsed_s":231,"outcome":"error","detail":null}
+{"id":"de5cb073","kind":"pat","task":"4","queued_at":1798123285,"prompt_bytes":6910}
+{"id":"de5cb073","ended_at":1798123300,"elapsed_s":15,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798156048,"phase":"done","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798364246,"phase":"done","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798364368,"phase":"done","prd":"00146-autopilot-report-inactive-reviewers-v1.md"}

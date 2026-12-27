@@ -3,9 +3,9 @@
   "prd": "00015",
   "supersedes": {
     "artifact_id": "docs/dev/project-management/autopilot/reports/00014-v2-host-delivery-receipts.json",
-    "artifact_sha256": "4b4e8342fea77816381b2f40cca4ad6ef8155dcb8ecead9e5a27005fceb2431d"
+    "artifact_sha256": "9d45705437855d26ee5481ec143e2392ca345459ece0de43e647d35ce0c26b76"
   },
-  "package_revision": "7e42344ceeed0513771607c22a3bc55cffb37766",
+  "package_revision": "5c9d346be43ecab7a62a6af7024c2f77da2343e8",
   "paths": [
     "plugins/autopilot/CHANGELOG.md",
     "plugins/autopilot/README.md",
@@ -76,11 +76,11 @@
       "task": "AP00015 adapted skill procedures, references and exit gate",
       "tests": "tests/autopilot/test_procedures.py tests/autopilot/test_procedures_exit_gate.py tests/autopilot/test_procedures_fast_track.py tests/autopilot/test_procedures_plan_tasks.py tests/autopilot/test_procedures_recovery.py tests/autopilot/test_procedures_review.py tests/autopilot/test_procedures_review_c4.py tests/autopilot/test_procedures_run_autopilot.py tests/autopilot/test_procedures_run_autopilot_refs.py tests/autopilot/test_procedures_small_skills.py tests/autopilot/test_procedures_work.py tests/autopilot/test_procedures_work_refs.py tests/autopilot/test_procedures_work_runtime.py tests/autopilot/test_codex_run_watchdog_drain.py",
       "command": "uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_procedures.py tests/autopilot/test_procedures_exit_gate.py tests/autopilot/test_procedures_fast_track.py tests/autopilot/test_procedures_plan_tasks.py tests/autopilot/test_procedures_recovery.py tests/autopilot/test_procedures_review.py tests/autopilot/test_procedures_review_c4.py tests/autopilot/test_procedures_run_autopilot.py tests/autopilot/test_procedures_run_autopilot_refs.py tests/autopilot/test_procedures_small_skills.py tests/autopilot/test_procedures_work.py tests/autopilot/test_procedures_work_refs.py tests/autopilot/test_procedures_work_runtime.py tests/autopilot/test_codex_run_watchdog_drain.py -q --tb=line -p no:cacheprovider",
-      "passed": 809,
+      "passed": 810,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 193.96
+      "duration_seconds": 160.34
     },
     {
       "task": "AP00015 capabilities contract, integrations, reports, review rosters and blind inputs",
@@ -90,7 +90,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 6.67
+      "duration_seconds": 3.75
     },
     {
       "task": "AP00015 procedure receipt chain, provenance and resource closure",
@@ -100,7 +100,7 @@
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "duration_seconds": 17.49
+      "duration_seconds": 8.22
     }
   ],
   "real_host": {

@@ -724,3 +724,41 @@ def test_each_local_review_step_keeps_most_of_its_base_lines_unmarked(monkeypatc
     old = baseline_body("review-work-completion/SKILL.md").splitlines()
     monkeypatch.setattr(test_procedures_work, "LOCAL_STEPS", LOCAL_STEPS)
     assert step_share_errors(old, RWC) == []
+
+
+# --- inactive reviewers are recorded as disabled, never as lost ---
+
+INACTIVE_RULE = ("For each optional persona outside the resolved roster, write its status as disabled in the agents "
+                 "block. Omit it from the reviewers list and dispatch rows. For a persona on the roster, use the "
+                 "actual outcome. A missing result alone never establishes that a persona was disabled.")
+ACTIVE_RULE = ("An active reviewer's timeout, exhausted retry or successful substitute keeps its existing outcome. "
+               "A dispatched reviewer without a reported status can still be identified as lost.")
+
+
+def section_of(path: Path, heading: str, ends: str) -> str:
+    text = path.read_text(encoding="utf-8").split(f"\n{heading}\n", 1)[1]
+    return re.split(rf"\n(?:{ends}) ", text, maxsplit=1)[0]
+
+
+def block_of(frontmatter: str, key: str) -> list[str]:
+    found = re.search(rf"^{key}:[ \t]*\n((?:[ \t]+\S.*\n)+)", frontmatter, re.M)
+    return [line.strip() for line in found.group(1).splitlines()] if found else []
+
+
+def test_review_file_marks_inactive_reviewers_disabled():
+    step = section_of(RWC / "SKILL.md", "### 8. Save review file", "###|####")
+    fmt = section_of(RWC / "references" / "output-formats.md", "## Review File Format", "##")
+    for name, section in (("step 8", step), ("Review File Format", fmt)):
+        prose = re.sub(r"```.*?```|<!--.*?-->", "", section, flags=re.S)
+        paragraphs = [" ".join(re.sub(r"[`*]", "", part).split()) for part in prose.split("\n\n")]
+        assert INACTIVE_RULE in " ".join(paragraphs), name
+        assert ACTIVE_RULE in " ".join(paragraphs), name
+        assert any(re.search(r"\bCarl\b", text) and all(re.search(rf"\b{word}\b", text, re.I)
+                   for word in ("disabled", "batch", "reason")) for text in paragraphs), name
+
+    frontmatter = re.search(r"```yaml\n---\n(.*?\n)---\n", fmt, re.S).group(1)
+    assert sorted(block_of(frontmatter, "agents")) == [
+        "alice: available", "blake: available", "bob: available", "carl: available", "eve: disabled"]
+    reviewers = re.findall(r"^reviewers:(.*)$", frontmatter, re.M)
+    assert [[part.strip() for part in line.split(",")] for line in reviewers] == [["alice", "blake", "bob", "carl"]]
+    assert sorted(block_of(frontmatter, "dispatch_rows")) == ["bob: <dispatch-id>", "carl: <dispatch-id>"]
