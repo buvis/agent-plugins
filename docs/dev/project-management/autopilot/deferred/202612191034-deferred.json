@@ -6,18 +6,46 @@
       "site": "oversized_task",
       "detail": "Delivery source-map is 14288307 bytes; file/capability split remains above 150000 tokens; see reports/00146-planning-blocker.md",
       "op_id": "b07e772b555f",
-      "prd": "00146-autopilot-report-inactive-reviewers-v1.md"
+      "prd": "00146-autopilot-report-inactive-reviewers-v1.md",
+      "issue": "Delivery source-map is 14288307 bytes; file/capability split remains above 150000 tokens; see reports/00146-planning-blocker.md",
+      "resolved": {
+        "date": "2026-12-27",
+        "action": "completed",
+        "reason": "The user approved a generator-only exception on 2026-12-19 (reports/00146-planning-blocker.md, Approved retry). Task 3 regenerated the map and re-sealed the receipts in 65694576, and review cycle 1 converged."
+      }
     },
     {
       "type": "follow-up-prd",
       "issue": "Write a PRD (Scope: repo) after this run closes. (1) The disabled-status rule covers only optional reviewers, so a solo-lane review can leave Blake and Bob out and they read as lost. (2) source-map.json has a check_review_file.py edge with destination_line 553, which points at the head_sha paragraph. (3) The output-formats.md example pairs eve: disabled (line 268) with a fired codex_rung_guard (line 293).",
       "draft": "docs/dev/tmp/follow-up-00146-review-skill/discovery.md (untracked)",
-      "prd": "00146-autopilot-report-inactive-reviewers-v1.md"
+      "prd": "00146-autopilot-report-inactive-reviewers-v1.md",
+      "resolved": {
+        "date": "2026-12-27",
+        "action": "dropped",
+        "reason": "Wording, one stale map line and one example mismatch. No run was harmed by them, and a fix needs another re-seal of the delivery pins. Also recorded in plans/next-bugfix-autopilot-inactive-reviewers-retry.md."
+      }
     },
     {
       "type": "installed-plugin-bug",
       "issue": "Carl cannot review: installed autopilot 0.10.0 pins the Copilot model gemini-3.8-flash in skills/use-gemini/scripts/gemini-run.sh (DEFAULT_COPILOT_MODEL), and Copilot answers that the model is not available (two tries, exit 1, 2026-12-24). The installed plugin comes from the frozen buvis/claude-autopilot, so it is reported and not patched.",
       "prd": "00146-autopilot-report-inactive-reviewers-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "The provenance test file is over the 800-line limit. It was over before this change (848 lines, 851 now).",
+      "severity": "\u26aa",
+      "file": "tests/autopilot/test_helper_provenance_real.py:115",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "status": "deferred",
+      "finding": "R9",
+      "prd": "00146-autopilot-report-inactive-reviewers-v1.md",
+      "resolved": {
+        "date": "2026-12-27",
+        "action": "ignored",
+        "reason": "File size only. The file was over the limit before PRD 00146, and the change added three lines. A split costs more than it saves."
+      }
     }
   ]
 }

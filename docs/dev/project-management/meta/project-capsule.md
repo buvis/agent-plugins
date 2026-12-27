@@ -182,6 +182,11 @@ Review harvest completed; task restoration reports `no_tasks_dir`.
 
 ## Active Work
 
+### Batch 202612191034 (AP00146, 2026-12-27)
+- [x] 00146-autopilot-report-inactive-reviewers-v1.md (done, 1 cycle, 4/4 tasks on `bugfix/autopilot-inactive-reviewers-retry`; 1 low deferred item)
+
+Observations: the batch was scoped to PRD 00146 and ends without selecting another PRD. The branch still needs a merge of master and a re-seal of the delivery pins before its pull request (plan `plans/next-bugfix-autopilot-inactive-reviewers-retry.md`).
+
 ### Batch 202611301243 (AP00020, 2026-12-13)
 - [x] 00020-autopilot-controller-review-v1.md (done, 3 cycles, 21/21 tasks; 49 deferred items, 25 hold stubs minted: 00119-00143)
 
