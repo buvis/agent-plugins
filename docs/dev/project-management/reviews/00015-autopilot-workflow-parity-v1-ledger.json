@@ -347,22 +347,6 @@
     "cycle": 3,
     "disposition": "discarded",
     "severity": "🟡",
-    "issue": "Local plan renderer lets a multi-line task `name` forge task and field lines. I ran `render_local_plan` with name \"a\\n## Task 2: fake\\n- model: opus\\n- tier_reason: x\\n- estimated_tokens: 1\" and got a forged Task 2 section. The code comment says free text can never start a field or task line, but only field values are indented. A name that carries only `- model:`, `- tier_reason:` and `- estimated_tokens:` lines makes `check_local_plan` pass while the plan carries duplicate, forged fields.",
-    "file": "plugins/autopilot/scripts/reports.py:66",
-    "reason": "single-voice"
-  },
-  {
-    "cycle": 3,
-    "disposition": "discarded",
-    "severity": "🟡",
-    "issue": "CHANGELOG claims the local plan's \"multi-line text can never fake a task or field line\". The `name` injection above contradicts it.",
-    "file": "plugins/autopilot/CHANGELOG.md:34",
-    "reason": "single-voice"
-  },
-  {
-    "cycle": 3,
-    "disposition": "discarded",
-    "severity": "🟡",
     "issue": "Attempt-record schema has no field for the recorded route. per-task-review.md:174 says to record `route: pat native <model>` \"on the attempt record\", but attempt-logging.md defines no `route` field. Its `review` field (line 80) still lists \"runner unavailable\" under `failed:<cause>`, with no carve-out for the auth-unavailable route that the spec says must never be recorded as `failed:<cause>`.",
     "file": "plugins/autopilot/skills/work/references/attempt-logging.md:80",
     "reason": "single-voice"
@@ -414,5 +398,109 @@
     "issue": "F03. `KEPT_BULLETS` still says its digests come from `5eb0de9`, but the tuple now includes digests for the cycle-2 rewrite. The comment gives future maintainers the wrong revision for reproducing the fixture.",
     "file": "tests/autopilot/test_procedures_exit_gate.py:392",
     "reason": "single-voice"
+  },
+  {
+    "cycle": 4,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The skill text and the classifier disagree on auth failures. per-task-review.md says an \"authentication failure at any exit status\" is route_unavailable. integrations.classify_runner_result only checks the auth markers when the exit code is non-zero. An exit-0 run whose output is the auth error classifies as ok, and test_integrations.py:76 pins that. In the same function, exit 124 with auth markers is classed failed, not route_unavailable.",
+    "file": "plugins/autopilot/scripts/integrations.py:41",
+    "reason": "settled in cycle 3 at per-task-review.md:174 (single-voice): the classifier follows the PRD text, which checks the markers on a non-zero exit"
+  },
+  {
+    "cycle": 4,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The branch carries features that this PRD's text does not describe. The CHANGELOG lists controller `scope show/add/remove`, per-worktree scope files, controller lifecycle/tasks/policy/jobs capabilities, host adapters and `--request-job/--bind-job/--close-child`, generated hook assets, and the runner knobs AUTOPILOT_SANDBOX_EXEC, AUTOPILOT_CODEX_TIMEOUT and AUTOPILOT_NO_MISE.",
+    "file": "plugins/autopilot/CHANGELOG.md:11",
+    "reason": "not a defect of this PRD: the entries belong to other PRDs merged on master (00018, 00019, 00097 and others); the blind lens cannot attribute them from the spec"
+  },
+  {
+    "cycle": 4,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "A suite that starts clean and introduces only foreign edits can return `dirty-tree` after execution. The new fallback branches on `dirty-tree` and path ownership alone, so it can run the suite a second time and replace the first run's evidence.",
+    "file": "plugins/autopilot/skills/work/references/final-verification.md:126",
+    "reason": "refuted (lead): `dirty-tree` is returned in one place only, before the suite starts (verification.py:508-509); a run that becomes dirty returns its result with `dirty: true`, not that error"
+  },
+  {
+    "cycle": 4,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The auth-marker match is a plain substring test over the whole output on any non-zero exit. A reviewer that exits non-zero for another reason while quoting \"Failed to authenticate\" or \"OAuth session expired\" is routed native with no retry.",
+    "file": "plugins/autopilot/scripts/integrations.py:48",
+    "reason": "single-voice; the PRD specifies a plain marker match"
+  },
+  {
+    "cycle": 4,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The fast-track Bash dispatch commands use a skill-relative `../use-codex/scripts/codex-run.sh` and a bare `gemini-run.sh`. The bare gemini runner is not shipped, and the relative path fails from the project-root cwd unless the model resolves it by hand.",
+    "file": "plugins/autopilot/skills/fast-track/SKILL.md:440",
+    "reason": "single-voice; the skill states its path bases once, which is the package convention for portable skills, and the file sits at its 800-line cap"
+  },
+  {
+    "cycle": 4,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The exit-3 preflight is skipped for any prompt that contains the text \"INLINED BELOW\". The check is a bare substring match on the whole prompt. A non-inlined prompt that merely embeds that phrase skips the sandbox probe.",
+    "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:490",
+    "reason": "by design: the PRD (line 128) and the design (line 562) specify the `INLINED BELOW` marker as a substring; the exit-4 check after the run still catches a sandbox that cannot start"
+  },
+  {
+    "cycle": 4,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "4 touched tests pass against the pre-change code: `test_codex_usage_errors_exit_1_without_running_codex`.",
+    "file": "tests/autopilot/test_procedures.py",
+    "reason": "a fact, not a defect: the usage-error exits existed at the base, and the test guards them against the new no-CLI exit 3"
+  },
+  {
+    "cycle": 4,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test passes against the pre-change code: `test_relines_still_keeps_an_adapted_out_edge_dropped_with_an_explicit_null`.",
+    "file": "tests/autopilot/test_resource_closure.py",
+    "reason": "a fact, not a defect: the test guards behavior that the base already had (the explicit-null escape) against the new relines guard"
+  },
+  {
+    "cycle": 5,
+    "disposition": "settled-deferral",
+    "severity": "🟡",
+    "issue": "`abort_run` keeps `left=child` through the grace period. After bash reaps the child, the last `kill -0` or `kill -KILL` on the numeric pid could reach an unrelated process if the pid is reused.",
+    "file": "plugins/autopilot/skills/use-codex/scripts/codex-run.sh:239",
+    "reason": "pid reuse inside the 10 s grace is not realistic on macOS; the cycle-4 outcome already lists the untested reaped-pid guard as a limit"
+  },
+  {
+    "cycle": 5,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The new test keeps the obsolete imperative source lines (`--since`, `--settled-ledger`) next to their corrections, so step 3 still tells the caller to pass unsupported flags first.",
+    "file": "tests/autopilot/test_procedures_review_c4.py:87",
+    "reason": "by design: test_each_local_review_step_keeps_most_of_its_base_lines_unmarked forces the source flag lines to stay verbatim (cycle-4 outcome, R1 limit)"
+  },
+  {
+    "cycle": 5,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "No `authored_file_owners` row for the new test file `test_procedures_review_c4.py` in the re-sealed source map.",
+    "file": "tests/autopilot/test_procedures_review_c4.py:1",
+    "reason": "refuted (lead): only 9 of 147 files under tests/autopilot have an authored_file_owners row, none a test added by this PRD (test_reports_rework_c1.py and test_procedures_exit_gate.py have none), and test_package.py passes"
+  },
+  {
+    "cycle": 5,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "34 touched tests pass against the pre-change code: `test_inventory_reconciles_with_source` and 33 more.",
+    "file": "tests/autopilot/test_inventory.py",
+    "reason": "a fact, not a defect: the file is not in the cycle-5 diff and the replay base differs; the tests guard in-memory reconciliation that holds on both revisions"
+  },
+  {
+    "cycle": 5,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test passes against the pre-change code: `test_resource_edges_declare_packaged_external_or_informational_obligations`.",
+    "file": "tests/autopilot/test_provenance.py",
+    "reason": "a fact, not a defect: the file is not in the cycle-5 diff and the replay base differs"
   }
 ]

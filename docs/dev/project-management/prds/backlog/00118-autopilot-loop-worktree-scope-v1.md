@@ -7,17 +7,19 @@ eligibility: ls docs/dev/project-management/prds/done/00020-* # link-ok: lifecyc
 
 Source: user request 2026-12-06, in the AP00020 worktree session. The user wanted one worktree to run only its own PRD, and found that `autoclaude` would continue into the backlog. No discovery doc.
 
+Amended 2026-12-25: the verb takes `--prd`, for buvis/ovcaq PRD 00071. OVCAQ enters one named PRD through `prd.enter`, which runs no eligibility check.
+
 ## Overview
 
 ### Problem Statement
-PRD 00085 added a per-worktree scope file (`git rev-parse --git-path autopilot-scope`) and scoped selection in the controller (`lifecycle.select_eligible`, `plugins/autopilot/controller/autopilot_state/lifecycle.py:257`). The loops in use do not call it. `autoclaude` and `autocodex` run the frozen buvis/claude-autopilot 0.10.0 skills. Those skills pick a PRD with `autopilot select` at two sites: build Phase 0, and done-gate step 10 (`references/phase-done.md:68`), which starts the next PRD with `phase-done --outcome more_prds` while any PRD is left. 0.10.0 `cli/selection.py` has no scope. So a loop in a feature worktree drains the whole backlog after its own PRD (measured 2026-12-06 in the AP00020 worktree: 00015 and 00097 are eligible now, and five more PRDs become eligible when 00020 is done).
+PRD 00085 added a per-worktree scope file (`git rev-parse --git-path autopilot-scope`) and scoped selection in the controller (`lifecycle.select_eligible`, `plugins/autopilot/controller/autopilot_state/lifecycle.py:257`). The loops in use do not call it. `autoclaude` and `autocodex` run the frozen buvis/claude-autopilot 0.10.0 skills. Those skills pick a PRD with `autopilot select` at two sites: build Phase 0, and done-gate step 10 (`references/phase-done.md:68`), which starts the next PRD with `phase-done --outcome more_prds` while any PRD is left. 0.10.0 `cli/selection.py` has no scope. So a loop in a feature worktree drains the whole backlog after its own PRD (measured 2026-12-06 in the AP00020 worktree: 00015 and 00097 are eligible now, and five more PRDs become eligible when 00020 is done). (unverified library claim)
 
 `autopilot` is not part of the frozen repo. It is a bash function in the buvis dotfiles (`~/.config/bash/plugins/development.plugin.bash:86-90`) that runs `python3 <plugin cache>/skills/run-autopilot/cli/__main__.py "$@"`. Sessions reach it through the user profile. A change there scopes the live loop without editing the frozen repo.
 
 PRD 00016 already makes controller selection the only source of the basename at cutover (its Phase 1 acceptance). This PRD covers the time before cutover, and gives both periods one implementation: the controller's.
 
 ### Target Users
-The user, running one loop per worktree with `autoclaude` or `autocodex`.
+The user, running one loop per worktree with `autoclaude` or `autocodex`. (unverified library claim)
 
 ### Success Metrics
 - In a worktree whose scope holds only `00005-b-v1.md`, `autopilot select` prints `"source": "drained"` after `00005-b-v1.md` leaves `wip/`, even when `backlog/` holds an eligible `00003-a-v1.md`. So the done gate ends the batch instead of starting another PRD.
@@ -30,9 +32,9 @@ The user, running one loop per worktree with `autoclaude` or `autocodex`.
 
 #### Feature: Controller `select` verb
 - **Description**: One command that prints the controller's scoped selection in the shape the 0.10.0 skills read.
-- **Inputs**: `select` run in the project root (same `project_root` resolution as the existing `scope` subcommand in `plugins/autopilot/controller/main.py`).
+- **Inputs**: `--json select [--prd <basename>] [--project-root <path>]`; `--json` is required, as for every verb of `plugins/autopilot/controller/main.py`, and the routing patch passes it. `--project-root` resolves as in the existing `scope` subcommand.
 - **Outputs**: One JSON line on stdout, exit 0: `{"prd": <basename> | null, "source": "wip" | "backlog" | "drained", "skipped": [...], "scope": [<sorted basenames>] | null}`. `prd` and `source` have the 0.10.0 meaning; `skipped` uses the entries `select_eligible` returns; `scope` is the 00085 field.
-- **Behavior**: Call `lifecycle.select_eligible(project_root)`; move no file, write no state. `ScopeRefusal` prints its message on stderr and exits 3. `ScopeError` (invalid scope file) prints its message on stderr and exits 2. The 0.10.0 skills read only `prd` and `source`, so the extra keys change nothing for them.
+- **Behavior**: Call `lifecycle.select_eligible(project_root)`; move no file, write no state. `ScopeRefusal` prints its message on stderr and exits 3. `ScopeError` (invalid scope file) prints its message on stderr and exits 2. The 0.10.0 skills read only `prd` and `source`, so the extra keys change nothing for them. With `--prd`, `select_eligible(project_root, only=<basename>)` applies the scope filter first, then keeps only that name, then applies the same wip-first and eligibility rules. An eligible backlog PRD or a `wip/` PRD returns its name. An ineligible backlog PRD returns `"prd": null`, `"source": "drained"` and one `skipped` entry. An absent or out-of-scope name returns `"prd": null`, `"source": "drained"` and `"skipped": []`. It never returns another PRD.
 
 ### Capability: Live loop routing
 
@@ -49,6 +51,7 @@ The user, running one loop per worktree with `autoclaude` or `autocodex`.
 
 ```text
 plugins/autopilot/controller/main.py
+plugins/autopilot/controller/autopilot_state/lifecycle.py
 tests/autopilot/test_controller_select_command.py
 plugins/autopilot/README.md
 plugins/autopilot/CHANGELOG.md
@@ -60,9 +63,9 @@ tools/autopilot/source-map.json
 ### Module: Controller CLI
 - **Maps to capability**: Scoped selection command
 - **Responsibility**: The `select` subcommand.
-- **Location**: `plugins/autopilot/controller/main.py`
+- **Location**: `plugins/autopilot/controller/main.py`, and the `only` argument of `select_eligible` in `plugins/autopilot/controller/autopilot_state/lifecycle.py`
 - **Reuse**: `lifecycle.select_eligible`, `scope.ScopeRefusal`, `scope.ScopeError`, the `emit` helper and the parser pattern of the `scope` subcommand.
-New symbols: `tests/autopilot/test_controller_select_command.py`, `test_select_command_scoped_drains_after_scoped_prd_leaves`, `test_select_command_unscoped_main_checkout_matches_lowest`, `test_select_command_refusal_exits_3_and_moves_nothing`, `test_select_command_invalid_scope_exits_2`, `test_select_command_output_keys`
+New symbols: `tests/autopilot/test_controller_select_command.py`, `test_select_command_scoped_drains_after_scoped_prd_leaves`, `test_select_command_unscoped_main_checkout_matches_lowest`, `test_select_command_refusal_exits_3_and_moves_nothing`, `test_select_command_invalid_scope_exits_2`, `test_select_command_output_keys`, `test_select_command_named_prd_returns_only_that_prd`, `test_select_command_named_ineligible_prd_is_skipped`
 
 ### Module: Dotfiles routing patch
 - **Maps to capability**: Live loop routing
@@ -86,7 +89,7 @@ New symbols: `tests/autopilot/test_controller_select_command.py`, `test_select_c
 **Goal**: The controller prints scoped selection.
 
 **Tasks**:
-- [ ] Add the `select` subcommand to `plugins/autopilot/controller/main.py` and `tests/autopilot/test_controller_select_command.py` with the five tests named above, on temporary git repositories with a real `git worktree add`. Premise: `lifecycle.select_eligible` calls `scope.filter_candidates` (PRD 00085); if it does not, stop and report. (no deps) - Acceptance: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_select_command.py tests/autopilot/test_controller_scope.py -q` passes.
+- [ ] Add the `select` subcommand to `plugins/autopilot/controller/main.py` and `tests/autopilot/test_controller_select_command.py` with its `--prd` option (the `only` argument of `select_eligible` in `plugins/autopilot/controller/autopilot_state/lifecycle.py`) and the seven tests named above, on temporary git repositories with a real `git worktree add`. Premise: `lifecycle.select_eligible` calls `scope.filter_candidates` (PRD 00085); if it does not, stop and report. (no deps) - Acceptance: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot/test_controller_select_command.py tests/autopilot/test_controller_scope.py -q` passes.
 
 **Exit Criteria**: The verb prints the documented JSON and exit codes.
 

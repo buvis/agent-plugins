@@ -110,8 +110,8 @@ Registry personas dispatch by name:
 - **When the named type is unavailable.** This package ships the persona files,
   not agent registrations, so `autopilot:<persona>` resolves only on a host that
   registers them (a failed dispatch reads `Agent type '<name>' not found`). Then
-  dispatch the host's generic agent (`general-purpose` on Claude Code) with the
-  persona file's body (frontmatter stripped, placeholders filled) as the prompt,
+  dispatch the host's generic agent (`general-purpose` on Claude Code) on the same staged prompt the named type would get (for Blake, the rewritten copy in his blind root),
+  or on the persona file's body (frontmatter stripped, placeholders filled) for a lane with no staged prompt. Give it
   the lens's explicit model and effort, and the persona's `tools` set from
   § Tool sets: a reviewer never gets `Edit` or `Write`, and Ivan keeps the edit
   tools his allowlist needs. Record `route: <persona> generic <model>`. This is a
