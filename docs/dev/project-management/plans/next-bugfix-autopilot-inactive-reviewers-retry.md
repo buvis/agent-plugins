@@ -16,8 +16,7 @@ Scope: PRD 00146 only.
   Run the full suite and `python3 scripts/validate.py` again.
   The full suite command: `uv run --no-project --python 3.12 --with-requirements tools/autopilot/requirements-test.txt python -m pytest tests/autopilot`. The default `python3` has no pytest.
   Done 2026-12-27: `996b985c`, `5c9d346b`, `56e43d0f`. Full suite 4627 passed, 1 skipped. `validate.py` passed.
->>> - [ ] Merge pull request #45 with a merge commit (waiting for the user)
-  Wait check: `test "$(gh pr view 45 --json state -q .state)" = MERGED`
+>>> - [ ] Merge pull request #45 with a merge commit
   Why: #44 put the content on `master` on 2026-12-27, but as a squash (`9f008473`). The delivery receipts on `master` name `5c9d346b`, and only this branch holds that commit.
   Do: check that CI is green, then merge with `gh pr merge 45 --repo buvis/agent-plugins --merge`. Do not squash or rebase. Do not delete the branch before the check passes.
   Check: `git merge-base --is-ancestor 5c9d346b origin/master` exits 0.
