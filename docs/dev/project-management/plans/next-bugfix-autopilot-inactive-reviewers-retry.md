@@ -21,8 +21,7 @@ Scope: PRD 00146 only.
   Do: check that CI is green, then merge with `gh pr merge 45 --repo buvis/agent-plugins --merge`. Do not squash or rebase. Do not delete the branch before the check passes.
   Check: `git merge-base --is-ancestor 5c9d346b origin/master` exits 0.
   Order: the merge changes the public `master`, so the user does it or approves it.
->>> - [ ] Finish 'Run PRD 00146' in the 00020 plan (waiting for a session there)
-  Wait check: `grep -qE "\[x\] Run PRD 00146" /Users/bob/git/src/worktrees/agent-plugins/archive-00020-controller-review/docs/dev/project-management/plans/next-feature-00020-autopilot-controller-review.md`
+- [x] Finish 'Run PRD 00146' in the 00020 plan
   Why: that plan still says the build has not started. A session in this worktree cannot write there.
   Do: in `~/git/src/worktrees/agent-plugins/archive-00020-controller-review`, open `plans/next-feature-00020-autopilot-controller-review.md`.
   Do: run `plan.mjs done` on the step "Run PRD 00146" and add the merge commit to its details.
