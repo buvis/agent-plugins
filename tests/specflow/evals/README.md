@@ -9,8 +9,11 @@ eval folder, preserving the original rule-inventory evals at this directory root
 Run only in a developer terminal outside run-agent, after committing all inputs.
 The batch probes each host, writes `frozen-inputs.json`, runs independent groups
 through failures, then captures the one-order handoff and external-edit trace.
-Every Codex isolated batch can request its own independent sign-in. No active
-credentials are copied. A group whose first session collected no reply runs once
+Codex and Kiro each use a private home. Sign in when prompted for each
+probe and session group. The runner copies no active credentials. Kiro uses
+a separate `HOME` because its CLI can discover personal skills outside
+`KIRO_HOME` even with default resource inheritance off.
+A group whose first session collected no reply runs once
 more; a scored failure never runs again. Exit 1 includes pending human
 review; it is not a release certificate. Inspect the summary and retained records.
 Failed or broken parents block children; pending human review alone does not.
@@ -22,7 +25,7 @@ folder so that it does not replace the full-run summary.
 
 `--handoff` runs the handoff first, with its own probes of all three hosts under
 `<proofs>/handoff/`, and then the chosen sessions. Use it with `--host` to get
-the handoff and one host's sessions from one run; the Codex sign-ins then come
+the handoff and one host's sessions from one run; the handoff sign-ins then come
 in the first minutes. The batch stops at the start when Claude is needed and the
 setup sign-in variable is not set in the terminal. A failed probe is printed at
 once, not only in the table.
@@ -31,7 +34,7 @@ After a collector failure, use
 `python3 -B tests/specflow/evals/runners/run_matrix.py --diagnostic --out docs/dev/tmp/specflow/results`
 in that same developer terminal. This runs each host's fresh probe, the
 four-turn conversion session, and the handoff sequence if every fresh probe
-passes. Expect up to three Codex sign-ins. It writes under `diagnostic/` in
+passes. Expect up to three sign-ins each for Codex and Kiro. It writes under `diagnostic/` in
 both the output and proof folders, so it does not replace full-matrix evidence.
 The summary and input manifest label this diagnostic scope; it cannot complete
 the release gate. Keep the prior full-run records until their findings are resolved.

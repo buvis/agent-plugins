@@ -73,16 +73,17 @@ def execute_host(
     try:
         proof = probe(model)
         score.write_json(proofs / f"{host}.json", proof)
-        passed = all(
-            proof.get("checks", {}).get(k, {}).get("passed") is True
+        failed = sorted(
+            k
             for k in score.RELEASE_BOUNDARY_CHECKS
+            if proof.get("checks", {}).get(k, {}).get("passed") is not True
         )
+        if failed:
+            raise runner.HostError("failed boundary checks: " + ", ".join(failed))
     except (OSError, ValueError, runner.HostError, subprocess.SubprocessError) as error:
         rows.append({"host": host, "session": "probe", "code": 2, "reason": str(error)})
         # The table comes hours later; a skipped host must show at once.
         print(f"{host} probe failed, no session will run: {error}", file=sys.stderr)
-        passed = False
-    if not passed:
         return rows + [
             {
                 "host": host,

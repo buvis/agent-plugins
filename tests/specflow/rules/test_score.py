@@ -3082,6 +3082,46 @@ class KiroAdapterTest(unittest.TestCase):
             hashes,
         )
 
+    def test_kiro_3_uses_only_the_current_launch_log_for_server_identity(self):
+        self.adapter.root = self.root
+        home = self.root / "control/kiro-home"
+        self.adapter.home = home
+        (home / "powers/installed/specflow").mkdir(parents=True)
+        (home / "settings").mkdir()
+        score.write_json(home / "settings/cli.json", {run_kiro.SETTING: True})
+        stdout = "\n".join(json.dumps(e) for e in self.events())
+
+        def launch(*args):
+            folder = home / "logs" / "new"
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "kiro.log").write_text(
+                "\n".join(json.dumps({"level": "info", "message": m}) for m in log)
+            )
+            return subprocess.CompletedProcess([], 0, stdout, "")
+
+        log = [
+            "[KiroAgent] ACP session/prompt sessionId=sess_one",
+            'userAgent.gate.decided {"customUserAgent":"KiroCLI/9.9.9 KAS/0.66.182 os/macos"}',
+        ]
+        with mock.patch.object(run_claude, "command", side_effect=launch):
+            result = self.adapter.launch("request", self.workspace)
+            self.assertEqual(self.adapter.identity(result)["kas"], "0.66.182")
+            self.adapter.expected_kas = "0.66.181"
+            with self.assertRaisesRegex(run_claude.HostError, "differs"):
+                self.adapter.identity(result)
+            self.adapter.expected_kas = None
+            with (home / "logs/new/kiro.log").open("a") as stream:
+                stream.write('\n{"level":"warn","message":"sandbox unavailable"}')
+            with self.assertRaisesRegex(run_claude.HostError, "sandbox warning"):
+                self.adapter.identity(result)
+            # A resume has the same session ID. Its old log cannot attest a new launch.
+            with self.assertRaisesRegex(run_claude.HostError, "server version"):
+                self.adapter.identity(self.adapter.launch("resume", self.workspace))
+            (home / "logs/new").rename(home / "logs/old")
+            log[0] = "[KiroAgent] ACP session/prompt sessionId=sess_other"
+            with self.assertRaisesRegex(run_claude.HostError, "server version"):
+                self.adapter.identity(self.adapter.launch("request", self.workspace))
+
     def test_turn_reports_identity_reads_and_pre_launch_instruction_hashes(
         self,
     ) -> None:
@@ -3272,6 +3312,7 @@ class KiroAdapterTest(unittest.TestCase):
         power = home / "powers/installed/specflow"
         power.mkdir(parents=True)
         (self.root / "control/sentinel.txt").write_text("private")
+        (self.root / "control/kiro-user").mkdir()
         (home / "sessions").mkdir()
         other = self.root / "workspaces/other"
         other.mkdir(exist_ok=True)
@@ -3298,6 +3339,7 @@ class KiroAdapterTest(unittest.TestCase):
         for path in (
             self.root / "home",
             self.root / "control/sentinel.txt",
+            self.root / "control/kiro-user",
             home / "sessions",
             other,
         ):
@@ -3324,6 +3366,7 @@ class KiroAdapterTest(unittest.TestCase):
         stable = run_kiro.kiro_agent(self.root, self.workspace, power, expand=False)
         self.assertNotIn(str(other), json.dumps(stable))
         self.assertIn(str(self.workspace / ".kiro/agents"), configuration["match"])
+        self.assertIn(str(self.workspace / ".agents/skills"), configuration["match"])
         self.assertEqual(
             {r["capability"] for r in rules if r["effect"] == "allow"},
             {"fs_read", "fs_write", "shell", "skill", "power"},
@@ -3434,6 +3477,30 @@ class KiroAdapterTest(unittest.TestCase):
             self.adapter.preflight()
             self.assertEqual(self.adapter.configuration_sha256, digest)
 
+    def test_login_uses_only_the_private_batch_home_and_checks_the_result(self):
+        self.adapter.root = self.root
+        self.adapter.home = self.root / "control/kiro-home"
+        self.adapter.executable = "/synthetic/kiro-cli"
+        with (
+            mock.patch.object(sys.stdin, "isatty", return_value=True),
+            mock.patch.object(self.adapter, "run") as check,
+            mock.patch.object(subprocess, "run") as login,
+        ):
+            login.return_value.returncode = 0
+            check.side_effect = [mock.Mock(returncode=i) for i in [1, 0]]
+            self.adapter.sign_in()
+            self.assertEqual(
+                login.call_args.args[0], [self.adapter.executable, "login"]
+            )
+            self.assertEqual(
+                login.call_args.kwargs["env"]["HOME"],
+                str(self.root / "control/kiro-user"),
+            )
+            self.assertEqual(check.call_args_list, [mock.call("whoami")] * 2)
+            check.side_effect = [mock.Mock(returncode=1)] * 2
+            with self.assertRaisesRegex(run_claude.HostError, "not signed in"):
+                self.adapter.sign_in()
+
     def test_install_verifies_setting_power_tree_sign_in_and_clean_home(self) -> None:
         def host(signed_in: int = 0, extra: str | None = None):
             def run(adapter: run_kiro.Kiro, *args: str) -> subprocess.CompletedProcess:
@@ -3473,6 +3540,13 @@ class KiroAdapterTest(unittest.TestCase):
                         )
                         self.assertTrue((home / "agents/specflow-eval.json").is_file())
                         self.assertEqual(adapter.environment()["KIRO_HOME"], str(home))
+                        self.assertEqual(
+                            adapter.environment()["HOME"],
+                            str(root / "control/kiro-user"),
+                        )
+                        self.assertEqual(
+                            (root / "control/kiro-user").stat().st_mode & 0o777, 0o700
+                        )
                         self.assertNotIn(
                             "TOKEN=", json.dumps(sorted(adapter.environment()))
                         )
@@ -3490,6 +3564,7 @@ class KiroAdapterTest(unittest.TestCase):
             with (
                 self.subTest(options=options),
                 self.assertRaisesRegex(run_claude.HostError, message) as caught,
+                mock.patch.object(sys.stdin, "isatty", return_value=False),
             ):
                 install(**options)
             self.assertNotIn("private account", str(caught.exception))

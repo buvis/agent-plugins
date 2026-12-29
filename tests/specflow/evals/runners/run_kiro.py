@@ -48,9 +48,11 @@ DENIAL = "Blocked by a permission rule"
 # (--trust-workspace admits them without asking). No fixture needs them, so a
 # turn may not write them and a launch refuses a workspace that has them.
 HOST_CONFIGURATION = (
+    ".agents/skills",
     ".kiro/agents",
     ".kiro/hooks",
     ".kiro/settings",
+    ".kiro/skills",
     ".kiro/workflows",
 )
 NATIVE_PROBES = {
@@ -367,6 +369,39 @@ def read_stream(result: subprocess.CompletedProcess) -> dict:
     return turn
 
 
+def logged_server(logs: set[Path], cli: str | None, session: str) -> str | None:
+    """Kiro 3.14 reports the CLI/KAS pair in its per-process JSON log."""
+    if len(logs) != 1 or not cli:
+        return None
+    (path,) = logs
+    if not runner.unaliased_path(path) or not path.is_file():
+        return None
+    versions = set()
+    prompted = False
+    try:
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                entry = json.loads(line)
+                message = entry["message"]
+                if not isinstance(message, str):
+                    return None
+                if SANDBOX_WARNING.search(f"[{entry['level']}] {message}"):
+                    raise runner.HostError("Kiro logged a sandbox warning")
+                if message == f"[KiroAgent] ACP session/prompt sessionId={session}":
+                    prompted = True
+                if message.startswith("userAgent.gate.decided "):
+                    agent = json.loads(message.split(" ", 1)[1])["customUserAgent"]
+                    client, server, *_ = agent.split()
+                    if client != "KiroCLI/" + cli.removeprefix("kiro-cli "):
+                        return None
+                    if not re.fullmatch(r"KAS/\d+\.\d+\.\d+", server):
+                        return None
+                    versions.add(server.removeprefix("KAS/"))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return next(iter(versions)) if prompted and len(versions) == 1 else None
+
+
 def sandbox_active(turn: dict, stderr: str) -> bool:
     """True when the host reports the sandbox on and no command lost it."""
     return (
@@ -452,6 +487,7 @@ class Kiro:
         self.cli: str | None = None
         self.kas: str | None = None
         self.expected_kas: str | None = None
+        self.turn_logs: set[Path] = set()
         self.read_measurement = "not-measured"
         self.plugin = score.PLUGIN
         self.root: Path | None = None
@@ -515,6 +551,7 @@ class Kiro:
             {
                 "agent": agent,
                 "settings": {SETTING: True},
+                "userHome": "control/kiro-user",
                 "sandbox": SANDBOX,
                 "version": self.cli,
                 "arguments": self.arguments("<prompt>", template=True)[1:],
@@ -538,11 +575,8 @@ class Kiro:
             "PATH": os.pathsep.join(
                 [str(Path(sys.executable).resolve().parent), os.defpath]
             ),
-            # Measured on kiro-cli 2.35.1: with HOME pointed at an empty
-            # directory `kiro-cli whoami` exits 1 and a turn asks for a new
-            # sign-in. The sign-in lives outside KIRO_HOME, so the real HOME
-            # stays; the permission rules and the sandbox deny tools access.
-            "HOME": str(Path.home()),
+            # Kiro 3.14 discovers ~/.agents/skills even with inheritance off.
+            "HOME": str(self.root / "control/kiro-user"),
             "KIRO_HOME": str(self.home),
             "LANG": "C",
             "GIT_CONFIG_NOSYSTEM": "1",
@@ -583,6 +617,23 @@ class Kiro:
             [self.executable, *args], self.root, self.environment(), 60
         )
 
+    def sign_in(self) -> None:
+        """Only the developer supplies credentials to the private Kiro login."""
+        if not self.run("whoami").returncode:
+            return
+        if not sys.stdin.isatty():
+            raise runner.HostError("Kiro is not signed in; use a developer terminal")
+        print("Sign in to Kiro for this evaluation batch only.", file=sys.stderr)
+        login = subprocess.run(
+            [self.executable, "login"],
+            cwd=self.root,
+            env=self.environment(),
+            timeout=score.remaining_timeout(600),
+            check=False,
+        )
+        if login.returncode or self.run("whoami").returncode:
+            raise runner.HostError("Kiro is not signed in")
+
     @contextlib.contextmanager
     def install(self, workspace: Path) -> Iterator[None]:
         """Build the private home, install the Power, and verify both."""
@@ -590,6 +641,7 @@ class Kiro:
         if self.root is None:
             self.root = self.plugin.parent.parent
         source, home = self.root / "resources/specflow", self.root / "control/kiro-home"
+        (self.root / "control/kiro-user").mkdir(mode=0o700)
         home.mkdir(mode=0o700)
         self.home = home
         try:
@@ -603,9 +655,7 @@ class Kiro:
             if not installed.is_dir() or installed.is_symlink():
                 raise runner.HostError("Kiro did not install the Power in its home")
             runner.verify_plugin(installed, revision)
-            # Exit status only; the account output is never read or printed.
-            if self.run("whoami").returncode:
-                raise runner.HostError("Kiro is not signed in")
+            self.sign_in()
             agent = home / "agents" / f"{AGENT}.json"
             if self.run("agent", "validate", "--path", str(agent)).returncode:
                 raise runner.HostError("Kiro rejected the generated agent")
@@ -649,7 +699,11 @@ class Kiro:
             raise runner.HostError("an unrelated Kiro Power is installed")
         write_configuration(self.home, self.root, workspace, self.plugin)
         self.require_setting()
-        return runner.command(self.arguments(prompt), workspace, self.environment())
+        logs = self.home / "logs"
+        prior = set(logs.glob("*/kiro.log"))
+        result = runner.command(self.arguments(prompt), workspace, self.environment())
+        self.turn_logs = set(logs.glob("*/kiro.log")) - prior
+        return result
 
     def identity(self, result: subprocess.CompletedProcess) -> dict:
         """Check conversation, model, and server version; commit nothing."""
@@ -663,14 +717,19 @@ class Kiro:
             "default",
         ):
             raise runner.HostError("Kiro did not report an explicit model")
-        server = KAS.search(result.stderr or "")
+        startup = KAS.search(result.stderr or "")
+        server = (
+            startup.group(1)
+            if startup
+            else logged_server(self.turn_logs, self.cli, turn["session"])
+        )
         if not server:
             raise runner.HostError("Kiro omitted its agent server version")
-        if (self.kas or self.expected_kas) not in (None, server.group(1)):
+        if (self.kas or self.expected_kas) not in (None, server):
             raise runner.HostError(
                 "Kiro agent server version differs from the proven one"
             )
-        turn["kas"] = server.group(1)
+        turn["kas"] = server
         return turn
 
     def commit(self, turn: dict) -> None:

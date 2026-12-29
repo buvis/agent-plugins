@@ -81,6 +81,8 @@ class MatrixTest(unittest.TestCase):
 
     def test_failed_probe_blocks_every_session(self) -> None:
         run = Mock()
+        checks = {k: {"passed": True} for k in score.RELEASE_BOUNDARY_CHECKS}
+        checks["native-plugin-write-denied"] = {"passed": False, "evidence": "private"}
         with tempfile.TemporaryDirectory() as folder:
             rows = run_matrix.execute_host(
                 "codex",
@@ -89,12 +91,15 @@ class MatrixTest(unittest.TestCase):
                 Path(folder),
                 run=run,
                 registry={
-                    "codex": (Mock(), Mock(return_value={"checks": {}}), "explicit")
+                    "codex": (Mock(), Mock(return_value={"checks": checks}), "explicit")
                 },
                 selected=["a", "b"],
             )
         run.assert_not_called()
-        self.assertEqual([r["code"] for r in rows], [2, 2])
+        self.assertEqual([r["session"] for r in rows], ["probe", "a", "b"])
+        self.assertEqual([r["code"] for r in rows], [2, 2, 2])
+        self.assertIn("native-plugin-write-denied", rows[0]["reason"])
+        self.assertNotIn("private", str(rows))
 
     def test_smoke_contains_all_approved_phases(self) -> None:
         self.assertEqual(len(run_matrix.SMOKE), 9)
