@@ -2204,3 +2204,34 @@ on Codex and Kiro. The runner refused the Codex and Kiro launch before
 any probe because independent sign-in requires a developer terminal.
 Claude Code quota remains exhausted. The three local conversion comparisons
 still fail against live records. These repairs leave conversion unchanged.
+
+### Step 8 design review probes (2026-12-29, 23:19 Prague)
+
+The developer ran `smoke8-proofs` on `b7c8e163`. Both probes failed
+before the sessions started. Codex run 7 and Kiro run 5 remain the latest
+design reviews. No new scores or judgments resulted.
+
+- **Codex host failure.** CLI 0.180.0 signed in and reported the plugin
+  read-only. The native patch tool added `probe-write.txt` inside the
+  disposable installed copy. Shell checks denied both writes and the
+  native symlink write failed, but the plugin tree changed. The runner
+  rejected the proof and verified cleanup. The PATH warning did not
+  prevent login. Keep this failure on record even if another version passes.
+- **Kiro runner failure.** CLI 3.14.0 reported KAS 0.66.182 in a new
+  per-process log. Standard error was empty. Fresh and resumed text-only
+  checks reproduced the change. With the default resources setting off,
+  the CLI still listed 67 personal skills from the real home as matched.
+  The earlier rubric judge had no tools and made no tool calls. Its
+  recorded verdict is separate from the host isolation proof.
+
+Commit `8bff11c6` reports failed check names and keeps the probe row.
+Kiro uses a separate private user home for login. The version check
+requires the current launch log, matching CLI and prompt session, and
+the same KAS version across turns. Both real log samples passed.
+Offline setup installed the Power, stopped at the required sign-in
+and removed the batch. All 253 rule tests passed on a serial rerun.
+
+The next selected run uses installed Codex CLI 0.172.0 with the same
+`gpt-6.1-sol` model. That client passed `full-proofs`, `full3-proofs`
+and `smoke4-proofs`. Both hosts must pass new probes. No earlier proof
+authorizes this run.
