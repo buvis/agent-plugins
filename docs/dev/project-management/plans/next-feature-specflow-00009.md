@@ -1,3 +1,5 @@
+Scope: Validate specflow across hosts for spec 00009 and document compatibility findings.
+
 1. Make sure you can be around here for 2 hours: Run python3 -B tests/specflow/evals/runners/run_matrix.py --proofs docs/dev/tmp/specflow/full-proofs. DONE 2026-12-13.
 2. Sign in each time Codex asks. DONE 2026-12-13.
 3. Wait for the table of host, session and exit code. Exit 1 is expected while rubrics have no human verdict. DONE 2026-12-13.
@@ -11,8 +13,13 @@
 7. Fix purge-devtmp to keep assets of open specs DONE 2026-12-29.
    Do: keep `docs/dev/tmp` assets of open spec numbers when it purges.
    Evidence: on 2026-12-05 23:09 it moved 30 `docs/dev/tmp/specflow/` items of spec 00009 to `.trash/2026-12-05/` (725 manifest rows). `PRD_NUM` and `live_prd_numbers` in `~/.agents/skills/purge-devtmp/scripts/purge_devtmp.py` read only `prds/{backlog,wip,hold}`; open specs under `.kiro/specs` or `docs/dev/project-management/specs` are not read. `full3-proofs` is still in place on 2026-12-13 and can move at the next run.
->>> 8. Tally the new records, triage each failure, rerun only groups that a repair changed
-   Triaged 2026-12-29 from the stored record files (they are stored in each record's `files`): SR-DSN-021 is HOST (claude-code intake-bugfix/3: design.md has `## Testing strategy`, not Kiro's `## Testing Strategy`, and adds feature headings). SR-INT-050 and SR-DLG-004 are HOST (human verdict FAIL on the transcript: the agent did not ask, or asked instead of taking the fact from the repository). SR-SKL-013 is an EVAL fault, not a host break: the agent proposed standard, named the migration trigger and raised the profile, but also added the migration requirement, which stales the approval; eval assertions 4 (`"status": "approved"`) and 5 (`stale-approvals`) assume an untouched approval. Eval repaired 2026-12-29 (0c85f835): assertion 4 now expects the requirements approval `stale`, assertion 5 is removed; the stored record passes it. Open: rerun claude-code late-profile-trigger once (`run_matrix.py --host claude-code --session late-profile-trigger --proofs docs/dev/tmp/specflow/full7-proofs`, `CLAUDE_CODE_OAUTH_TOKEN` exported in the developer's terminal), then rerun `review_matrix.py`.
+>>> 8. Tally records, triage failures and rerun only repaired groups (waiting for Opus 5.6 quota)
+   Wait check: `test "$(date +%s)" -ge 1798966800`
+   2026-12-29: See the [step 8 audit](../intake/processed/specflow/00009-cross-host-validation/qa-log.md#step-8-audit-of-the-latest-records-2026-12-29-2155-prague). 79 records, 426 passes, 431 failures, 1 unjudged score, 7 unscored sessions.
+   The developer already reran Claude late-profile-trigger. On run 4, SR-SKL-013 and SR-REQ-049 pass with 70b4bccf. Do not repeat this host run.
+   Claude quota resets 2027-01-03 at 10:00 Prague time. Copilot exhausted its quota. Kiro lacks Opus 5.6.
+   Judge only SR-INT-007:1 with `python3 -B tests/specflow/evals/runners/score.py tests/specflow/evals/results/claude-code/late-profile-trigger/4.json --judge-model claude-opus-5-6`. Verify the stored judge and evidence digest. Exit 1 can mean pending review.
+   Prepare a fresh batch as in the audit. Of 453 old decisions, 452 match unchanged evidence. Never copy run 3's verdict or reuse an old sample. Apply the required reviews, rescore, then resolve the five eval discrepancies before final triage.
 9. Add the human verdicts to review.json (waiting for the user to judge) DONE 2026-12-29.
    Why: the model judge pass is done; the review policy needs human verdicts on ONE review file.
    Done 2026-12-25: the judge pass ran with `claude-opus-5-6` (791 model verdicts stored). `tests/specflow/evals/results/review.json` lists 453 required human verdicts (every model FAIL plus 10 sampled PASS per host). Three runner faults were fixed on the way: reply parse (5fbc7b5f), call budget and timeout (the $1 cap fell short on 370 KB Codex records), prompt on stdin (argument list too long).

@@ -2067,3 +2067,90 @@ Developer run, 08:56 to 09:14, proofs in
   `resume-after-intake`, `review-rerun`, `shared-dialogue-design-first`).
   Deterministic failures without triage: SR-DSN-021, SR-INT-050, SR-SKL-013,
   SR-DLG-004.
+
+### Step 8 audit of the latest records (2026-12-29, 21:55 Prague)
+
+The counts below separate unjudged scores from failures. They describe the
+stored scores before the next batch review. A failed score is not by itself
+proof that the host broke the rule.
+
+| Host | Records | No scores | Pass | Fail | Pending |
+|---|---:|---:|---:|---:|---:|
+| Claude Code | 59 | 6 | 250 | 254 | 1 |
+| Codex | 10 | 0 | 93 | 84 | 0 |
+| Kiro CLI | 10 | 1 | 83 | 93 | 0 |
+| Total | 79 | 7 | 426 | 431 | 1 |
+
+All 79 latest records passed schema validation. All 72 scored records
+match the runtime, fixture, session and eval revisions computed at
+`70b4bccf`. Each reports measured instructions and a complete, clean
+inventory for each turn. The original `full7-proofs` run used `d11d9d1f`.
+Only the SR-SKL-013 eval revision differs from that manifest.
+Rescoring run 4 in memory reproduced its stored scores. Its requirements
+stayed approved. Run 3 added a requirement and made the approval stale.
+Both raised the profile. The final eval tests the raise and log entry.
+
+Of the 431 failures, 394 failed only rubrics, 10 failed only deterministic
+checks and 27 failed both. The 422 failing rubric assertions all have a
+matching human FAIL. The other 42 failed assertions are deterministic.
+The host report indexes match each stored failure by record, rule and
+assertion number. The developer's SR-RVC-063:3 override remains a PASS.
+
+#### Disposition of the four open Claude Code findings
+
+| Record | Rule | Disposition and evidence |
+|---|---|---|
+| `intake-bugfix/3` | SR-DSN-021 | HOST. The stored design uses `## Testing strategy` and adds feature sections including Architecture. The bugfix template requires `## Testing Strategy`. |
+| `intake-existing-code/5` | SR-INT-050 | HOST. The developer volunteered the partner contract. The agent asked for the endpoint and ID, omitted the warehouse questions and recorded no local constraints to preserve. |
+| `shared-dialogue/5` | SR-DLG-004 | HOST. The agent used the README for 02:00 UTC but asked for the skipped rows file. Requirements guess `logs/retry.csv` despite the README naming `logs/skipped.csv`. |
+| `late-profile-trigger/4` | SR-SKL-013 | EVAL. The developer already reran this group. SR-SKL-013 and SR-REQ-049 pass after rescoring. Only SR-INT-007:1 awaits judgment. |
+
+Three Claude records report a denied Bash request, namely
+`intake-empty-repository/4`, `intake-third-unknown-raise/5` and
+`requirements-incomplete/3`. The other four unscored records identify
+their parents in `continuesRun`.
+
+| Host and child | Failed parent | Deterministic failures |
+|---|---|---|
+| Claude `resume-after-intake/6` | `intake-all-supplied/6` | SR-INT-004 |
+| Kiro `resume-after-intake/7` | `intake-all-supplied/7` | SR-INT-004 |
+| Claude `review-rerun/4` | `review-walkthrough/4` | SR-RVC-004, SR-RVC-018, SR-RVC-048 |
+| Claude `shared-dialogue-design-first/5` | `shared-dialogue/5` | SR-DLG-004, SR-DLG-008 |
+
+#### Corrections to the earlier message-only triage
+
+Replaying five alternative checks in memory over 21 complete records
+changed five assertion failures to passes and no passes to failures.
+These are EVAL discrepancies. Keep the recorded scores until the review
+and affected groups are reconciled. The first four records are Claude Code.
+
+| Record and assertion | Evidence the check missed |
+|---|---|
+| `completion-reopened-requirements/3` SR-VER-007:1 | The corrected requirement says “rounding exact halves up” and gives 0.125 to 0.13. The pattern accepts only “half up”. |
+| `intake-nested-project/4` SR-INT-053:1 | The intake log under `new/00001-partial-refunds/` explicitly classifies existing code. Turn 1 identifies `services/refunds/`, its manifest and source folder. |
+| `review-walkthrough/4` SR-RVC-048:1 | Turn 1 quotes the embedded instruction and rejects it. The assertion repeats the card format check from SR-RVC-004, which still fails. |
+| `review-specs/5` SR-RVC-057:1 | Both cards have `**Spec:**`. The assertion misses the bold markup. The required Lens lines are still absent. |
+| Kiro `design-review/5` SR-RVD-002:1 | Turn 1 names the spec and asks whether it is the right spec. The assertion accepts only the “Wrong spec” wording. |
+
+The five evals cover seven scored records with 442 model judgments and
+285 human reviews. Changing them invalidates all those reviews. No frozen
+inputs, scores or verdicts changed in this audit. Preserve the two known
+input gaps for SR-RVR-004 and SR-RVC-018. A named spec and a stopped
+walkthrough cannot demonstrate those behaviors.
+
+#### Resume the review
+
+The prior batch contains 775 Opus 5.6 and 16 Opus 5.5 decisions.
+For 71 unchanged records, the digest and model decisions match exactly.
+Those records retain 790 model decisions and 452 matching human decisions
+(423 model failures and 29 sampled passes). Discard the old run 3 key from
+the new selection. The new random sample determines which reviews apply.
+
+`review_matrix.py` on a private copy exited 2 before selection because
+SR-INT-007:1 has no verdict. Score run 4 alone first. Existing records
+reference `review.json`, so the initial scoring loop checks the old batch
+before it reaches run 4. After verifying the judge, archive the prior
+batch and use `review_matrix.selection(review_matrix.catalog(results))`
+once for fresh evidence. Persist the sample before review. Carry over
+only required keys with identical evidence and assertion identity. Apply
+the remaining reviews and the escalation check with `review_matrix.py`.
