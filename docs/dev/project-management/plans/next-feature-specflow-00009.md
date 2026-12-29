@@ -8,7 +8,7 @@
    Codex probe stalled 600 s after a good sign-in on 2026-12-14 (smoke5, cause unknown). If it repeats, add a bounded probe-output diagnostic to the runner.
 6. Decide: how a child session with no record counts (Claude and Kiro resume-after-intake, blocked by a recorded SR-INT-004 host finding) in the changed completion criterion (waiting for the user, after the live runs) DONE 2026-12-20.
    Decided 2026-12-20: count them as recorded findings (denied tool, failed parent) in the compatibility report; `review_matrix.catalog` skips them (commit fbccc64). Put the rule in the tasks.md criterion edit (step 11).
-7. Fix purge-devtmp to keep assets of open specs
+7. Fix purge-devtmp to keep assets of open specs DONE 2026-12-29.
    Do: keep `docs/dev/tmp` assets of open spec numbers when it purges.
    Evidence: on 2026-12-05 23:09 it moved 30 `docs/dev/tmp/specflow/` items of spec 00009 to `.trash/2026-12-05/` (725 manifest rows). `PRD_NUM` and `live_prd_numbers` in `~/.agents/skills/purge-devtmp/scripts/purge_devtmp.py` read only `prds/{backlog,wip,hold}`; open specs under `.kiro/specs` or `docs/dev/project-management/specs` are not read. `full3-proofs` is still in place on 2026-12-13 and can move at the next run.
 >>> 8. Tally the new records, triage each failure, rerun only groups that a repair changed
