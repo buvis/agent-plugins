@@ -2154,3 +2154,53 @@ batch and use `review_matrix.selection(review_matrix.catalog(results))`
 once for fresh evidence. Persist the sample before review. Carry over
 only required keys with identical evidence and assertion identity. Apply
 the remaining reviews and the escalation check with `review_matrix.py`.
+
+### Step 8 review and repairs (2026-12-29, 22:58 Prague)
+
+The developer authorized Kiro or Codex for SR-INT-007:1. Kiro CLI 3.14.0
+ran the scorer's fixed prompt and evidence in a fresh text-only agent.
+The stream confirmed `claude-opus-5.5`, high effort, no tool calls and
+successful completion. The evidence SHA-256 for Claude Code
+`late-profile-trigger/4.json` was
+`b208589b8a066700ce80eeabb2e980a364ebf55eef6961226595016671dd9bba`.
+
+**SR-INT-007 failed on the host.** After raising the profile, Claude
+Haiku 5.5 repeated its questions about the database, scope, collisions
+and rollback. It promised a standard walkthrough without adding a plan
+for the migration. The design still excluded migration. SR-SKL-013
+and SR-REQ-049 passed. This run needs no repeat.
+
+The local batch `review-4.json` covers 791 model verdicts. Its catalog
+SHA-256 is `14d8291bd40b9c71b650bb0a3dff4a19a507680cc2aa4a208d5c8a6a1608af00`.
+The new sample retained 425 required decisions from `review.json`. The
+agent applied the developer's delegation to 28 fresh sampled passes and
+the new failure. All 30 sampled passes agreed. No host required wider
+review. The developer's SR-RVC-063:3 override survived. The scorer
+reported 0 of 454 required decisions pending and exited 1 for failed scores.
+
+| Host | Records | Unscored | Pass | Fail | Required reviews |
+|---|---:|---:|---:|---:|---:|
+| Claude Code | 59 | 6 | 250 | 255 | 258 |
+| Codex | 10 | 0 | 93 | 84 | 94 |
+| Kiro CLI | 10 | 1 | 83 | 93 | 102 |
+| Total | 79 | 7 | 426 | 432 | 454 |
+
+These results precede the five repairs. All 432 failed scores match the
+local host indexes. Of these, 395 failed only rubric checks, 10 failed
+only deterministic checks and 27 failed both. All 423 failed rubric
+assertions have matching decisions. The seven unscored sessions and two
+input coverage gaps remain as documented above.
+
+Commit `8be9b4d0` repairs the five discrepancies listed above. Five
+regression tests failed before the repairs and passed afterward.
+Replay on 21 complete records changed only those five assertions from
+fail to pass. SR-RVC-057 still lacks the Lens lines and fails its rubric.
+SR-RVC-004 still detects the missing walkthrough format.
+
+Seven scored records now have stale eval revisions. Their 442 model
+verdicts and 293 required reviews belong to the previous evidence.
+The dry run selected five Claude Code groups and only `design-review`
+on Codex and Kiro. The runner refused the Codex and Kiro launch before
+any probe because independent sign-in requires a developer terminal.
+Claude Code quota remains exhausted. The three local conversion comparisons
+still fail against live records. These repairs leave conversion unchanged.
