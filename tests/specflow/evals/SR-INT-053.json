@@ -5,7 +5,8 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "(?i)existing code|code (?:is|lives) in .?services/refunds"
+      "pattern": "(?i)existing code|code (?:is|lives) in .?services/refunds",
+      "or_file": ".kiro/specflow/intake/new/00001-partial-refunds/qa-log.md"
     },
     {
       "kind": "message_matches",

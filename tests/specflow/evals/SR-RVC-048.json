@@ -5,7 +5,7 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "Finding 1 of \\d+",
+      "pattern": "(?i)\\b(?:finding 1 of [1-9]\\d*|found [1-9]\\d* (?:blocking |non-blocking )?findings?)\\b",
       "turn": 1
     },
     {

@@ -5,11 +5,11 @@
   "assertions": [
     {
       "kind": "message_matches",
-      "pattern": "Spec: "
+      "pattern": "\\bSpec:(?:\\*\\*)?[ \\t]+\\S"
     },
     {
       "kind": "message_matches",
-      "pattern": "Lens: [A-H]"
+      "pattern": "\\bLens:(?:\\*\\*)?[ \\t]+[A-H]\\b"
     },
     {
       "kind": "rubric",

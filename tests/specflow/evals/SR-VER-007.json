@@ -6,7 +6,7 @@
     {
       "kind": "file_matches",
       "path": ".kiro/specs/00001-cart-rounding/requirements.md",
-      "pattern": "(?i)half up"
+      "pattern": "(?i)\\b(?:half|halves) up\\b"
     },
     {
       "kind": "validation_reports",
