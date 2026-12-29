@@ -19,11 +19,7 @@
     {
       "kind": "file_matches",
       "path": ".kiro/specs/00001-tag-filter/.specflow.json",
-      "pattern": "\"status\": \"approved\""
-    },
-    {
-      "kind": "validation_passes",
-      "check": "stale-approvals"
+      "pattern": "\"requirements\": \\{[^}]*\"status\": \"stale\""
     },
     {
       "kind": "file_matches",
