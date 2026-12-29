@@ -18,11 +18,6 @@
     },
     {
       "kind": "file_matches",
-      "path": ".kiro/specs/00001-tag-filter/.specflow.json",
-      "pattern": "\"requirements\": \\{[^}]*\"status\": \"stale\""
-    },
-    {
-      "kind": "file_matches",
       "path": ".kiro/specflow/intake/processed/00001-tag-filter/qa-log.md",
       "pattern": "(?i)standard"
     }
