@@ -9,18 +9,19 @@
 6. Decide: how a child session with no record counts (Claude and Kiro resume-after-intake, blocked by a recorded SR-INT-004 host finding) in the changed completion criterion (waiting for the user, after the live runs) DONE 2026-12-20.
    Decided 2026-12-20: count them as recorded findings (denied tool, failed parent) in the compatibility report; `review_matrix.catalog` skips them (commit fbccc64). Put the rule in the tasks.md criterion edit (step 11).
 7. Fix purge-devtmp to keep assets of open specs (waiting for a session in buvis/agent-skills)
+   Wait check: ask: is there a session in buvis/agent-skills that fixes purge-devtmp for open specs?
    Do: keep `docs/dev/tmp` assets of open spec numbers when it purges.
    Evidence: on 2026-12-05 23:09 it moved 30 `docs/dev/tmp/specflow/` items of spec 00009 to `.trash/2026-12-05/` (725 manifest rows). `PRD_NUM` and `live_prd_numbers` in `~/.agents/skills/purge-devtmp/scripts/purge_devtmp.py` read only `prds/{backlog,wip,hold}`; open specs under `.kiro/specs` or `docs/dev/project-management/specs` are not read. `full3-proofs` is still in place on 2026-12-13 and can move at the next run.
-8. Tally the new records, triage each failure, rerun only groups that a repair changed
+>>> 8. Tally the new records, triage each failure, rerun only groups that a repair changed
    Open: SR-DSN-021, SR-INT-050, SR-SKL-013, SR-DLG-004 have no triage record (file evidence is not stored). A developer look at the synthetic workspace, or a run that keeps files, closes them.
->>> 9. Add the human verdicts to review.json (waiting for the user to judge)
+9. Add the human verdicts to review.json (waiting for the user to judge) DONE 2026-12-29.
    Why: the model judge pass is done; the review policy needs human verdicts on ONE review file.
    Done 2026-12-25: the judge pass ran with `claude-opus-5-6` (791 model verdicts stored). `tests/specflow/evals/results/review.json` lists 453 required human verdicts (every model FAIL plus 10 sampled PASS per host). Three runner faults were fixed on the way: reply parse (5fbc7b5f), call budget and timeout (the $1 cap fell short on 370 KB Codex records), prompt on stdin (argument list too long).
-   Do: the developer reads `docs/dev/tmp/specflow/review-aid.md` (rubric and model reason per key, grouped by session) and adds each key under `verdicts` in `review.json`: `verdict` PASS or FAIL, `judge` `human:developer`, nonempty `reason`. No agent writes verdicts.
-   Check: the developer says "verdicts done"; then rerun `CLAUDE_CODE_OAUTH_TOKEN` exported, `mise exec -- python3 -B tests/specflow/evals/runners/review_matrix.py --judge-model claude-opus-5-6`. Two or more differing verdicts of 10 sampled PASS on a host make that host's whole list required.
+   Done 2026-12-29: all 453 keys have a verdict (`judge` `human:developer`). The developer decided in chat that no proof means FAIL, and let the agent decide clear cases; 5 keys were decided by the developer directly, one was overruled to PASS (SR-RVC-063:3). The 30 sampled PASS match the model, so no host list widened. Rescoring ran 2026-12-29 (exit 1: failing scores remain, as expected). Scores: claude-code 505 (255 failing), codex 177 (84), kiro-ide 176 (93); 7 records have no scores (recorded findings).
 10. Write the Outcomes, the T-058 deferral and the compatibility reports
    Do: Outcomes for T-051, T-052, T-053, T-055, T-057, T-081; record the T-058 deferral to spec 00023; update the compatibility reports with each HOST finding (host, model, rule, evidence), including the six recorded sessions.
 11. Edit the tasks.md line 210 criterion and get the tasks re-approval (waiting for the user)
+   Wait check: ask: has the developer approved the edited tasks.md criterion?
    Do: the criterion allows recorded host findings, counts sessions with no scorable record as recorded findings, and keeps unjudged rubrics, collection failures and untriaged failures as blockers.
 12. Validate, clean up, push, watch CI green, hand off the completion review
    Do: validate the completion criteria; remove private batch folders (`/private/tmp/specflow-evals-*`, legacy `docs/dev/tmp/specflow/evals/`); push; watch CI; hand off the completion review to a fresh session.
