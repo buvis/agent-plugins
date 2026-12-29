@@ -31,6 +31,13 @@ Proposed change:
 - Carry the Requirements list into the card's `Goal`, or refuse to card a PRD whose requirements do not fit.
 - `cards_from_prd.py` exits 2 (the documented fallback to the full lane) for a PRD that names no behavior a test can fail on, or the lane skips the red check for a test-only or docstring-only card.
 
+## Also dropped: Solution text cited by a task
+
+On agent-skills PRD 00228, the card contained the Problem and tasks. A task said “exactly as in Solution”. The implementer had to restore the missing page ID error message by hand.
+
+- Carry the cited Solution text into the card or link to the exact section of the source PRD. Preserve the wording even when the text is outside a fenced block.
+- Regression case: render a card from a PRD with a task that says “exactly as in Solution”. Put the required error message only in Solution. Check that the card contains the exact message or that its link resolves to the section containing it.
+
 ## Open questions
 
 - Does the port render cards from the same script, or from a new one? Check before you fix it.

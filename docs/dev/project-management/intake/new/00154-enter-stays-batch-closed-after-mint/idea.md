@@ -13,6 +13,16 @@ The driver ran `autopilot phase-done --outcome more_prds`. It applied the per-PR
 - `enter` mints the batch itself on a closed batch, and applies the per-PRD reset in the same write. Or `phase-build.md` names the `phase-done --outcome more_prds` step.
 - Regression case: `enter --prd B` over a closed state passes after the documented steps, with no hand-written phase field.
 
-## Related
+## Pending finalize must take precedence over selection
 
-A gems session saw this. Another defect of the same step chain (no per-PRD reset for a named PRD) is in intake 00122, `enter-prd-skips-per-prd-reset`. Specify both together.
+On 2026-12-24, agent-skills PRD 00228 was at the done gate and still in `prds/wip/`. Bare `autopilot enter` selected 00183 and reset four fields. The operator restored them with `statectl`.
+
+- Check for pending finalize before selecting a PRD, minting a batch or resetting state. When the current PRD is still in `wip/` and `phase` is `done`, keep it selected and leave its state intact.
+- Regression case: put 00183 and 00228 in `wip/`, set the current PRD to 00228 at the done gate and run bare `enter`. Check that it selects nothing new and changes no state fields. Repeat with an explicit request for another PRD.
+
+## Reset only after the previous PRD has left the done gate
+
+The original intake `00122-enter-prd-skips-per-prd-reset` on the Seatbelt review branch recorded the reverse problem on agent-skills PRD 00213. A legitimate switch kept the previous PRD's done phase, completed review, tasks and work start commit. A bare call also ignored the skill argument and picked 00183. Specify both cases together.
+
+- After finalization, pass a named PRD through to `enter --prd`. When the selected PRD changes, apply the same per-PRD reset as `more_prds`.
+- Regression case: after A is finalized, enter B with a lower-numbered PRD also in `wip/`. Check that only B is selected, `phase` is `build`, `tasks` and `phases_completed` are empty and `work_start_sha` is unset.
