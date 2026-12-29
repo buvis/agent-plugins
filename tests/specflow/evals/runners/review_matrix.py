@@ -152,11 +152,37 @@ def required(batch: dict, host: str) -> tuple[set[str], bool]:
     return keys, manual_all
 
 
-def for_record(record: dict, results: Path, filename: str) -> dict:
+def reuse_reviews(batch: dict, previous: dict) -> None:
+    """Keep only requested decisions for the same record, evidence and model verdicts."""
+    records = previous.get("records")
+    if (
+        previous.get("policy") != batch["policy"]
+        or not isinstance(records, dict)
+        or previous.get("evidenceSha256") != score.evidence_digest(records)
+        or not isinstance(previous.get("verdicts"), dict)
+    ):
+        raise score.RecordError("invalid previous review batch")
+    if records == batch["records"]:
+        raise score.RecordError("unchanged evidence: resume the existing review file")
+    for host in run_matrix.HOSTS:
+        for key in required(batch, host)[0]:
+            path, _ = key.rsplit("#", 1)
+            if (
+                records.get(path) == batch["records"][path]
+                and key in previous["verdicts"]
+            ):
+                batch["verdicts"][key] = previous["verdicts"][key]
+
+
+def review_path(results: Path, filename: str) -> Path:
     path = results / score.safe_path(filename)
     if not path.resolve().is_relative_to(results.resolve()):
         raise score.RecordError("review file leaves results root")
-    batch = score.read_json(path)
+    return path
+
+
+def for_record(record: dict, results: Path, filename: str) -> dict:
+    batch = score.read_json(review_path(results, filename))
     data = catalog(results)
     if (
         batch.get("policy") != "host-ten-v1"
@@ -201,27 +227,40 @@ def for_record(record: dict, results: Path, filename: str) -> dict:
     }
 
 
+def judge_new_records(paths: list[Path], results: Path, model: str) -> None:
+    for path in paths:
+        record = score.read_json(path)
+        # Scoring a linked peer checks the old batch before the new run can
+        # receive a judgment. The catalog checks all peers after this pass.
+        if record.get("rubricReview", {}).get("batchFile") or record.get("notRun"):
+            continue
+        score.score_record(
+            record,
+            run_matrix.eval_directory(record["session"]),
+            results=results,
+            judge_model=model,
+        )
+        score.write_json(path, record)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=score.EVALS / "results")
     parser.add_argument("--review-file", default="review.json")
+    parser.add_argument("--reuse-from", help="previous review file for a new batch")
     parser.add_argument("--judge-model")
     args = parser.parse_args(argv)
     try:
+        path = review_path(args.results, args.review_file)
         paths = latest_paths(args.results)
-        for path in paths:
-            record = score.read_json(path)
-            score.score_record(
-                record,
-                run_matrix.eval_directory(record["session"]),
-                results=args.results,
-                judge_model=args.judge_model,
+        if args.judge_model:
+            judge_new_records(paths, args.results, args.judge_model)
+        previous = score.read_json(path) if path.exists() else None
+        batch = selection(catalog(args.results), previous)
+        if args.reuse_from and previous is None:
+            reuse_reviews(
+                batch, score.read_json(review_path(args.results, args.reuse_from))
             )
-            score.write_json(path, record)
-        path = args.results / score.safe_path(args.review_file)
-        batch = selection(
-            catalog(args.results), score.read_json(path) if path.exists() else None
-        )
         batch["batchFile"] = args.review_file
         batch["instructions"] = (
             "Read each required record and its eval rubric. Add each required key under verdicts with verdict PASS or FAIL, judge human:developer, and a nonempty reason. Never edit the catalog or samples."
@@ -230,8 +269,9 @@ def main(argv: list[str] | None = None) -> int:
             {key for host in run_matrix.HOSTS for key in required(batch, host)[0]}
         )
         score.write_json(path, batch)
+        pending = set(batch["required"]) - batch["verdicts"].keys()
         print(
-            f"{path}: {len(batch['required'])} human verdicts required; add decisions under verdicts"
+            f"{path}: {len(pending)} of {len(batch['required'])} human verdicts pending"
         )
         code = 0
         for record_path in paths:

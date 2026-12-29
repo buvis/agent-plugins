@@ -77,6 +77,34 @@ class HostReviewTest(unittest.TestCase):
         with self.assertRaises(score.RecordError):
             review_matrix.selection(data, batch)
 
+    def test_only_required_reviews_of_identical_evidence_carry_over(self) -> None:
+        changed = "claude-code/session-0/1.json"
+        data = catalog()
+        data[changed]["verdicts"]["SR-REQ-001:0"]["verdict"] = "FAIL"
+        old = review_matrix.selection(data)
+        old["verdicts"] = {
+            f"{path}#{key}": {
+                "verdict": "PASS",
+                "judge": "human:test",
+                "reason": "checked",
+            }
+            for path, item in old["records"].items()
+            for key in item["verdicts"]
+        }
+        with self.assertRaisesRegex(score.RecordError, "unchanged evidence"):
+            review_matrix.reuse_reviews(review_matrix.selection(data), old)
+        batch = review_matrix.selection(
+            {**data, changed: {**data[changed], "evidenceSha256": "different"}}
+        )
+        review_matrix.reuse_reviews(batch, old)
+        self.assertEqual(
+            set(batch["verdicts"]),
+            {k for k in batch["samples"]["claude-code"] if not k.startswith(changed)},
+        )
+        old["records"][changed]["evidenceSha256"] = "different"
+        with self.assertRaisesRegex(score.RecordError, "invalid previous"):
+            review_matrix.reuse_reviews(batch, old)
+
     def test_empty_host_requires_no_sample(self) -> None:
         batch = review_matrix.selection({})
         self.assertEqual(review_matrix.required(batch, "codex"), (set(), False))
@@ -117,6 +145,132 @@ class IncompleteRecordTest(unittest.TestCase):
 
 
 class BatchScoringTest(unittest.TestCase):
+    def test_only_the_current_batch_can_override_the_model(self) -> None:
+        record = score.read_json(
+            score.ROOT / "tests/specflow/fixtures/results/manual.json"
+        )
+        evals = [({"rule": "SR-DLG-003", "assertions": [{"kind": "rubric"}]}, "rev")]
+        _, digest = score.rubric_evidence(record, evals, {})
+        key = "SR-DLG-003:1"
+        record["rubricReview"] = {
+            "evidenceSha256": digest,
+            "batchFile": "old.json",
+            "verdicts": {
+                key: {
+                    "verdict": "PASS",
+                    "judge": "model:judge",
+                    "reason": "clear",
+                    "review": {
+                        "verdict": "FAIL",
+                        "judge": "human:test",
+                        "reason": "unclear",
+                    },
+                }
+            },
+        }
+        scope = {
+            "batchFile": "new.json",
+            "evidenceSha256": digest,
+            "sample": [],
+            "manualAll": False,
+            "required": [],
+            "verdicts": {},
+            "complete": True,
+        }
+        decisions = score.rubric_verdicts(
+            record, evals, {}, None, {"batchScope": scope}
+        )
+        self.assertTrue(decisions[key]["passed"])
+        self.assertNotIn("review", record["rubricReview"]["verdicts"][key])
+
+    def write_unjudged_record(self, path: Path) -> None:
+        record = score.read_json(
+            score.ROOT / "tests/specflow/fixtures/results/manual.json"
+        )
+        path.parent.mkdir(parents=True)
+        record["session"] = path.parent.name
+        score.write_json(path, record)
+        score.write_json(
+            path.parent / "SR-DLG-003.json",
+            {
+                "schemaVersion": 1,
+                "rule": "SR-DLG-003",
+                "session": path.parent.name,
+                "assertions": [{"kind": "rubric", "rubric": "Is the status clear?"}],
+            },
+        )
+
+    def test_rerun_reaches_new_record_despite_old_peer_batch(self) -> None:
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            paths = [root / "kiro-ide" / name / "1.json" for name in ("first", "last")]
+            for path in paths:
+                self.write_unjudged_record(path)
+            with (
+                mock.patch.object(review_matrix, "latest_paths", return_value=paths),
+                mock.patch.object(score, "tree_files", return_value={}),
+                mock.patch.object(
+                    review_matrix.run_matrix,
+                    "eval_directory",
+                    side_effect=lambda name: root / "kiro-ide" / name,
+                ),
+                mock.patch.object(
+                    score,
+                    "model_judge",
+                    return_value={
+                        "verdict": "PASS",
+                        "judge": "model:judge",
+                        "reason": "clear",
+                    },
+                ) as judge,
+            ):
+                self.check_selected_rerun(root, paths, judge)
+
+    def check_selected_rerun(self, root: Path, paths: list[Path], judge) -> None:
+        args = ["--results", str(root), "--judge-model", "judge"]
+        self.assertEqual(review_matrix.main(args), 1)
+        old = root / "review.json"
+        batch = score.read_json(old)
+        batch["verdicts"] = {
+            k: {"verdict": "PASS", "judge": "human:test", "reason": "checked"}
+            for k in batch["required"]
+        }
+        score.write_json(old, batch)
+        self.assertEqual(review_matrix.main(args), 0)
+        replacement = score.read_json(paths[1])
+        replacement["messages"][0] = "New evidence"
+        replacement.pop("rubricReview")
+        paths[1] = paths[1].with_name("2.json")
+        score.write_json(paths[1], replacement)
+        judge.reset_mock()
+        fresh = [
+            "--results",
+            str(root),
+            "--review-file",
+            "new.json",
+            "--reuse-from",
+            "review.json",
+        ]
+        self.assertEqual(review_matrix.main(fresh), 2)
+        self.assertFalse((root / "new.json").exists())
+        self.assertEqual(review_matrix.main([*fresh, "--judge-model", "judge"]), 1)
+        judge.assert_called_once()
+        self.assertEqual(score.read_json(old), batch)
+        new = score.read_json(root / "new.json")
+        first = "kiro-ide/first/1.json#SR-DLG-003:1"
+        last = "kiro-ide/last/2.json#SR-DLG-003:1"
+        self.assertEqual(new["verdicts"], {first: batch["verdicts"][first]})
+        self.assertEqual(new["required"], [first, last])
+        self.assertFalse(score.read_json(paths[0])["scores"][0]["passed"])
+        new["verdicts"][last] = batch["verdicts"][first]
+        score.write_json(root / "new.json", new)
+        self.assertEqual(review_matrix.main(fresh), 0)
+        judge.assert_called_once()
+        self.assertEqual(score.read_json(root / "new.json"), new)
+
     def test_peer_reviews_gate_scores_and_changed_evidence_invalidates_batch(
         self,
     ) -> None:

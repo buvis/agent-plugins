@@ -568,11 +568,17 @@ def rubric_verdicts(
         scope = reviews["batchScope"]
         if scope["evidenceSha256"] != digest:
             raise RecordError("batch review is for different evidence")
+        # A new sample can exclude reviews embedded by the previous batch.
+        verdicts = {
+            key: {k: v for k, v in decision.items() if k != "review"}
+            for key, decision in verdicts.items()
+        }
         for key, review in scope["verdicts"].items():
             if key not in keys or not valid_decision(review, human=True):
                 raise RecordError("invalid batch human review")
             verdicts[key]["review"] = review
         state.update(
+            verdicts=verdicts,
             sample=scope["sample"],
             sampled=True,
             manualAll=scope["manualAll"],

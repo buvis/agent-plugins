@@ -19,7 +19,10 @@ Scope: Validate specflow across hosts for spec 00009 and document compatibility 
    The developer already reran Claude late-profile-trigger. On run 4, SR-SKL-013 and SR-REQ-049 pass with 70b4bccf. Do not repeat this host run.
    Claude quota resets 2027-01-03 at 10:00 Prague time. Copilot exhausted its quota. Kiro lacks Opus 5.6.
    Judge only SR-INT-007:1 with `python3 -B tests/specflow/evals/runners/score.py tests/specflow/evals/results/claude-code/late-profile-trigger/4.json --judge-model claude-opus-5-6`. Verify the stored judge and evidence digest. Exit 1 can mean pending review.
-   Prepare a fresh batch as in the audit. Of 453 old decisions, 452 match unchanged evidence. Never copy run 3's verdict or reuse an old sample. Apply the required reviews, rescore, then resolve the five eval discrepancies before final triage.
+   Offline test 2026-12-29: the tool reached only SR-INT-007:1 on a private copy. No live call. All 79 records and review.json stayed unchanged.
+   After the verified verdict, run `python3 -B tests/specflow/evals/runners/review_matrix.py --review-file review-4.json --reuse-from review.json`. This replaces the manual selection procedure in the audit.
+   Review the remaining required keys in review-4.json. Only 452 old decisions match unchanged evidence. The new sample controls which ones apply.
+   Rescore with `python3 -B tests/specflow/evals/runners/review_matrix.py --review-file review-4.json`. Check for wider review, then resolve the five eval discrepancies before final triage.
 9. Add the human verdicts to review.json (waiting for the user to judge) DONE 2026-12-29.
    Why: the model judge pass is done; the review policy needs human verdicts on ONE review file.
    Done 2026-12-25: the judge pass ran with `claude-opus-5-6` (791 model verdicts stored). `tests/specflow/evals/results/review.json` lists 453 required human verdicts (every model FAIL plus 10 sampled PASS per host). Three runner faults were fixed on the way: reply parse (5fbc7b5f), call budget and timeout (the $1 cap fell short on 370 KB Codex records), prompt on stdin (argument list too long).

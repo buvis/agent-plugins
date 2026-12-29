@@ -61,6 +61,15 @@ Re-run `review_matrix.py --review-file review.json` to apply completed decisions
 More than 10 percent disagreement escalates that host's entire rubric set.
 Source changes invalidate the batch; no review is invented or silently waived.
 
+After a selected rerun, keep the old review file. Judge the new records and
+start a new batch with `review_matrix.py --judge-model EXPLICIT_MODEL
+--review-file review-next.json --reuse-from review.json`. This draws a new
+host sample and copies only required decisions whose record path, evidence
+digest, assertion and model decisions still match. Review the remaining keys
+in `review-next.json`. Use `--review-file review-next.json` for subsequent
+passes to keep its sample and apply edits. Use the existing file when the
+evidence has not changed.
+
 Recheck eligibility for each record using its frozen session candidate and the
 matching host proof through `score.py --candidate ... --boundary-proof ...`.
 Use `--evals scenarios/SESSION` for supplemental scenarios. A passed score alone
