@@ -73,6 +73,13 @@ in `review-next.json`. Use `--review-file review-next.json` for subsequent
 passes to keep its sample and apply edits. Use the existing file when the
 evidence has not changed.
 
+A broken session fails every eval at the first unanswered turn. Review the
+script and transcript before assigning the cause. For a confirmed host
+failure, record the results-relative path, `score.evidence_digest(record)`
+and finding in [broken-sessions.json](../compatibility/broken-sessions.json).
+The batch includes that failed record with no rubric decisions. It still
+returns exit 1. A new or changed break blocks review until triaged.
+
 Recheck eligibility for each record using its frozen session candidate and the
 matching host proof through `score.py --candidate ... --boundary-proof ...`.
 Use `--evals scenarios/SESSION` for supplemental scenarios. A passed score alone

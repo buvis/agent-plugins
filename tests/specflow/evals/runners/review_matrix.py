@@ -53,6 +53,7 @@ RECORDED = (
     "Claude turn did not succeed or requested denied permissions",
     "continuation parent did not finish",
 )
+BREAKS = score.EVALS.parent / "compatibility/broken-sessions.json"
 
 
 def latest_paths(results: Path) -> list[Path]:
@@ -75,15 +76,31 @@ def catalog(results: Path) -> dict:
     data = {}
     for path in latest_paths(results):
         record = score.read_json(path)
+        relative = path.relative_to(results).as_posix()
         reason = str(record.get("notRun") or "")
-        if record.get("brokenAt") or (reason and not reason.startswith(RECORDED)):
-            raise score.RecordError(
-                "incomplete session: " + str(path.relative_to(results))
-            )
-        if reason:
+        if record.get("brokenAt"):
+            # A confirmed break fails every eval before rubric scoring. Bind
+            # the full failed record to the sample, including the stop turn.
+            score.validate_record(record)
+            findings = score.read_json(BREAKS)
+            finding = findings.get(relative) if isinstance(findings, dict) else None
+            digest = score.evidence_digest(record)
+            if (
+                reason
+                or not isinstance(finding, dict)
+                or finding.get("recordSha256") != digest
+                or not isinstance(finding.get("finding"), str)
+                or not finding["finding"].strip()
+            ):
+                raise score.RecordError("incomplete session: " + relative)
+            verdicts = {}
+        elif reason.startswith(RECORDED):
             continue  # recorded host finding: no verdicts to review
-        digest, verdicts = identity(record, results)
-        data[path.relative_to(results).as_posix()] = {
+        elif reason:
+            raise score.RecordError("incomplete session: " + relative)
+        else:
+            digest, verdicts = identity(record, results)
+        data[relative] = {
             "host": record["host"],
             "evidenceSha256": digest,
             "verdicts": verdicts,
@@ -190,7 +207,11 @@ def for_record(record: dict, results: Path, filename: str) -> dict:
         or batch.get("records") != data
     ):
         raise score.RecordError("stale batch review")
-    digest, _ = identity(record, results)
+    digest = (
+        score.evidence_digest(record)
+        if record.get("brokenAt")
+        else identity(record, results)[0]
+    )
     matches = [
         p
         for p, item in data.items()

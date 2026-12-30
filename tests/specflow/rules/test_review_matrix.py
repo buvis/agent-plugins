@@ -143,6 +143,47 @@ class IncompleteRecordTest(unittest.TestCase):
         with self.assertRaises(score.RecordError):
             self.catalog_with(brokenAt=2)
 
+    def test_confirmed_host_break_stays_failed_and_bound_to_the_batch(self) -> None:
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "kiro-ide/status-summary/1.json"
+            path.parent.mkdir(parents=True)
+            record = score.read_json(
+                score.ROOT / "tests/specflow/fixtures/results/manual.json"
+            )
+            record["brokenAt"] = len(record["messages"]) + 1
+            self.assertEqual(score.score_record(record), 1)
+            score.write_json(path, record)
+            relative = path.relative_to(root).as_posix()
+            digest = score.evidence_digest(record)
+            finding = {
+                "recordSha256": digest,
+                "finding": "Host stopped the walkthrough",
+            }
+            findings = root / "broken-sessions.json"
+            score.write_json(findings, {relative: finding})
+            with (
+                mock.patch.object(review_matrix, "latest_paths", return_value=[path]),
+                mock.patch.object(review_matrix, "BREAKS", findings),
+                mock.patch.object(score, "model_judge") as judge,
+            ):
+                args = ["--results", folder, "--judge-model", "judge"]
+                self.assertEqual(review_matrix.main(args), 1)
+                judge.assert_not_called()
+                batch = score.read_json(root / "review.json")
+                self.assertEqual(batch["records"][relative]["evidenceSha256"], digest)
+                self.assertEqual(batch["records"][relative]["verdicts"], {})
+                self.assertEqual(score.read_json(path), record)
+                for invalid in ({**finding, "finding": ""}, None):
+                    score.write_json(findings, {relative: invalid})
+                    self.assertEqual(review_matrix.main(args), 2)
+                score.write_json(findings, {relative: finding})
+                score.write_json(path, {**record, "notes": "different evidence"})
+                self.assertEqual(review_matrix.main(args), 2)
+
 
 class BatchScoringTest(unittest.TestCase):
     def test_only_the_current_batch_can_override_the_model(self) -> None:
