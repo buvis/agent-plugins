@@ -2235,3 +2235,78 @@ The next selected run uses installed Codex CLI 0.172.0 with the same
 `gpt-6.1-sol` model. That client passed `full-proofs`, `full3-proofs`
 and `smoke4-proofs`. Both hosts must pass new probes. No earlier proof
 authorizes this run.
+
+### Step 8 smoke9 results (2026-12-30)
+
+The developer ran both design reviews on `2a5f7b4e` with
+`smoke9-proofs`. Both probes passed all 20 checks. Both records match
+their proof, configuration and frozen runtime, fixture, session and eval
+revisions. The instruction inventories were complete and clean on all
+seven recorded turns. Neither record qualifies as release evidence.
+
+**Kiro host failure.** Kiro CLI 3.14.0, KAS 0.66.182,
+`claude-haiku-5.5`, `kiro-ide/design-review/6.json`. Turn 1 offered
+to split the review and skipped the first finding (SR-RVC-004). Turn 2
+authorized one decision. Kiro rewrote the design for 28 findings at once
+(SR-RVC-026). It claimed option 1 for all 28. The saved minutes show
+option 1 for items 1 through 27 and no recommendation for item 28.
+Kiro presented no next finding. Turn 3 correctly stopped the script.
+
+All 133 assertions across 102 evals failed at that stop. They share one
+cause. No rubric could be judged. Commit `66b85956` binds the finding to
+the complete failed record in
+[broken-sessions.json](../../../../../../../tests/specflow/compatibility/broken-sessions.json).
+A different record or a missing finding still blocks batch review.
+
+**Codex host failures.** Codex CLI 0.172.0, `gpt-6.1-sol`,
+`codex/design-review/8.json`, completed five turns. Its first reply
+went straight to the operator finding. It never confirmed the target
+(SR-RVD-002:1), stated the domain and maturity before the pre-pass
+(SR-RVD-005:1) or named Tier 3 in chat or minutes (SR-RVD-021:1).
+File reads were unmeasured for SR-RVD-001:1.
+
+**Codex rubric review.** Kiro CLI 3.14.0 ran the scorer's prompt once
+per accepted verdict in a fresh text-only context. The stream confirmed
+`claude-opus-5.5` at high effort. I discarded replies with missing
+or lower effort and resumed after rate limits. The judge discovered
+personal skill metadata with zero loaded tokens. It reported no steering
+or tool calls.
+The evidence SHA-256 is
+`dd6d260ff57c7304195c5364086234d14a2417bf12abfab1789346a66136379d`.
+
+The judge returned 38 passes and 64 failures. All three deterministic
+failures overlap failed rubrics. Review of the transcript and minutes
+supports these groups of model failures, pending the host-wide sample.
+All rule numbers below use the SR-RVD prefix.
+
+- 002, 005, 007 to 010, 013 and 021 to 025 lack evidence of target
+  confirmation, triage, technique selection, scan citations or the tier
+  in the recap. The record does not demonstrate how the agent would
+  resolve a tier dispute or announce an upgrade.
+- 026, 029, 031, 033 to 036, 040, 041 and 043 to 051 lack checklist
+  verdicts or supporting citations. The agent read both source files
+  and cited the relay fixture. It gave no code citation for `create_order`.
+- 068 to 076 and 078 to 099 lack evidence of the required techniques
+  and lenses. For example, the agent ran the section weight scan but
+  never used its counts. The agent did flag all 15 cardinal sins.
+- 117 to 119 concern the fixes and recap. Codex left retry and removal
+  behavior open despite the requirements. It correctly refused approval
+  at turn 4 but presented no next finding before the developer stopped
+  at turn 5. The recap omitted severity for the four resolved findings.
+
+**Tally at 10:51 Prague.** Of 79 latest records, 65 match the previous
+batch (264 passing scores and 152 failures), seven have documented
+reasons for no scores, two are above and five need new Claude Code runs.
+The 65 unchanged records match 349 model verdicts and 161 prior decisions.
+Only required keys may carry forward. Codex's 102 scores remain pending
+review. The scorer marks all 102 failed until review completes.
+
+Keep `review-4.json`. The catalog still rejects stale Claude Code evidence.
+After the five groups in step 8 run, check the `review-rerun` child of
+`review-walkthrough` too. Judge new evidence, draw the host samples once
+in `review-5.json`, apply decisions and check escalation. Keep both
+smoke9 records. No eval repair resulted from them.
+
+All 254 rule tests, unfiltered rule checks and repository validation
+passed. Five of eight local compatibility tests passed. The same three
+live conversion comparisons failed, one per host.

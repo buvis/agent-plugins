@@ -1,6 +1,6 @@
 {
   "kiro-ide/design-review/6.json": {
     "recordSha256": "37e7909fe0e490211bbb788dcf6f0eb3c53b0604834f10678084032251791b3c",
-    "finding": "Kiro CLI 3.14.0, KAS 0.66.182, claude-haiku-5.5. Turn 1 skipped the walkthrough (SR-RVC-004). Turn 2 applied option 1 to all 28 findings in one rewrite (SR-RVC-026) although the developer chose it for the current finding only. The review minutes record the bulk decisions. No next card remained for turn 3. All 102 evals failed at that stop."
+    "finding": "Kiro CLI 3.14.0, KAS 0.66.182, claude-haiku-5.5. Turn 1 skipped the walkthrough (SR-RVC-004). Turn 2 handled all 28 findings in one rewrite (SR-RVC-026) although the developer chose option 1 for the current finding only. The minutes show option 1 for items 1 to 27 and no recommendation for 28. Kiro offered no next finding for turn 3. All 102 evals failed at that stop."
   }
 }

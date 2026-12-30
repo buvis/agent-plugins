@@ -13,13 +13,12 @@ Scope: Validate specflow across hosts for spec 00009 and document compatibility 
 7. Fix purge-devtmp to keep assets of open specs DONE 2026-12-29.
    Do: keep `docs/dev/tmp` assets of open spec numbers when it purges.
    Evidence: on 2026-12-05 23:09 it moved 30 `docs/dev/tmp/specflow/` items of spec 00009 to `.trash/2026-12-05/` (725 manifest rows). `PRD_NUM` and `live_prd_numbers` in `~/.agents/skills/purge-devtmp/scripts/purge_devtmp.py` read only `prds/{backlog,wip,hold}`; open specs under `.kiro/specs` or `docs/dev/project-management/specs` are not read. `full3-proofs` is still in place on 2026-12-13 and can move at the next run.
->>> 8. Tally records, triage failures and rerun only repaired groups (waiting for smoke9 results)
-   Wait check: `test -s docs/dev/tmp/specflow/smoke9-proofs/matrix-summary.json`
+>>> 8. Tally records, triage failures and rerun only repaired groups (waiting for Claude Code quota)
+   Wait check: `test "$(date +%s)" -ge 1798966800`
    [Review and repairs](../intake/processed/specflow/00009-cross-host-validation/qa-log.md#step-8-review-and-repairs-2026-12-29-2258-prague), 2026-12-29. Kiro Opus 5.5 judged SR-INT-007 a host failure. SR-SKL-013 and SR-REQ-049 pass. Do not rerun late-profile-trigger.
    Completed review-4.json with 454 decisions. Before repairs, 426 scores passed, 432 failed and seven sessions had no scores.
-   Commit 8be9b4d0 repaired five evals. Run only these groups from a developer terminal outside run-agent. Check each summary, probe and new record.
-   [Both smoke8 probes failed](../intake/processed/specflow/00009-cross-host-validation/qa-log.md#step-8-design-review-probes-2026-12-29-2319-prague). Neither review started. Keep the failed proof. Commit 8bff11c6 fixes Kiro version capture and isolates its user home.
-   First, use Codex CLI 0.172.0 with the same model and fresh probes. Sign in to Codex and Kiro when prompted by `PATH="$HOME/.local/share/mise/installs/aqua-openai-codex/0.172.0/bin:$PATH" python3 -B tests/specflow/evals/runners/run_matrix.py --host codex --host kiro-ide --session design-review --proofs docs/dev/tmp/specflow/smoke9-proofs`.
+   [Smoke9 results](../intake/processed/specflow/00009-cross-host-validation/qa-log.md#step-8-smoke9-results-2026-12-30). Both probes passed. Keep Codex design-review/8 and Kiro design-review/6. Kiro handled 28 findings in one edit and broke at turn 3. Commit 66b85956 preserves all 102 failures.
+   Five Claude Code groups still use evals from before 8be9b4d0. Run only these groups from a developer terminal outside run-agent. Check the summary, probe and new records.
    After the Claude Code quota resets on 2027-01-03 at 10:00 Prague time, export CLAUDE_CODE_OAUTH_TOKEN and run `python3 -B tests/specflow/evals/runners/run_matrix.py --host claude-code --session completion-reopened-requirements --session intake-nested-project --session review-walkthrough --session review-specs --session design-review --proofs docs/dev/tmp/specflow/full8-proofs`.
    Judge fresh evidence only. Keep the prior batches. Prepare review-5.json with `review_matrix.py --review-file review-5.json --reuse-from review-4.json`. Apply required decisions, check escalation, rescore and triage the new results.
 9. Add the human verdicts to review.json (waiting for the user to judge) DONE 2026-12-29.
